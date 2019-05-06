@@ -21,8 +21,6 @@ export default class Worksheet extends Vue {
     const worksheet = await worksheetsService.getById(
       Number(moduleId),
       Number(worksheetId));
-
-    console.log(worksheet);
   }
 }
 </script>
