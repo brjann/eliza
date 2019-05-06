@@ -39,5 +39,8 @@
     "typescript": "^3.2.1",
     "vue-svg-loader": "^0.12.0",
     "vue-template-compiler": "^2.6.10"
+  },
+  "engines": {
+    "node" : ">=10.0.0"
   }
 }
