@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css?family=Lato:400,400i,700');
+
+$alert-info-background-color: #cce1e8;
+$footer-background-color: #006a82;
+$footer-active-background-color: #fd7943;
+$footer-active-text-color: #fff;
+$footer-inactive-text-color: #5193A9;
+$footer-item-border-color: $footer-inactive-text-color;
+$header-background-color: rgb(33, 156, 165);
+
+// Bootstrap colors
+$theme-colors: (
+  "primary": #ffa571,
+);
+
+@import 'node_modules/bootstrap/scss/bootstrap';
+@import 'node_modules/bootstrap-vue/src/index.scss';
+
+html, body {
+    height: 100%;
+}
+
+body {
+    background-color: #f0f0f0 !important;
+    color: #333;
+    font-family: 'Lato', sans-serif !important;
+    font-size: 16px;
+}
+
+.alert {
+    border: 0;
+    border-radius: 0;
+}
+
+.alert-info {
+    background-color: $alert-info-background-color;
+}
+
+.btn {
+    border-radius: 0;;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 36px;
+    text-transform: uppercase;
+}
+
+.btn-primary {
+    color: #fff;
+}
+
+.card {
+    border: 0;
+    border-radius: 0;
+    margin: 10px 0;
+    padding: 10px;
+}
+
+.card h2 {
+    font-size: 20px;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.container {
+    margin-top: 10px;
+}
