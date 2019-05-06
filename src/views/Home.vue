@@ -12,56 +12,6 @@
         </li>
       </ul>
     </div>
-
-    <div class="card">
-      <h2>Inför behandlingen</h2>
-      
-      <ul class="icon-list">
-        <li>
-          <div>
-            <PaperclipColor />
-            Så fungerar det
-          </div>
-
-          <div class="locked">
-            <SunGray />
-            Värderingar
-          </div>
-        </li>
-
-        <li>
-          <div class="locked">
-            <PenGray />
-            Beteendemål
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    <div class="card inactive">
-      <h2>Kroppen och måendet</h2>
-      
-      <ul class="icon-list">
-        <li>
-          <div class="locked">
-            <img src="/icons/2_5grey.svg">
-            Kroppen och måendet
-          </div>
-        </li>
-
-        <li>
-          <div>
-            <img src="/icons/4grey.svg">
-            Hälsosamma beteenden
-          </div>
-
-          <div class="locked">
-            <img src="/icons/5grey.svg">
-            Dela upp ett problem
-          </div>
-        </li>
-      </ul>
-    </div>
   </div>
 </template>
 
@@ -160,4 +110,3 @@ export default class Home extends Vue {
   color: #999;
 }
 </style>
-
