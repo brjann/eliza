@@ -1,9 +1,6 @@
 <template>
   <div id="app">
     <div id="content">
-      <div id="header">
-        Huvudspår
-      </div>
       <router-view/>
     </div>
     <div id="footer">
@@ -38,15 +35,6 @@
   flex-grow: 1;
   height: 100%;
   overflow: scroll;
-}
-
-#header {
-  background-color: $header-background-color;
-  color: #fff;
-  letter-spacing: 1px;
-  line-height: 60px;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 #footer {

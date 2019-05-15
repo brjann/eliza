@@ -14,7 +14,7 @@
 
     <div class="card">
       <h2>Dina nyckelövningar</h2>
-      <p>hej</p>
+      <p><em>Inga nyckelövningar ännu</em></p>
     </div>
   </div>
 </template>
