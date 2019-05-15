@@ -66,3 +66,14 @@ body {
 .container {
     margin-top: 10px;
 }
+
+
+#header,
+.header {
+    background-color: $header-background-color;
+    color: #fff;
+    letter-spacing: 1px;
+    line-height: 60px;
+    text-align: center;
+    text-transform: uppercase;
+}

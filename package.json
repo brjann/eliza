@@ -26,6 +26,7 @@
   "devDependencies": {
     "@types/chai": "^4.1.0",
     "@types/mocha": "^5.2.4",
+    "@types/showdown": "^1.9.2",
     "@vue/cli-plugin-babel": "^3.5.0",
     "@vue/cli-plugin-e2e-cypress": "^3.5.0",
     "@vue/cli-plugin-typescript": "^3.5.0",
@@ -36,6 +37,7 @@
     "fibers": "^3.1.1",
     "sass": "^1.17.2",
     "sass-loader": "^7.1.0",
+    "showdown": "^1.9.0",
     "typescript": "^3.2.1",
     "vue-svg-loader": "^0.12.0",
     "vue-template-compiler": "^2.6.10"
