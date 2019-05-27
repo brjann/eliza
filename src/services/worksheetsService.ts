@@ -3,8 +3,32 @@ import WorksheetDetails from '@/models/Worksheet';
 class WorksheetsService {
   public async getById(moduleId: number, worksheetId: number): Promise<WorksheetDetails> {
     const response = await fetch(`/api/user/tx/module-worksheet/${moduleId}/${worksheetId}`);
-    const data = await response.json();
+    const data = await response.json() as WorksheetDetails;
+
+    data.id = worksheetId;
+    data.moduleId = moduleId;
+
     return data;
+  }
+
+  public async getContentData(moduleId: number, worksheetId: number): Promise<any> {
+    const response = await fetch(`/api/user/tx/module-content-data/${moduleId}/${worksheetId}`);
+    return await response.json();
+  }
+
+  public async saveContentData(moduleId: number, worksheetId: number, data: any): Promise<void> {
+    // Get CSRF token
+    const tokenResponse = await fetch(`/api/user/csrf`);
+    const token = await tokenResponse.text();
+
+    await fetch(`/api/user/tx/module-content-data/${moduleId}/${worksheetId}`, {
+      body: JSON.stringify({ data }),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': token,
+      },
+      method: 'PUT',
+    });
   }
 }
 

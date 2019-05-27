@@ -39,7 +39,7 @@ export default class Worksheet extends Vue {
         ke.worksheet = worksheet;
         ke.$mount(this.$refs.componentContainer as Element);
         break;
-    }    
+    }
   }
 }
 </script>
