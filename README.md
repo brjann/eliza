@@ -19,7 +19,7 @@ Then i bass docker repo, do:
     docker-compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
 
 2) Wait for everything to start.
-3) Make sure you've ran the migrations (go to http://localhost/dev).
+3) Make sure you've ran the migrations (go to http://localhost/dev/).
 4) Log into BASS4 on http://dev.localhost:3000
 5) Manually change the URL to http://dev.localhost:3000/user/ui
 
