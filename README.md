@@ -37,7 +37,6 @@ This only works for local development, does not work for hosting via the Clojure
 
     npm run serve
 
-
 ### Run your tests
 
     npm run test
@@ -53,6 +52,28 @@ This only works for local development, does not work for hosting via the Clojure
 ### Run your unit tests
 
     npm run test:unit
+
+### About the code
+
+As a baseline to this project we use [vue cli service](https://cli.vuejs.org/guide/cli-service.html). Use conventions by default, try to minimize custom configuration.
+
+#### Folders and important files
+
+[directory]
+file
+
+[dist] - The compiled files for distribution (this is the actual app that BASS4 uses)
+[docs] - Project documentation
+[public] - Static files, will be copied to the dist-folder on build time. (The index file will be modified though)
+[src] - The application source files
+ - [assets] - Non-code source files. Like SCSS, icons etc that can be used by the code and compiled in on various levels
+ - [components] - Vue components (Small or large components of a view. Where a view-component in contrast is a full page (kind of))
+ - [models] - Typescript interfaces, data structures
+ - [services] - Communication with the API
+ - [views] - Vue components for full views (in contrast to the partitial views above)
+[tests] - Application tests
+.browserslistrc - Info to babel about what browers to support how
+postcss.config.js - CSS compile config (comes from vue cli service)
 
 ### Customize configuration
 

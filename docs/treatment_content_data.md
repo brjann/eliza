@@ -38,7 +38,11 @@ Content i treatment containers skrivs om till HTML i Eliza och fungerar lite ann
 
 Vanlig markdown funkar direkt ut ur boxen, utanför sektionerna. Förutom markdown finns speciellt stöd för dessa HTML-element:
 
-    <section>Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.</section>
+    <section>
+    	**Fetare text i början på kortet**
+
+    	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
+    </section>
 
 Alla andra HTML-element med speciella funktioner måste ligga inuti en section.
 
