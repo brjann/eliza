@@ -3,13 +3,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
 import WorksheetDetails from '@/models/Worksheet';
 import worksheetsService from '@/services/worksheetsService';
 
 @Component({})
 export default class KeyExcercise extends Vue {
+  @Prop()
   public worksheet!: WorksheetDetails;
 
   private converter: showdown.Converter = new showdown.Converter();

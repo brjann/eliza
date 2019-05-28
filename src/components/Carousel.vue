@@ -13,13 +13,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
 import WorksheetDetails from '@/models/Worksheet';
 
 @Component({})
 export default class Carousel extends Vue {
-  public worksheet: WorksheetDetails | null = null;
+  @Prop()
+  public worksheet!: WorksheetDetails;
 
   private converter: showdown.Converter = new showdown.Converter();
   private sectionCount: number = 0;
@@ -114,4 +115,3 @@ img {
   }
 }
 </style>
-

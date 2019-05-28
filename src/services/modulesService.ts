@@ -1,3 +1,7 @@
+/**
+ * Get and set data to the API for modules
+ */
+
 import Module from '../models/Module';
 
 interface ModuleWorksheetResponse {

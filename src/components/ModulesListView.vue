@@ -6,8 +6,8 @@
             <ul class="icon-list">
                 <li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group">
                     <router-link v-for="ws in worksheets" :key="ws.id" :to="`/worksheet/${mod.id}/${ws.id}`">
-                    <component :is="getIcon(ws)" />
-                    {{ ws.name }}
+                        <component :is="getIcon(ws)" v-if="getIcon(ws)" />
+                        {{ ws.name }}
                     </router-link>
                 </li>
             </ul>
@@ -81,11 +81,12 @@ export default class ModulesListView extends Vue {
         }, {});
     }
 
-    public getIcon(ws: WorksheetOverview): Vue.Component {
+    public getIcon(ws: WorksheetOverview): Vue.Component | null {
         const icon = ws.tags.map((t) => t.split('=')).find((t) => t[0] === 'icon');
 
         if (!icon) {
-        return {};
+          console.log('No icon found');
+          return null;
         }
 
         // TODO: Check if the worksheet is unlocked and return an icon in

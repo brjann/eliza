@@ -54,6 +54,7 @@ export default class Home extends Vue {
   flex-direction: column;
   margin: 0 20px;
   color: #139CA6;
+  width: 120px;
 }
 
 .icon-list li a.locked {

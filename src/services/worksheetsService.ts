@@ -1,3 +1,7 @@
+/**
+ * Get and set data to the API for worksheets
+ */
+
 import WorksheetDetails from '@/models/Worksheet';
 
 class WorksheetsService {
