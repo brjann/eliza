@@ -37,40 +37,55 @@ export default class Carousel extends Vue {
     }
 
     const container = document.createElement('div');
+
+    // Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
     container.innerHTML = this.converter.makeHtml(this.worksheet.text);
 
     this.sectionCount = container.querySelectorAll('section').length;
-    this.title = container.querySelectorAll('h1')[0].innerText;
 
-    container.querySelectorAll('h1').forEach((element) => {
-      container.removeChild(element);
+    // Move the first h1 to this.title and remove all h1:s from the DOM
+    this.title = container.querySelectorAll('h1')[0].innerText;
+    container.querySelectorAll('h1').forEach(e => {
+      container.removeChild(e);
     });
 
     // Wait until Vue has rendered all refs
+    // Without this we cannot do anything with the refs because the are not in the DOM
     await Vue.nextTick();
 
+    // Move HTML in to the actual DOM. All operations that should bind to
+    // actions etc in the browser must happend here
     container.querySelectorAll('section').forEach((element, index) => {
       const r = this.$refs['section_' + index] as HTMLElement[];
       const el = r[0];
 
+      // Convert markdown internally in each HTML section
       el.innerHTML = this.converter.makeHtml(element.innerHTML);
 
-      // Set up buttons
+      // Set up buttons with classes etc
       const buttons = el.querySelectorAll('button');
-
       for (const btn of buttons) {
         btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
 
+        // Buttons with data-next attribute pushes the user to the next section
         if (btn.attributes.getNamedItem('data-next')) {
-          btn.onclick = () => {
+          btn.addEventListener('click', e => {
+            e.preventDefault();
             this.selectSection(index + 1);
-          };
+          });
+        }
+
+        // This button finalizes this worksheet, push progress!
+        if (btn.attributes.getNamedItem('data-finalize')) {
+          btn.addEventListener('click', e => {
+            e.preventDefault();
+            alert('Push progress!');
+          });
         }
       }
 
-      // Any tips?
+      // Run markdown convertion for tips content
       const tips = el.querySelectorAll('div.tip');
-
       for (const tip of tips) {
         tip.innerHTML = this.converter.makeHtml(tip.textContent || '');
       }
@@ -113,5 +128,9 @@ img {
     max-height: 32px;
     max-width: 32px;
   }
+}
+
+.highlight {
+  background-color: yellow;
 }
 </style>
