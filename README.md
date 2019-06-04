@@ -1,5 +1,7 @@
 # ELIZA
 
+!!! These instructions are depricated, see readme in docker-repo instead !!!
+
 ## Project setup
 
 ### Install dependencies
