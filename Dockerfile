@@ -2,9 +2,7 @@ FROM node:11
 
 WORKDIR /srv
 
-COPY . /srv/
-
-RUN npm i
+RUN npm i -g @vue/cli
 
 # We do this because the mounting of the dist folder
 # happens after the build is complete, so this script
