@@ -5,28 +5,28 @@ import Home from './views/Home.vue';
 Vue.use(Router);
 
 export default new Router({
-  mode: 'history',
-  base: process.env.BASE_URL,
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: Home,
-    },
-    {
-      path: '/key-excercises',
-      name: 'key-excercises',
-      component: () => import(/* webpackChunkName: "key-excercises" */ './views/KeyExcercises.vue'),
-    },
-    {
-      path: '/profile',
-      name: 'profile',
-      component: () => import(/* webpackChunkName: "profile" */ './views/Profile.vue'),
-    },
-    {
-      path: '/worksheet/:moduleId/:worksheetId',
-      name: 'worksheet',
-      component: () => import(/* webpackChunkName: "worksheet" */ './views/Worksheet.vue'),
-    },
-  ],
+	mode: 'history',
+	base: process.env.BASE_URL,
+	routes: [
+		{
+			path: '/',
+			name: 'home',
+			component: Home,
+		},
+		{
+			path: '/key-excercises',
+			name: 'key-excercises',
+			component: () => import(/* webpackChunkName: "key-excercises" */ './views/KeyExcercises.vue'),
+		},
+		{
+			path: '/profile',
+			name: 'profile',
+			component: () => import(/* webpackChunkName: "profile" */ './views/Profile.vue'),
+		},
+		{
+			path: '/worksheet/:moduleId/:worksheetId',
+			name: 'worksheet',
+			component: () => import(/* webpackChunkName: "worksheet" */ './views/Worksheet.vue'),
+		},
+	],
 });

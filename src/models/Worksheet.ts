@@ -1,7 +1,7 @@
 export default interface WorksheetDetails {
-    id: number;
-    moduleId: number;
-    namespace: string;
-    tags: string[];
-    text: string;
+	id: number;
+	moduleId: number;
+	namespace: string;
+	tags: string[];
+	text: string;
 }
