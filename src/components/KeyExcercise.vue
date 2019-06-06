@@ -5,8 +5,8 @@
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
-import WorksheetDetails from '../models/Worksheet';
-import worksheetsService from '../services/worksheetsService';
+import WorksheetDetails from '@/models/Worksheet';
+import worksheetsService from '@/services/worksheetsService';
 
 @Component({})
 export default class KeyExcercise extends Vue {

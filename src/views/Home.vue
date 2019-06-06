@@ -10,9 +10,9 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-import ModulesListView from '../components/ModulesListView.vue';
-import modulesService from '../services/modulesService';
-import Module from '../models/Module';
+import ModulesListView from '@/components/ModulesListView.vue';
+import modulesService from '@/services/modulesService';
+import Module from '@/models/Module';
 
 @Component({
 	components: {

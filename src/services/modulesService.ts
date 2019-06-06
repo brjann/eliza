@@ -21,17 +21,17 @@ class ModulesService {
 		const response = await fetch('/api/user/tx/modules');
 		const data = await response.json() as ModuleResponse[];
 
-		return data.map((d) => {
+		return data.map(d => {
 			return {
 				id: d['module-id'],
 				name: d['module-name'],
-				worksheets: d.worksheets.map((ws) => {
+				worksheets: d.worksheets.map(ws => {
 					return {
 						id: ws['content-id'],
 						name: ws['content-name'],
 						namespace: 'asdf',
 						tags: ws.tags,
-						unlocked: true
+						unlocked: true,
 					};
 				}),
 			};

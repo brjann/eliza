@@ -18,28 +18,28 @@
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator';
 
-import PaperclipColor from '../assets/icons/paperclipColor.svg';
-import PaperclipGray from '../assets/icons/paperclipGrey.svg';
-import SunGray from '../assets/icons/sunGrey.svg';
-import SunColor from '../assets/icons/sunColor.svg';
-import PenColor from '../assets/icons/penColor.svg';
-import PenGray from '../assets/icons/penGrey.svg';
-import ScissorColor from '../assets/icons/scissorColor.svg';
-import ScissorGray from '../assets/icons/scissorGrey.svg';
-import TapeColor from '../assets/icons/tapeColor.svg';
-import TapeGray from '../assets/icons/tapeGrey.svg';
-import PartyColor from '../assets/icons/partyColor.svg';
-import PartyGray from '../assets/icons/partyGrey.svg';
-import GlobeColor from '../assets/icons/globeColor.svg';
-import GlobeGray from '../assets/icons/globeGrey.svg';
-import KeyboardColor from '../assets/icons/keyboardColor.svg';
-import KeyboardGray from '../assets/icons/keyboardGrey.svg';
-import KeyColor from '../assets/icons/keyColor.svg';
-import KeyGray from '../assets/icons/keyGrey.svg';
+import PaperclipColor from '@/assets/icons/paperclipColor.svg';
+import PaperclipGray from '@/assets/icons/paperclipGrey.svg';
+import SunGray from '@/assets/icons/sunGrey.svg';
+import SunColor from '@/assets/icons/sunColor.svg';
+import PenColor from '@/assets/icons/penColor.svg';
+import PenGray from '@/assets/icons/penGrey.svg';
+import ScissorColor from '@/assets/icons/scissorColor.svg';
+import ScissorGray from '@/assets/icons/scissorGrey.svg';
+import TapeColor from '@/assets/icons/tapeColor.svg';
+import TapeGray from '@/assets/icons/tapeGrey.svg';
+import PartyColor from '@/assets/icons/partyColor.svg';
+import PartyGray from '@/assets/icons/partyGrey.svg';
+import GlobeColor from '@/assets/icons/globeColor.svg';
+import GlobeGray from '@/assets/icons/globeGrey.svg';
+import KeyboardColor from '@/assets/icons/keyboardColor.svg';
+import KeyboardGray from '@/assets/icons/keyboardGrey.svg';
+import KeyColor from '@/assets/icons/keyColor.svg';
+import KeyGray from '@/assets/icons/keyGrey.svg';
 
-import Module from '../models/Module';
-import WorksheetOverview from '../models/WorksheetOverview';
-import contentService from '../services/contentService';
+import Module from '@/models/Module';
+import WorksheetOverview from '@/models/WorksheetOverview';
+import contentService from '@/services/contentService';
 
 @Component({
 	components: {
