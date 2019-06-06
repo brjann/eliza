@@ -10,5 +10,5 @@ library.add(
 	faDotCircle,
 	faKey,
 	faLock,
-	faUser
+	faUser,
 );
