@@ -96,6 +96,7 @@ export default class Carousel extends Vue {
 .h-100 {
 	height: 100%;
 }
+
 .eliza-carousel-container {
 	display: flex;
 	flex-direction: column;
