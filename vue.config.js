@@ -1,5 +1,5 @@
 module.exports = {
-	chainWebpack: (config) => {
+	chainWebpack: config => {
 		const svgRule = config.module.rule('svg');
 
 		svgRule.uses.clear();
@@ -7,6 +7,6 @@ module.exports = {
 		svgRule
 			.use('vue-svg-loader')
 			.loader('vue-svg-loader');
-		},
-		publicPath: '/user/ui'
-};
+	},
+	publicPath: '/user/ui'
+}
