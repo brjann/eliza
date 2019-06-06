@@ -16,6 +16,9 @@ export default new Router({
 		{
 			path: '/key-excercises',
 			name: 'key-excercises',
+			// route level code-splitting
+			// this generates a separate chunk (key-excercises.[hash].js) for this route
+			// which is lazy-loaded when the route is visited.
 			component: () => import(/* webpackChunkName: "key-excercises" */ './views/KeyExcercises.vue'),
 		},
 		{
