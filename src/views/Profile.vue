@@ -1,8 +1,6 @@
 <template>
 	<div>
-		<div id="header">
-			Min profil
-		</div>
+		<div id="header">Min profil</div>
 		<div class="container">
 			<div class="card">
 				<h2>Anna-Karin Hernandez</h2>
@@ -17,5 +15,5 @@
 </template>
 
 <style lang="scss">
-	@import '../assets/style.scss';
+@import '../assets/style.scss';
 </style>
