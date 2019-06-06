@@ -1,8 +1,6 @@
 <template>
 	<div>
-		<div id="header">
-			Nyckelövningar
-		</div>
+		<div id="header">Nyckelövningar</div>
 		<div class="container">
 			<b-alert dismissible show variant="info">
 				<div class="d-flex">
