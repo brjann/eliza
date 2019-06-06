@@ -18,24 +18,24 @@
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator';
 
-import PaperclipColor from '@/assets/icons/1color.svg';
-import PaperclipGray from '@/assets/icons/1grey.svg';
-import SunGray from '@/assets/icons/2grey.svg';
-import SunColor from '@/assets/icons/2color.svg';
-import PenColor from '@/assets/icons/3color.svg';
-import PenGray from '@/assets/icons/3grey.svg';
-import ScissorColor from '@/assets/icons/2_5color.svg';
-import ScissorGray from '@/assets/icons/2_5grey.svg';
-import TapeColor from '@/assets/icons/4color.svg';
-import TapeGray from '@/assets/icons/4grey.svg';
-import PartyColor from '@/assets/icons/5color.svg';
-import PartyGray from '@/assets/icons/5grey.svg';
-import GlobeColor from '@/assets/icons/6color.svg';
-import GlobeGray from '@/assets/icons/6grey.svg';
-import KeyboardColor from '@/assets/icons/7color.svg';
-import KeyboardGray from '@/assets/icons/7grey.svg';
-import KeyColor from '@/assets/icons/8color.svg';
-import KeyGray from '@/assets/icons/8grey.svg';
+import PaperclipColor from '../assets/icons/paperclipColor.svg';
+import PaperclipGray from '../assets/icons/paperclipGrey.svg';
+import SunGray from '../assets/icons/sunGrey.svg';
+import SunColor from '../assets/icons/sunColor.svg';
+import PenColor from '../assets/icons/penColor.svg';
+import PenGray from '../assets/icons/penGrey.svg';
+import ScissorColor from '../assets/icons/scissorColor.svg';
+import ScissorGray from '../assets/icons/scissorGrey.svg';
+import TapeColor from '../assets/icons/tapeColor.svg';
+import TapeGray from '../assets/icons/tapeGrey.svg';
+import PartyColor from '../assets/icons/partyColor.svg';
+import PartyGray from '../assets/icons/partyGrey.svg';
+import GlobeColor from '../assets/icons/globeColor.svg';
+import GlobeGray from '../assets/icons/globeGrey.svg';
+import KeyboardColor from '../assets/icons/keyboardColor.svg';
+import KeyboardGray from '../assets/icons/keyboardGrey.svg';
+import KeyColor from '../assets/icons/keyColor.svg';
+import KeyGray from '../assets/icons/keyGrey.svg';
 
 import Module from '../models/Module';
 import WorksheetOverview from '../models/WorksheetOverview';
@@ -70,27 +70,23 @@ export default class ModulesListView extends Vue {
 
 	private progressData: any;
 
-	private async mounted(): Promise<void> {
-		this.progressData = await contentService.getContent(['progress']);
-	}
-
 	public isWorksheetUnlocked(worksheet: WorksheetOverview, modIndex: number, wsIndex: number): boolean {
 		// If this is the first worksheet in the first module, it should always be unlocked
 		if (modIndex === 0 && wsIndex === 0) {
-			console.log('Händer');
 			return true;
-		}
 
 		// else if we have no progress data, this worksheet should always be locked
-		else if (this.progressData === null) return false;
-
+		} else if (this.progressData === null) {
 			return false;
+		}
 	}
+
+	// public getModules()
 
 	public getGroupedWorksheets(mod: Module): any {
 		// Make sure all worksheets belongs to a group
 		return mod.worksheets.reduce((acc: any, curr) => {
-			let group = curr.tags.find(t => t.startsWith('group=')) || 'nogroup';
+			const group = curr.tags.find(t => t.startsWith('group=')) || 'nogroup';
 
 			if (!(group in acc)) {
 				acc[group] = [];
@@ -103,10 +99,12 @@ export default class ModulesListView extends Vue {
 	}
 
 	public getIcon(ws: WorksheetOverview): Vue.Component | null {
-		// Get what icon is set in the "tags" input field in the PHP admin
+		// Get what icon is set in the tags section in the admin
 		const icon = ws.tags.map(t => t.split('=')).find(t => t[0] === 'icon');
 
-		if (!icon) return null;
+		if (!icon) {
+			return null;
+		}
 
 		switch (icon[1]) {
 			case 'paperclip': return ws.unlocked ? PaperclipColor : PaperclipGray;
@@ -122,6 +120,10 @@ export default class ModulesListView extends Vue {
 		}
 
 		return {};
+	}
+
+	private async mounted(): Promise<void> {
+		this.progressData = await contentService.getContent(['progress']);
 	}
 }
 </script>
