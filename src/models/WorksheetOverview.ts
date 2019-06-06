@@ -4,5 +4,5 @@ export default interface WorksheetOverview {
 	namespace: string;
 	accessed?: boolean;
 	tags: string[];
-	unlocked: boolean
+	unlocked: boolean;
 }
