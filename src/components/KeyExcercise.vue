@@ -23,9 +23,10 @@ export default class KeyExcercise extends Vue {
 		// Set up data for inputs
 		const worksheetData = await worksheetsService.getContentData(
 			this.worksheet.moduleId,
-			this.worksheet.id);
+			this.worksheet.id,
+		);
 
-		element.querySelectorAll('h1').forEach((header) => {
+		element.querySelectorAll('h1').forEach(header => {
 			// Setup header
 			const transformedHeader = document.createElement('div');
 			transformedHeader.classList.add('header');
@@ -69,8 +70,8 @@ export default class KeyExcercise extends Vue {
 				if (targetInputs) {
 					const actualInputs = targetInputs.value.split(',');
 
-					btn.addEventListener('click', async (event) => {
-						event.preventDefault();
+					btn.addEventListener('click', async e => {
+						e.preventDefault();
 
 						// Save data for inputs
 						const data: { [key: string]: { [key: string]: string; }; } = {};
@@ -114,8 +115,8 @@ export default class KeyExcercise extends Vue {
 						btn.innerHTML = '<i class="fas fa-chevron-down"></i>';
 						btn.href = '#';
 
-						btn.addEventListener('click', (ev) => {
-							ev.preventDefault();
+						btn.addEventListener('click', e => {
+							e.preventDefault();
 							content.classList.toggle('d-none');
 						});
 
@@ -128,8 +129,8 @@ export default class KeyExcercise extends Vue {
 
 			if (buttons.length > 0) {
 				// TODO: Last button activates next card and smoothly scrolls to it
-				buttons[buttons.length - 1].addEventListener('click', (event) => {
-					event.preventDefault();
+				buttons[buttons.length - 1].addEventListener('click', e => {
+					e.preventDefault();
 					alert(buttons[buttons.length - 1].textContent);
 				});
 			}
@@ -147,7 +148,8 @@ export default class KeyExcercise extends Vue {
 			await worksheetsService.saveContentData(
 				this.worksheet.moduleId,
 				this.worksheet.id,
-				data);
+				data,
+			);
 		}
 	}
 }
