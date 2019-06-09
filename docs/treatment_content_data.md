@@ -12,7 +12,7 @@ Används endast för att gruppera saker, grupper med samma namn hamnar på samma
 
 ### icon
 
-Används för att bestämma vilken ikon som övningen skall ha i listan. Lista på ikonvalen finns [här](../src/components/ModulesListView.vue#L95)
+Används för att bestämma vilken ikon som övningen skall ha i listan. Lista på ikonvalen finns [här](../src/components/ModulesListView.vue#L141)
 
 Används på samma sätt som group typ, exempel:
 
