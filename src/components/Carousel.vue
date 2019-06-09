@@ -13,7 +13,7 @@
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
-import WorksheetDetails from '@/models/Worksheet';
+import { WorksheetDetails } from '@/models';
 
 @Component({})
 export default class Carousel extends Vue {

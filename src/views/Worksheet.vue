@@ -8,7 +8,7 @@ import { Component, Vue } from 'vue-property-decorator';
 import Carousel from '@/components/Carousel.vue';
 import KeyExcercise from '@/components/KeyExcercise.vue';
 import worksheetsService from '@/services/worksheetsService';
-import WorksheetDetails from '@/models/Worksheet';
+import { WorksheetDetails } from '@/models';
 
 @Component({
 	components: {

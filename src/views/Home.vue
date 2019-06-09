@@ -2,7 +2,7 @@
 	<div>
 		<div id="header">Huvudspår</div>
 		<div class="container">
-			<modules-list-view :modules="modules"></modules-list-view>
+			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
 		</div>
 	</div>
 </template>
@@ -10,9 +10,12 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
+import { Module, ProgressData } from '@/models';
+
 import ModulesListView from '@/components/ModulesListView.vue';
 import modulesService from '@/services/modulesService';
-import Module from '@/models/Module';
+import progressDataService from '@/services/progressDataService';
+import { createDecorator } from 'vue-class-component';
 
 @Component({
 	components: {
@@ -21,9 +24,11 @@ import Module from '@/models/Module';
 })
 export default class Home extends Vue {
 	private modules: Module[] = [];
+	private progressData: ProgressData = {modules: []};
 
 	public async mounted() {
 		this.modules = await modulesService.getAll();
+		this.progressData = await progressDataService.getAll();
 	}
 }
 </script>

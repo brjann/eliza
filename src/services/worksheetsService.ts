@@ -2,7 +2,7 @@
  * Get and set data to the API for worksheets
  */
 
-import WorksheetDetails from '@/models/Worksheet';
+import { WorksheetDetails } from '@/models';
 
 class WorksheetsService {
 	public async getById(moduleId: number, worksheetId: number): Promise<WorksheetDetails> {

@@ -2,40 +2,60 @@
  * Get and set data to the API for modules
  */
 
-import Module from '../models/Module';
+import { Module, WorksheetOverview } from '@/models';
+import contentService from '@/services/contentService';
+import handleLoginTimeout from '@/other/handleLoginTimeout';
 
-interface ModuleWorksheetResponse {
+interface ModuleWorksheetFromAPI {
 	'content-id': number;
 	'content-name': string;
 	tags: string[];
 }
 
-interface ModuleResponse {
+interface ModuleFromAPI {
 	'module-id': number;
 	'module-name': string;
-	worksheets: ModuleWorksheetResponse[];
+	'active?': boolean;
+	worksheets: ModuleWorksheetFromAPI[];
 }
 
 class ModulesService {
 	public async getAll(): Promise<Module[]> {
 		const response = await fetch('/api/user/tx/modules');
-		const data = await response.json() as ModuleResponse[];
 
-		return data.map(d => {
-			return {
-				id: d['module-id'],
-				name: d['module-name'],
-				worksheets: d.worksheets.map(ws => {
-					return {
-						id: ws['content-id'],
-						name: ws['content-name'],
-						namespace: 'asdf',
-						tags: ws.tags,
-						unlocked: true,
-					};
-				}),
-			};
+		if (response.status !== 200) {
+			handleLoginTimeout(response);
+			// handleLoginTimeout() always kills further execution
+		}
+
+		const modulesFromAPI = await response.json() as ModuleFromAPI[];
+		const progressData = await contentService.getContent(['progress']);
+		const returnData = [] as Module[];
+
+		modulesFromAPI.forEach(module => {
+			if (module['active?'] === true) {
+				const moduleToReturn = {
+					id: module['module-id'],
+					name: module['module-name'],
+					worksheets: [],
+				} as Module;
+
+				module.worksheets.forEach(worksheet => {
+					const worksheetToReturn = {
+						id: worksheet['content-id'],
+						name: worksheet['content-name'],
+						namespace: 'bogus-hittepå-namespace',
+						tags: worksheet.tags,
+					} as WorksheetOverview;
+
+					moduleToReturn.worksheets.push(worksheetToReturn);
+				});
+
+				returnData.push(moduleToReturn);
+			}
 		});
+
+		return returnData;
 	}
 }
 

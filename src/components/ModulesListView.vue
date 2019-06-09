@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<div class="card" v-for="mod in getFormattedModules(modules)" :key="mod.id">
+		<div class="card" v-for="mod in getFormattedModules(modules, progressData)" :key="mod.id">
 			<h2>{{ mod.name }}</h2>
 
 			<ul class="icon-list">
@@ -37,8 +37,7 @@ import KeyboardGray from '@/assets/icons/keyboardGrey.svg';
 import KeyColor from '@/assets/icons/keyColor.svg';
 import KeyGray from '@/assets/icons/keyGrey.svg';
 
-import Module from '@/models/Module';
-import WorksheetOverview from '@/models/WorksheetOverview';
+import { Module, WorksheetOverview, ProgressData } from '@/models';
 import contentService from '@/services/contentService';
 
 @Component({
@@ -63,12 +62,12 @@ import contentService from '@/services/contentService';
 		KeyGray,
 	},
 })
-
 export default class ModulesListView extends Vue {
 	@Prop()
 	private modules!: Module[];
 
-	private progressData: any;
+	@Prop()
+	private progressData!: ProgressData;
 
 	public isWorksheetUnlocked(worksheet: WorksheetOverview, modIndex: number, wsIndex: number): boolean {
 		// If this is the first worksheet in the first module, it should always be unlocked
@@ -78,10 +77,42 @@ export default class ModulesListView extends Vue {
 		// else if we have no progress data, this worksheet should always be locked
 		} else if (this.progressData === null) {
 			return false;
+
+		// Unkown state
+		// TODO: Fix better logic here
+		} else {
+			return false;
 		}
 	}
 
-	// public getModules()
+	public getFormattedModules(modules: Module[], progressData: ProgressData): any {
+		// Set unlocked status on worksheets
+		modules.forEach((module, moduleIdx) => {
+			module.worksheets.forEach((worksheet, wsIdx) => {
+
+				// First worksheet in first module is always unlocked
+				if (moduleIdx === 0 && wsIdx === 0) {
+					worksheet.unlocked = true;
+				}
+
+				// Find out if this specific module/worksheet combination have been unlocked
+				progressData.modules.forEach(moduleProgressData => {
+					const { moduleName, worksheets } = moduleProgressData;
+
+					if (moduleName === module.name && worksheets.includes(worksheet.name)) {
+						worksheet.unlocked = true;
+					}
+				});
+
+				// If it haven't been unlocked by now, it should not be
+				if (worksheet.unlocked === undefined) {
+					worksheet.unlocked = false;
+				}
+			});
+		});
+
+		return modules;
+	}
 
 	public getGroupedWorksheets(mod: Module): any {
 		// Make sure all worksheets belongs to a group
@@ -120,10 +151,6 @@ export default class ModulesListView extends Vue {
 		}
 
 		return {};
-	}
-
-	private async mounted(): Promise<void> {
-		this.progressData = await contentService.getContent(['progress']);
 	}
 }
 </script>
