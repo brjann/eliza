@@ -5,6 +5,7 @@ $highlight: #faedcc; /* For italic text etc */
 $link-color: #5193a9;
 $text-default-color: #4d4d4d;
 $background: #eaeaea;
+$generic-darker: #00698b;
 $footer-background-color: #006a82;
 $footer-active-background-color: #fd7943;
 $footer-active-text-color: #fff;
@@ -31,6 +32,13 @@ body {
 	font-size: 16px;
 	margin: 0;
 	padding: 0;
+}
+
+input, textarea, select {
+	color: $generic-darker;
+	border: 1px solid $generic-darker;
+	width: 100%;
+	padding: 5px 10px;
 }
 
 .alert {
