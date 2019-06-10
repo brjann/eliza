@@ -34,17 +34,41 @@ Används för nyckelövningar, då använder den olika komponenter i innehållet
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.
 
-### carousel
+### Generellt - alla typer
 
-Vanlig markdown funkar direkt ut ur boxen, utanför sektionerna. Förutom markdown finns speciellt stöd för dessa HTML-element:
+För att sätta den h1:an på sidan, skriv din titel med # framför högst uppe i content.
+
+All annan content skall vara inom <section>:s
+
+    # Sidtitel
 
     <section>
-    	**Fetare text i början på kortet**
+    	**Fetare text i början på kortet, med _färgad text_ i**
 
     	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
     </section>
 
 Alla andra HTML-element med speciella funktioner måste ligga inuti en section.
+
+Content inuti <section>:s konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
+
+**OBS! Indentera INTE koden inuti dina <section>:s, då det kan få oväntade konsekvenser...
+
+#### Knappar
+
+Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previous, popup
+
+**save** Sparar innehållet i samtliga inputs eller textareas
+**next** Flyttar användaren till nästa <section>
+**previous** Flyttar användaren till föregående <section>
+**popup** Visar worksheetets popup
+
+Flera actions kan kombineras. Exempel:
+
+    <button data-action="save">Spara</button>
+    <button data-action="save,next">Färdig, visa nästa</button>
+
+### carousel
 
 Denna konfiguration gör att när knappen trycks på, tas användaren till nästa sektion
 

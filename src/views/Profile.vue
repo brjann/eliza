@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<div id="header">Min profil</div>
+		<h1 id="header">Min profil</h1>
 		<div class="container">
 			<div class="card">
 				<h2>Anna-Karin Hernandez</h2>

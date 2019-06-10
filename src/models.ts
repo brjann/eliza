@@ -25,6 +25,14 @@ export interface ProgressData {
 	modules: ModuleProgressData[];
 }
 
+export interface RawFormData {
+	[key: string]: string;
+}
+
+export interface WorksheetData {
+	[key: string]: RawFormData;
+}
+
 export interface WorksheetDetails {
 	id: number;
 	moduleId: number;
