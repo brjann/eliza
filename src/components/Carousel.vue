@@ -12,10 +12,11 @@
 
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator';
+import { createDecorator } from 'vue-class-component';
 import showdown from 'showdown';
 import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
-import { createDecorator } from 'vue-class-component';
+import progressDataService from '@/services/progressDataService';
 
 @Component({})
 export default class Carousel extends Vue {
@@ -75,6 +76,7 @@ export default class Carousel extends Vue {
 					if (actions.includes('next')) { this.selectSection(this.sectionIndex + 1); }
 					if (actions.includes('previous')) { this.selectSection(this.sectionIndex - 1); }
 					if (actions.includes('save')) { this.saveData(); }
+					if (actions.includes('complete')) { this.completeWorksheet(); }
 				});
 			}
 
@@ -87,6 +89,11 @@ export default class Carousel extends Vue {
 			// Set data from database to form elements
 			this.loadDataToForm();
 		});
+	}
+
+	private async completeWorksheet() {
+		await progressDataService.unlock(this.worksheet.moduleId, this.worksheet.namespace);
+		this.$router.push('/');
 	}
 
 	private async loadDataToForm(): Promise<void> {

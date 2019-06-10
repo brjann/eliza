@@ -87,6 +87,7 @@ export default class ModulesListView extends Vue {
 
 	public getFormattedModules(modules: Module[], progressData: ProgressData): any {
 		// Set unlocked status on worksheets
+		let previousWorksheet: string;
 		modules.forEach((module, moduleIdx) => {
 			module.worksheets.forEach((worksheet, wsIdx) => {
 
@@ -95,19 +96,22 @@ export default class ModulesListView extends Vue {
 					worksheet.unlocked = true;
 				}
 
-				// Find out if this specific module/worksheet combination have been unlocked
-				progressData.modules.forEach(moduleProgressData => {
-					const { moduleName, worksheets } = moduleProgressData;
+				// If the previous worksheet is unlocked in the progressData,
+				// the current worksheet should be as unlocked here
+				for (const moduleId of Object.keys(progressData.modules)) {
+					const worksheets = progressData.modules[moduleId];
 
-					if (moduleName === module.name && worksheets.includes(worksheet.name)) {
+					if (worksheets.includes(previousWorksheet)) {
 						worksheet.unlocked = true;
 					}
-				});
+				}
 
 				// If it haven't been unlocked by now, it should not be
 				if (worksheet.unlocked === undefined) {
 					worksheet.unlocked = false;
 				}
+
+				previousWorksheet = worksheet.namespace;
 			});
 		});
 

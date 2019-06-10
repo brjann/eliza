@@ -9,6 +9,7 @@ import handleLoginTimeout from '@/other/handleLoginTimeout';
 interface ModuleWorksheetFromAPI {
 	'content-id': number;
 	'content-name': string;
+	namespace: string;
 	tags: string[];
 }
 
@@ -29,7 +30,6 @@ class ModulesService {
 		}
 
 		const modulesFromAPI = await response.json() as ModuleFromAPI[];
-		const progressData = await contentService.getContent(['progress']);
 		const returnData = [] as Module[];
 
 		modulesFromAPI.forEach(module => {
@@ -44,7 +44,7 @@ class ModulesService {
 					const worksheetToReturn = {
 						id: worksheet['content-id'],
 						name: worksheet['content-name'],
-						namespace: 'bogus-hittepå-namespace',
+						namespace: worksheet.namespace,
 						tags: worksheet.tags,
 					} as WorksheetOverview;
 

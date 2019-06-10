@@ -24,7 +24,7 @@ import { createDecorator } from 'vue-class-component';
 })
 export default class Home extends Vue {
 	private modules: Module[] = [];
-	private progressData: ProgressData = {modules: []};
+	private progressData: ProgressData = {modules: {}};
 
 	public async mounted() {
 		this.modules = await modulesService.getAll();

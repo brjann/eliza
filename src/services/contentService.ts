@@ -3,7 +3,7 @@
  */
 
 import handleLoginTimeout from '@/other/handleLoginTimeout';
-import { APIContentValues, APIContent, APIPUTContent } from '@/models';
+import { APIContent, APIPUTContent } from '@/models';
 
 class ContentService {
 	public async getContent(namespaces: string[]): Promise<APIContent> {

@@ -7,12 +7,16 @@ import { WorksheetDetails } from '@/models';
 class WorksheetsService {
 	public async getById(moduleId: number, worksheetId: number): Promise<WorksheetDetails> {
 		const response = await fetch(`/api/user/tx/module-worksheet/${moduleId}/${worksheetId}`);
-		const data = await response.json() as WorksheetDetails;
+		const data = await response.json();
 
-		data.id = worksheetId;
-		data.moduleId = moduleId;
-
-		return data;
+		return {
+			id: worksheetId,
+			moduleId,
+			name: data['content-name'],
+			namespace: data.namespace,
+			tags: data.tags,
+			text: data.text,
+		};
 	}
 
 	public async getContentData(moduleId: number, worksheetId: number): Promise<any> {

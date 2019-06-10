@@ -17,12 +17,11 @@ export interface Module {
 }
 
 export interface ModuleProgressData {
-	moduleName: string;
-	worksheets: string[];
+	[key: string]: string[]; /* Array of worksheet namespaces */
 }
 
 export interface ProgressData {
-	modules: ModuleProgressData[];
+	modules: ModuleProgressData;
 }
 
 export interface RawFormData {
@@ -35,6 +34,7 @@ export interface WorksheetData {
 
 export interface WorksheetDetails {
 	id: number;
+	name: string;
 	moduleId: number;
 	namespace: string;
 	tags: string[];
