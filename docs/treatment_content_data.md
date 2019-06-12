@@ -43,16 +43,16 @@ All annan content skall vara inom <section>:s
     # Sidtitel
 
     <section>
-    	**Fetare text i början på kortet, med _färgad text_ i**
+    **Fetare text i början på kortet, med _färgad text_ i**
 
-    	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
+    Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
     </section>
 
 Alla andra HTML-element med speciella funktioner måste ligga inuti en section.
 
 Content inuti <section>:s konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
 
-**OBS! Indentera INTE koden inuti dina <section>:s, då det kan få oväntade konsekvenser...
+**OBS! Indentera INTE koden inuti dina <section>:s, då det kan få oväntade konsekvenser pga markdownkonverteraren...
 
 #### Knappar
 
@@ -69,17 +69,82 @@ Flera actions kan kombineras. Exempel:
     <button data-action="save">Spara</button>
     <button data-action="save,next">Färdig, visa nästa</button>
 
-### carousel
+#### Användar-genererad data, inputs
 
-Denna konfiguration gör att när knappen trycks på, tas användaren till nästa sektion
+Det finns några olika inputs, dessa är:
 
-    <section><button>knapp</button></section>
+    <input type="text" name="ettNamn">
+    <textarea rows="3" name="ettAnnatNamn">Kan ha fler eller färre rows också</textarea>
+    <select name="ettTredjeNamn">
+      <option value="something">Något</option>
+      <option value="else">Något annat</option>
+    </select>
+    <slider> Behöver mer dokumentation, läs på mer här: https://nightcatsama.github.io/vue-slider-component/
 
-Visa en tipsruta (sektion i sektionen med blåish bakgrund)
+#### Högerställd toppbild i en sektion
+
+En högerställd toppbild fungerar endast ihop med en klump av text, och då på följande vis:
+
+    Lite text som ska ligga till vänster om bilden ![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+
+#### Bild högst upp
+
+För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
 
     <section>
-    	<div class="tip">Tips!</div>
+    ![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+
+    Text eller annat längre ned i sektionen
     </section>
+
+#### Tips-rutor
+
+Här under är ett litet tips, som alltid är utfällt:
+
+    <section>
+    <div class="tip">
+    	<span>En liten rubrik</span>
+    	<div>Innehållet i tipset</div>
+    </div>
+    </section>
+
+Går också att göra enklast möjliga:
+
+    <section>
+    <div class="tip">Tips!</div>
+    </section>
+
+Ytterliggare ett tips, men innehållet i tipset går att fälla ut och in
+
+    <section>
+    <div class="tip" data-expandable>
+    	<span>En liten rubrik</span>
+    	<div>Innehållet i tipset</div>
+    </div>
+    </section>
+
+### carousel
+
+#### Slutruta
+
+I slutet av en övning i en carousel-typ går det att visa en sådan. Den skapas sist genom att göra en speciell "final"-section:
+
+    # Övningens H1:a
+
+    <section>
+    En sektion med saker att göra
+    </section>
+
+    <section id="final">
+      **Det är rätt!**
+
+      Du kan leva ditt liv som du vill etc.
+
+      Nu är du redo att jobba vidare med nästa steg - som heter **Beteendemål**.
+
+      <button data-action="complete">Stäng</button>
+    </section>
+
 
 ### key-exercise
 
@@ -89,41 +154,21 @@ Vanlig markdown funkar direkt ut ur boxen, utanför sektionerna. Förutom markdo
 # Första rubriken
 
 <section>
-  Här är en beskrivande text om just den här sektionen.
+Här är en beskrivande text om just den här sektionen.
 
-	Här är två olika textinputs som kan spara och hämta data.
+Här är två olika textinputs som kan spara och hämta data.
 
-  <input type="text" name="bosse">
-  <input type="text" name="lasse">
+<input type="text" name="bosse">
+<textarea rows="3" name="lasse"></textarea>
 
-	Här under är ett litet tips, som alltid är utfällt:
+Här nedan visas en knapp som sparar innehållet i de två inputsen ovan
 
-  <div class="tip">
-    <span>En liten rubrik</span>
-    <div>Innehållet i tipset</div>
-  </div>
-
-	Ytterliggare ett tips, men innehållet i tipset går att fälla ut och in
-
-	<div class="tip" data-expandable>
-		<span>En liten rubrik</span>
-		<div>Innehållet i tipset</div>
-	</div>
-
-	Här nedan visas en knapp som sparar innehållet i de två inputsen ovan
-
-	<button data-inputs="bosse,lasse">Spara</button>
+<button data-inputs="bosse,lasse">Spara</button>
 </section>
 
 # Ytterliggare en rubrik
 
 <section>
-  vanlig text
+vanlig text
 </section>
 ```
-
-#### Bild högst upp
-
-För att visa en bild högst upp i en modul, gör följande:
-
-    <img src="bildlänk" alt="Beskrivning av bilden">
