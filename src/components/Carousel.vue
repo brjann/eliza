@@ -195,9 +195,20 @@ img:not(:only-child) {
 		color: $card-chooser-inactive;
 	}
 
-		.card-chooser.active,
-		.card-chooser:hover {
+		.card-chooser.active, .card-chooser:hover {
 			color: $card-chooser-active;
 			text-decoration: none;
 		}
+
+@media (orientation: landscape) {
+	.card {
+		padding: 6vh;
+	}
+
+		.card-chooser {
+			font-size: 8vh;
+			margin-left: 4vh !important;
+		}
+}
+
 </style>

@@ -34,7 +34,9 @@
 #content {
 	flex-grow: 1;
 	height: 100%;
-	overflow: scroll;
+	width: 100%;
+	overflow-y: scroll;
+	overflow-x: hidden;
 	padding: 0;
 	margin: 0;
 }
@@ -74,5 +76,16 @@
 
 		#footer a span {
 			padding-top: 1vw;
+		}
+
+		@media (orientation: landscape) {
+			#footer a {
+				height: 15.5vh;
+				font-size: 3vh;
+			}
+
+				#footer a span {
+					padding-top: 1vh;
+				}
 		}
 </style>
