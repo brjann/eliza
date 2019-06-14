@@ -17,6 +17,7 @@ import showdown from 'showdown';
 import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
 import progressDataService from '@/services/progressDataService';
+import { removeIndentation } from '@/other/utils';
 
 @Component({})
 export default class Carousel extends Vue {
@@ -37,18 +38,18 @@ export default class Carousel extends Vue {
 			return;
 		}
 
+		// Create the container that should keep all our generated content
 		const container = document.createElement('div');
 
 		// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 		container.innerHTML = this.converter.makeHtml(this.worksheet.text);
 
+		// Get the amount of "sections"
 		this.sectionCount = container.querySelectorAll('section').length;
 
 		// Move the first h1 to this.title and remove all h1:s from the DOM
 		this.title = container.querySelectorAll('h1')[0].innerText;
-		container.querySelectorAll('h1').forEach(e => {
-			container.removeChild(e);
-		});
+		container.querySelectorAll('h1').forEach(e => container.removeChild(e));
 
 		// Wait until Vue has rendered all refs
 		// Without this we cannot do anything with the refs because they are not in the DOM
@@ -61,7 +62,7 @@ export default class Carousel extends Vue {
 			const sectionEl = r[0];
 
 			// Convert markdown internally in each HTML section
-			sectionEl.innerHTML = this.converter.makeHtml(element.innerHTML);
+			sectionEl.innerHTML = this.converter.makeHtml(removeIndentation(element.innerHTML));
 
 			// Set up buttons with classes and actions
 			const buttons = sectionEl.querySelectorAll('button');

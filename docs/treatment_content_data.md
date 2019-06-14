@@ -43,16 +43,16 @@ All annan content skall vara inom <section>:s
     # Sidtitel
 
     <section>
-    **Fetare text i början på kortet, med _färgad text_ i**
+    	**Fetare text i början på kortet, med _färgad text_ i**
 
-    Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
+    	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
     </section>
 
 Alla andra HTML-element med speciella funktioner måste ligga inuti en section.
 
 Content inuti <section>:s konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
 
-**OBS! Indentera INTE koden inuti dina <section>:s, då det kan få oväntade konsekvenser pga markdownkonverteraren...
+**OBS! Se till att din kod i din <section> är konsekvent indenterad, annars kommer inte markdown-till-HTML-konverteringen fungera som tänkt**
 
 #### Knappar
 
@@ -92,9 +92,9 @@ En högerställd toppbild fungerar endast ihop med en klump av text, och då på
 För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
 
     <section>
-    ![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+    	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
 
-    Text eller annat längre ned i sektionen
+    	Text eller annat längre ned i sektionen
     </section>
 
 #### Tips-rutor
@@ -102,25 +102,25 @@ För att visa en bild högst upp i en modul, se bara till att bilden bor högst 
 Här under är ett litet tips, som alltid är utfällt:
 
     <section>
-    <div class="tip">
-    	<span>En liten rubrik</span>
-    	<div>Innehållet i tipset</div>
-    </div>
+    	<div class="tip">
+    		<span>En liten rubrik</span>
+    		<div>Innehållet i tipset</div>
+    	</div>
     </section>
 
 Går också att göra enklast möjliga:
 
     <section>
-    <div class="tip">Tips!</div>
+    	<div class="tip">Tips!</div>
     </section>
 
 Ytterliggare ett tips, men innehållet i tipset går att fälla ut och in
 
     <section>
-    <div class="tip" data-expandable>
-    	<span>En liten rubrik</span>
-    	<div>Innehållet i tipset</div>
-    </div>
+    	<div class="tip" data-expandable>
+    		<span>En liten rubrik</span>
+    		<div>Innehållet i tipset</div>
+    	</div>
     </section>
 
 ### carousel
@@ -132,17 +132,17 @@ I slutet av en övning i en carousel-typ går det att visa en sådan. Den skapas
     # Övningens H1:a
 
     <section>
-    En sektion med saker att göra
+    	En sektion med saker att göra
     </section>
 
     <section id="final">
-      **Det är rätt!**
+    	**Det är rätt!**
 
-      Du kan leva ditt liv som du vill etc.
+    	Du kan leva ditt liv som du vill etc.
 
-      Nu är du redo att jobba vidare med nästa steg - som heter **Beteendemål**.
+    	Nu är du redo att jobba vidare med nästa steg - som heter **Beteendemål**.
 
-      <button data-action="complete">Stäng</button>
+    	<button data-action="complete">Stäng</button>
     </section>
 
 
@@ -154,21 +154,21 @@ Vanlig markdown funkar direkt ut ur boxen, utanför sektionerna. Förutom markdo
 # Första rubriken
 
 <section>
-Här är en beskrivande text om just den här sektionen.
+	Här är en beskrivande text om just den här sektionen.
 
-Här är två olika textinputs som kan spara och hämta data.
+	Här är två olika textinputs som kan spara och hämta data.
 
-<input type="text" name="bosse">
-<textarea rows="3" name="lasse"></textarea>
+	<input type="text" name="bosse">
+	<textarea rows="3" name="lasse"></textarea>
 
-Här nedan visas en knapp som sparar innehållet i de två inputsen ovan
+	Här nedan visas en knapp som sparar innehållet i de två inputsen ovan
 
-<button data-inputs="bosse,lasse">Spara</button>
+	<button data-inputs="bosse,lasse">Spara</button>
 </section>
 
 # Ytterliggare en rubrik
 
 <section>
-vanlig text
+	vanlig text
 </section>
 ```
