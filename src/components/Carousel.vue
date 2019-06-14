@@ -1,6 +1,6 @@
 <template>
 	<div class="d-flex flex-column h-100">
-		<h1 class="header" id="subheader"><span>{{ title }}</span></h1>
+		<h1 class="header" id="subheader">{{ title }}</h1>
 		<div class="eliza-carousel-item container" v-for="index in sectionCount" :key="index" :class="{ 'd-none': (index - 1) !== sectionIndex, 'd-block': (index - 1) === sectionIndex }">
 			<div class="card h-100" :ref="`section_${(index - 1)}`"></div>
 		</div>
@@ -62,7 +62,7 @@ export default class Carousel extends Vue {
 			const sectionEl = r[0];
 
 			// Convert markdown internally in each HTML section
-			sectionEl.innerHTML = this.converter.makeHtml(removeIndentation(element.innerHTML));
+			sectionEl.innerHTML = this.converter.makeHtml(removeIndentation(element.innerHTML).trim());
 
 			// Set up buttons with classes and actions
 			const buttons = sectionEl.querySelectorAll('button');
@@ -160,15 +160,6 @@ export default class Carousel extends Vue {
 $card-chooser-inactive: #d8d8d8;
 $card-chooser-active: #006a82;
 
-#subheader {
-	text-transform: none;
-	font-weight: bold;
-}
-
-.h-100 {
-	height: 100%;
-}
-
 .eliza-carousel-container {
 	display: flex;
 	flex-direction: column;
@@ -179,32 +170,34 @@ $card-chooser-active: #006a82;
 	flex-grow: 1;
 }
 
-img {
-	max-width: 100%;
+img:only-child {
+	width: calc(100% + 20px);
+	margin-left: -10px;
+	margin-top: -10px;
 }
 
-.image-header {
-	display: flex;
-	margin-bottom: 15px;
-
-	span {
-		font-weight: bold;
-	}
-
-	img {
-		max-height: 32px;
-		max-width: 32px;
-	}
+img:not(:only-child) {
+	float: right;
+	width: 64px;
 }
 
-.card-chooser {
-	font-size: 25px;
-	color: $card-chooser-inactive;
+.card {
+	padding: 6vw;
 }
 
-	.card-chooser.active,
-	.card-chooser:hover {
-		color: $card-chooser-active;
-		text-decoration: none;
+.eliza-carousel-selectors {
+	padding-top: 0 !important;
+}
+
+	.card-chooser {
+		font-size: 8vw;
+		margin-left: 4vw !important;
+		color: $card-chooser-inactive;
 	}
+
+		.card-chooser.active,
+		.card-chooser:hover {
+			color: $card-chooser-active;
+			text-decoration: none;
+		}
 </style>

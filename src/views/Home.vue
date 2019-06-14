@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<h1 id="header"><span>Huvudspår</span></h1>
+		<h1 id="header">Huvudspår</h1>
 		<div class="container">
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
 		</div>
@@ -34,33 +34,4 @@ export default class Home extends Vue {
 </script>
 
 <style lang="scss">
-@import '../assets/style.scss';
-
-.icon-list {
-	list-style: none;
-	margin: 0 0 30px 0;
-	padding: 0;
-}
-
-.icon-list li {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin-top: 30px;
-	font-size: 14px;
-	text-align: center;
-}
-
-.icon-list li a {
-	display: flex;
-	align-items: center;
-	flex-direction: column;
-	margin: 0 20px;
-	color: #139CA6;
-	width: 120px;
-}
-
-.icon-list li a.locked {
-	color: #999;
-}
 </style>

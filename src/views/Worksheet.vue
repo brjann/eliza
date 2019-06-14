@@ -44,7 +44,3 @@ export default class Worksheet extends Vue {
 	}
 }
 </script>
-
-<style lang="scss">
-@import '../assets/style.scss';
-</style>

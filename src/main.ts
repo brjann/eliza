@@ -8,9 +8,6 @@ import router from '@/router';
 // Icons
 import './icons';
 
-// Styles
-import './assets/style.scss';
-
 Vue.config.productionTip = false;
 
 Vue.component('font-awesome-icon', FontAwesomeIcon);
