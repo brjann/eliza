@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="60px" height="61px" viewBox="0 0 60 61" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <!-- Generator: Sketch 53.2 (72643) - https://sketchapp.com -->
-    <title>3grey</title>
-    <desc>Created with Sketch.</desc>
-    <g id="3grey" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g id="Group-3">
-            <path d="M60,30.014 C60,46.59 46.564,60.026 30,60.026 C13.436,60.026 0,46.59 0,30.014 C0,13.435 13.436,-8.52651283e-14 30,-8.52651283e-14 C46.564,-8.52651283e-14 60,13.435 60,30.014" id="Fill-158" fill="#E0E0E0"></path>
-            <path d="M23.3584,13.4481 C22.6104,12.7121 21.4204,12.7121 20.6974,13.4481 L13.4354,20.7101 C12.7124,21.4451 12.7124,22.6361 13.4354,23.3581 L15.4234,25.3471 C16.1514,26.0861 17.3374,26.0861 18.0854,25.3471 L25.3504,18.0851 C26.0704,17.3621 26.0704,16.1761 25.3504,15.4401 L23.3584,13.4481 Z" id="Fill-159" fill="#BEBDBD"></path>
-            <polygon id="Fill-160" fill="#BEBDBD" points="42.7373 32.8324 32.8143 42.7384 23.0493 32.9734 32.9713 23.0614"></polygon>
-            <polygon id="Fill-161" fill="#D1D0D0" points="40.1299 35.4281 35.4009 40.1431 25.6319 30.3771 30.3589 25.6571"></polygon>
-            <polygon id="Fill-162" fill="#D9D9D8" points="47.1309 47.1312 32.8149 42.7382 42.7369 32.8322"></polygon>
-            <polygon id="Fill-163" fill="#BEBDBD" points="47.1309 47.1312 42.5309 45.7212 45.7089 42.5612"></polygon>
-            <polygon id="Fill-164" fill="#F6F6F7" points="25.3223 15.411 15.3993 25.334 23.0493 32.973 32.9713 23.061"></polygon>
-            <polygon id="Fill-165" fill="#E5E1DF" points="29.8965 19.9989 19.9735 29.9109 21.0325 30.9559 30.9555 21.0439"></polygon>
-            <polygon id="Fill-166" fill="#E5E1DF" points="27.3389 17.4276 17.4159 27.3396 18.4739 28.3966 28.3719 18.4736"></polygon>
-        </g>
-    </g>
+	<!-- Generator: Sketch 53.2 (72643) - https://sketchapp.com -->
+	<title>3grey</title>
+	<desc>Created with Sketch.</desc>
+	<g id="3grey" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+		<g id="Group-3">
+			<path d="M60,30.014 C60,46.59 46.564,60.026 30,60.026 C13.436,60.026 0,46.59 0,30.014 C0,13.435 13.436,-8.52651283e-14 30,-8.52651283e-14 C46.564,-8.52651283e-14 60,13.435 60,30.014" id="Fill-158" fill="#E0E0E0"></path>
+			<path d="M23.3584,13.4481 C22.6104,12.7121 21.4204,12.7121 20.6974,13.4481 L13.4354,20.7101 C12.7124,21.4451 12.7124,22.6361 13.4354,23.3581 L15.4234,25.3471 C16.1514,26.0861 17.3374,26.0861 18.0854,25.3471 L25.3504,18.0851 C26.0704,17.3621 26.0704,16.1761 25.3504,15.4401 L23.3584,13.4481 Z" id="Fill-159" fill="#BEBDBD"></path>
+			<polygon id="Fill-160" fill="#BEBDBD" points="42.7373 32.8324 32.8143 42.7384 23.0493 32.9734 32.9713 23.0614"></polygon>
+			<polygon id="Fill-161" fill="#D1D0D0" points="40.1299 35.4281 35.4009 40.1431 25.6319 30.3771 30.3589 25.6571"></polygon>
+			<polygon id="Fill-162" fill="#D9D9D8" points="47.1309 47.1312 32.8149 42.7382 42.7369 32.8322"></polygon>
+			<polygon id="Fill-163" fill="#BEBDBD" points="47.1309 47.1312 42.5309 45.7212 45.7089 42.5612"></polygon>
+			<polygon id="Fill-164" fill="#F6F6F7" points="25.3223 15.411 15.3993 25.334 23.0493 32.973 32.9713 23.061"></polygon>
+			<polygon id="Fill-165" fill="#E5E1DF" points="29.8965 19.9989 19.9735 29.9109 21.0325 30.9559 30.9555 21.0439"></polygon>
+			<polygon id="Fill-166" fill="#E5E1DF" points="27.3389 17.4276 17.4159 27.3396 18.4739 28.3966 28.3719 18.4736"></polygon>
+		</g>
+	</g>
 </svg>
