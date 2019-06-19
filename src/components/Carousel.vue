@@ -170,15 +170,16 @@ $card-chooser-active: #006a82;
 	flex-grow: 1;
 }
 
-img:only-child {
-	width: calc(100% + 20px);
-	margin-left: -10px;
-	margin-top: -10px;
-}
+.card p {
+	img:only-child {
+		width: calc(100% + 12vw);
+		margin-left: -6vw;
+		margin-top: -6vw;
+	}
 
-img:not(:only-child) {
-	float: right;
-	width: 64px;
+	img:not(:only-child) {
+		float: right;
+	}
 }
 
 .card {

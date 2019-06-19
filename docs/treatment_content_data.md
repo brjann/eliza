@@ -83,9 +83,9 @@ Det finns några olika inputs, dessa är:
 
 #### Högerställd toppbild i en sektion
 
-En högerställd toppbild fungerar endast ihop med en klump av text, och då på följande vis:
+En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
 
-    Lite text som ska ligga till vänster om bilden ![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+    ![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
 
 #### Bild högst upp
 
@@ -95,6 +95,18 @@ För att visa en bild högst upp i en modul, se bara till att bilden bor högst 
     	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
 
     	Text eller annat längre ned i sektionen
+    </section>
+
+#### Extra vertikalt utrymme
+
+För att lägga till extra vertikalt utrymme, lägg till en "&nbsp;" mellan de två prylarna du vill ha utrymmet mellan. T ex så här:
+
+    <section>
+    	Lite text
+
+    	&nbsp;
+
+    	Text som nu är rätt långt ifårn "Lite text" ovanför
     </section>
 
 #### Ladda upp bilder
