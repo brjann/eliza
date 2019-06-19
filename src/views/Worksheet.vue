@@ -32,6 +32,7 @@ export default class Worksheet extends Vue {
 			return acc;
 		}, {});
 
+		// Load worksheet type specific component
 		if (metadata.type === 'carousel') {
 			this.component = Carousel;
 		} else if (metadata.type === 'key-excercise') {

@@ -18,6 +18,7 @@ import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
 import progressDataService from '@/services/progressDataService';
 import { removeIndentation } from '@/other/utils';
+import { formatContainerContent, formatSectionContent, loadDataToForm, saveDataFromForm } from '@/other/worksheet';
 
 @Component({})
 export default class Carousel extends Vue {
@@ -41,8 +42,7 @@ export default class Carousel extends Vue {
 		// Create the container that should keep all our generated content
 		const container = document.createElement('div');
 
-		// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
-		container.innerHTML = this.converter.makeHtml(this.worksheet.text);
+		await formatContainerContent(this.worksheet, container);
 
 		// Get the amount of "sections"
 		this.sectionCount = container.querySelectorAll('section').length;
@@ -61,14 +61,11 @@ export default class Carousel extends Vue {
 			const r = this.$refs['section_' + index] as HTMLElement[];
 			const sectionEl = r[0];
 
-			// Convert markdown internally in each HTML section
-			sectionEl.innerHTML = this.converter.makeHtml(removeIndentation(element.innerHTML).trim());
+			formatSectionContent(sectionEl, element, this.worksheet);
 
-			// Set up buttons with classes and actions
+			// Set up buttons with actions
 			const buttons = sectionEl.querySelectorAll('button');
 			for (const btn of buttons) {
-				btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
-
 				const actions = btn.dataset.action ? btn.dataset.action.split(',') : [];
 
 				btn.addEventListener('click', e => {
@@ -76,82 +73,19 @@ export default class Carousel extends Vue {
 
 					if (actions.includes('next')) { this.selectSection(this.sectionIndex + 1); }
 					if (actions.includes('previous')) { this.selectSection(this.sectionIndex - 1); }
-					if (actions.includes('save')) { this.saveData(); }
+					if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
 					if (actions.includes('complete')) { this.completeWorksheet(); }
 				});
 			}
 
-			// Run markdown convertion for tips content
-			const tips = sectionEl.querySelectorAll('div.tip');
-			for (const tip of tips) {
-				tip.innerHTML = this.converter.makeHtml(tip.textContent || '');
-			}
-
 			// Set data from database to form elements
-			this.loadDataToForm();
+			loadDataToForm(this.worksheet, document);
 		});
 	}
 
 	private async completeWorksheet() {
 		await progressDataService.unlock(this.worksheet.moduleId, this.worksheet.namespace);
 		this.$router.push('/');
-	}
-
-	private async loadDataToForm(): Promise<void> {
-		// Get worksheet data from database to set to inputs, textareas etc
-		const worksheetData = await worksheetsService.getContentData(
-			this.worksheet.moduleId,
-			this.worksheet.id,
-		);
-
-		const dataElements = document.querySelectorAll('input,textarea,select');
-
-		dataElements.forEach(dataElement => {
-			// We typecast to HTMLInputElement because a normal HTMLElement does not have the value property...
-			const dataInputElement = dataElement as HTMLInputElement;
-			const elName = dataElement.attributes.getNamedItem('name');
-
-			// If name is missing on this data element, we can not load its content.
-			// Cancel handling this element with a return
-			if (!elName || !elName.value) { return; }
-
-			if (worksheetData[this.worksheet.namespace] && worksheetData[this.worksheet.namespace][elName.value]) {
-				dataInputElement.value = worksheetData[this.worksheet.namespace][elName.value];
-			}
-		});
-	}
-
-	/**
-	 * Save data for this worksheet to the database
-	 */
-	private async saveData(): Promise<void> {
-		const formData = {} as RawFormData;
-
-		// Find all data elements
-		const dataElements = document.querySelectorAll('input,textarea,select');
-
-		dataElements.forEach(dataElement => {
-			// We typecast to HTMLInputElement because a normal HTMLElement does not have the value property...
-			const dataInputElement = dataElement as HTMLInputElement;
-			const elName = dataElement.attributes.getNamedItem('name');
-
-			// If name is missing on this data element, we can not save its content.
-			// Cancel handling this element with a return
-			if (!elName || !elName.value) { return; }
-
-			formData[elName.value] = dataInputElement.value as string;
-		});
-
-		// Get namespace
-		// Check if input has data-namespace, otherwise default to our current namespace
-		const data = {} as WorksheetData;
-		data[this.worksheet.namespace] = formData;
-
-		await worksheetsService.saveContentData(
-			this.worksheet.moduleId,
-			this.worksheet.id,
-			data,
-		);
 	}
 }
 </script>
