@@ -62,10 +62,10 @@ input, textarea, select {
 
 .btn {
 	border-radius: 0;;
-	font-size: 14px;
+	font-size: 4vw;
 	font-weight: 700;
-	letter-spacing: 1px;
-	line-height: 36px;
+	letter-spacing: 0.2vw;
+	line-height: 10vw;
 	text-transform: uppercase;
 }
 
@@ -194,9 +194,9 @@ input, textarea, select {
 			display: flex;
 			align-items: center;
 			flex-direction: column;
-			margin: 0 20px;
+			margin: 0 4vw;
 			color: $bluegreen-medium;
-			width: 120px;
+			width: 28vw;
 		}
 
 			.icon-list li a:not(.unlocked) {
