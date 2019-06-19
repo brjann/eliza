@@ -93,6 +93,10 @@ input, textarea, select {
 	padding: 8.5vw;
 }
 
+	.card:not(:first-child) {
+		margin-top: 3vw;
+	}
+
 	.card h2 {
 		font-size: 4.5vw;
 		margin: 0;
