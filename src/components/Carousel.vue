@@ -61,7 +61,7 @@ export default class Carousel extends Vue {
 			const r = this.$refs['section_' + index] as HTMLElement[];
 			const sectionEl = r[0];
 
-			formatSectionContent(sectionEl, element, this.worksheet);
+			formatSectionContent(sectionEl, element);
 
 			// Set up buttons with actions
 			const buttons = sectionEl.querySelectorAll('button');
