@@ -157,8 +157,7 @@ export default class Carousel extends Vue {
 </script>
 
 <style lang="scss">
-$card-chooser-inactive: #d8d8d8;
-$card-chooser-active: #006a82;
+@import '../assets/_variables.scss';
 
 .eliza-carousel-container {
 	display: flex;
@@ -193,11 +192,11 @@ $card-chooser-active: #006a82;
 	.card-chooser {
 		font-size: 8vw;
 		margin-left: 4vw !important;
-		color: $card-chooser-inactive;
+		color: $grey-medium;
 	}
 
 		.card-chooser.active, .card-chooser:hover {
-			color: $card-chooser-active;
+			color: $bluegreen-dark;
 			text-decoration: none;
 		}
 

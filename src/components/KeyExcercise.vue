@@ -156,11 +156,6 @@ export default class KeyExcercise extends Vue {
 </script>
 
 <style>
-input {
-	width: 100%;
-	padding: 4px;
-}
-
 .eliza-tip-btn,
 .eliza-tip-btn:hover {
 	color: rgb(50, 88, 102);

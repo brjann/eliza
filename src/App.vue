@@ -42,14 +42,14 @@
 }
 
 #footer {
-	background-color: $footer-background-color;
+	background-color: $blue-dark;
 	display: flex;
 	flex-grow: 0;
 }
 
 	#footer a {
-		border-right: 1px solid $footer-item-border-color;
-		color: $footer-inactive-text-color;
+		border-right: 1px solid $blue-medium;
+		color: $blue-medium;
 		display: flex;
 		width: 33.33vw;
 		flex-direction: column;
@@ -70,8 +70,8 @@
 		}
 
 		#footer a.router-link-exact-active {
-			background-color: $footer-active-background-color;
-			color: $footer-active-text-color;
+			background-color: $orange-medium;
+			color: $white;
 		}
 
 		#footer a span {

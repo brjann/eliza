@@ -1,21 +1,10 @@
 @import url('https://fonts.googleapis.com/css?family=Lato:400,400i,700,700i');
 
-$alert-info-background-color: #cce1e8;
-$highlight: #faedcc; /* For italic text etc */
-$link-color: #5193a9;
-$text-default-color: #4d4d4d;
-$background: #eaeaea;
-$generic-darker: #00698b;
-$footer-background-color: #006a82;
-$footer-active-background-color: #fd7943;
-$footer-active-text-color: #fff;
-$footer-inactive-text-color: #5193A9;
-$footer-item-border-color: $footer-inactive-text-color;
-$header-background-color: rgb(33, 156, 165);
+@import 'variables';
 
 // Bootstrap colors
 $theme-colors: (
-	"primary": #fd7943,
+	"primary": $orange-medium,
 );
 
 @import 'node_modules/bootstrap/scss/bootstrap';
@@ -26,8 +15,8 @@ html, body {
 }
 
 body {
-	background-color: $background;
-	color: $text-default-color;
+	background-color: $grey-bright;
+	color: $grey-dark;
 	font-family: 'Lato', sans-serif;
 	font-size: 5vw;
 	margin: 0;
@@ -41,11 +30,22 @@ body {
 }
 
 input, textarea, select {
-	color: $generic-darker;
-	border: 1px solid $generic-darker;
+	color: $bluegreen-dark;
+	border: thin solid $bluegreen-dark;
 	width: 100%;
-	padding: 5px 10px;
+	padding: 1vw 3vw;
+	background: $white;
 }
+
+	input:not(:first-child),
+	select:not(:first-child),
+	textarea:not(:first-child) {
+		margin-top: 4vw;
+	}
+
+		input::placeholder, textarea::placeholder {
+			color: $blue-medium;
+		}
 
 .h-100 {
 	height: 100%;
@@ -57,7 +57,7 @@ input, textarea, select {
 }
 
 .alert-info {
-	background-color: $alert-info-background-color;
+	background-color: $blue-bright;
 }
 
 .btn {
@@ -70,7 +70,7 @@ input, textarea, select {
 }
 
 	.btn-primary {
-		color: #fff;
+		color: $white;
 	}
 
 .container {
@@ -107,11 +107,11 @@ input, textarea, select {
 
 	.card em {
 		font-style: normal;
-		background-color: $highlight;
+		background-color: $brown-bright;
 	}
 
 	.card a {
-		color: $link-color;
+		color: $blue-dark;
 		font-weight: bold;
 	}
 
@@ -146,8 +146,8 @@ input, textarea, select {
 
 
 #header, .header {
-	background-color: $header-background-color;
-	color: #fff;
+	background-color: $bluegreen-bright;
+	color: $white;
 	text-transform: uppercase;
 	text-align: center;
 	letter-spacing: 0.2vw;
@@ -195,12 +195,12 @@ input, textarea, select {
 			align-items: center;
 			flex-direction: column;
 			margin: 0 20px;
-			color: #139CA6;
+			color: $bluegreen-medium;
 			width: 120px;
 		}
 
-			.icon-list li a.locked {
-				color: #999;
+			.icon-list li a:not(.unlocked) {
+				color: $grey-bright;
 			}
 
 			@media (orientation: landscape) {

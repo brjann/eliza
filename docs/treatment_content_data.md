@@ -79,7 +79,7 @@ Det finns några olika inputs, dessa är:
       <option value="something">Något</option>
       <option value="else">Något annat</option>
     </select>
-    <slider> Behöver mer dokumentation, läs på mer här: https://nightcatsama.github.io/vue-slider-component/
+    <input type="range" name="ettFjaerdeNamn" min="0" max="10">
 
 #### Högerställd toppbild i en sektion
 
