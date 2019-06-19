@@ -97,6 +97,10 @@ För att visa en bild högst upp i en modul, se bara till att bilden bor högst 
     	Text eller annat längre ned i sektionen
     </section>
 
+#### Ladda upp bilder
+
+Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
+
 #### Tips-rutor
 
 Här under är ett litet tips, som alltid är utfällt:
