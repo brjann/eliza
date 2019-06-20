@@ -77,10 +77,10 @@ export default class Carousel extends Vue {
 					if (actions.includes('complete')) { this.completeWorksheet(); }
 				});
 			}
-
-			// Set data from database to form elements
-			loadDataToForm(this.worksheet, document);
 		});
+
+		// Set data from database to form elements
+		loadDataToForm(this.worksheet, document);
 	}
 
 	private async completeWorksheet() {
