@@ -58,11 +58,11 @@ Content inuti <section>:s konverteras från [markdown (showdown style)](https://
 
 Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previous, complete, popup
 
-**save** Sparar innehållet i samtliga inputs eller textareas
-**next** Flyttar användaren till nästa <section>
-**previous** Flyttar användaren till föregående <section>
-**complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret
-**popup** Visar worksheetets popup
+**save** Sparar innehållet i samtliga inputs eller textareas  
+**next** Flyttar användaren till nästa <section>  
+**previous** Flyttar användaren till föregående <section>  
+**complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
+**popup** Visar worksheetets popup  
 
 Flera actions kan kombineras. Exempel:
 
