@@ -7,6 +7,7 @@ import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
 import { WorksheetDetails } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
+import { formatContainerContent, formatSectionContent, loadDataToForm, saveDataFromForm } from '@/other/worksheet';
 
 @Component({})
 export default class KeyExcercise extends Vue {
@@ -17,80 +18,55 @@ export default class KeyExcercise extends Vue {
 	private sections: any[] = [];
 
 	public async mounted() {
-		const element = this.$refs.container as HTMLElement;
-		element.innerHTML = this.converter.makeHtml(this.worksheet.text);
+		if (this.worksheet === null) {
+			return;
+		}
 
-		// Set up data for inputs
-		const worksheetData = await worksheetsService.getContentData(
-			this.worksheet.moduleId,
-			this.worksheet.id,
-		);
+		// Get main container
+		const container = this.$refs.container as HTMLDivElement;
+		await formatContainerContent(this.worksheet, container);
 
-		element.querySelectorAll('h1').forEach(header => {
+		container.querySelectorAll('h1').forEach(header => {
 			// Setup header
 			const transformedHeader = document.createElement('div');
 			transformedHeader.classList.add('header');
 			transformedHeader.id = `eliza_${header.id}`;
 			transformedHeader.innerText = header.innerText;
 
-			element.replaceChild(transformedHeader, header);
+			container.replaceChild(transformedHeader, header);
 
 			// Setup card
 			const section = transformedHeader.nextElementSibling;
 
 			if (section === null || section.tagName.toLowerCase() !== 'section') {
-				// How to handle this?
+				alert('Worksheet syntax error: Following a h1 (#) must always be a <section>');
 				return;
 			}
+		});
+
+		container.querySelectorAll('section').forEach((element, index) => {
+			const r = this.$refs['section_' + index] as HTMLElement[];
+			const sectionEl = r[0];
+
+			formatSectionContent(sectionEl, element);
+
+
 
 			const card = document.createElement('div');
 			card.classList.add('card');
+
+			formatSectionContent(this.worksheet, card);
+
+
 			card.innerHTML = this.converter.makeHtml(section.innerHTML);
 
 			const buttons = card.querySelectorAll('button');
 			const inputs = card.querySelectorAll('input');
 			const tips = card.querySelectorAll('div.tip');
 
-			// Setup card inputs
-			for (const input of inputs) {
-				// TODO: check if input has data-namespace
-				const ns = this.worksheet.namespace;
-
-				if (ns in worksheetData && input.name in worksheetData[ns]) {
-					input.value = worksheetData[ns][input.name];
-				}
-			}
-
 			// Setup card buttons
 			for (const btn of buttons) {
 				btn.classList.add('btn', 'btn-block', 'btn-primary');
-
-				const targetInputs = btn.attributes.getNamedItem('data-inputs');
-
-				if (targetInputs) {
-					const actualInputs = targetInputs.value.split(',');
-
-					btn.addEventListener('click', async e => {
-						e.preventDefault();
-
-						// Save data for inputs
-						const data: { [key: string]: { [key: string]: string; }; } = {};
-
-						for (const input of actualInputs) {
-							const inputElement = document.getElementsByName(input)[0] as HTMLInputElement;
-							// Check if input has data-namespace, otherwise default to our current namespace
-							const ns = this.worksheet.namespace;
-
-							if (!(ns in data)) {
-								data[ns] = {};
-							}
-
-							data[ns][input] = inputElement.value;
-						}
-
-						await this.saveWorksheetData(data);
-					});
-				}
 			}
 
 			// Setup tips
@@ -135,11 +111,11 @@ export default class KeyExcercise extends Vue {
 				});
 			}
 
-			const container = document.createElement('div');
-			container.classList.add('container');
-			container.appendChild(card);
+			const cardContainer = document.createElement('div');
+			cardContainer.classList.add('container');
+			cardContainer.appendChild(card);
 
-			element.replaceChild(container, section);
+			container.replaceChild(cardContainer, section);
 		});
 	}
 
