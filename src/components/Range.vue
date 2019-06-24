@@ -10,17 +10,10 @@ import { Component, Vue, Prop } from 'vue-property-decorator';
 
 @Component({})
 export default class Range extends Vue {
-	@Prop()
-	public name!: string;
-
-	@Prop()
-	public min!: number;
-
-	@Prop()
-	public max!: number;
-
-	@Prop()
-	public rangeVal!: number;
+	@Prop() public name!: string;
+	@Prop() public min!: number;
+	@Prop() public max!: number;
+	@Prop() public rangeVal!: number;
 }
 
 // Not sure why we do this...
