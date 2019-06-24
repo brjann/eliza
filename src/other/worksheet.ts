@@ -19,13 +19,19 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 	// Run markdown convertion for tips content
 	const tips = target.querySelectorAll('div.tip');
 	for (const tip of tips) {
-		tip.innerHTML = converter.makeHtml(tip.textContent || '');
+		tip.innerHTML = converter.makeHtml(removeIndentation(tip.textContent || ''));
 	}
 
 	// Set up buttons with classes
 	const buttons = target.querySelectorAll('button');
 	for (const btn of buttons) {
 		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
+	}
+
+	// Run markdown convertion for bubble-divs
+	const bubbles = target.querySelectorAll('div.bubble');
+	for (const bubble of bubbles) {
+		bubble.innerHTML = converter.makeHtml(removeIndentation(bubble.textContent || ''));
 	}
 
 	return new Promise(resolve => resolve());

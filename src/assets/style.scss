@@ -217,3 +217,24 @@ input, textarea, select {
 					font-size: 4vh;
 				}
 			}
+
+div.bubble {
+	position: relative;
+	background-color: $blue-bright;
+	color: $blue-dark;
+	padding: 4vw 6vw;
+	margin-top: 4vw
+}
+
+	div.bubble:after {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 12%;
+		width: 0;
+		height: 0;
+		border: 4vw solid transparent;
+		border-bottom-color: $blue-bright;
+		border-top: 0;
+		margin-top: -3.5vw;
+	}

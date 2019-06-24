@@ -139,6 +139,18 @@ Ytterliggare ett tips, men innehållet i tipset går att fälla ut och in
     	</div>
     </section>
 
+#### Pratbubblor
+
+Visa pratbubbla:
+
+    <section>
+    	<div class="bubble">
+    		**Fet text**
+
+    		Annat innehåll
+    	</div>
+    </section>
+
 ### carousel
 
 #### Slutruta
