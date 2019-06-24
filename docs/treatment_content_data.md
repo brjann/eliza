@@ -151,6 +151,14 @@ Visa pratbubbla:
     	</div>
     </section>
 
+#### Visa innehåll från en input
+
+För att vissa innehållet i t ex ett input-fält eller textarea på en annan plats, gör så här:
+
+    <div class="input-data" data-formname="namnetPåInputen"></div>
+
+Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i kursiv stil.
+
 ### carousel
 
 #### Slutruta

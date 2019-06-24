@@ -51,6 +51,24 @@ input, textarea, select {
 			color: $blue-medium;
 		}
 
+/*
+input[type=range]::-moz-range-track {
+	width: 100%;
+	height: 0.5vw;
+	cursor: pointer;
+	background: $grey-dark;
+	border: none;
+}
+input[type=range]::-moz-range-thumb {
+	height: 10vw;
+	width: 10vw;
+	border-radius: 5vw;
+	background-color: $blue-dark;
+	border: none;
+	cursor: pointer;
+}
+*/
+
 .h-100 {
 	height: 100%;
 }

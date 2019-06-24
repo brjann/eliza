@@ -1,6 +1,7 @@
 import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
 import { removeIndentation } from '@/other/utils';
 import worksheetsService from '@/services/worksheetsService';
+import Range from '@/components/Range.vue';
 import showdown from 'showdown';
 
 const converter: showdown.Converter = new showdown.Converter();
@@ -19,7 +20,7 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 	// Run markdown convertion for tips content
 	const tips = target.querySelectorAll('div.tip');
 	for (const tip of tips) {
-		tip.innerHTML = converter.makeHtml(removeIndentation(tip.textContent || ''));
+		tip.innerHTML = converter.makeHtml(removeIndentation(tip.innerHTML || ''));
 	}
 
 	// Set up buttons with classes
@@ -31,8 +32,23 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 	// Run markdown convertion for bubble-divs
 	const bubbles = target.querySelectorAll('div.bubble');
 	for (const bubble of bubbles) {
-		bubble.innerHTML = converter.makeHtml(removeIndentation(bubble.textContent || ''));
+		bubble.innerHTML = converter.makeHtml(removeIndentation(bubble.innerHTML || ''));
 	}
+
+	// Replace input type="range" with the range component
+	target.querySelectorAll('input[type="range"]').forEach(element => {
+		const el = element as HTMLInputElement;
+
+		const rangeInstance = new Range({
+			propsData: {
+				name: el.name,
+				min: el.min || 0,
+				max: el.max || 10,
+				rangeVal: el.value || 5,
+			},
+		});
+		rangeInstance.$mount(el);
+	});
 
 	return new Promise(resolve => resolve());
 }
@@ -44,8 +60,8 @@ export async function loadDataToForm(worksheet: WorksheetDetails, document: Docu
 		worksheet.id,
 	);
 
+	// Populate all input, textarea and selects
 	const dataElements = document.querySelectorAll('input,textarea,select');
-
 	dataElements.forEach(dataElement => {
 		// We typecast to HTMLInputElement because a normal HTMLElement does not have the value property...
 		const dataInputElement = dataElement as HTMLInputElement;
@@ -57,6 +73,20 @@ export async function loadDataToForm(worksheet: WorksheetDetails, document: Docu
 
 		if (worksheetData[worksheet.namespace] && worksheetData[worksheet.namespace][elName.value]) {
 			dataInputElement.value = worksheetData[worksheet.namespace][elName.value];
+
+			// Make sure the change-event is triggered so stuff that depends on this input is updated
+			dataInputElement.dispatchEvent(new Event('input'));
+		}
+	});
+
+	// Set span texts
+	const texts = document.querySelectorAll('div.input-data');
+	texts.forEach(element => {
+		const el = element as HTMLSpanElement;
+		if (el.dataset.formname) {
+			el.innerHTML = '<span style="font-style: italic;">'
+				+ worksheetData[worksheet.namespace][el.dataset.formname]
+				+ '</span>';
 		}
 	});
 }
