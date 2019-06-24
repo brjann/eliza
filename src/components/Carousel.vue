@@ -7,7 +7,7 @@
 		<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
 			<a href="#" class="mx-1 card-chooser" v-for="index in sectionCount" :key="index" @click="selectSection((index - 1))" :class="{active: sectionIndex == (index - 1)}">&bullet;</a>
 		</div>
-		<div id="eliza-carousel-final">
+		<div class="popup" id="eliza-carousel-final">
 			<div class="background"></div>
 			<div class="content"></div>
 			<FirstPlace id="icon-first-place"></FirstPlace>
@@ -22,7 +22,7 @@ import showdown from 'showdown';
 import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
 import progressDataService from '@/services/progressDataService';
-import { removeIndentation } from '@/other/utils';
+import { removeIndentation, showPopup } from '@/other/utils';
 import { formatContainerContent, formatSectionContent, loadDataToForm, saveDataFromForm } from '@/other/worksheet';
 import FirstPlace from '@/assets/icons/1st_place.svg';
 
@@ -32,8 +32,7 @@ import FirstPlace from '@/assets/icons/1st_place.svg';
 	},
 })
 export default class Carousel extends Vue {
-	@Prop()
-	public worksheet!: WorksheetDetails;
+	@Prop() public worksheet!: WorksheetDetails;
 
 	private converter: showdown.Converter = new showdown.Converter();
 	private sectionCount: number = 0;
@@ -64,7 +63,7 @@ export default class Carousel extends Vue {
 		// Without this we cannot do anything with the refs because they are not in the DOM
 		await Vue.nextTick();
 
-		// Move HTML in to the actual DOM. All operations that should bind to
+		// Move HTML in the sections to the actual DOM. All operations that should bind to
 		// actions etc in the browser must happend here
 		container.querySelectorAll('section').forEach((element, index) => {
 			const sectionEl = this.getSectionEl(index);
@@ -84,8 +83,15 @@ export default class Carousel extends Vue {
 					if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
 					if (actions.includes('complete')) { this.completeWorksheet(); }
 					if (actions.includes('showfinal')) { this.showFinalSection(); }
+					if (actions.includes('popup') && btn.dataset.popupid) { showPopup(btn.dataset.popupid); }
 				});
 			}
+		});
+
+		// Load popups
+		container.querySelectorAll('div.popup').forEach(element => {
+			const parent = document.querySelector('#cards-container') as HTMLDivElement;
+			parent.appendChild(element);
 		});
 
 		// Set data from database to form elements
@@ -122,30 +128,7 @@ export default class Carousel extends Vue {
 <style lang="scss">
 @import '../assets/_variables.scss';
 
-#eliza-carousel-final {
-	display: none;
-}
-
-	#icon-first-place {
-		position: absolute;
-		top: 39vw;
-		left: 12vw;
-		width: 14vw;
-	}
-
-	#eliza-carousel-final div.background {
-		position: absolute;
-		top: 0;
-		width: 100%;
-		height: calc(100% - 15.5vw);
-		background-color: white;
-		opacity: 0.8;
-	}
-
 	#eliza-carousel-final div.content {
-		background-color: $blue-dark;
-		color: $white;
-		position: absolute;
 		top: 0;
 		width: 86vw;
 		margin: 28vw 7vw 5vw;
@@ -157,11 +140,8 @@ export default class Carousel extends Vue {
 		}
 
 		#eliza-carousel-final div.content p button {
-			border-color: $white;
 			margin-left: -16vw;
 			width: calc(100% + 16vw);
-			background-color: $white;
-			color: $blue-dark;
 		}
 
 .eliza-carousel-container {

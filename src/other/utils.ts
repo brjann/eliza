@@ -57,3 +57,15 @@ export function removeIndentation(content: string): string {
 
 	return returnStr;
 }
+
+export function showPopup(id: string): void {
+	const el = document.getElementById(id) as HTMLElement;
+	el.style.display = 'block';
+}
+
+export function hidePopups(): void {
+	document.querySelectorAll('.popup').forEach(element => {
+		const el = element as HTMLElement;
+		el.style.display = 'none';
+	});
+}

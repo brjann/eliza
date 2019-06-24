@@ -2,6 +2,7 @@ import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
 import { removeIndentation } from '@/other/utils';
 import worksheetsService from '@/services/worksheetsService';
 import Range from '@/components/Range.vue';
+import Popup from '@/components/Popup.vue';
 import showdown from 'showdown';
 
 const converter: showdown.Converter = new showdown.Converter();
@@ -9,6 +10,20 @@ const converter: showdown.Converter = new showdown.Converter();
 export function formatContainerContent(worksheet: WorksheetDetails, container: HTMLDivElement): Promise<void> {
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 	container.innerHTML = converter.makeHtml(worksheet.text);
+
+	// Replace popup divs with Popup-components
+	container.querySelectorAll('div.popup').forEach(element => {
+		const el = element as HTMLDivElement;
+
+		const popupInstance = new Popup({
+			propsData: {
+				content: el.innerHTML,
+				id: el.id,
+				worksheet,
+			},
+		});
+		popupInstance.$mount(el);
+	});
 
 	return new Promise(resolve => resolve());
 }
@@ -48,6 +63,18 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 			},
 		});
 		rangeInstance.$mount(el);
+	});
+
+	// Create popups
+	target.querySelectorAll('div.popup').forEach(element => {
+		const sourceHtml = element.innerHTML;
+
+		const popupInstance = new Popup({
+			propsData: {
+				content: sourceHtml,
+			},
+		});
+		popupInstance.$mount(element);
 	});
 
 	return new Promise(resolve => resolve());

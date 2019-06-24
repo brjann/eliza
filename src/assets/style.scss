@@ -256,3 +256,39 @@ div.bubble {
 		border-top: 0;
 		margin-top: -3.5vw;
 	}
+
+	.popup {
+		display: none;
+	}
+
+		.popup #icon-first-place {
+			position: absolute;
+			top: 39vw;
+			left: 12vw;
+			width: 14vw;
+		}
+
+		.popup div.background {
+			position: absolute;
+			top: 0;
+			width: 100%;
+			height: calc(100% - 15.5vw);
+			background-color: white;
+			opacity: 0.8;
+		}
+
+		.popup div.content {
+			background-color: $blue-dark;
+			color: $white;
+			position: absolute;
+			top: 0;
+			width: 86vw;
+			margin: 28vw 7vw 5vw;
+			padding: 9vw 6vw;
+		}
+
+			.popup div.content p button {
+				border-color: $white;
+				background-color: $white;
+				color: $blue-dark;
+			}

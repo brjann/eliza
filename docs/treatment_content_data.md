@@ -48,7 +48,7 @@ All annan content skall vara inom <section>:s
     	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
     </section>
 
-Alla andra HTML-element med speciella funktioner måste ligga inuti en section.
+Alla andra HTML-element med speciella funktioner måste ligga inuti en section. (Undantag är popups, se dokumentation här under)
 
 Content inuti <section>:s konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
 
@@ -62,6 +62,8 @@ Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previ
 **next** Flyttar användaren till nästa <section>  
 **previous** Flyttar användaren till föregående <section>  
 **complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
+**popup** Visar en popup (se popup-sektionen för mer detaljer)
+**hidepopups** Döljer alla popupups
 **showfinal** Visar worksheetets final-popup  
 
 Flera actions kan kombineras. Exempel:
@@ -158,6 +160,20 @@ För att vissa innehållet i t ex ett input-fält eller textarea på en annan pl
     <div class="input-data" data-formname="namnetPåInputen"></div>
 
 Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i kursiv stil.
+
+#### Popup
+
+Popups är dolda tills de aktiveras med en knapp. De beskrivs i content som så här:
+
+    <section>...</section>
+    <div class="popup" id="uniktPopupId1">Innehåll i popupen</div>
+    <section>...</section>
+
+För att göra en knapp som visar just den här popupen:
+
+    <button data-action="popup" data-popupid="uniktPopupId1">Visa popup</button>
+
+**OBS!** Inuti en popup fungerar endast button actions: hidepopups och save
 
 ### carousel
 
