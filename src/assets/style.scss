@@ -29,6 +29,10 @@ body {
 	}
 }
 
+p:last-child {
+	margin-bottom: 0;
+}
+
 input, textarea, select {
 	color: $bluegreen-dark;
 	border: thin solid $bluegreen-dark;
@@ -118,6 +122,10 @@ input, textarea, select {
 	.card ul {
 		padding-left: 5vw;
 	}
+
+		.card ul.icon-list {
+			padding-left: 0;
+		}
 
 		.card ul li {
 			margin-bottom: 2vw;

@@ -42,14 +42,14 @@
 }
 
 #footer {
-	background-color: $blue-dark;
+	background-color: $bluegreen-dark;
 	display: flex;
 	flex-grow: 0;
 }
 
 	#footer a {
-		border-right: 1px solid $blue-medium;
-		color: $blue-medium;
+		border-right: 1px solid $blue-dark;
+		color: $blue-dark;
 		display: flex;
 		width: 33.33vw;
 		flex-direction: column;

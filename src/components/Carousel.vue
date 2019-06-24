@@ -1,11 +1,16 @@
 <template>
-	<div class="d-flex flex-column h-100">
+	<div class="d-flex flex-column h-100" id="cards-container">
 		<h1 class="header" id="subheader">{{ title }}</h1>
 		<div class="eliza-carousel-item container" v-for="index in sectionCount" :key="index" :class="{ 'd-none': (index - 1) !== sectionIndex, 'd-block': (index - 1) === sectionIndex }">
 			<div class="card h-100" :ref="`section_${(index - 1)}`"></div>
 		</div>
 		<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
 			<a href="#" class="mx-1 card-chooser" v-for="index in sectionCount" :key="index" @click="selectSection((index - 1))" :class="{active: sectionIndex == (index - 1)}">&bullet;</a>
+		</div>
+		<div id="eliza-carousel-final">
+			<div class="background"></div>
+			<div class="content"></div>
+			<FirstPlace id="icon-first-place"></FirstPlace>
 		</div>
 	</div>
 </template>
@@ -19,8 +24,13 @@ import worksheetsService from '@/services/worksheetsService';
 import progressDataService from '@/services/progressDataService';
 import { removeIndentation } from '@/other/utils';
 import { formatContainerContent, formatSectionContent, loadDataToForm, saveDataFromForm } from '@/other/worksheet';
+import FirstPlace from '@/assets/icons/1st_place.svg';
 
-@Component({})
+@Component({
+	components: {
+		FirstPlace,
+	},
+})
 export default class Carousel extends Vue {
 	@Prop()
 	public worksheet!: WorksheetDetails;
@@ -45,11 +55,10 @@ export default class Carousel extends Vue {
 		await formatContainerContent(this.worksheet, container);
 
 		// Get the amount of "sections"
-		this.sectionCount = container.querySelectorAll('section').length;
+		this.sectionCount = container.querySelectorAll('section:not([id="final"]').length;
 
-		// Move the first h1 to this.title and remove all h1:s from the DOM
+		// Set title based on the first h1 in the content
 		this.title = container.querySelectorAll('h1')[0].innerText;
-		container.querySelectorAll('h1').forEach(e => container.removeChild(e));
 
 		// Wait until Vue has rendered all refs
 		// Without this we cannot do anything with the refs because they are not in the DOM
@@ -58,8 +67,7 @@ export default class Carousel extends Vue {
 		// Move HTML in to the actual DOM. All operations that should bind to
 		// actions etc in the browser must happend here
 		container.querySelectorAll('section').forEach((element, index) => {
-			const r = this.$refs['section_' + index] as HTMLElement[];
-			const sectionEl = r[0];
+			const sectionEl = this.getSectionEl(index);
 
 			formatSectionContent(sectionEl, element);
 
@@ -75,12 +83,33 @@ export default class Carousel extends Vue {
 					if (actions.includes('previous')) { this.selectSection(this.sectionIndex - 1); }
 					if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
 					if (actions.includes('complete')) { this.completeWorksheet(); }
+					if (actions.includes('showfinal')) { this.showFinalSection(); }
 				});
 			}
 		});
 
 		// Set data from database to form elements
 		loadDataToForm(this.worksheet, document);
+	}
+
+	private showFinalSection(): void {
+		const finalDiv = document.querySelector('#eliza-carousel-final') as HTMLElement;
+		finalDiv.style.display = 'block';
+	}
+
+	/**
+	 * Get the actual <section> element in the DOM that should be populated
+	 */
+	private getSectionEl(index: number): HTMLElement {
+
+		// First try to obtain the DOMElement by section_xxx $ref (see template in the top)
+		const ref = this.$refs['section_' + index] as HTMLElement[];
+		if (ref && ref[0]) {
+			return ref[0];
+		}
+
+		// If no DOMElement exists, this must be the final section
+		return document.querySelector('#eliza-carousel-final > div.content') as HTMLElement;
 	}
 
 	private async completeWorksheet() {
@@ -92,6 +121,48 @@ export default class Carousel extends Vue {
 
 <style lang="scss">
 @import '../assets/_variables.scss';
+
+#eliza-carousel-final {
+	display: none;
+}
+
+	#icon-first-place {
+		position: absolute;
+		top: 39vw;
+		left: 12vw;
+		width: 14vw;
+	}
+
+	#eliza-carousel-final div.background {
+		position: absolute;
+		top: 0;
+		width: 100%;
+		height: calc(100% - 15.5vw);
+		background-color: white;
+		opacity: 0.8;
+	}
+
+	#eliza-carousel-final div.content {
+		background-color: $blue-dark;
+		color: $white;
+		position: absolute;
+		top: 0;
+		width: 86vw;
+		margin: 28vw 7vw 5vw;
+		padding: 9vw 6vw;
+	}
+
+		#eliza-carousel-final div.content p {
+			padding-left: 16vw;
+		}
+
+		#eliza-carousel-final div.content p button {
+			border-color: $white;
+			margin-left: -16vw;
+			width: calc(100% + 16vw);
+			background-color: $white;
+			color: $blue-dark;
+		}
 
 .eliza-carousel-container {
 	display: flex;
@@ -112,6 +183,8 @@ export default class Carousel extends Vue {
 
 	img:not(:only-child) {
 		float: right;
+		padding-left: 3vw;
+		padding-bottom: 3vw;
 	}
 }
 

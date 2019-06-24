@@ -7,7 +7,12 @@ import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
 import { WorksheetDetails } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
-import { formatContainerContent, formatSectionContent, loadDataToForm, saveDataFromForm } from '@/other/worksheet';
+import {
+	formatContainerContent,
+	formatSectionContent,
+	loadDataToForm,
+	saveDataFromForm,
+} from '@/other/worksheet';
 
 @Component({})
 export default class KeyExcercise extends Vue {
@@ -24,8 +29,12 @@ export default class KeyExcercise extends Vue {
 
 		// Get main container
 		const container = this.$refs.container as HTMLDivElement;
+
+		// Convert container content from markdown to HTML
 		await formatContainerContent(this.worksheet, container);
 
+		// Change all h1:s to header sections
+		// And check so only sections follow h1:s
 		container.querySelectorAll('h1').forEach(header => {
 			// Setup header
 			const transformedHeader = document.createElement('div');
@@ -44,30 +53,19 @@ export default class KeyExcercise extends Vue {
 			}
 		});
 
+		// Process all <section>s
 		container.querySelectorAll('section').forEach((element, index) => {
-			const r = this.$refs['section_' + index] as HTMLElement[];
-			const sectionEl = r[0];
 
-			formatSectionContent(sectionEl, element);
-
-
-
+			// Create card div
 			const card = document.createElement('div');
 			card.classList.add('card');
 
-			formatSectionContent(this.worksheet, card);
-
-
-			card.innerHTML = this.converter.makeHtml(section.innerHTML);
+			formatSectionContent(card, element);
+			container.replaceChild(card, element);
 
 			const buttons = card.querySelectorAll('button');
 			const inputs = card.querySelectorAll('input');
 			const tips = card.querySelectorAll('div.tip');
-
-			// Setup card buttons
-			for (const btn of buttons) {
-				btn.classList.add('btn', 'btn-block', 'btn-primary');
-			}
 
 			// Setup tips
 			for (const tip of tips) {
@@ -103,19 +101,11 @@ export default class KeyExcercise extends Vue {
 				}
 			}
 
-			if (buttons.length > 0) {
-				// TODO: Last button activates next card and smoothly scrolls to it
-				buttons[buttons.length - 1].addEventListener('click', e => {
-					e.preventDefault();
-					alert(buttons[buttons.length - 1].textContent);
-				});
-			}
-
 			const cardContainer = document.createElement('div');
 			cardContainer.classList.add('container');
 			cardContainer.appendChild(card);
 
-			container.replaceChild(cardContainer, section);
+			// container.replaceChild(cardContainer, section);
 		});
 	}
 

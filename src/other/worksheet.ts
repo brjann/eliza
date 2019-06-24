@@ -12,18 +12,18 @@ export function formatContainerContent(worksheet: WorksheetDetails, container: H
 	return new Promise(resolve => resolve());
 }
 
-export function formatSectionContent(sectionEl: HTMLElement, element: HTMLElement): Promise<void> {
+export function formatSectionContent(target: HTMLElement, source: HTMLElement): Promise<void> {
 	// Convert markdown internally in each HTML section
-	sectionEl.innerHTML = converter.makeHtml(removeIndentation(element.innerHTML).trim());
+	target.innerHTML = converter.makeHtml(removeIndentation(source.innerHTML).trim());
 
 	// Run markdown convertion for tips content
-	const tips = sectionEl.querySelectorAll('div.tip');
+	const tips = target.querySelectorAll('div.tip');
 	for (const tip of tips) {
 		tip.innerHTML = converter.makeHtml(tip.textContent || '');
 	}
 
 	// Set up buttons with classes
-	const buttons = sectionEl.querySelectorAll('button');
+	const buttons = target.querySelectorAll('button');
 	for (const btn of buttons) {
 		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
 	}
