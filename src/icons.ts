@@ -4,6 +4,7 @@ import {
 	faKey,
 	faLock,
 	faUser,
+	faTimesCircle,
 } from '@fortawesome/free-solid-svg-icons';
 
 library.add(
@@ -11,4 +12,5 @@ library.add(
 	faKey,
 	faLock,
 	faUser,
+	faTimesCircle,
 );
