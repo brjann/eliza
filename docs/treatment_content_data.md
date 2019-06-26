@@ -115,32 +115,6 @@ För att lägga till extra vertikalt utrymme, lägg till en "&nbsp;" mellan de t
 
 Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
 
-#### Tips-rutor
-
-Här under är ett litet tips, som alltid är utfällt:
-
-    <section>
-    	<div class="tip">
-    		<span>En liten rubrik</span>
-    		<div>Innehållet i tipset</div>
-    	</div>
-    </section>
-
-Går också att göra enklast möjliga:
-
-    <section>
-    	<div class="tip">Tips!</div>
-    </section>
-
-Ytterliggare ett tips, men innehållet i tipset går att fälla ut och in
-
-    <section>
-    	<div class="tip" data-expandable>
-    		<span>En liten rubrik</span>
-    		<div>Innehållet i tipset</div>
-    	</div>
-    </section>
-
 #### Pratbubblor
 
 Visa pratbubbla:
@@ -150,6 +124,18 @@ Visa pratbubbla:
     		**Fet text**
 
     		Annat innehåll
+    	</div>
+    </section>
+
+Gör en pratbubbla möjlig att dölja:
+
+    <section>
+    	<div class="bubble collapsable">
+    		**Fet text, visas alltid (oavsett fethet)**
+
+    		Annat innehåll, kommer vara dolt om inte rutan är utfälld.
+
+    		Det här kommer också vara dolt
     	</div>
     </section>
 
