@@ -17,7 +17,7 @@ export interface Module {
 }
 
 export interface ModuleProgressData {
-	[key: string]: string[]; /* Array of worksheet namespaces */
+	[key: string]: string[]; /* Key is module id, value is array of worksheet names */
 }
 
 export interface ProgressData {
