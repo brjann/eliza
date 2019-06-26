@@ -186,7 +186,7 @@ I slutet av en övning i en carousel-typ går det att visa en sådan. Den skapas
 
 ### key-exercise
 
-Vanlig markdown funkar direkt ut ur boxen, utanför sektionerna. Förutom markdown finns speciellt stöd för dessa HTML-element:
+Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finnas exakt en rubrik ovanför varje section. Exempel nedan:
 
 ```HTML
 # Första rubriken
@@ -199,14 +199,15 @@ Vanlig markdown funkar direkt ut ur boxen, utanför sektionerna. Förutom markdo
 	<input type="text" name="bosse">
 	<textarea rows="3" name="lasse"></textarea>
 
-	Här nedan visas en knapp som sparar innehållet i de två inputsen ovan
+	Här nedan visas en knapp som sparar innehållet i de två inputsen ovan och går till nästa sektion
 
-	<button data-inputs="bosse,lasse">Spara</button>
+	<button data-action="save,next">Spara</button>
 </section>
 
 # Ytterliggare en rubrik
 
 <section>
 	vanlig text
+	<button data-action="complete">Slutför övningen</button>
 </section>
 ```
