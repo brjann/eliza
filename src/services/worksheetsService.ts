@@ -3,8 +3,14 @@
  */
 
 import { WorksheetDetails } from '@/models';
+import progressDataService from '@/services/progressDataService';
 
 class WorksheetsService {
+	public async completeWorksheet(moduleId: number, wsNamespace: string, router: any): Promise<void> {
+		await progressDataService.unlock(moduleId, wsNamespace);
+		router.push('/');
+	}
+
 	public async getById(moduleId: number, worksheetId: number): Promise<WorksheetDetails> {
 		const response = await fetch(`/api/user/tx/module-worksheet/${moduleId}/${worksheetId}`);
 		const data = await response.json();

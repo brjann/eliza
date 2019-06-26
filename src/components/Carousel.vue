@@ -81,9 +81,11 @@ export default class Carousel extends Vue {
 					if (actions.includes('next')) { this.selectSection(this.sectionIndex + 1); }
 					if (actions.includes('previous')) { this.selectSection(this.sectionIndex - 1); }
 					if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
-					if (actions.includes('complete')) { this.completeWorksheet(); }
 					if (actions.includes('showfinal')) { this.showFinalSection(); }
 					if (actions.includes('popup') && btn.dataset.popupid) { showPopup(btn.dataset.popupid); }
+					if (actions.includes('complete')) {
+						worksheetsService.completeWorksheet(this.worksheet.moduleId, this.worksheet.namespace, this.$router);
+					}
 				});
 			}
 		});
@@ -116,11 +118,6 @@ export default class Carousel extends Vue {
 
 		// If no DOMElement exists, this must be the final section
 		return document.querySelector('#eliza-carousel-final > div.content') as HTMLElement;
-	}
-
-	private async completeWorksheet() {
-		await progressDataService.unlock(this.worksheet.moduleId, this.worksheet.namespace);
-		this.$router.push('/');
 	}
 }
 </script>

@@ -7,7 +7,7 @@ import { Component, Vue, Prop } from 'vue-property-decorator';
 import showdown from 'showdown';
 import { WorksheetDetails } from '@/models';
 import worksheetsService from '@/services/worksheetsService';
-import { getNextSibling, getPreviousSibling } from '@/other/utils';
+import { getNextSibling, getPreviousSibling, showPopup } from '@/other/utils';
 import {
 	formatContainerContent,
 	formatSectionContent,
@@ -46,10 +46,14 @@ export default class KeyExercise extends Vue {
 
 				const actions = String(btn.dataset.action).split(',');
 
-				if (actions.includes('next')) {
-					this.goToNextH1(e);
-				} else if (actions.includes('previous')) {
-					this.goToPrevH1(e);
+				if (actions.includes('next')) { this.goToNextH1(e); }
+				if (actions.includes('previous')) { this.goToPrevH1(e); }
+				if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
+				if (actions.includes('popup') && btn.dataset.popupid) { showPopup(btn.dataset.popupid); }
+				if (actions.includes('next')) { this.goToNextH1(e); }
+				if (actions.includes('previous')) { this.goToPrevH1(e); }
+				if (actions.includes('complete')) {
+					worksheetsService.completeWorksheet(this.worksheet.moduleId, this.worksheet.namespace, this.$router);
 				}
 			});
 		});
