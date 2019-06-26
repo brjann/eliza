@@ -65,41 +65,6 @@ export default class KeyExcercise extends Vue {
 
 			const buttons = card.querySelectorAll('button');
 			const inputs = card.querySelectorAll('input');
-			const tips = card.querySelectorAll('div.tip');
-
-			// Setup tips
-			for (const tip of tips) {
-				const existingHeader = tip.querySelector('span');
-				const content = tip.querySelector('div');
-
-				if (existingHeader && content) {
-					const hdr = document.createElement('span');
-					hdr.classList.add('font-weight-bold');
-					hdr.textContent = existingHeader.textContent;
-
-					const tipHeader = document.createElement('div');
-					tipHeader.appendChild(hdr);
-					tipHeader.classList.add('d-flex', 'justify-content-between');
-
-					tip.replaceChild(tipHeader, existingHeader);
-
-					if (tip.attributes.getNamedItem('data-expandable')) {
-						const btn = document.createElement('a');
-						btn.classList.add('eliza-tip-btn');
-						btn.innerHTML = '<i class="fas fa-chevron-down"></i>';
-						btn.href = '#';
-
-						btn.addEventListener('click', e => {
-							e.preventDefault();
-							content.classList.toggle('d-none');
-						});
-
-						tipHeader.appendChild(btn);
-
-						content.classList.add('d-none');
-					}
-				}
-			}
 
 			const cardContainer = document.createElement('div');
 			cardContainer.classList.add('container');
@@ -120,10 +85,3 @@ export default class KeyExcercise extends Vue {
 	}
 }
 </script>
-
-<style>
-.eliza-tip-btn,
-.eliza-tip-btn:hover {
-	color: rgb(50, 88, 102);
-}
-</style>
