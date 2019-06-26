@@ -46,6 +46,8 @@ class ModulesService {
 						name: worksheet['content-name'],
 						namespace: worksheet.namespace,
 						tags: worksheet.tags,
+						unlocked: false,
+						parentModule: moduleToReturn,
 					} as WorksheetOverview;
 
 					moduleToReturn.worksheets.push(worksheetToReturn);

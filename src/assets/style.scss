@@ -33,6 +33,10 @@ p:last-child {
 	margin-bottom: 0;
 }
 
+a[disabled="disabled"] {
+	pointer-events: none;
+}
+
 input, textarea, select {
 	color: $bluegreen-dark;
 	border: thin solid $bluegreen-dark;
@@ -279,6 +283,11 @@ button.no-button {
 					font-size: 4vh;
 				}
 			}
+
+.ws-icon {
+	width: 18vw;
+	height: 18vw;
+}
 
 div.bubble {
 	position: relative;

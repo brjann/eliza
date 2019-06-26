@@ -9,13 +9,11 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-
+import { createDecorator } from 'vue-class-component';
 import { Module, ProgressData } from '@/models';
-
 import ModulesListView from '@/components/ModulesListView.vue';
 import modulesService from '@/services/modulesService';
 import progressDataService from '@/services/progressDataService';
-import { createDecorator } from 'vue-class-component';
 
 @Component({
 	components: {
