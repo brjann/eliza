@@ -11,9 +11,21 @@ const chevronUpStr = '<svg aria-hidden="true" focusable="false" data-prefix="fas
 
 const converter: showdown.Converter = new showdown.Converter();
 
+/**
+ * Format the content in the top level container
+ *
+ * @param worksheet The worksheet data fetched from database
+ * @param container The DOM Div Element that should contain the data
+ */
 export function formatContainerContent(worksheet: WorksheetDetails, container: HTMLDivElement): Promise<void> {
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 	container.innerHTML = converter.makeHtml(worksheet.text);
+
+	// Set header class on h1:s
+	container.querySelectorAll('h1').forEach(el => el.classList.add('header'));
+
+	// Add card class to sections
+	container.querySelectorAll('section').forEach(el => el.classList.add('card'));
 
 	// Replace popup divs with Popup-components
 	container.querySelectorAll('div.popup').forEach(element => {

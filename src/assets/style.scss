@@ -113,6 +113,9 @@ input[type=range]::-moz-range-thumb {
 	border: 0;
 	border-radius: 0;
 	padding: 8.5vw;
+	margin-left: auto;
+	margin-right: auto;
+	width: 94vw;
 }
 
 	.card:not(:first-child) {
@@ -171,7 +174,7 @@ input[type=range]::-moz-range-thumb {
 		}
 
 
-#header, .header {
+.header {
 	background-color: $bluegreen-bright;
 	color: $white;
 	text-transform: uppercase;
@@ -183,8 +186,12 @@ input[type=range]::-moz-range-thumb {
 	margin: 0;
 }
 
+	.header:not(:first-child) {
+		margin-top: 3vw;
+	}
+
 @media (orientation: landscape) {
-	#header, .header {
+	.header {
 		padding: 7vh;
 		font-size: 4.8vh;
 	}

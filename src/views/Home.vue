@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<h1 id="header">Huvudspår</h1>
+		<h1 class="header">Huvudspår</h1>
 		<div class="container">
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
 		</div>

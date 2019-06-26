@@ -97,7 +97,7 @@ export default class ModulesListView extends Vue {
 				}
 
 				// If the previous worksheet is unlocked in the progressData,
-				// the current worksheet should be as unlocked here
+				// the current worksheet should also be unlocked here
 				for (const moduleId of Object.keys(progressData.modules)) {
 					const worksheets = progressData.modules[moduleId];
 

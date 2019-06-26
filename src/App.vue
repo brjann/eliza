@@ -9,7 +9,7 @@
 				<span>Huvudspår</span>
 			</router-link>
 
-			<router-link to="/key-excercises">
+			<router-link to="/key-exercises">
 				<font-awesome-icon icon="key"></font-awesome-icon>
 				<span>Nyckelövningar</span>
 			</router-link>

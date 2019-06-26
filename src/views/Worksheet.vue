@@ -6,14 +6,14 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import Carousel from '@/components/Carousel.vue';
-import KeyExcercise from '@/components/KeyExcercise.vue';
+import KeyExercise from '@/components/KeyExercise.vue';
 import worksheetsService from '@/services/worksheetsService';
 import { WorksheetDetails } from '@/models';
 
 @Component({
 	components: {
 		Carousel,
-		KeyExcercise,
+		KeyExercise,
 	},
 })
 export default class Worksheet extends Vue {
@@ -35,8 +35,10 @@ export default class Worksheet extends Vue {
 		// Load worksheet type specific component
 		if (metadata.type === 'carousel') {
 			this.component = Carousel;
-		} else if (metadata.type === 'key-excercise') {
-			this.component = KeyExcercise;
+		} else if (metadata.type === 'key-exercise') {
+			this.component = KeyExercise;
+		} else {
+			throw new Error('Invalid worksheet type: "' + metadata.type + '"');
 		}
 	}
 

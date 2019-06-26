@@ -14,12 +14,12 @@ export default new Router({
 			component: Home,
 		},
 		{
-			path: '/key-excercises',
-			name: 'key-excercises',
+			path: '/key-exercises',
+			name: 'key-exercises',
 			// route level code-splitting
-			// this generates a separate chunk (key-excercises.[hash].js) for this route
+			// this generates a separate chunk (key-exercises.[hash].js) for this route
 			// which is lazy-loaded when the route is visited.
-			component: () => import(/* webpackChunkName: "key-excercises" */ './views/KeyExcercises.vue'),
+			component: () => import(/* webpackChunkName: "key-exercises" */ './views/KeyExercises.vue'),
 		},
 		{
 			path: '/profile',

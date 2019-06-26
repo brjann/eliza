@@ -69,3 +69,31 @@ export function hidePopups(): void {
 		el.style.display = 'none';
 	});
 }
+
+export function getNextSibling(el: Element, selector: string): Element | undefined {
+	// Get the next sibling element
+	let sibling = el.nextElementSibling;
+
+	// If the sibling matches our selector, use it
+	// If not, jump to the next sibling and continue the loop
+	while (sibling) {
+		if (sibling.matches(selector)) {
+			return sibling;
+		}
+		sibling = sibling.nextElementSibling;
+	}
+}
+
+export function getPreviousSibling(el: Element, selector: string): Element | undefined {
+	// Get the previous sibling element
+	let sibling = el.previousElementSibling;
+
+	// If the sibling matches our selector, use it
+	// If not, jump to the previous sibling and continue the loop
+	while (sibling) {
+		if (sibling.matches(selector)) {
+			return sibling;
+		}
+		sibling = sibling.previousElementSibling;
+	}
+}
