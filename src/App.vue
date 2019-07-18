@@ -49,7 +49,7 @@
 
 	#footer a {
 		border-right: 1px solid $blue-dark;
-		color: $blue-dark;
+		color: white;
 		display: flex;
 		width: 33.33vw;
 		flex-direction: column;
