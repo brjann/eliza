@@ -149,20 +149,6 @@ export default class Carousel extends Vue {
 	flex-grow: 1;
 }
 
-.card p {
-	img:only-child {
-		width: calc(100% + 12vw);
-		margin-left: -6vw;
-		margin-top: -6vw;
-	}
-
-	img:not(:only-child) {
-		float: right;
-		padding-left: 3vw;
-		padding-bottom: 3vw;
-	}
-}
-
 .card {
 	padding: 6vw;
 }

@@ -55,6 +55,30 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 	// Convert markdown internally in each HTML section
 	target.innerHTML = converter.makeHtml(removeIndentation(source.innerHTML).trim());
 
+	// If text and img-tags are present at the same time in a p
+	// set a class on the img-tag since this is not selectable with css-selectors
+	const paragraphs = target.querySelectorAll('p');
+	for (const paragraph of paragraphs) {
+		let foundImg = false;
+		let foundText = false;
+		for (const childNode of paragraph.childNodes) {
+			if (childNode.nodeName === 'IMG') {
+				foundImg = true;
+			} else if (childNode.nodeName === '#text') {
+				foundText = true;
+			}
+		}
+
+		if (foundImg) {
+			const img = paragraph.querySelector('img') as HTMLImageElement;
+			if (foundText) {
+				img.classList.add('with-text');
+			} else {
+				img.classList.add('without-text');
+			}
+		}
+	}
+
 	// Set up buttons with classes
 	const buttons = target.querySelectorAll('button');
 	for (const btn of buttons) {

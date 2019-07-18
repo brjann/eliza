@@ -181,6 +181,21 @@ button.no-button {
 		font-weight: bold;
 	}
 
+	.card p {
+		img.without-text {
+			width: calc(100% + 12vw);
+			margin-left: -6vw;
+			margin-top: -6vw;
+		}
+
+		img.with-text {
+			float: right;
+			padding-left: 3vw;
+			padding-bottom: 3vw;
+			width: 25vw;
+		}
+	}
+
 	.card ul {
 		padding-left: 5vw;
 	}
@@ -213,7 +228,6 @@ button.no-button {
 					padding-left: 4vh;
 				}
 		}
-
 
 .header {
 	background-color: $bluegreen-bright;
