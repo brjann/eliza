@@ -105,9 +105,7 @@ export default class Carousel extends Vue {
 		finalDiv.style.display = 'block';
 	}
 
-	/**
-	 * Get the actual <section> element in the DOM that should be populated
-	 */
+	// Get the actual <section> element in the DOM that should be populated
 	private getSectionEl(index: number): HTMLElement {
 
 		// First try to obtain the DOMElement by section_xxx $ref (see template in the top)
@@ -194,5 +192,4 @@ export default class Carousel extends Vue {
 			margin-left: 4vh !important;
 		}
 }
-
 </style>
