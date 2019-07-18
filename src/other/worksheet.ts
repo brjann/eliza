@@ -45,6 +45,14 @@ export function formatContainerContent(worksheet: WorksheetDetails, container: H
 }
 
 function setBubbleDisplay(bubbleEl: Element, value: string): void {
+	// Fix padding on the first child
+	const firstChild = bubbleEl.querySelector(':scope > :first-child') as HTMLParagraphElement;
+	if (value === 'none') {
+		firstChild.style.marginBottom = '0';
+	} else if (value === 'block') {
+		firstChild.style.marginBottom = '1rem';
+	}
+
 	bubbleEl.querySelectorAll(':scope > :not(:first-child)').forEach(el => {
 		const element = el as HTMLParagraphElement || HTMLDivElement || HTMLButtonElement;
 		element.style.display = value;
@@ -98,7 +106,8 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 				setBubbleDisplay(bubble, 'none');
 
 				const collapseLink = firstChild.querySelector('a.collapse-link') as HTMLLinkElement;
-				collapseLink.addEventListener('click', e => {
+				const collapseClickArea = firstChild.parentElement as HTMLElement;
+				collapseClickArea.addEventListener('click', e => {
 					const svgEl = collapseLink.querySelector('svg') as SVGElement;
 					if (svgEl.dataset.icon === 'chevron-down') {
 						svgEl.outerHTML = chevronUpStr;

@@ -328,6 +328,10 @@ div.bubble {
 		float: right;
 	}
 
+	div.bubble.collapsable:first-child {
+		cursor: pointer;
+	}
+
 .popup {
 	display: none;
 }
