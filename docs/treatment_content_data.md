@@ -62,8 +62,8 @@ Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previ
 **next** Flyttar användaren till nästa <section>  
 **previous** Flyttar användaren till föregående <section>  
 **complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
-**popup** Visar en popup (se popup-sektionen för mer detaljer)
-**hidepopups** Döljer alla popupups
+**popup** Visar en popup (se popup-sektionen för mer detaljer)  
+**hidepopups** Döljer alla popupups  
 **showfinal** Visar worksheetets final-popup  
 
 Flera actions kan kombineras. Exempel:
