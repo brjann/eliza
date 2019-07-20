@@ -204,6 +204,8 @@ Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finna
 	<button data-action="save,next">Spara</button>
 </section>
 
+<div class="popup" id="liteinfo">En popup som är dold från början</div>
+
 # Ytterliggare en rubrik
 
 <section>

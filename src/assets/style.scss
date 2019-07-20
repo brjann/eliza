@@ -429,7 +429,14 @@ div.bubble {
 
 .popup {
 	display: none;
+	z-index: 10;
+	position: sticky;
+	top: 0;
 }
+
+	#cards-container .popup {
+		position: absolute;
+	}
 
 	.popup #icon-first-place {
 		position: absolute;
@@ -439,7 +446,7 @@ div.bubble {
 	}
 
 	.popup div.background {
-		position: absolute;
+		position: fixed;
 		top: 0;
 		width: 100%;
 		height: calc(100% - 15.5vw);
