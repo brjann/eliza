@@ -5,22 +5,40 @@
 		</div>
 		<div id="footer">
 			<router-link to="/">
-				<font-awesome-icon icon="dot-circle"></font-awesome-icon>
+				<Huvudspar></Huvudspar>
 				<span>Huvudspår</span>
 			</router-link>
 
 			<router-link to="/key-exercises">
-				<font-awesome-icon icon="key"></font-awesome-icon>
+				<Nyckelovningar></Nyckelovningar>
 				<span>Nyckelövningar</span>
 			</router-link>
 
 			<router-link to="/profile">
-				<font-awesome-icon icon="user"></font-awesome-icon>
+				<Minprofil></Minprofil>
 				<span>Min profil</span>
 			</router-link>
 		</div>
 	</div>
 </template>
+
+<script lang="ts">
+import { Component, Vue, Prop } from 'vue-property-decorator';
+import { createDecorator } from 'vue-class-component';
+import Huvudspar from '@/assets/icons/huvudspar.svg';
+import Minprofil from '@/assets/icons/minprofil.svg';
+import Nyckelovningar from '@/assets/icons/nyckelovningar.svg';
+
+@Component({
+	components: {
+		Huvudspar,
+		Minprofil,
+		Nyckelovningar,
+	},
+})
+export default class App extends Vue {
+}
+</script>
 
 <style lang="scss">
 @import './assets/style.scss';
