@@ -469,3 +469,19 @@ div.bubble {
 			background-color: $white;
 			color: $blue-dark;
 		}
+
+	.popup.firstPlace div.content {
+		top: 0;
+		width: 86vw;
+		margin: 28vw 7vw 5vw;
+		padding: 9vw 6vw;
+	}
+
+		.popup.firstPlace div.content p {
+			padding-left: 16vw;
+		}
+
+		.popup.firstPlace div.content p button {
+			margin-left: -16vw;
+			width: calc(100% + 16vw);
+		}

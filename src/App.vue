@@ -96,6 +96,11 @@ export default class App extends Vue {
 			padding-top: 1vw;
 		}
 
+		#footer a svg {
+			width: 5vw;
+			height: 5vw;
+		}
+
 		@media (orientation: landscape) {
 			#footer a {
 				height: 15.5vh;
@@ -104,6 +109,11 @@ export default class App extends Vue {
 
 				#footer a span {
 					padding-top: 1vh;
+				}
+
+				#footer a svg {
+					width: 5vh;
+					height: 5vh;
 				}
 		}
 </style>

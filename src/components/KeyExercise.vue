@@ -32,10 +32,10 @@ export default class KeyExercise extends Vue {
 		const container = this.$refs.container as HTMLDivElement;
 
 		// Convert container content from markdown to HTML
-		await formatContainerContent(this.worksheet, container);
+		await formatContainerContent(this.worksheet, container, this.$router);
 
 		// Convert the content of each seaction
-		container.querySelectorAll('section').forEach(el => formatSectionContent(el, el));
+		container.querySelectorAll('section').forEach(el => formatSectionContent(el, el, this.$router));
 
 		// Button actions
 		container.querySelectorAll('button').forEach(el => {

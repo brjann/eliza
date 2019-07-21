@@ -17,7 +17,11 @@ const converter: showdown.Converter = new showdown.Converter();
  * @param worksheet The worksheet data fetched from database
  * @param container The DOM Div Element that should contain the data
  */
-export function formatContainerContent(worksheet: WorksheetDetails, container: HTMLDivElement): Promise<void> {
+export function formatContainerContent(
+	worksheet: WorksheetDetails,
+	container: HTMLDivElement,
+	router: any,
+): Promise<void> {
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 	container.innerHTML = converter.makeHtml(worksheet.text);
 
@@ -35,7 +39,9 @@ export function formatContainerContent(worksheet: WorksheetDetails, container: H
 			propsData: {
 				content: el.innerHTML,
 				id: el.id,
+				firstPlace: el.classList.contains('firstPlace'),
 				worksheet,
+				router,
 			},
 		});
 		popupInstance.$mount(el);
@@ -59,7 +65,7 @@ function setBubbleDisplay(bubbleEl: Element, value: string): void {
 	});
 }
 
-export function formatSectionContent(target: HTMLElement, source: HTMLElement): Promise<void> {
+export function formatSectionContent(target: HTMLElement, source: HTMLElement, router: any): Promise<void> {
 	// Convert markdown internally in each HTML section
 	target.innerHTML = converter.makeHtml(removeIndentation(source.innerHTML).trim());
 
@@ -139,10 +145,12 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 	// Create popups
 	target.querySelectorAll('div.popup').forEach(element => {
 		const sourceHtml = element.innerHTML;
+		const firstPlace = element.classList.contains('firstPlace');
 
 		const popupInstance = new Popup({
 			propsData: {
 				content: sourceHtml,
+				firstPlace,
 			},
 		});
 		popupInstance.$mount(element);
