@@ -6,13 +6,23 @@ Varje "treatment_content" blir en ikon i listan i huvudspåret. Varje modul blir
 
 ### group
 
-Används endast för att gruppera saker, grupper med samma namn hamnar på samma **rad**. Används t ex så här:
+Används endast för att gruppera ikoner i vyn huvudspåret, grupper med samma namn hamnar på samma **rad**. Används t ex så här:
 
     group=1
 
 ### icon
 
-Används för att bestämma vilken ikon som övningen skall ha i listan. Lista på ikonvalen finns [här](../src/components/ModulesListView.vue#L141)
+Används för att bestämma vilken ikon som övningen skall ha i listan. Lista på ikonvalen:
+
+    paperclip
+    sun
+    pen
+    scissor
+    tape
+    party
+    globe
+    keyboard
+    key
 
 Används på samma sätt som group typ, exempel:
 
@@ -38,7 +48,7 @@ Content i treatment containers skrivs om till HTML i Eliza och fungerar lite ann
 
 För att sätta den h1:an på sidan, skriv din titel med # framför högst uppe i content.
 
-All annan content skall vara inom <section>:s
+All annan content skall vara inom section-taggar (Förutom lite specialregler för key-exercise, se nedan)
 
     # Sidtitel
 
@@ -50,20 +60,20 @@ All annan content skall vara inom <section>:s
 
 Alla andra HTML-element med speciella funktioner måste ligga inuti en section. (Undantag är popups, se dokumentation här under)
 
-Content inuti <section>:s konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
+Content inuti section-taggar konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
 
-**OBS! Se till att din kod i din <section> är konsekvent indenterad, annars kommer inte markdown-till-HTML-konverteringen fungera som tänkt**
+**OBS! Se till att din kod i din section-tagg är konsekvent indenterad (alltså samma indrag, en tab, två blanksteg t ex), annars kommer inte markdown-till-HTML-konverteringen fungera som tänkt**
 
 #### Knappar
 
 Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previous, complete, popup
 
-**save** Sparar innehållet i samtliga inputs eller textareas  
+**save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet  
 **next** Flyttar användaren till nästa <section>  
 **previous** Flyttar användaren till föregående <section>  
 **complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
-**popup** Visar en popup (se popup-sektionen för mer detaljer)
-**hidepopups** Döljer alla popupups
+**popup** Visar en popup (se popup-sektionen för mer detaljer)  
+**hidepopups** Döljer alla popupups  
 **showfinal** Visar worksheetets final-popup  
 
 Flera actions kan kombineras. Exempel:
@@ -87,7 +97,9 @@ Det finns några olika inputs, dessa är:
 
 En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
 
-    ![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
+    <section>
+    	![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
+    </section>
 
 #### Bild högst upp
 
@@ -161,7 +173,7 @@ För att göra en knapp som visar just den här popupen:
 
 **OBS!** Inuti en popup fungerar endast button actions: hidepopups och save
 
-### carousel
+### Specifik funktionalitet för type=carousel
 
 #### Slutruta
 
@@ -184,7 +196,7 @@ I slutet av en övning i en carousel-typ går det att visa en sådan. Den skapas
     </section>
 
 
-### key-exercise
+### Specifik funktionalitet för type=key-exercise
 
 Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finnas exakt en rubrik ovanför varje section. Exempel nedan:
 
