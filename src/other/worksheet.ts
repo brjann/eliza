@@ -17,7 +17,11 @@ const converter: showdown.Converter = new showdown.Converter();
  * @param worksheet The worksheet data fetched from database
  * @param container The DOM Div Element that should contain the data
  */
-export function formatContainerContent(worksheet: WorksheetDetails, container: HTMLDivElement): Promise<void> {
+export function formatContainerContent(
+	worksheet: WorksheetDetails,
+	container: HTMLDivElement,
+	router: any,
+): Promise<void> {
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 	container.innerHTML = converter.makeHtml(worksheet.text);
 
@@ -35,7 +39,9 @@ export function formatContainerContent(worksheet: WorksheetDetails, container: H
 			propsData: {
 				content: el.innerHTML,
 				id: el.id,
+				firstPlace: el.classList.contains('firstPlace'),
 				worksheet,
+				router,
 			},
 		});
 		popupInstance.$mount(el);
@@ -45,15 +51,47 @@ export function formatContainerContent(worksheet: WorksheetDetails, container: H
 }
 
 function setBubbleDisplay(bubbleEl: Element, value: string): void {
+	// Fix padding on the first child
+	const firstChild = bubbleEl.querySelector(':scope > :first-child') as HTMLParagraphElement;
+	if (value === 'none') {
+		firstChild.style.marginBottom = '0';
+	} else if (value === 'block') {
+		firstChild.style.marginBottom = '1rem';
+	}
+
 	bubbleEl.querySelectorAll(':scope > :not(:first-child)').forEach(el => {
 		const element = el as HTMLParagraphElement || HTMLDivElement || HTMLButtonElement;
 		element.style.display = value;
 	});
 }
 
-export function formatSectionContent(target: HTMLElement, source: HTMLElement): Promise<void> {
+export function formatSectionContent(target: HTMLElement, source: HTMLElement, router: any): Promise<void> {
 	// Convert markdown internally in each HTML section
 	target.innerHTML = converter.makeHtml(removeIndentation(source.innerHTML).trim());
+
+	// If text and img-tags are present at the same time in a p
+	// set a class on the img-tag since this is not selectable with css-selectors
+	const paragraphs = target.querySelectorAll('p');
+	for (const paragraph of paragraphs) {
+		let foundImg = false;
+		let foundText = false;
+		for (const childNode of paragraph.childNodes) {
+			if (childNode.nodeName === 'IMG') {
+				foundImg = true;
+			} else if (childNode.nodeName === '#text') {
+				foundText = true;
+			}
+		}
+
+		if (foundImg) {
+			const img = paragraph.querySelector('img') as HTMLImageElement;
+			if (foundText) {
+				img.classList.add('with-text');
+			} else {
+				img.classList.add('without-text');
+			}
+		}
+	}
 
 	// Set up buttons with classes
 	const buttons = target.querySelectorAll('button');
@@ -74,7 +112,8 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 				setBubbleDisplay(bubble, 'none');
 
 				const collapseLink = firstChild.querySelector('a.collapse-link') as HTMLLinkElement;
-				collapseLink.addEventListener('click', e => {
+				const collapseClickArea = firstChild.parentElement as HTMLElement;
+				collapseClickArea.addEventListener('click', e => {
 					const svgEl = collapseLink.querySelector('svg') as SVGElement;
 					if (svgEl.dataset.icon === 'chevron-down') {
 						svgEl.outerHTML = chevronUpStr;
@@ -106,10 +145,12 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement): 
 	// Create popups
 	target.querySelectorAll('div.popup').forEach(element => {
 		const sourceHtml = element.innerHTML;
+		const firstPlace = element.classList.contains('firstPlace');
 
 		const popupInstance = new Popup({
 			propsData: {
 				content: sourceHtml,
+				firstPlace,
 			},
 		});
 		popupInstance.$mount(element);

@@ -74,7 +74,6 @@ Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previ
 **complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
 **popup** Visar en popup (se popup-sektionen för mer detaljer)  
 **hidepopups** Döljer alla popupups  
-**showfinal** Visar worksheetets final-popup  
 
 Flera actions kan kombineras. Exempel:
 
@@ -171,30 +170,17 @@ För att göra en knapp som visar just den här popupen:
 
     <button data-action="popup" data-popupid="uniktPopupId1">Visa popup</button>
 
-**OBS!** Inuti en popup fungerar endast button actions: hidepopups och save
+**OBS!** Inuti en popup fungerar endast button actions: hidepopups, save och complete
 
-### Specifik funktionalitet för type=carousel
+##### Popup med medalj
 
-#### Slutruta
+En popup kan också ha en något annorlunda design, med en förstaprismedalj. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
 
-I slutet av en övning i en carousel-typ går det att visa en sådan. Den skapas sist genom att göra en speciell "final"-section:
+    <div class="popup firstPlace" id="uniktPopupId2">Innehåll i popupen</div>
 
-    # Övningens H1:a
+### carousel
 
-    <section>
-    	En sektion med saker att göra
-    </section>
-
-    <section id="final">
-    	**Det är rätt!**
-
-    	Du kan leva ditt liv som du vill etc.
-
-    	Nu är du redo att jobba vidare med nästa steg - som heter **Beteendemål**.
-
-    	<button data-action="complete">Stäng</button>
-    </section>
-
+Det finns inga specialare för content i carousel som inte också finns i key-exercise. Tänk på att en carousel endast kan ha en överskrift, allt annat är sections eller popups.
 
 ### Specifik funktionalitet för type=key-exercise
 
@@ -215,6 +201,8 @@ Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finna
 
 	<button data-action="save,next">Spara</button>
 </section>
+
+<div class="popup" id="liteinfo">En popup som är dold från början</div>
 
 # Ytterliggare en rubrik
 

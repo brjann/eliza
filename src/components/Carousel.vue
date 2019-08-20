@@ -7,11 +7,6 @@
 		<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
 			<a href="#" class="mx-1 card-chooser" v-for="index in sectionCount" :key="index" @click="selectSection((index - 1))" :class="{active: sectionIndex == (index - 1)}">&bullet;</a>
 		</div>
-		<div class="popup" id="eliza-carousel-final">
-			<div class="background"></div>
-			<div class="content"></div>
-			<FirstPlace id="icon-first-place"></FirstPlace>
-		</div>
 	</div>
 </template>
 
@@ -24,11 +19,11 @@ import worksheetsService from '@/services/worksheetsService';
 import progressDataService from '@/services/progressDataService';
 import { removeIndentation, showPopup } from '@/other/utils';
 import { formatContainerContent, formatSectionContent, loadDataToForm, saveDataFromForm } from '@/other/worksheet';
-import FirstPlace from '@/assets/icons/1st_place.svg';
+import Popup from '@/components/Popup.vue';
 
 @Component({
 	components: {
-		FirstPlace,
+		Popup,
 	},
 })
 export default class Carousel extends Vue {
@@ -51,10 +46,10 @@ export default class Carousel extends Vue {
 		// Create the container that should keep all our generated content
 		const container = document.createElement('div');
 
-		await formatContainerContent(this.worksheet, container);
+		await formatContainerContent(this.worksheet, container, this.$router);
 
 		// Get the amount of "sections"
-		this.sectionCount = container.querySelectorAll('section:not([id="final"]').length;
+		this.sectionCount = container.querySelectorAll('section').length;
 
 		// Set title based on the first h1 in the content
 		this.title = container.querySelectorAll('h1')[0].innerText;
@@ -68,7 +63,7 @@ export default class Carousel extends Vue {
 		container.querySelectorAll('section').forEach((element, index) => {
 			const sectionEl = this.getSectionEl(index);
 
-			formatSectionContent(sectionEl, element);
+			formatSectionContent(sectionEl, element, this.$router);
 
 			// Set up buttons with actions
 			const buttons = sectionEl.querySelectorAll('button');
@@ -81,7 +76,6 @@ export default class Carousel extends Vue {
 					if (actions.includes('next')) { this.selectSection(this.sectionIndex + 1); }
 					if (actions.includes('previous')) { this.selectSection(this.sectionIndex - 1); }
 					if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
-					if (actions.includes('showfinal')) { this.showFinalSection(); }
 					if (actions.includes('popup') && btn.dataset.popupid) { showPopup(btn.dataset.popupid); }
 					if (actions.includes('complete')) {
 						worksheetsService.completeWorksheet(this.worksheet.moduleId, this.worksheet.namespace, this.$router);
@@ -90,9 +84,9 @@ export default class Carousel extends Vue {
 			}
 		});
 
-		// Load popups
+		// Mount popup divs to the DOM that shows up in the browser
+		const parent = document.querySelector('#cards-container') as HTMLDivElement;
 		container.querySelectorAll('div.popup').forEach(element => {
-			const parent = document.querySelector('#cards-container') as HTMLDivElement;
 			parent.appendChild(element);
 		});
 
@@ -100,46 +94,21 @@ export default class Carousel extends Vue {
 		loadDataToForm(this.worksheet, document);
 	}
 
-	private showFinalSection(): void {
-		const finalDiv = document.querySelector('#eliza-carousel-final') as HTMLElement;
-		finalDiv.style.display = 'block';
-	}
-
-	/**
-	 * Get the actual <section> element in the DOM that should be populated
-	 */
+	// Get the actual <section> element in the DOM that should be populated
 	private getSectionEl(index: number): HTMLElement {
-
-		// First try to obtain the DOMElement by section_xxx $ref (see template in the top)
+		// Try to obtain the DOMElement by section_xxx $ref (see template in the top)
 		const ref = this.$refs['section_' + index] as HTMLElement[];
 		if (ref && ref[0]) {
 			return ref[0];
+		} else {
+			throw new Error('No section ref found');
 		}
-
-		// If no DOMElement exists, this must be the final section
-		return document.querySelector('#eliza-carousel-final > div.content') as HTMLElement;
 	}
 }
 </script>
 
 <style lang="scss">
 @import '../assets/_variables.scss';
-
-	#eliza-carousel-final div.content {
-		top: 0;
-		width: 86vw;
-		margin: 28vw 7vw 5vw;
-		padding: 9vw 6vw;
-	}
-
-		#eliza-carousel-final div.content p {
-			padding-left: 16vw;
-		}
-
-		#eliza-carousel-final div.content p button {
-			margin-left: -16vw;
-			width: calc(100% + 16vw);
-		}
 
 .eliza-carousel-container {
 	display: flex;
@@ -149,20 +118,6 @@ export default class Carousel extends Vue {
 
 .eliza-carousel-item {
 	flex-grow: 1;
-}
-
-.card p {
-	img:only-child {
-		width: calc(100% + 12vw);
-		margin-left: -6vw;
-		margin-top: -6vw;
-	}
-
-	img:not(:only-child) {
-		float: right;
-		padding-left: 3vw;
-		padding-bottom: 3vw;
-	}
 }
 
 .card {
@@ -194,5 +149,4 @@ export default class Carousel extends Vue {
 			margin-left: 4vh !important;
 		}
 }
-
 </style>

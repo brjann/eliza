@@ -1,7 +1,8 @@
 <template>
-	<div class="popup" :id="id">
+	<div class="popup" v-bind:class="{ firstPlace: firstPlace }" :id="id">
 		<div class="background"></div>
 		<div class="content" ref="content"></div>
+		<FirstPlace id="icon-first-place" v-if="firstPlace"></FirstPlace>
 	</div>
 </template>
 
@@ -11,14 +12,22 @@ import { WorksheetDetails } from '@/models';
 import showdown from 'showdown';
 import { removeIndentation, hidePopups } from '@/other/utils';
 import { saveDataFromForm } from '@/other/worksheet';
+import FirstPlace from '@/assets/icons/1st_place.svg';
+import worksheetsService from '@/services/worksheetsService';
 
 const converter: showdown.Converter = new showdown.Converter();
 
-@Component({})
+@Component({
+	components: {
+		FirstPlace,
+	},
+})
 export default class Popup extends Vue {
 	@Prop() public worksheet!: WorksheetDetails;
 	@Prop() public content!: string;
 	@Prop() public id!: string;
+	@Prop() public firstPlace!: boolean;
+	@Prop() public router!: any;
 
 	public async mounted() {
 		this.content = converter.makeHtml(removeIndentation(this.content || ''));
@@ -42,6 +51,9 @@ export default class Popup extends Vue {
 
 				if (actions.includes('hidepopups')) { hidePopups(); }
 				if (actions.includes('save')) { saveDataFromForm(this.worksheet, document); }
+				if (actions.includes('complete')) {
+					worksheetsService.completeWorksheet(this.worksheet.moduleId, this.worksheet.namespace, this.router);
+				}
 			});
 		});
 	}

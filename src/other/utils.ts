@@ -60,6 +60,9 @@ export function removeIndentation(content: string): string {
 
 export function showPopup(id: string): void {
 	const el = document.getElementById(id) as HTMLElement;
+	if (!el) {
+		throw new Error('Popup with id="' + id + '" not found');
+	}
 	el.style.display = 'block';
 }
 

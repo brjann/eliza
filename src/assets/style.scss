@@ -91,7 +91,7 @@ button.no-button {
 }
 
 	.alert-info {
-		background-color: $blue-bright;
+		background-color: $blue-medium;
 		color: $grey-dark;
 	}
 
@@ -134,7 +134,103 @@ button.no-button {
 
 	.btn-primary {
 		color: $white;
+		background-color: $orange-bright;
+		border-color: $orange-bright;
 	}
+
+		.btn-primary:hover, .btn-primary:active {
+			background-color: $orange-medium;
+			border-color: $orange-medium;
+		}
+
+	.btn-secondary {
+		color: $orange-bright;
+		background-color: white;
+		border-color: $orange-bright;
+	}
+
+		.btn-secondary:hover, .btn-secondary:active {
+			color: $white;
+			background-color: $orange-bright;
+			border-color: $orange-bright;
+		}
+
+	.btn-success {
+		color: white;
+		background-color: $bluegreen-medium;
+		border-color: $bluegreen-medium;
+	}
+
+		.btn-success:hover, .btn-success:active {
+			background-color: $bluegreen-dark;
+			border-color: $bluegreen-dark;
+		}
+
+	.btn-danger {
+		color: white;
+		background-color: $orange-dark;
+		border-color: $orange-dark;
+	}
+
+		.btn-danger:hover, .btn-danger:active {
+			background-color: $orange-medium;
+			border-color: $orange-medium;
+		}
+
+	.btn-warning {
+		color: black;
+		background-color: $yellow-medium;
+		border-color: $yellow-medium;
+	}
+
+		.btn-warning:hover, .btn-warning:active {
+			background-color: $yellow-dark;
+			border-color: $yellow-dark;
+		}
+
+	.btn-info {
+		color: white;
+		background-color: $blue-dark;
+		border-color: $blue-dark;
+	}
+
+		.btn-info:hover, .btn-info:active {
+			background-color: $bluegreen-dark;
+			border-color: $bluegreen-dark;
+		}
+
+	.btn-light {
+		color: $bluegreen-dark;
+		background-color: $blue-bright;
+		border-color: $blue-bright;
+	}
+
+		.btn-light:hover, .btn-light:active {
+			background-color: $blue-medium;
+			border-color: $blue-medium;
+		}
+
+	.btn-dark {
+		color: white;
+		background-color: $grey-dark;
+		border-color: $grey-dark;
+	}
+
+		.btn-dark:hover, .btn-dark:active {
+			background-color: $grey-medium;
+			border-color: $grey-medium;
+		}
+
+	.btn-link {
+		color: $bluegreen-dark;
+		background-color: white;
+		border-color: white;
+	}
+
+		.btn-link:hover, .btn-link:active {
+			color: $bluegreen-dark;
+			text-decoration: underline;
+		}
 
 .container {
 	width: 94vw;
@@ -156,7 +252,6 @@ button.no-button {
 	padding: 8.5vw;
 	margin-left: auto;
 	margin-right: auto;
-	width: 94vw;
 }
 
 	.card:not(:first-child) {
@@ -179,6 +274,21 @@ button.no-button {
 	.card a {
 		color: $blue-dark;
 		font-weight: bold;
+	}
+
+	.card p {
+		img.without-text {
+			width: calc(100% + 12vw);
+			margin-left: -6vw;
+			margin-top: -6vw;
+		}
+
+		img.with-text {
+			float: right;
+			padding-left: 3vw;
+			padding-bottom: 3vw;
+			width: 25vw;
+		}
 	}
 
 	.card ul {
@@ -213,7 +323,6 @@ button.no-button {
 					padding-left: 4vh;
 				}
 		}
-
 
 .header {
 	background-color: $bluegreen-bright;
@@ -314,9 +423,20 @@ div.bubble {
 		float: right;
 	}
 
+	div.bubble.collapsable:first-child {
+		cursor: pointer;
+	}
+
 .popup {
 	display: none;
+	z-index: 10;
+	position: sticky;
+	top: 0;
 }
+
+	#cards-container .popup {
+		position: absolute;
+	}
 
 	.popup #icon-first-place {
 		position: absolute;
@@ -326,7 +446,7 @@ div.bubble {
 	}
 
 	.popup div.background {
-		position: absolute;
+		position: fixed;
 		top: 0;
 		width: 100%;
 		height: calc(100% - 15.5vw);
@@ -348,4 +468,20 @@ div.bubble {
 			border-color: $white;
 			background-color: $white;
 			color: $blue-dark;
+		}
+
+	.popup.firstPlace div.content {
+		top: 0;
+		width: 86vw;
+		margin: 28vw 7vw 5vw;
+		padding: 9vw 6vw;
+	}
+
+		.popup.firstPlace div.content p {
+			padding-left: 16vw;
+		}
+
+		.popup.firstPlace div.content p button {
+			margin-left: -16vw;
+			width: calc(100% + 16vw);
 		}
