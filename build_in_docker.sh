@@ -6,5 +6,5 @@ do
 done
 
 cd /srv
-npm i
+npm ci
 npm run build
