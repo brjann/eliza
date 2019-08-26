@@ -66,7 +66,7 @@ Content inuti section-taggar konverteras från [markdown (showdown style)](https
 
 #### Knappar
 
-Knappar skapas med taggen <button> och kan ha olika "actions": save, next, previous, complete, popup
+Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, previous, complete, popup
 
 **save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet  
 **next** Flyttar användaren till nästa <section>  
@@ -112,7 +112,7 @@ För att visa en bild högst upp i en modul, se bara till att bilden bor högst 
 
 #### Extra vertikalt utrymme
 
-För att lägga till extra vertikalt utrymme, lägg till en "&nbsp;" mellan de två prylarna du vill ha utrymmet mellan. T ex så här:
+För att lägga till extra vertikalt utrymme, lägg till en `&nbsp;` mellan de två prylarna du vill ha utrymmet mellan. T ex så här:
 
     <section>
     	Lite text
@@ -183,6 +183,8 @@ En popup kan också ha en något annorlunda design, med en förstaprismedalj. De
 Det finns inga specialare för content i carousel som inte också finns i key-exercise. Tänk på att en carousel endast kan ha en överskrift, allt annat är sections eller popups.
 
 ### Specifik funktionalitet för type=key-exercise
+
+**OBS! Alla popups måste ligga högst upp, ovanför allt annat content, i key-exercises**
 
 Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finnas exakt en rubrik ovanför varje section. Exempel nedan:
 

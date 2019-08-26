@@ -1,0 +1,229 @@
+# Jobba med test/demo-miljön
+
+Admin: http://bass-admin.marvin.larvit.se/dev/  
+Användarnamn: admin  
+Lösenord: test
+
+BASS: http://bass.marvin.larvit.se  
+Användarnamn: MDDtest2019  
+Lösenord: MDDtest2019
+
+Efter du loggat in, ändra URL från `http://bass.marvin.larvit.se/user/tx` till `http://bass.marvin.larvit.se/user/ui`. För att se appen i mobilläge, tryck Ctrl+shift+M i Firefox, eller F12 efterföljt av Ctrl+shift+M i Chrome (och Chromium).
+
+# Innehållsdokumentation till adminet
+
+## Generellt
+
+Varje "treatment_content" blir en ikon i listan i huvudspåret. Varje modul blir ett eget "kort" (alltså en sektion med vit baksida). "Inför behandlingen" är t ex Välkommen-modulen.
+
+### Tags
+
+#### group
+
+Används endast för att gruppera ikoner i vyn huvudspåret, grupper med samma namn hamnar på samma **rad**. Används t ex så här:
+
+    group=1
+
+#### icon
+
+Används för att bestämma vilken ikon som övningen skall ha i listan. Lista på ikonvalen:
+
+    paperclip
+    sun
+    pen
+    scissor
+    tape
+    party
+    globe
+    keyboard
+    key
+
+Används på samma sätt som group typ, exempel:
+
+    icon=pencil
+
+#### type
+
+Det finns i dagsläget endast två typer:
+
+##### carousel
+
+Används för "vanliga" övningar, flera kort som det går att klicka sig fram och tillbaka mellan.
+
+##### key-exercise
+
+Används för nyckelövningar, då använder den olika komponenter i innehållet för hur innehållet ska rendreras. Huvudskillnaden är att nyckelövningar scrollas nedåt och karusellen åt sidan.
+
+### Content
+
+Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.
+
+#### Generellt - alla typer
+
+För att sätta den h1:an på sidan, skriv din titel med # framför högst uppe i content.
+
+All annan content skall vara inom section-taggar (Förutom lite specialregler för key-exercise, se nedan)
+
+    # Sidtitel
+
+    <section>
+    	**Fetare text i början på kortet, med _färgad text_ i**
+
+    	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
+    </section>
+
+Alla andra HTML-element med speciella funktioner måste ligga inuti en section. (Undantag är popups, se dokumentation här under)
+
+Content inuti section-taggar konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
+
+**OBS! Se till att din kod i din section-tagg är konsekvent indenterad (alltså samma indrag, en tab, två blanksteg t ex), annars kommer inte markdown-till-HTML-konverteringen fungera som tänkt**
+
+##### Knappar
+
+Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, previous, complete, popup
+
+**save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet  
+**next** Flyttar användaren till nästa <section>  
+**previous** Flyttar användaren till föregående <section>  
+**complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
+**popup** Visar en popup (se popup-sektionen för mer detaljer)  
+**hidepopups** Döljer alla popupups  
+
+Flera actions kan kombineras. Exempel:
+
+    <button data-action="save">Spara</button>
+    <button data-action="save,next">Färdig, visa nästa</button>
+
+##### Användar-genererad data, inputs
+
+Det finns några olika inputs, dessa är:
+
+    <input type="text" name="ettNamn">
+    <textarea rows="3" name="ettAnnatNamn">Kan ha fler eller färre rows också</textarea>
+    <select name="ettTredjeNamn">
+      <option value="something">Något</option>
+      <option value="else">Något annat</option>
+    </select>
+    <input type="range" name="ettFjaerdeNamn" min="0" max="10">
+
+##### Högerställd toppbild i en sektion
+
+En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
+
+    <section>
+    	![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
+    </section>
+
+##### Bild högst upp
+
+För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
+
+    <section>
+    	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+
+    	Text eller annat längre ned i sektionen
+    </section>
+
+##### Extra vertikalt utrymme
+
+För att lägga till extra vertikalt utrymme, lägg till en `&nbsp;` mellan de två prylarna du vill ha utrymmet mellan. T ex så här:
+
+    <section>
+    	Lite text
+
+    	&nbsp;
+
+    	Text som nu är rätt långt ifårn "Lite text" ovanför
+    </section>
+
+##### Ladda upp bilder
+
+Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
+
+##### Pratbubblor
+
+Visa pratbubbla:
+
+    <section>
+    	<div class="bubble">
+    		**Fet text**
+
+    		Annat innehåll
+    	</div>
+    </section>
+
+Gör en pratbubbla möjlig att dölja:
+
+    <section>
+    	<div class="bubble collapsable">
+    		**Fet text, visas alltid (oavsett fethet)**
+
+    		Annat innehåll, kommer vara dolt om inte rutan är utfälld.
+
+    		Det här kommer också vara dolt
+    	</div>
+    </section>
+
+##### Visa innehåll från en input
+
+För att vissa innehållet i t ex ett input-fält eller textarea på en annan plats, gör så här:
+
+    <div class="input-data" data-formname="namnetPåInputen"></div>
+
+Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i kursiv stil.
+
+##### Popup
+
+Popups är dolda tills de aktiveras med en knapp. De beskrivs i content som så här:
+
+    <section>...</section>
+    <div class="popup" id="uniktPopupId1">Innehåll i popupen</div>
+    <section>...</section>
+
+För att göra en knapp som visar just den här popupen:
+
+    <button data-action="popup" data-popupid="uniktPopupId1">Visa popup</button>
+
+**OBS!** Inuti en popup fungerar endast button actions: hidepopups, save och complete
+
+###### Popup med medalj
+
+En popup kan också ha en något annorlunda design, med en förstaprismedalj. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
+
+    <div class="popup firstPlace" id="uniktPopupId2">Innehåll i popupen</div>
+
+#### carousel
+
+Det finns inga specialare för content i carousel som inte också finns i key-exercise. Tänk på att en carousel endast kan ha en överskrift, allt annat är sections eller popups.
+
+#### Specifik funktionalitet för type=key-exercise
+
+**OBS! Alla popups måste ligga högst upp, ovanför allt annat content, i key-exercises**
+
+Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finnas exakt en rubrik ovanför varje section. Exempel nedan:
+
+```HTML
+# Första rubriken
+
+<section>
+	Här är en beskrivande text om just den här sektionen.
+
+	Här är två olika textinputs som kan spara och hämta data.
+
+	<input type="text" name="bosse">
+	<textarea rows="3" name="lasse"></textarea>
+
+	Här nedan visas en knapp som sparar innehållet i de två inputsen ovan och går till nästa sektion
+
+	<button data-action="save,next">Spara</button>
+</section>
+
+<div class="popup" id="liteinfo">En popup som är dold från början</div>
+
+# Ytterliggare en rubrik
+
+<section>
+	vanlig text
+	<button data-action="complete">Slutför övningen</button>
+</section>
+```
