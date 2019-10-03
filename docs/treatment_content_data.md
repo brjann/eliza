@@ -213,3 +213,13 @@ Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finna
 	<button data-action="complete">Slutför övningen</button>
 </section>
 ```
+
+# Problemlösning
+
+Denna fungerar bäst i key-exercise eftersom den tenderar att bli lång.
+
+För att lägga till en problemlösnings-modul, skriv:
+
+```HTML
+<problemsolving>Informationstext som hamnar överst i problemlösning</problemsolving>
+```
