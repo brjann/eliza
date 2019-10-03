@@ -421,7 +421,16 @@ div.bubble {
 
 	div.bubble.collapsable a.collapse-link {
 		font-size: 10vw;
-		float: right;
+		position: absolute;
+		right: 5vw;
+
+		&.up {
+			top: -1vw;
+		}
+
+		&.down {
+			top: 2vw;
+		}
 
 		&:hover {
 			text-decoration: none;
