@@ -2,8 +2,8 @@
  * Get and set progress data
  */
 
-import contentService from '@/services/contentService';
-import { ProgressData, APIContent } from '@/models';
+import contentService from './contentService';
+import { ProgressData, APIContent } from '../models';
 
 class ProgressDataService {
 	public async getAll(): Promise<ProgressData> {

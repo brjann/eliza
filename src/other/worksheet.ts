@@ -1,29 +1,104 @@
-import { WorksheetDetails, RawFormData, WorksheetData } from '@/models';
-import { removeIndentation } from '@/other/utils';
-import worksheetsService from '@/services/worksheetsService';
-import Range from '@/components/Range.vue';
-import Popup from '@/components/Popup.vue';
-import showdown from 'showdown';
-// tslint:disable:max-line-length
-const chevronDownStr = '<svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="svg-inline--fa fa-chevron-down fa-w-14"><path fill="currentColor" d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z" class=""></path></svg>';
-const chevronUpStr = '<svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-up" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="svg-inline--fa fa-chevron-up fa-w-14"><path fill="currentColor" d="M240.971 130.524l194.343 194.343c9.373 9.373 9.373 24.569 0 33.941l-22.667 22.667c-9.357 9.357-24.522 9.375-33.901.04L224 227.495 69.255 381.516c-9.379 9.335-24.544 9.317-33.901-.04l-22.667-22.667c-9.373-9.373-9.373-24.569 0-33.941L207.03 130.525c9.372-9.373 24.568-9.373 33.941-.001z" class=""></path></svg>';
-// tslint:enable:max-line-length
+import { WorksheetDetails } from '../models';
+import { removeIndentation } from './utils';
+import marked from 'marked';
 
-const converter: showdown.Converter = new showdown.Converter();
+/**
+ * Format the main worksheet content text
+ *
+ * Transforms from markdown to HTML and does some tweaks
+ */
+export function formatWorksheetText(content: string, flavour: string): string {
+	let returnStr = '';
+
+	// Remove indents from all HTML elements, since marked will treat the content as indented
+	// and change it to <code>-tags
+	const rawContainer = document.createElement('div');
+	rawContainer.innerHTML = content;
+	rawContainer.childNodes.forEach(el => {
+		if (el.nodeName !== '#text') {
+			const thisEl = el as HTMLDivElement;
+			thisEl.innerHTML = removeIndentation(thisEl.innerHTML);
+		}
+	});
+
+	// We need a container to be able to query the DOM in it
+	const container = document.createElement('div');
+
+	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
+	// Use our now un-indented innerHTML of our rawContainer we created above
+
+	container.innerHTML = marked(rawContainer.innerHTML);
+
+	// Set up buttons with classes and actions
+	const buttons = container.querySelectorAll('button');
+	for (let i = 0; buttons.length !== i; i++) {
+		const btn = buttons[i];
+		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
+
+		// Bind the actions to an actual method call in the component
+		if (btn.dataset && btn.dataset.action) {
+			if (btn.dataset.popupid) {
+				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + btn.dataset.popupid + '\')');
+			} else {
+				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\')');
+			}
+		}
+	}
+
+	// Set h1:s and sections
+	let sectionIndex = 0;
+	container.childNodes.forEach(el => {
+		if (el.nodeName === 'H1') {
+			returnStr += /*html*/`<h1 class="header">${el.textContent}</h1>`;
+		} else if (el.nodeName === 'SECTION') {
+			sectionIndex++;
+			const sectionEl = el as HTMLDivElement;
+
+			if (flavour === 'carousel') {
+				returnStr += /*html*/`
+					<div class="card eliza-carousel-item container" v-if="${sectionIndex} === sectionIndex">
+						${formatSectionContent(sectionEl.innerHTML)}
+					</div>`;
+			} else if (flavour === 'key-exercise') {
+				returnStr += /*html*/`
+					<div class="card container">
+						${formatSectionContent(sectionEl.innerHTML)}
+					</div>`;
+			} else {
+				returnStr += 'Flavour not supported';
+			}
+		}
+	});
+
+	// Set popup divs
+	// We do this in a forEach() of itself because we want them at the bottom
+	container.childNodes.forEach(el => {
+		if (el.nodeName === 'DIV') {
+			const divEl = el as HTMLDivElement;
+			if (divEl.classList.contains('popup') && divEl.id) {
+				let firstPlace = '';
+				if (divEl.classList.contains('firstPlace')) {
+					firstPlace = 'firstPlace';
+				}
+
+				returnStr += /*html*/`<popup firstPlace="${firstPlace}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">${divEl.innerHTML}</popup>`;
+			}
+		}
+	});
+
+	return returnStr;
+}
 
 /**
  * Format the content in the top level container
  *
- * @param worksheet The worksheet data fetched from database
  * @param container The DOM Div Element that should contain the data
  */
-export function formatContainerContent(
-	worksheet: WorksheetDetails,
-	container: HTMLDivElement,
-	router: any,
-): Promise<void> {
+export async function formatContainerContent(worksheet: WorksheetDetails): Promise<string> {
+	const container = document.createElement('div');
+
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
-	container.innerHTML = converter.makeHtml(worksheet.text);
+	container.innerHTML = marked(worksheet.text);
 
 	// Set header class on h1:s
 	container.querySelectorAll('h1').forEach(el => el.classList.add('header'));
@@ -31,54 +106,40 @@ export function formatContainerContent(
 	// Add card class to sections
 	container.querySelectorAll('section').forEach(el => el.classList.add('card'));
 
-	// Replace popup divs with Popup-components
-	container.querySelectorAll('div.popup').forEach(element => {
-		const el = element as HTMLDivElement;
-
-		const popupInstance = new Popup({
-			propsData: {
-				content: el.innerHTML,
-				id: el.id,
-				firstPlace: el.classList.contains('firstPlace'),
-				worksheet,
-				router,
-			},
-		});
-		popupInstance.$mount(el);
-	});
-
-	return new Promise(resolve => resolve());
+	return container.innerHTML;
 }
 
-function setBubbleDisplay(bubbleEl: Element, value: string): void {
-	// Fix padding on the first child
-	const firstChild = bubbleEl.querySelector(':scope > :first-child') as HTMLParagraphElement;
-	if (value === 'none') {
-		firstChild.style.marginBottom = '0';
-	} else if (value === 'block') {
-		firstChild.style.marginBottom = '1rem';
-	}
+export function formatSectionContent(content: string): string {
+	let returnStr = '';
 
-	bubbleEl.querySelectorAll(':scope > :not(:first-child)').forEach(el => {
-		const element = el as HTMLParagraphElement || HTMLDivElement || HTMLButtonElement;
-		element.style.display = value;
-	});
-}
+	// We need a container to be able to query the DOM in it
+	const container = document.createElement('div');
 
-export function formatSectionContent(target: HTMLElement, source: HTMLElement, router: any): Promise<void> {
-	// Convert markdown internally in each HTML section
-	target.innerHTML = converter.makeHtml(removeIndentation(source.innerHTML).trim());
+	// Convert markdown to HTML
+	container.innerHTML = marked(removeIndentation(content).trim());
+
+	/**
+	 * Formatting problemsolving
+	 */
+	// Remove wrapping <p> around problemsolving-tags
+	// and add formData prop
+	container.innerHTML
+		.replace(/\<p\>\<problemsolving/g, '<problemsolving')
+		.replace(/\<\/p\>\<\/problemsolving\>/g, '</problemsolving>');
 
 	// If text and img-tags are present at the same time in a p
 	// set a class on the img-tag since this is not selectable with css-selectors
-	const paragraphs = target.querySelectorAll('p');
-	for (const paragraph of paragraphs) {
+	const paragraphs = container.querySelectorAll('p');
+	for (let i = 0; paragraphs.length !== i; i++) {
+		const paragraph = paragraphs[i];
 		let foundImg = false;
 		let foundText = false;
-		for (const childNode of paragraph.childNodes) {
+		for (let i2 = 0; paragraph.childNodes.length !== i2; i2++) {
+			const childNode = paragraph.childNodes[i2];
 			if (childNode.nodeName === 'IMG') {
 				foundImg = true;
-			} else if (childNode.nodeName === '#text') {
+			// @ts-ignore
+			} else if (childNode.nodeName === '#text' && childNode.data.trim() !== '') {
 				foundText = true;
 			}
 		}
@@ -93,136 +154,100 @@ export function formatSectionContent(target: HTMLElement, source: HTMLElement, r
 		}
 	}
 
-	// Set up buttons with classes
-	const buttons = target.querySelectorAll('button');
-	for (const btn of buttons) {
-		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
-	}
+	// Bind forms to formdata
+	const formEls = container.querySelectorAll('input, textarea, select');
+	for (let i = 0; formEls.length !== i; i++) {
+		const formEl = formEls[i] as HTMLInputElement;
 
-	// Run markdown convertion for bubble-divs
-	const bubbles = target.querySelectorAll('div.bubble');
-	for (const bubble of bubbles) {
-		bubble.innerHTML = converter.makeHtml(removeIndentation(bubble.innerHTML || ''));
-
-		if (bubble.classList.contains('collapsable')) {
-			const firstChild = bubble.firstChild as HTMLElement;
-
-			if (firstChild) {
-				firstChild.innerHTML += '<a href="#" class="collapse-link">' + chevronUpStr + '</a>';
-				setBubbleDisplay(bubble, 'none');
-
-				const collapseLink = firstChild.querySelector('a.collapse-link') as HTMLLinkElement;
-				const collapseClickArea = firstChild.parentElement as HTMLElement;
-				collapseClickArea.addEventListener('click', e => {
-					const svgEl = collapseLink.querySelector('svg') as SVGElement;
-					if (svgEl.dataset.icon === 'chevron-down') {
-						svgEl.outerHTML = chevronUpStr;
-						setBubbleDisplay(bubble, 'none');
-					} else {
-						svgEl.outerHTML = chevronDownStr;
-						setBubbleDisplay(bubble, 'block');
-					}
-				});
-			}
+		if (formEl.name) {
+			formEl.setAttribute('v-model', 'formData[\'' + formEl.name + '\']');
 		}
 	}
-
-	// Replace input type="range" with the range component
-	target.querySelectorAll('input[type="range"]').forEach(element => {
-		const el = element as HTMLInputElement;
-
-		const rangeInstance = new Range({
-			propsData: {
-				name: el.name,
-				min: el.min || 0,
-				max: el.max || 10,
-				rangeVal: el.value || 5,
-			},
-		});
-		rangeInstance.$mount(el);
-	});
-
-	// Create popups
-	target.querySelectorAll('div.popup').forEach(element => {
-		const sourceHtml = element.innerHTML;
-		const firstPlace = element.classList.contains('firstPlace');
-
-		const popupInstance = new Popup({
-			propsData: {
-				content: sourceHtml,
-				firstPlace,
-			},
-		});
-		popupInstance.$mount(element);
-	});
-
-	return new Promise(resolve => resolve());
-}
-
-export async function loadDataToForm(worksheet: WorksheetDetails, document: Document): Promise<void> {
-	// Get worksheet data from database to set to inputs, textareas etc
-	const worksheetData = await worksheetsService.getContentData(
-		worksheet.moduleId,
-		worksheet.id,
-	);
-
-	// Populate all input, textarea and selects
-	const dataElements = document.querySelectorAll('input,textarea,select');
-	dataElements.forEach(dataElement => {
-		// We typecast to HTMLInputElement because a normal HTMLElement does not have the value property...
-		const dataInputElement = dataElement as HTMLInputElement;
-		const elName = dataElement.attributes.getNamedItem('name');
-
-		// If name is missing on this data element, we can not load its content.
-		// Cancel handling this element with a return
-		if (!elName || !elName.value) { return; }
-
-		if (worksheetData[worksheet.namespace] && worksheetData[worksheet.namespace][elName.value]) {
-			dataInputElement.value = worksheetData[worksheet.namespace][elName.value];
-
-			// Make sure the change-event is triggered so stuff that depends on this input is updated
-			dataInputElement.dispatchEvent(new Event('input'));
-		}
-	});
 
 	// Set span texts
-	const texts = document.querySelectorAll('div.input-data');
-	texts.forEach(element => {
-		const el = element as HTMLSpanElement;
-		if (el.dataset.formname) {
-			el.innerHTML = '<span style="font-style: italic;">'
-				+ worksheetData[worksheet.namespace][el.dataset.formname]
-				+ '</span>';
+	const texts = container.querySelectorAll('div.input-data');
+	for (let i = 0; texts.length !== i; i++) {
+		const text = texts[i] as HTMLSpanElement;
+		if (text.dataset.formname) {
+			text.innerHTML = /*html*/`<span style="font-style: italic;">{{ formData['${text.dataset.formname}'] }}</span>`;
+		}
+	}
+
+	// Get all elements and set them to the return string
+	container.childNodes.forEach(childNode => {
+		// Only care about HTML nodes, text nodes here will only be newlines and other whitespaces
+		if (childNode.nodeType === 1) {
+			const node = childNode as HTMLElement;
+
+			// Handle div.bubble:s
+			if (node.nodeName === 'DIV' && node.classList.contains('bubble')) {
+				let topText: string = '';
+				let bubbleSlot: string = '';
+
+				node.innerHTML = marked(removeIndentation(node.innerHTML.trim()));
+
+				node.childNodes.forEach(bubbleChildNode => {
+					if (bubbleChildNode.nodeType === 1) {
+						const bubbleNode = bubbleChildNode as HTMLElement;
+						if (!topText) {
+							topText = bubbleNode.innerHTML;
+						} else {
+							bubbleSlot += bubbleNode.outerHTML;
+						}
+					}
+				});
+
+				if (node.classList.contains('collapsable')) {
+					returnStr += '<bubble collapsable="collapsable" topText="' + topText + '">';
+				} else {
+					returnStr += '<bubble topText="' + topText + '">';
+				}
+
+				returnStr += bubbleSlot + '</bubble>';
+
+			// Replace ranges with the range-component
+			} else if (node.nodeName === 'INPUT') {
+				const typeAttr = node.attributes.getNamedItem('type');
+
+				if (typeAttr && typeAttr.nodeValue === 'range') {
+					const rangeNameAttr = node.attributes.getNamedItem('name');
+					const rangeMinAttr = node.attributes.getNamedItem('min');
+					const rangeMaxAttr = node.attributes.getNamedItem('max');
+
+					let rangeName;
+					let rangeMin = '0';
+					let rangeMax = '10';
+
+					if (rangeNameAttr === null) {
+						returnStr += 'alert(\'Missing name on an input range\')';
+						return;
+					} else {
+						rangeName = rangeNameAttr.nodeValue;
+					}
+
+					if (rangeMinAttr !== null) {
+						rangeMin = rangeMinAttr.nodeValue || '0';
+					}
+					if (rangeMaxAttr !== null) {
+						rangeMax = rangeMaxAttr.nodeValue || '10';
+					}
+
+					returnStr += /*html*/`<range
+						name="${rangeName}"
+						min="${rangeMin}"
+						max="${rangeMax}"
+						:initValue="formData['${rangeName}']"
+						:formData="formData"></range>`;
+				} else {
+					returnStr += node.outerHTML;
+				}
+
+			// In all other cases, just add the content to the return string
+			} else {
+				returnStr += node.outerHTML;
+			}
 		}
 	});
-}
 
-export async function saveDataFromForm(worksheet: WorksheetDetails, document: Document): Promise<void> {
-	const formData = {} as RawFormData;
-
-	// Find all data elements
-	const dataElements = document.querySelectorAll('input,textarea,select');
-
-	dataElements.forEach(dataElement => {
-		// We typecast to HTMLInputElement because a normal HTMLElement does not have the value property...
-		const dataInputElement = dataElement as HTMLInputElement;
-		const elName = dataElement.attributes.getNamedItem('name');
-
-		// If name is missing on this data element, we can not save its content.
-		// Cancel handling this element with a return
-		if (!elName || !elName.value) { return; }
-
-		formData[elName.value] = dataInputElement.value as string;
-	});
-
-	// Get namespace
-	// Check if input has data-namespace, otherwise default to our current namespace
-	const data = {} as WorksheetData;
-	data[worksheet.namespace] = formData;
-
-	await worksheetsService.saveContentData(
-		worksheet.moduleId,
-		worksheet.id,
-		data,
-	);
+	return returnStr;
 }

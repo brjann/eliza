@@ -1,23 +1,4 @@
-import PaperclipColor from '@/assets/icons/paperclipColor.svg';
-import PaperclipGray from '@/assets/icons/paperclipGrey.svg';
-import SunGray from '@/assets/icons/sunGrey.svg';
-import SunColor from '@/assets/icons/sunColor.svg';
-import PenColor from '@/assets/icons/penColor.svg';
-import PenGray from '@/assets/icons/penGrey.svg';
-import ScissorColor from '@/assets/icons/scissorColor.svg';
-import ScissorGray from '@/assets/icons/scissorGrey.svg';
-import TapeColor from '@/assets/icons/tapeColor.svg';
-import TapeGray from '@/assets/icons/tapeGrey.svg';
-import PartyColor from '@/assets/icons/partyColor.svg';
-import PartyGray from '@/assets/icons/partyGrey.svg';
-import GlobeColor from '@/assets/icons/globeColor.svg';
-import GlobeGray from '@/assets/icons/globeGrey.svg';
-import KeyboardColor from '@/assets/icons/keyboardColor.svg';
-import KeyboardGray from '@/assets/icons/keyboardGrey.svg';
-import KeyColor from '@/assets/icons/keyColor.svg';
-import KeyGray from '@/assets/icons/keyGrey.svg';
-
-import { Module, WorksheetOverview, ProgressData } from '@/models';
+import { Module, WorksheetOverview, ProgressData } from '../models';
 
 /**
  * Get formatted modules
@@ -65,7 +46,7 @@ export function getGroupedWorksheets(mod: Module): WorksheetOverview {
 	return mod.worksheets.reduce((acc: any, curr) => {
 		const group = curr.tags.find(t => t.startsWith('group=')) || 'nogroup';
 
-		if (!(group in acc)) {
+		if (!acc[group]) {
 			acc[group] = [];
 		}
 
@@ -75,47 +56,21 @@ export function getGroupedWorksheets(mod: Module): WorksheetOverview {
 	}, {});
 }
 
-export function getWsIcon(ws: WorksheetOverview): Vue.Component | null {
-	// Get what icon is set in the tags section in the admin
-	const icon = ws.tags.map(t => t.split('=')).find(t => t[0] === 'icon');
-
-	if (!icon) {
-		return null;
+// Set icon in a friendlier way
+export function getIcon(ws: WorksheetOverview): string {
+	if (Array.isArray(ws.tags)) {
+		for (let i = 0; ws.tags.length !== i; i++) {
+			const tag = ws.tags[i];
+			if (tag.startsWith('icon=')) {
+				const iconName = tag.substring(5);
+				if (ws.unlocked) {
+					return 'icons/' + iconName + 'Color.svg';
+				} else {
+					return 'icons/' + iconName + 'Grey.svg';
+				}
+			}
+		}
 	}
 
-	switch (icon[1]) {
-		case 'paperclip': return ws.unlocked ? PaperclipColor : PaperclipGray;
-		case 'sun': return ws.unlocked ? SunColor : SunGray;
-		case 'pencil': return ws.unlocked ? PenColor : PenGray;
-		case 'scissor': return ws.unlocked ? ScissorColor : ScissorGray;
-		case 'tape': return ws.unlocked ? TapeColor : TapeGray;
-		case 'scissor': return ws.unlocked ? ScissorColor : ScissorGray;
-		case 'party': return ws.unlocked ? PartyColor : PartyGray;
-		case 'globe': return ws.unlocked ? GlobeColor : GlobeGray;
-		case 'keyboard': return ws.unlocked ? KeyboardColor : KeyboardGray;
-		case 'key': return ws.unlocked ? KeyColor : KeyGray;
-	}
-
-	return null;
+	return 'icons/noIcon.svg';
 }
-
-export const iconComponents = {
-	PaperclipColor,
-	PaperclipGray,
-	SunGray,
-	SunColor,
-	PenColor,
-	PenGray,
-	ScissorColor,
-	ScissorGray,
-	TapeColor,
-	TapeGray,
-	PartyColor,
-	PartyGray,
-	GlobeColor,
-	GlobeGray,
-	KeyboardColor,
-	KeyboardGray,
-	KeyColor,
-	KeyGray,
-};

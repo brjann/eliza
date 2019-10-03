@@ -1,35 +1,37 @@
 import Vue from 'vue';
-import Router from 'vue-router';
-import Home from '@/views/Home.vue';
+import VueRouter from 'vue-router';
+import Home from './components/home';
+import KeyExercises from './components/keyExercises';
+import Profile from './components/profile';
+import Worksheet from './components/worksheet';
 
-Vue.use(Router);
+// @ts-ignore
+Vue.use(VueRouter);
 
-export default new Router({
-	mode: 'history',
-	base: process.env.BASE_URL,
-	routes: [
-		{
-			path: '/',
-			name: 'home',
-			component: Home,
-		},
-		{
-			path: '/key-exercises',
-			name: 'key-exercises',
-			// route level code-splitting
-			// this generates a separate chunk (key-exercises.[hash].js) for this route
-			// which is lazy-loaded when the route is visited.
-			component: () => import(/* webpackChunkName: "key-exercises" */ './views/KeyExercises.vue'),
-		},
-		{
-			path: '/profile',
-			name: 'profile',
-			component: () => import(/* webpackChunkName: "profile" */ './views/Profile.vue'),
-		},
-		{
-			path: '/worksheet/:moduleId/:worksheetId',
-			name: 'worksheet',
-			component: () => import(/* webpackChunkName: "worksheet" */ './views/Worksheet.vue'),
-		},
-	],
+const routes = [
+	{
+		path: '/',
+		name: 'home',
+		component: Home,
+	},
+	{
+		path: '/key-exercises',
+		name: 'key-exercises',
+		component: KeyExercises,
+	},
+	{
+		path: '/profile',
+		name: 'profile',
+		component: Profile,
+	},
+	{
+		path: '/worksheet/:moduleId/:worksheetId',
+		name: 'worksheet',
+		component: Worksheet,
+	},
+];
+
+export default new VueRouter({
+	// @ts-ignore
+	routes,
 });

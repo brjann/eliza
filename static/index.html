@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sv">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<link rel="icon" href="favicon.ico">
+		<link href="css/style.css" rel="stylesheet" type="text/css" media="all">
+		<title>BASS4 Eliza</title>
+	</head>
+	<body>
+		<noscript><strong>We're sorry but BASS4 Eliza doesn't work properly without JavaScript enabled. Please enable it to continue.</strong></noscript>
+		<div id="app">
+			<div id="content">
+				<router-view/>
+			</div>
+			<div id="footer">
+				<router-link to="/">
+					<img src="icons/huvudspar.svg" alt="Huvudspår" class="menu-icon">
+					<span>Huvudspår</span>
+				</router-link>
+
+				<router-link to="/key-exercises">
+					<img src="icons/nyckelovningar.svg" alt="Nyckelövningar" class="menu-icon">
+					<span>Nyckelövningar</span>
+				</router-link>
+
+				<router-link to="/profile">
+					<img src="icons/minprofil.svg" alt="Min Profil" class="menu-icon">
+					<span>Min profil</span>
+				</router-link>
+			</div>
+		</div>
+		<script src="index.js" type="module"></script>
+	</body>
+</html>

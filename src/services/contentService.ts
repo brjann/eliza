@@ -2,8 +2,8 @@
  * Get and set data to the API for content
  */
 
-import handleLoginTimeout from '@/other/handleLoginTimeout';
-import { APIContent, APIPUTContent } from '@/models';
+import handleLoginTimeout from '../other/handleLoginTimeout';
+import { APIContent, APIPUTContent } from '../models';
 
 class ContentService {
 	public async getContent(namespaces: string[]): Promise<APIContent> {

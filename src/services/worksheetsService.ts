@@ -2,8 +2,8 @@
  * Get and set data to the API for worksheets
  */
 
-import { WorksheetDetails } from '@/models';
-import progressDataService from '@/services/progressDataService';
+import { WorksheetDetails } from '../models';
+import progressDataService from './progressDataService';
 
 class WorksheetsService {
 	public async completeWorksheet(moduleId: number, wsNamespace: string, router: any): Promise<void> {

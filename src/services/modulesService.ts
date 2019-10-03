@@ -2,9 +2,8 @@
  * Get and set data to the API for modules
  */
 
-import { Module, WorksheetOverview } from '@/models';
-import contentService from '@/services/contentService';
-import handleLoginTimeout from '@/other/handleLoginTimeout';
+import { Module, WorksheetOverview } from '../models';
+import handleLoginTimeout from '../other/handleLoginTimeout';
 
 interface ModuleWorksheetFromAPI {
 	'content-id': number;

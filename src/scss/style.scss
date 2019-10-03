@@ -7,8 +7,8 @@ $theme-colors: (
 	"primary": $orange-medium,
 );
 
-@import 'node_modules/bootstrap/scss/bootstrap';
-@import 'node_modules/bootstrap-vue/src/index.scss';
+@import '../../node_modules/bootstrap/scss/bootstrap';
+@import '../../node_modules/bootstrap-vue/src/index.scss';
 
 html, body {
 	height: 100%;
@@ -124,13 +124,17 @@ button.no-button {
 		}
 
 .btn {
-	border-radius: 0;;
+	border-radius: 0;
 	font-size: 4vw;
 	font-weight: 700;
 	letter-spacing: 0.2vw;
 	line-height: 10vw;
 	text-transform: uppercase;
 }
+
+	.card .btn {
+		margin-top: 1rem;
+	}
 
 	.btn-primary {
 		color: $white;
@@ -252,13 +256,8 @@ button.no-button {
 	padding: 8.5vw;
 	margin-left: auto;
 	margin-right: auto;
-}
 
-	.card:not(:first-child) {
-		margin-top: 3vw;
-	}
-
-	.card h2 {
+	h2 {
 		font-size: 4.5vw;
 		margin: 0;
 		padding: 0;
@@ -266,17 +265,17 @@ button.no-button {
 		font-weight: 700;
 	}
 
-	.card em {
+	em {
 		font-style: normal;
 		background-color: $brown-bright;
 	}
 
-	.card a {
+	a {
 		color: $blue-dark;
 		font-weight: bold;
 	}
 
-	.card p {
+	p {
 		img.without-text {
 			width: calc(100% + 12vw);
 			margin-left: -6vw;
@@ -291,61 +290,62 @@ button.no-button {
 		}
 	}
 
-	.card ul {
+	ul {
 		padding-left: 5vw;
-	}
 
-		.card ul.icon-list {
-			padding-left: 0;
-		}
-
-		.card ul li {
+		ul li {
 			margin-bottom: 2vw;
 			padding-left: 0;
 			line-height: 1.2;
 		}
+	}
 
-		@media (orientation: landscape) {
-			.card {
-				padding: 8.5vh;
-			}
+	ul.icon-list {
+		padding-left: 0;
+	}
 
-			.card h2 {
-				font-size: 4.5vh;
-			}
+	@media (orientation: landscape) {
+		padding: 8.5vh;
 
-			.card ul {
-				margin-left: -5vh;
-			}
-
-				.card ul li {
-					margin-bottom: 2vh;
-					padding-left: 4vh;
-				}
+		h2 {
+			font-size: 4.5vh;
 		}
+
+		ul {
+			margin-left: -5vh;
+
+			ul li {
+				margin-bottom: 2vh;
+				padding-left: 4vh;
+			}
+		}
+	}
+}
+
+	.card:not(:first-child) {
+		margin-top: 3vw;
+	}
 
 .header {
 	background-color: $bluegreen-bright;
 	color: $white;
-	text-transform: uppercase;
+	text-transform: none;
 	text-align: center;
 	letter-spacing: 0.2vw;
 	padding: 7vw;
 	font-size: 4.8vw;
 	font-weight: 700;
 	margin: 0;
+
+	@media (orientation: landscape) {
+		padding: 7vh;
+		font-size: 4.8vh;
+	}
 }
 
 	.header:not(:first-child) {
 		margin-top: 3vw;
 	}
-
-@media (orientation: landscape) {
-	.header {
-		padding: 7vh;
-		font-size: 4.8vh;
-	}
-}
 
 	#subheader {
 		text-transform: none;
@@ -420,32 +420,47 @@ div.bubble {
 	}
 
 	div.bubble.collapsable a.collapse-link {
+		font-size: 10vw;
 		float: right;
+
+		&:hover {
+			text-decoration: none;
+		}
 	}
 
 	div.bubble.collapsable:first-child {
 		cursor: pointer;
 	}
 
+.range-container {
+	padding-top: 6vw;
+
+	.label {
+		float: left;
+		font-weight: bold;
+		color: $blue-dark;
+	}
+
+	.cur-val {
+		float: right;
+		font-style: italic;
+	}
+}
+
 .popup {
-	display: none;
+	display: block;
 	z-index: 10;
 	position: sticky;
 	top: 0;
-}
 
-	#cards-container .popup {
-		position: absolute;
-	}
-
-	.popup #icon-first-place {
+	.icon-first-place {
 		position: absolute;
 		top: 39vw;
 		left: 12vw;
 		width: 14vw;
 	}
 
-	.popup div.background {
+	div.background {
 		position: fixed;
 		top: 0;
 		width: 100%;
@@ -454,7 +469,7 @@ div.bubble {
 		opacity: 0.8;
 	}
 
-	.popup div.content {
+	div.content {
 		background-color: $blue-dark;
 		color: $white;
 		position: absolute;
@@ -462,26 +477,228 @@ div.bubble {
 		width: 86vw;
 		margin: 28vw 7vw 5vw;
 		padding: 9vw 6vw;
-	}
 
-		.popup div.content p button {
+		p button {
 			border-color: $white;
 			background-color: $white;
 			color: $blue-dark;
 		}
+	}
+}
+
+	#cards-container .popup {
+		position: absolute;
+	}
 
 	.popup.firstPlace div.content {
 		top: 0;
 		width: 86vw;
 		margin: 28vw 7vw 5vw;
 		padding: 9vw 6vw;
+		padding-left: 22vw;
 	}
-
-		.popup.firstPlace div.content p {
-			padding-left: 16vw;
-		}
 
 		.popup.firstPlace div.content p button {
 			margin-left: -16vw;
 			width: calc(100% + 16vw);
 		}
+
+/**
+ * App main scope related styles
+ */
+
+#app {
+	display: flex;
+	height: 100%;
+	flex-direction: column;
+}
+
+#content {
+	flex-grow: 1;
+	height: 100%;
+	width: 100%;
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding: 0;
+	margin: 0;
+}
+
+#footer {
+	background-color: $bluegreen-dark;
+	display: flex;
+	flex-grow: 0;
+}
+
+	#footer a {
+		border-right: 1px solid $blue-dark;
+		color: white;
+		display: flex;
+		width: 33.33vw;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		flex-grow: 1;
+		height: 15.5vw;
+		font-size: 3vw;
+		font-weight: 700;
+	}
+
+		#footer a:hover {
+			text-decoration: none;
+		}
+
+		#footer a:last-child {
+			border-right: 0;
+		}
+
+		#footer a.router-link-exact-active {
+			background-color: $orange-medium;
+			color: $white;
+		}
+
+		#footer a span {
+			padding-top: 1vw;
+		}
+
+		#footer .menu-icon {
+			width: 5vw;
+			height: 5vw;
+		}
+
+		@media (orientation: landscape) {
+			#footer a {
+				height: 15.5vh;
+				font-size: 3vh;
+			}
+
+				#footer a span {
+					padding-top: 1vh;
+				}
+
+				#footer .menu-icon {
+					width: 5vh;
+					height: 5vh;
+				}
+		}
+
+/**
+ * Key exercises specific CSS
+ */
+
+.key-exercises a {
+	display: block;
+	margin-left: auto;
+	margin-right: auto;
+	width: 60vw;
+	margin-top: 10vw;
+	clear: both;
+}
+
+	.key-exercises a img {
+		float: left;
+	}
+
+	.key-exercises a p {
+		display: flex;
+		align-items: center;
+		height: 18vw;
+		padding-left: 3vw;
+		font-size: 3vw;
+	}
+
+/**
+ * Carousel stuff
+ */
+
+.eliza-carousel-container {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.eliza-carousel-item {
+	flex-grow: 1;
+}
+
+.eliza-carousel-item {
+	padding: 6vw;
+}
+
+.eliza-carousel-selectors {
+	padding-top: 0 !important;
+}
+
+	.card-chooser {
+		font-size: 8vw;
+		margin-left: 4vw !important;
+		color: $grey-medium;
+		background: transparent;
+		margin: 0;
+		padding: 0;
+		border: none;
+
+		@media (orientation: landscape) {
+			font-size: 8vh;
+			margin-left: 4vh !important;
+		}
+	}
+
+		.card-chooser.active, .card-chooser:hover {
+			color: $bluegreen-dark;
+			text-decoration: none;
+		}
+
+@media (orientation: landscape) {
+	.eliza-carousel-item {
+		padding: 6vh;
+	}
+}
+
+.problemsolving {
+	.solution {
+		border: thin solid $bluegreen-bright;
+		margin-top: 5vw;
+		padding: 0 6vw;
+
+		p {
+			font-size: 4vw;
+		}
+
+		&> p {
+			background: $bluegreen-bright;
+			color: $white;
+			padding: 2vw 20vw 2vw 4vw;
+			margin-left: -6vw;
+			margin-right: -6vw;
+			cursor: pointer;
+
+			span {
+				border-left: 0.7vw dotted #fff;
+				padding-left: 2vw;
+			}
+
+			&.showing span {
+				border-left: none;
+				padding-left: 2.7vw;
+			}
+		}
+
+		label {
+			&> p {
+				font-weight: bold;
+				color: $bluegreen-dark;
+				margin: 0;
+			}
+
+			input {
+				margin: 1vw 0 2vw 0;
+				padding: 3vw;
+				font-size: 4vw;
+			}
+		}
+
+		.btn {
+			margin-bottom: 4vw;
+		}
+	}
+}
