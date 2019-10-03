@@ -667,14 +667,14 @@ div.bubble {
 		&> p {
 			background: $bluegreen-bright;
 			color: $white;
-			padding: 2vw 20vw 2vw 4vw;
+			padding: 2vw 20vw 2vw 2vw;
 			margin-left: -6vw;
 			margin-right: -6vw;
 			cursor: pointer;
 
 			span {
 				border-left: 0.7vw dotted #fff;
-				padding-left: 2vw;
+				padding-left: 4vw;
 			}
 
 			&.showing span {
