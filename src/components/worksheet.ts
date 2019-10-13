@@ -11,6 +11,16 @@ import bubble from './bubble';
 import popup from './popup';
 import problemSolving from './problemSolving';
 import range from './range';
+import VueScrollTo from 'vue-scrollto';
+import Vue from 'vue';
+
+Vue.use(VueScrollTo);
+
+type Metadata = {
+	type: string;
+	icon: string;
+	group?: string;
+};
 
 type WorksheetData = {
 	formData: any;
@@ -18,6 +28,7 @@ type WorksheetData = {
 	sectionIndex: number;
 	showPopup: string;
 	worksheet: any;
+	metadata: Metadata;
 };
 
 /**
@@ -64,7 +75,7 @@ function getWorksheetComponent() {
 						// @ts-ignore
 						await this['action_' + actionName](data);
 					} catch (err) {
-						throw new Error('Could not run action: "' + actionName + '"');
+						throw new Error('Could not run action: "' + actionName + '", err: ' + err.message);
 					}
 				});
 			},
@@ -78,8 +89,6 @@ function getWorksheetComponent() {
 				console.log('Form data written to server:', that.formData);
 
 				await contentService.putContent(contentData);
-				// @ts-ignore
-				alert('Sparat!');
 			},
 			async action_complete() {
 				const that = this as unknown as WorksheetData;
@@ -87,13 +96,21 @@ function getWorksheetComponent() {
 				// @ts-ignore
 				this.$router.push('/');
 			},
-			action_next() {
+			action_next(sectionId: string) {
 				const that = this as unknown as WorksheetData;
-				that.sectionIndex++;
+				if (that.metadata.type === 'carousel') {
+					that.sectionIndex++;
+				} else if (that.metadata.type === 'key-exercise') {
+					VueScrollTo.scrollTo('#section_heading_' + (Number(sectionId) + 1), 500, { container: '#content' });
+				}
 			},
-			action_previous() {
+			action_previous(sectionId: string) {
 				const that = this as unknown as WorksheetData;
-				that.sectionIndex--;
+				if (that.metadata.type === 'carousel') {
+					that.sectionIndex--;
+				} else if (that.metadata.type === 'key-exercise') {
+					VueScrollTo.scrollTo('#section_heading_' + (Number(sectionId) - 1), 500, { container: '#content' });
+				}
 			},
 			action_popup(popupid: string) {
 				// @ts-ignore
@@ -128,13 +145,13 @@ const wrapperComponent = {
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
 
 		// Get metadata from worksheet tags
-		const metadata = this.worksheet.tags.reduce((acc: any, curr: any) => {
+		this.metadata = this.worksheet.tags.reduce((acc: any, curr: any) => {
 			const t = curr.split('=');
 			acc[t[0]] = t[1];
 			return acc;
 		}, {});
 
-		this.wsTemplate = await formatWorksheetText(this.worksheet.text, metadata.type);
+		this.wsTemplate = await formatWorksheetText(this.worksheet.text, this.metadata.type);
 
 		// Get the amount of "cards"/sections
 		const templateDOM = document.createElement('div');
@@ -154,7 +171,7 @@ const wrapperComponent = {
 		}
 
 		// Set custom template stuff depending on "type" fetched from the API
-		if (metadata.type === 'carousel') {
+		if (this.metadata.type === 'carousel') {
 			this.wsTemplate = /*html*/`
 				<div class="d-flex flex-column h-100" id="cards-container">
 					${this.wsTemplate}
@@ -162,10 +179,10 @@ const wrapperComponent = {
 						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveCard(index)" :class="{active: sectionIndex === index}">&bullet;</button>
 					</div>
 				</div>`;
-		} else if (metadata.type === 'key-exercise') {
-			this.wsTemplate = '<div>' + this.wsTemplate + '</div>';
+		} else if (this.metadata.type === 'key-exercise') {
+			this.wsTemplate = /*html*/`<div>${this.wsTemplate}</div>`;
 		} else {
-			this.wsTemplate = '<div>Type "' + metadata.type + '" is not supported, please use "carousel" or "key-exercise".</div>';
+			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
 		}
 
 		this.wsDataLoaded = true;
@@ -187,6 +204,7 @@ const wrapperComponent = {
 				sectionIndex: 1,
 				showPopup: '',
 				worksheet: this.worksheet,
+				metadata: this.metadata,
 			};
 
 			worksheetComponent.template = this.wsTemplate;

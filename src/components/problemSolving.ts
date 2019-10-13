@@ -21,6 +21,7 @@ const template = /*html*/`
 				<button class="btn btn-block btn-primary" @click="save">Spara</button>
 			</div>
 		</div>
+		<button class="btn btn-block btn-primary" @click="clear" v-if="solutions.length">Ta bort alla</button>
 	</div>`;
 
 export default {
@@ -46,6 +47,16 @@ export default {
 
 			event.srcElement.value = '';
 		},
+		async clear() {
+			const that = this as any;
+			const apiContent: APIContent = {};
+			apiContent['problemsolving_' + that.id] = { solutions: '' };
+			await contentService.putContent(apiContent);
+
+			for (let i = that.solutions.length; i !== -1; i--) {
+				that.solutions.splice(i, 1);
+			}
+		},
 		async save() {
 			const that = this as any;
 
@@ -55,6 +66,12 @@ export default {
 				solutionsCopy[i].show = 'false';
 			}
 			apiContent['problemsolving_' + that.id] = { solutions: JSON.stringify(solutionsCopy) };
+
+			if (that.solutions.length === 1) {
+				// tslint:disable-next-line
+				console.log('Borde visas....');
+				that.$emit('action_popup', 'problemsolving_first');
+			}
 
 			await contentService.putContent(apiContent);
 		},
@@ -77,7 +94,11 @@ export default {
 			};
 		}
 
-		that.solutions = JSON.parse(apiContent['problemsolving_' + that.id].solutions);
+		const solutionsStr = apiContent['problemsolving_' + that.id].solutions;
+
+		if (solutionsStr) {
+			that.solutions = JSON.parse(solutionsStr);
+		}
 	},
 
 	// We need the watcher, because when the component is created, the prop "initVal" is actually missing

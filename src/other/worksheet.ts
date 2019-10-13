@@ -7,7 +7,7 @@ import marked from 'marked';
  *
  * Transforms from markdown to HTML and does some tweaks
  */
-export function formatWorksheetText(content: string, flavour: string): string {
+function formatWorksheetText(content: string, flavour: string): string {
 	let returnStr = '';
 
 	// Remove indents from all HTML elements, since marked will treat the content as indented
@@ -29,27 +29,11 @@ export function formatWorksheetText(content: string, flavour: string): string {
 
 	container.innerHTML = marked(rawContainer.innerHTML);
 
-	// Set up buttons with classes and actions
-	const buttons = container.querySelectorAll('button');
-	for (let i = 0; buttons.length !== i; i++) {
-		const btn = buttons[i];
-		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
-
-		// Bind the actions to an actual method call in the component
-		if (btn.dataset && btn.dataset.action) {
-			if (btn.dataset.popupid) {
-				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + btn.dataset.popupid + '\')');
-			} else {
-				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\')');
-			}
-		}
-	}
-
 	// Set h1:s and sections
 	let sectionIndex = 0;
 	container.childNodes.forEach(el => {
 		if (el.nodeName === 'H1') {
-			returnStr += /*html*/`<h1 class="header">${el.textContent}</h1>`;
+			returnStr += /*html*/`<h1 class="header" id="section_heading_${sectionIndex + 1}">${el.textContent}</h1>`;
 		} else if (el.nodeName === 'SECTION') {
 			sectionIndex++;
 			const sectionEl = el as HTMLDivElement;
@@ -57,12 +41,12 @@ export function formatWorksheetText(content: string, flavour: string): string {
 			if (flavour === 'carousel') {
 				returnStr += /*html*/`
 					<div class="card eliza-carousel-item container" v-if="${sectionIndex} === sectionIndex">
-						${formatSectionContent(sectionEl.innerHTML)}
+						${formatSectionContent(sectionEl.innerHTML, sectionIndex)}
 					</div>`;
 			} else if (flavour === 'key-exercise') {
 				returnStr += /*html*/`
 					<div class="card container">
-						${formatSectionContent(sectionEl.innerHTML)}
+						${formatSectionContent(sectionEl.innerHTML, sectionIndex)}
 					</div>`;
 			} else {
 				returnStr += 'Flavour not supported';
@@ -81,10 +65,49 @@ export function formatWorksheetText(content: string, flavour: string): string {
 					firstPlace = 'firstPlace';
 				}
 
-				returnStr += /*html*/`<popup firstPlace="${firstPlace}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">${divEl.innerHTML}</popup>`;
+				divEl.innerHTML = marked(removeIndentation(divEl.innerHTML.trim()));
+
+				// Set up buttons with classes and actions
+				const buttons = container.querySelectorAll('button');
+				for (let i = 0; buttons.length !== i; i++) {
+					const btn = buttons[i] as HTMLButtonElement;
+					btn.classList.add('btn', 'btn-block');
+
+					// Bind the actions to an actual method call in the component
+					if (btn.dataset && btn.dataset.action) {
+						if (btn.dataset.popupid) {
+							btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + btn.dataset.popupid + '\')');
+						} else {
+							btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + sectionIndex + '\')');
+						}
+					}
+				}
+
+				returnStr += /*html*/`
+					<div class="popup ${firstPlace ? 'firstPlace' : ''}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
+						<div class="background"></div>
+						<div class="content">${divEl.innerHTML}</div>`;
+
+				if (firstPlace) {
+					returnStr += /*html*/`<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />`;
+				}
+
+				returnStr += /*html*/`</div>`;
 			}
 		}
 	});
+
+	// Special popup for problemSolving
+	returnStr += /*html*/`
+		<div class="popup firstPlace" id="problemsolving_first" v-if="showPopup === 'problemsolving_first'">
+			<div class="background"></div>
+			<div class="content">
+				<p><strong>Toppen</strong></p>
+				<p>Toppen! Du har nu planerat din första lösning. Nu kan du testa den på en gång - eller göra den en annan gång.</p>
+				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
+			</div>
+			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
+		</div>`;
 
 	return returnStr;
 }
@@ -94,7 +117,7 @@ export function formatWorksheetText(content: string, flavour: string): string {
  *
  * @param container The DOM Div Element that should contain the data
  */
-export async function formatContainerContent(worksheet: WorksheetDetails): Promise<string> {
+async function formatContainerContent(worksheet: WorksheetDetails): Promise<string> {
 	const container = document.createElement('div');
 
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
@@ -109,7 +132,7 @@ export async function formatContainerContent(worksheet: WorksheetDetails): Promi
 	return container.innerHTML;
 }
 
-export function formatSectionContent(content: string): string {
+function formatSectionContent(content: string, sectionIndex: number): string {
 	let returnStr = '';
 
 	// We need a container to be able to query the DOM in it
@@ -118,13 +141,29 @@ export function formatSectionContent(content: string): string {
 	// Convert markdown to HTML
 	container.innerHTML = marked(removeIndentation(content).trim());
 
+	// Set up buttons with classes and actions
+	const buttons = container.querySelectorAll('button');
+	for (let i = 0; buttons.length !== i; i++) {
+		const btn = buttons[i];
+		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
+
+		// Bind the actions to an actual method call in the component
+		if (btn.dataset && btn.dataset.action) {
+			if (btn.dataset.popupid) {
+				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + btn.dataset.popupid + '\')');
+			} else {
+				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + sectionIndex + '\')');
+			}
+		}
+	}
+
 	/**
 	 * Formatting problemsolving
 	 */
 	// Remove wrapping <p> around problemsolving-tags
 	// and add formData prop
-	container.innerHTML
-		.replace(/\<p\>\<problemsolving/g, '<problemsolving')
+	container.innerHTML = container.innerHTML
+		.replace(/\<p\>\<problemsolving/g, '<problemsolving @action_popup="action_popup"')
 		.replace(/\<\/p\>\<\/problemsolving\>/g, '</problemsolving>');
 
 	// If text and img-tags are present at the same time in a p
@@ -176,78 +215,87 @@ export function formatSectionContent(content: string): string {
 	// Get all elements and set them to the return string
 	container.childNodes.forEach(childNode => {
 		// Only care about HTML nodes, text nodes here will only be newlines and other whitespaces
-		if (childNode.nodeType === 1) {
-			const node = childNode as HTMLElement;
+		if (childNode.nodeType !== 1) {
+			return;
+		}
 
-			// Handle div.bubble:s
-			if (node.nodeName === 'DIV' && node.classList.contains('bubble')) {
-				let topText: string = '';
-				let bubbleSlot: string = '';
+		const node = childNode as HTMLElement;
 
-				node.innerHTML = marked(removeIndentation(node.innerHTML.trim()));
+		// Handle div.bubble:s
+		if (node.nodeName === 'DIV' && node.classList.contains('bubble')) {
+			let topText: string = '';
+			let bubbleSlot: string = '';
 
-				node.childNodes.forEach(bubbleChildNode => {
-					if (bubbleChildNode.nodeType === 1) {
-						const bubbleNode = bubbleChildNode as HTMLElement;
-						if (!topText) {
-							topText = bubbleNode.innerHTML;
-						} else {
-							bubbleSlot += bubbleNode.outerHTML;
-						}
-					}
-				});
+			node.innerHTML = marked(removeIndentation(node.innerHTML.trim()));
 
-				if (node.classList.contains('collapsable')) {
-					returnStr += '<bubble collapsable="collapsable" topText="' + topText + '">';
-				} else {
-					returnStr += '<bubble topText="' + topText + '">';
-				}
-
-				returnStr += bubbleSlot + '</bubble>';
-
-			// Replace ranges with the range-component
-			} else if (node.nodeName === 'INPUT') {
-				const typeAttr = node.attributes.getNamedItem('type');
-
-				if (typeAttr && typeAttr.nodeValue === 'range') {
-					const rangeNameAttr = node.attributes.getNamedItem('name');
-					const rangeMinAttr = node.attributes.getNamedItem('min');
-					const rangeMaxAttr = node.attributes.getNamedItem('max');
-
-					let rangeName;
-					let rangeMin = '0';
-					let rangeMax = '10';
-
-					if (rangeNameAttr === null) {
-						returnStr += 'alert(\'Missing name on an input range\')';
-						return;
+			node.childNodes.forEach(bubbleChildNode => {
+				if (bubbleChildNode.nodeType === 1) {
+					const bubbleNode = bubbleChildNode as HTMLElement;
+					if (!topText) {
+						topText = bubbleNode.innerHTML;
 					} else {
-						rangeName = rangeNameAttr.nodeValue;
+						bubbleSlot += bubbleNode.outerHTML;
 					}
+				}
+			});
 
-					if (rangeMinAttr !== null) {
-						rangeMin = rangeMinAttr.nodeValue || '0';
-					}
-					if (rangeMaxAttr !== null) {
-						rangeMax = rangeMaxAttr.nodeValue || '10';
-					}
+			if (node.classList.contains('collapsable')) {
+				returnStr += '<bubble collapsable="collapsable" topText="' + topText + '">';
+			} else {
+				returnStr += '<bubble topText="' + topText + '">';
+			}
 
-					returnStr += /*html*/`<range
-						name="${rangeName}"
-						min="${rangeMin}"
-						max="${rangeMax}"
-						:initValue="formData['${rangeName}']"
-						:formData="formData"></range>`;
+			returnStr += bubbleSlot + '</bubble>';
+
+		// Replace ranges with the range-component
+		} else if (node.nodeName === 'INPUT') {
+			const typeAttr = node.attributes.getNamedItem('type');
+
+			if (typeAttr && typeAttr.nodeValue === 'range') {
+				const rangeNameAttr = node.attributes.getNamedItem('name');
+				const rangeMinAttr = node.attributes.getNamedItem('min');
+				const rangeMaxAttr = node.attributes.getNamedItem('max');
+
+				let rangeName;
+				let rangeMin = '0';
+				let rangeMax = '10';
+
+				if (rangeNameAttr === null) {
+					returnStr += 'alert(\'Missing name on an input range\')';
+					return;
 				} else {
-					returnStr += node.outerHTML;
+					rangeName = rangeNameAttr.nodeValue;
 				}
 
-			// In all other cases, just add the content to the return string
+				if (rangeMinAttr !== null) {
+					rangeMin = rangeMinAttr.nodeValue || '0';
+				}
+				if (rangeMaxAttr !== null) {
+					rangeMax = rangeMaxAttr.nodeValue || '10';
+				}
+
+				returnStr += /*html*/`<range
+					name="${rangeName}"
+					min="${rangeMin}"
+					max="${rangeMax}"
+					:initValue="formData['${rangeName}']"
+					:formData="formData"></range>`;
 			} else {
 				returnStr += node.outerHTML;
 			}
+
+		// In all other cases, just add the content to the return string
+		} else {
+			returnStr += node.outerHTML;
 		}
 	});
 
 	return returnStr;
 }
+
+
+export {
+	formatWorksheetText,
+	formatContainerContent,
+	formatSectionContent
+};
