@@ -673,20 +673,54 @@ div.bubble {
 			font-size: 4vw;
 		}
 
+		span {
+			font-size: 4vw;
+		}
+
+		span.solution-try-count {
+			font-size: 3vw;
+		}
+
+		label {
+			margin-bottom: 0;
+		}
+
 		&> p {
 			background: $bluegreen-bright;
 			color: $white;
-			padding: 2vw 20vw 2vw 2vw;
+			padding: 2vw;
 			margin-left: -6vw;
 			margin-right: -6vw;
 			cursor: pointer;
 
-			span {
-				border-left: 0.7vw dotted #fff;
+			display: flex;
+			flex-wrap: nowrap;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: flex-start;
+			align-content: flex-start;
+
+			span.solution-summary {
+				display: inline-block;
+				border-left: 0.5vw dotted #fff;
 				padding-left: 4vw;
+				width: 75%;
 			}
 
-			&.showing span {
+			span.solution-summary-icons {
+				display: flex;
+				flex-direction: row;
+				flex-wrap: nowrap;
+				justify-content: flex-end;
+				align-items: baseline;
+				flex-grow: 1;
+			}
+
+			span.solution-summary-icon:not(:first-child) {
+				margin-left: 1vw;
+			}
+
+			&.showing span.solution-summary {
 				border-left: none;
 				padding-left: 2.7vw;
 			}
@@ -697,17 +731,65 @@ div.bubble {
 				font-weight: bold;
 				color: $bluegreen-dark;
 				margin: 0;
+				margin-bottom: 1vw;
 			}
+		}
 
-			input {
-				margin: 1vw 0 2vw 0;
-				padding: 3vw;
-				font-size: 4vw;
-			}
+		input, textarea {
+			margin: 0vw 0 2vw 0;
+			padding: 3vw;
+			font-size: 4vw;
+		}
+
+		.horizontal-button-group {
+			display: flex;
+			flex-direction: row;
+			flex-wrap: nowrap;
+			justify-content: space-between
 		}
 
 		.btn {
 			margin-bottom: 4vw;
+			padding: 2vw;
+		}
+
+		img.icon-problemsolving {
+			width: 5vw;
+		}
+
+		.review-group {
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+
+			.review-group-item {
+				cursor: pointer;
+				background-color: #cde1e7;
+				font-weight: bold;
+				color: $blue-medium;
+				font-size: 3.5vw;
+				padding: 2vw;
+				flex: 1 0 41%;
+				margin-bottom: 2vw;
+
+				label {
+					vertical-align: middle;
+				}
+			}
+
+			.review-group-item:nth-child(even) {
+				margin-left: 2vw;
+			}
+
+			.review-group-item.checked {
+				background-color: #5492a7;
+				color: $white;
+			}
+
+			.icon-review-option {
+				margin-right: 1vw;
+				width: 4vw;
+			}
 		}
 	}
 }

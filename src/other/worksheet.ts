@@ -108,6 +108,26 @@ function formatWorksheetText(content: string, flavour: string): string {
 			</div>
 			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
 		</div>`;
+	returnStr += /*html*/`
+		<div class="popup firstPlace" id="problemsolving_tried" v-if="showPopup === 'problemsolving_tried'">
+			<div class="background"></div>
+			<div class="content">
+				<p><strong>Toppen</strong></p>
+				<p>Nu har du prövat din lösning, bra jobbat! Nu kan du utvärdera den, eller testa den igen!</p>
+				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
+			</div>
+			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
+		</div>`;
+	returnStr += /*html*/`
+		<div class="popup firstPlace" id="problemsolving_reviewed" v-if="showPopup === 'problemsolving_reviewed'">
+			<div class="background"></div>
+			<div class="content">
+				<p><strong>Bra jobbat! Din utvärdering är nu sparad!</strong></p>
+				<p>Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!</p>
+				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
+			</div>
+			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
+		</div>`;
 
 	return returnStr;
 }
