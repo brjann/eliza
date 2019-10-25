@@ -188,8 +188,14 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 	// Remove wrapping <p> around problemsolving-tags
 	// and add formData prop
 	container.innerHTML = container.innerHTML
-		.replace(/\<p\>\<problemsolving/g, '<problemsolving @action_popup="action_popup"')
+		.replace(/\<p\>\<problemsolving/g, '<problemsolving')
 		.replace(/\<\/p\>\<\/problemsolving\>/g, '</problemsolving>');
+
+	// Parse problemsolving content, this has to be done last since bubble-divs etc must be rewritten first
+	for (const element of container.querySelectorAll('problemsolving')) {
+		// Forward action_popup event
+		element.setAttribute('v-on:action_popup', 'action_popup');
+	}
 
 	// If text and img-tags are present at the same time in a p
 	// set a class on the img-tag since this is not selectable with css-selectors

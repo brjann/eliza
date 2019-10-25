@@ -10,8 +10,8 @@ const defaultVolatileData = {
 
 const template = /*html*/`
 	<div :id="id" class="problemsolving">
-		<p><slot></slot></p>
-		<input type="text" placeholder="Skriv en lösning här" v-on:keypress.enter="addSolution"/>
+		<p>{{ labelIntro }}</p>
+		<input type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
 		<div class="solution" v-for="solution in solutions">
 			<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
@@ -27,15 +27,15 @@ const template = /*html*/`
 
 			<div v-if="solution.volatileData.show">
 				<label>
-					<p v-if="!solution.planned">Planera när, var och hur det ska göras:</p>
-					<p v-if="solution.planned">Jag ska:</p>
+					<p v-if="!solution.planned">{{ labelSolutionPlan }}</p>
+					<p v-if="solution.planned">{{ labelSolutionPlanned }}</p>
 				</label>
-				<textarea rows="3" placeholder="Skriv din plan här" v-model="solution.plan"></textarea>
+				<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
 
 				<div v-if="!solution.volatileData.showReview" id="planningAndTryingDiv">
 					<label>
-						<p v-if="!solution.planned">Välj när du ska utvärdera din lösning:</p>
-						<p v-if="solution.planned">Utvärdera senast:</p>
+						<p v-if="!solution.planned">{{ labelSolutionPlanWhen }}</p>
+						<p v-if="solution.planned">{{ labelSolutionPlannedWhen }}</p>
 					</label>
 					<input type="datetime-local" :class="{ 'text-danger': solution.volatileData.planSubmitted && solution.volatileData.invalidInputPlannedDate }" placeholder="Välj datum och tid" v-model="solution.when" />
 
@@ -50,7 +50,7 @@ const template = /*html*/`
 
 				<div v-if="solution.volatileData.showReview" id="reviewDiv">
 					<label>
-						<p>Hur kände du dig när du gjorde det?</p>
+						<p>{{ labelSolutionReviewEmotions }}</p>
 					</label>
 					<div class="review-group">
 						<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
@@ -61,9 +61,9 @@ const template = /*html*/`
 					</div>
 
 					<label>
-						<p>Utveckla gärna:</p>
+						<p>{{ labelSolutionReviewText }}</p>
 					</label>
-					<textarea rows="3" placeholder="Skriv din text här" v-model="solution.reviewText"></textarea>
+					<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
 
 					<button class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button>
 				</div>
@@ -74,7 +74,49 @@ const template = /*html*/`
 	</div>`;
 
 export default {
-	props: ['id'],
+	props: {
+		id: String,
+		labelIntro: {
+			type: String,
+			default: "Skriv ned så många förslag du bara kan på lösningar till ditt problem."
+		},
+		labelSolutionInput: {
+			type: String,
+			default: "Skriv en lösning här"
+		},
+		labelSolutionPlan: {
+			type: String,
+			default: "Planera när, var och hur det ska göras:"
+		},
+		labelSolutionPlanInput: {
+			type: String,
+			default: "Skriv din plan här"
+		},
+		labelSolutionPlanned: {
+			type: String,
+			default: "Jag ska:"
+		},
+		labelSolutionPlanWhen: {
+			type: String,
+			default: "Välj när du ska utvärdera din lösning:"
+		},
+		labelSolutionPlannedWhen: {
+			type: String,
+			default: "Utvärdera senast:"
+		},
+		labelSolutionReviewEmotions: {
+			type: String,
+			default: "Hur kände du dig när du gjorde det?"
+		},
+		labelSolutionReviewText: {
+			type: String,
+			default: "Utveckla gärna:"
+		},
+		labelSolutionReviewTextInput: {
+			type: String,
+			default: "Skriv din text här"
+		},
+	},
 	template,
 
 	data: () => {
