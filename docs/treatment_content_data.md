@@ -92,6 +92,13 @@ Det finns några olika inputs, dessa är:
     </select>
     <input type="range" name="ettFjaerdeNamn" min="0" max="10">
 
+Inputs kan ha olika actions som utförs när ENTER-knappen trycks ner. Se [Knappar](#knappar) för list över de actions som finns tillgängliga.
+
+Exempel:
+
+    <input type="text" name="ettNamn" data-enter-action="next">
+    <input type="text" name="ettNamn" data-enter-action="popup" data-popupid="ett-popup-id">
+
 #### Högerställd toppbild i en sektion
 
 En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
@@ -160,7 +167,7 @@ Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i ku
 
 #### Popup
 
-Popups är dolda tills de aktiveras med en knapp. De beskrivs i content som så här:
+Popups är dolda tills de aktiveras med en action från t.ex. knapp eller input. De beskrivs i content som så här:
 
     <section>...</section>
     <div class="popup" id="uniktPopupId1">Innehåll i popupen</div>
@@ -169,8 +176,10 @@ Popups är dolda tills de aktiveras med en knapp. De beskrivs i content som så 
 För att göra en knapp som visar just den här popupen:
 
     <button data-action="popup" data-popupid="uniktPopupId1">Visa popup</button>
+    
+För att göra en input som visar just den här popupen vid ENTER:
 
-**OBS!** Inuti en popup fungerar endast button actions: hidepopups, save och complete
+    <input type="text" name="input-namn" data-enter-action="popup" data-popupid="uniktPopupId1">
 
 ##### Popup med medalj
 
