@@ -424,11 +424,11 @@ div.bubble {
 		position: absolute;
 		right: 5vw;
 
-		&.up {
+		&.down {
 			top: -1vw;
 		}
 
-		&.down {
+		&.up {
 			top: 2vw;
 		}
 

@@ -1,7 +1,7 @@
 const template = /*html*/`
 <div class="bubble" :class="collapsable">
-	<a v-if="upArrow" href="#" class="collapse-link up" v-on:click="toggle">⌄</a>
-	<a v-if="downArrow" href="#" class="collapse-link down" v-on:click="toggle">⌃</a>
+	<a v-if="upArrow" href="#" class="collapse-link up" v-on:click="toggle">⌃</a>
+	<a v-if="downArrow" href="#" class="collapse-link down" v-on:click="toggle">⌄</a>
 	<p v-html="topText" v-on:click="toggle"></p>
 	<slot v-if="showContent"></slot>
 </div>`;
