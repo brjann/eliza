@@ -68,20 +68,22 @@ function formatWorksheetText(content: string, flavour: string): string {
 				divEl.innerHTML = marked(removeIndentation(divEl.innerHTML.trim()));
 
 				// Set up buttons with classes and actions
-				const buttons = container.querySelectorAll('button');
-				for (let i = 0; buttons.length !== i; i++) {
-					const btn = buttons[i] as HTMLButtonElement;
-					btn.classList.add('btn', 'btn-block');
+                const buttons = container.querySelectorAll('button');
+                for (let i = 0; buttons.length !== i; i++) {
+                        const btn = buttons[i] as HTMLButtonElement;
+                        btn.classList.add('btn', 'btn-block');
+						// Bind the actions to an actual method call in the component
+						// NOTE: sectionIndex is incorrect here since popup buttons are parsed outside of any section
+						//	this is solved by storing fromSectionId when action_popup is ran
+                        if (btn.dataset && btn.dataset.action) {
+							if (btn.dataset.popupid) {
+								btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}', '${btn.dataset.popupid}')`);
+							} else {
+								btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}')`);
+							}
+                        }
+                }
 
-					// Bind the actions to an actual method call in the component
-					if (btn.dataset && btn.dataset.action) {
-						if (btn.dataset.popupid) {
-							btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + btn.dataset.popupid + '\')');
-						} else {
-							btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + sectionIndex + '\')');
-						}
-					}
-				}
 
 				returnStr += /*html*/`
 					<div class="popup ${firstPlace ? 'firstPlace' : ''}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
@@ -170,9 +172,9 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 		// Bind the actions to an actual method call in the component
 		if (btn.dataset && btn.dataset.action) {
 			if (btn.dataset.popupid) {
-				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + btn.dataset.popupid + '\')');
+				btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}', '${btn.dataset.popupid}')`);
 			} else {
-				btn.setAttribute('v-on:click', 'action(\'' + btn.dataset.action + '\',\'' + sectionIndex + '\')');
+				btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}')`);
 			}
 		}
 	}

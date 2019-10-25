@@ -134,7 +134,7 @@ export default {
 			solution.planned = true;
 
 			if (that.solutions.length === 1) {
-				that.$emit('action_popup', 'problemsolving_first');
+				that.$emit('action_popup', '', 'problemsolving_first');
 			}
 
 			await that.putContent();
@@ -146,14 +146,14 @@ export default {
 			solution.volatileData.showReview = false;
 			solution.volatileData.show = false;
 
-			that.$emit('action_popup', 'problemsolving_reviewed');
+			that.$emit('action_popup', '', 'problemsolving_reviewed');
 			await that.putContent();
 		},
 		async trySolution(solution: any) {
 			const that = this as any;
 
 			solution.tryCount += 1;
-			that.$emit('action_popup', 'problemsolving_tried');
+			that.$emit('action_popup', '', 'problemsolving_tried');
 
 			await that.putContent();
 		},

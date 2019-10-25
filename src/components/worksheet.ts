@@ -27,6 +27,7 @@ type WorksheetData = {
 	sectionCount: number;
 	sectionIndex: number;
 	showPopup: string;
+	popupFromSectionId: string;
 	worksheet: any;
 	metadata: Metadata;
 };
@@ -69,11 +70,11 @@ function getWorksheetComponent() {
 			},
 
 			// Button actions
-			async action(actionNames: string, data: string) {
+			async action(actionNames: string, fromSectionIndex: string, data: string) {
 				actionNames.split(',').forEach(async actionName => {
 					try {
 						// @ts-ignore
-						await this['action_' + actionName](data);
+						await this['action_' + actionName](fromSectionIndex, data);
 					} catch (err) {
 						throw new Error('Could not run action: "' + actionName + '", err: ' + err.message);
 					}
@@ -101,7 +102,11 @@ function getWorksheetComponent() {
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex++;
 				} else if (that.metadata.type === 'key-exercise') {
-					VueScrollTo.scrollTo('#section_heading_' + (Number(sectionId) + 1), 500, { container: '#content' });
+					console.log('popupFrom: ' + that.popupFromSectionId + ', sectionId: ' + sectionId);
+					const srcSectionId = that.popupFromSectionId || sectionId;
+
+					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) + 1), 500, { container: '#content' });
+					that.popupFromSectionId = '';
 				}
 			},
 			action_previous(sectionId: string) {
@@ -109,12 +114,17 @@ function getWorksheetComponent() {
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex--;
 				} else if (that.metadata.type === 'key-exercise') {
-					VueScrollTo.scrollTo('#section_heading_' + (Number(sectionId) - 1), 500, { container: '#content' });
+					const srcSectionId = that.popupFromSectionId || sectionId;
+
+					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) - 1), 500, { container: '#content' });
+					that.popupFromSectionId = '';
 				}
 			},
-			action_popup(popupid: string) {
+			action_popup(fromSectionId: string, popupid: string) {
+				console.log('** Pop up! : ' + popupid);
 				// @ts-ignore
 				this.showPopup = popupid;
+				this.popupFromSectionId = fromSectionId;
 			},
 			action_hidepopups() {
 				// @ts-ignore
@@ -203,6 +213,7 @@ const wrapperComponent = {
 				sectionCount: this.sectionCount,
 				sectionIndex: 1,
 				showPopup: '',
+				popupFromSectionId: '',
 				worksheet: this.worksheet,
 				metadata: this.metadata,
 			};
