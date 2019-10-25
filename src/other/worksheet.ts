@@ -228,6 +228,19 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 		}
 	}
 
+	// Bind actions on input elements
+	for (const element of container.querySelectorAll('input, textarea, select')) {
+		const inputElement = element as HTMLInputElement;
+
+		if (inputElement.dataset && inputElement.dataset.enterAction) {
+			if (inputElement.dataset.popupid) {
+				inputElement.setAttribute('v-on:keypress.enter', `action('${inputElement.dataset.enterAction}','${sectionIndex}', '${inputElement.dataset.popupid}')`);
+			} else {
+				inputElement.setAttribute('v-on:keypress.enter', `action('${inputElement.dataset.enterAction}','${sectionIndex}')`);
+			}
+		}
+	}
+
 	// Set span texts
 	const texts = container.querySelectorAll('div.input-data');
 	for (let i = 0; texts.length !== i; i++) {
