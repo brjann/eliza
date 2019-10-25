@@ -120,9 +120,10 @@ function getWorksheetComponent() {
 				}
 			},
 			action_popup(fromSectionId: string, popupid: string) {
-				// @ts-ignore
-				this.showPopup = popupid;
-				this.popupFromSectionId = fromSectionId;
+				const that = this as unknown as WorksheetData;
+
+				that.showPopup = popupid;
+				that.popupFromSectionId = fromSectionId;
 			},
 			action_hidepopups() {
 				// @ts-ignore
