@@ -126,6 +126,9 @@ function formatWorksheetText(content: string, flavour: string): string {
 			<div class="content">
 				<p><strong>Bra jobbat! Din utvärdering är nu sparad!</strong></p>
 				<p>Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!</p>
+				<p><button class="btn btn-block" v-on:click="action('hidepopups,complete')">Jag är nöjd med min lösning på problemet!</button></p>
+				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Gör den här lösningen en gång till</button></p>
+				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Lägg till en ny lösning</button></p>
 				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
 			</div>
 			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />

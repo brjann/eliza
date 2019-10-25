@@ -102,7 +102,6 @@ function getWorksheetComponent() {
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex++;
 				} else if (that.metadata.type === 'key-exercise') {
-					console.log('popupFrom: ' + that.popupFromSectionId + ', sectionId: ' + sectionId);
 					const srcSectionId = that.popupFromSectionId || sectionId;
 
 					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) + 1), 500, { container: '#content' });
@@ -121,7 +120,6 @@ function getWorksheetComponent() {
 				}
 			},
 			action_popup(fromSectionId: string, popupid: string) {
-				console.log('** Pop up! : ' + popupid);
 				// @ts-ignore
 				this.showPopup = popupid;
 				this.popupFromSectionId = fromSectionId;
