@@ -1,6 +1,7 @@
 import { WorksheetDetails } from '../models';
 import { removeIndentation } from './utils';
 import marked from 'marked';
+import bubble from '../components/bubble';
 
 /**
  * Format the main worksheet content text
@@ -191,12 +192,6 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 		.replace(/\<p\>\<problemsolving/g, '<problemsolving')
 		.replace(/\<\/p\>\<\/problemsolving\>/g, '</problemsolving>');
 
-	// Parse problemsolving content, this has to be done last since bubble-divs etc must be rewritten first
-	for (const element of container.querySelectorAll('problemsolving')) {
-		// Forward action_popup event
-		element.setAttribute('v-on:action_popup', 'action_popup');
-	}
-
 	// If text and img-tags are present at the same time in a p
 	// set a class on the img-tag since this is not selectable with css-selectors
 	const paragraphs = container.querySelectorAll('p');
@@ -247,6 +242,39 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 		}
 	}
 
+	for (const element of container.querySelectorAll('div.bubble')) {
+		if (!element) continue;
+
+		const bubbleDivElement = element as HTMLDivElement;
+		const bubbleElement = document.createElement('bubble')
+
+		let topText: string = '';
+		let bubbleSlot: string = '';
+
+		bubbleDivElement.innerHTML = marked(removeIndentation(bubbleDivElement.innerHTML.trim()));
+
+		bubbleDivElement.childNodes.forEach(bubbleChildNode => {
+			if (bubbleChildNode.nodeType === 1) {
+				const bubbleNode = bubbleChildNode as HTMLElement;
+				if (!topText) {
+					topText = bubbleNode.innerHTML;
+				} else {
+					bubbleSlot += bubbleNode.outerHTML;
+				}
+			}
+		});
+
+		bubbleElement.setAttribute('top-text', topText);
+		bubbleElement.id = bubbleDivElement.id;
+
+		if (bubbleDivElement.classList.contains('collapsable')) {
+			bubbleElement.setAttribute('collapsable', 'collapsable');
+		}
+
+		bubbleElement.innerHTML = bubbleSlot;
+		bubbleDivElement.outerHTML = bubbleElement.outerHTML;
+	}
+
 	// Set span texts
 	const texts = container.querySelectorAll('div.input-data');
 	for (let i = 0; texts.length !== i; i++) {
@@ -265,34 +293,7 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 
 		const node = childNode as HTMLElement;
 
-		// Handle div.bubble:s
-		if (node.nodeName === 'DIV' && node.classList.contains('bubble')) {
-			let topText: string = '';
-			let bubbleSlot: string = '';
-
-			node.innerHTML = marked(removeIndentation(node.innerHTML.trim()));
-
-			node.childNodes.forEach(bubbleChildNode => {
-				if (bubbleChildNode.nodeType === 1) {
-					const bubbleNode = bubbleChildNode as HTMLElement;
-					if (!topText) {
-						topText = bubbleNode.innerHTML;
-					} else {
-						bubbleSlot += bubbleNode.outerHTML;
-					}
-				}
-			});
-
-			if (node.classList.contains('collapsable')) {
-				returnStr += '<bubble collapsable="collapsable" topText="' + topText + '">';
-			} else {
-				returnStr += '<bubble topText="' + topText + '">';
-			}
-
-			returnStr += bubbleSlot + '</bubble>';
-
-		// Replace ranges with the range-component
-		} else if (node.nodeName === 'INPUT') {
+		if (node.nodeName === 'INPUT') {
 			const typeAttr = node.attributes.getNamedItem('type');
 
 			if (typeAttr && typeAttr.nodeValue === 'range') {
@@ -329,6 +330,17 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 			}
 
 		// In all other cases, just add the content to the return string
+		} else if (node.nodeName === 'PROBLEMSOLVING') {
+			// Forward action_popup event
+			node.setAttribute('v-on:action_popup', 'action_popup');
+
+			// Find all bubbles and inject them as attributes to problemsolving
+			for (const element of node.querySelectorAll('bubble')) {
+				//node.setAttribute(element.id, element.outerHTML);
+				node.removeChild(element);
+			}
+
+			returnStr += node.outerHTML;
 		} else {
 			returnStr += node.outerHTML;
 		}

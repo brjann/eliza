@@ -670,6 +670,10 @@ div.bubble {
 		margin-top: 5vw;
 		padding: 0 6vw;
 
+		.solution-content {
+			padding-bottom: 6vw;
+		};
+
 		p {
 			font-size: 4vw;
 		}
@@ -750,7 +754,7 @@ div.bubble {
 		}
 
 		.btn {
-			margin-bottom: 4vw;
+			margin-bottom: 2vw;
 			padding: 2vw;
 		}
 

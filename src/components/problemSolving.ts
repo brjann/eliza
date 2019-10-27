@@ -1,5 +1,6 @@
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
+import bubble from './bubble';
 
 const defaultVolatileData = {
 	show: false,
@@ -25,7 +26,7 @@ const template = /*html*/`
 				</span>
 			</p>
 
-			<div v-if="solution.volatileData.show">
+			<div class="solution-content" v-if="solution.volatileData.show">
 				<label>
 					<p v-if="!solution.planned">{{ labelSolutionPlan }}</p>
 					<p v-if="solution.planned">{{ labelSolutionPlanned }}</p>
@@ -78,44 +79,47 @@ export default {
 		id: String,
 		labelIntro: {
 			type: String,
-			default: "Skriv ned så många förslag du bara kan på lösningar till ditt problem."
+			default: 'Skriv ned så många förslag du bara kan på lösningar till ditt problem.'
 		},
 		labelSolutionInput: {
 			type: String,
-			default: "Skriv en lösning här"
+			default: 'Skriv en lösning här'
 		},
 		labelSolutionPlan: {
 			type: String,
-			default: "Planera när, var och hur det ska göras:"
+			default: 'Planera när, var och hur det ska göras:'
 		},
 		labelSolutionPlanInput: {
 			type: String,
-			default: "Skriv din plan här"
+			default: 'Skriv din plan här'
 		},
 		labelSolutionPlanned: {
 			type: String,
-			default: "Jag ska:"
+			default: 'Jag ska:'
 		},
 		labelSolutionPlanWhen: {
 			type: String,
-			default: "Välj när du ska utvärdera din lösning:"
+			default: 'Välj när du ska utvärdera din lösning:'
 		},
 		labelSolutionPlannedWhen: {
 			type: String,
-			default: "Utvärdera senast:"
+			default: 'Utvärdera senast:'
 		},
 		labelSolutionReviewEmotions: {
 			type: String,
-			default: "Hur kände du dig när du gjorde det?"
+			default: 'Hur kände du dig när du gjorde det?'
 		},
 		labelSolutionReviewText: {
 			type: String,
-			default: "Utveckla gärna:"
+			default: 'Utveckla gärna:'
 		},
 		labelSolutionReviewTextInput: {
 			type: String,
-			default: "Skriv din text här"
-		},
+			default: 'Skriv din text här'
+		}
+	},
+	components: {
+		bubble
 	},
 	template,
 
