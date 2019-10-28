@@ -87,6 +87,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 export default {
 	props: {
 		id: String,
+		namespace: String,
 		labelIntro: {
 			type: String,
 			default: 'Skriv ned så många förslag du bara kan på lösningar till ditt problem.'
@@ -148,6 +149,10 @@ export default {
 			const that = this as any;
 
 			return Vue.compile(createTemplate(that)).render;
+		},
+		contentKey() {
+			const that = this as any;
+			return 'problemsolving_' + that.namespace + '_' + that.id;
 		}
 	},
 	render() {
@@ -190,7 +195,7 @@ export default {
 		async clear() {
 			const that = this as any;
 			const apiContent: APIContent = {};
-			apiContent['problemsolving_' + that.id] = { solutions: '' };
+			apiContent[that.contentKey] = { solutions: '' };
 			await contentService.putContent(apiContent);
 
 			for (let i = that.solutions.length; i !== -1; i--) {
@@ -245,9 +250,11 @@ export default {
 			const solutionsCopy = JSON.parse(JSON.stringify(that.solutions));
 
 			delete solutionsCopy.volatileData;
-			apiContent['problemsolving_' + that.id] = { solutions: JSON.stringify(solutionsCopy) };
+			apiContent[that.contentKey] = { solutions: JSON.stringify(solutionsCopy) };
 
 			await contentService.putContent(apiContent);
+
+			console.log('Stored problemsolving content: ' + JSON.stringify(apiContent));
 		},
 		toggleSolution(solution: any) {
 			if (solution.volatileData.show) {
@@ -272,15 +279,17 @@ export default {
 
 	async mounted() {
 		const that = this as any;
-		const apiContent = await contentService.getContent(['problemsolving_' + that.id]) || {} as APIContent;
+		const apiContent = await contentService.getContent([that.contentKey]) || {} as APIContent;
 
-		if (!apiContent['problemsolving_' + that.id]) {
-			apiContent['problemsolving_' + that.id] = {
+		console.log('Loaded problemsolving content: ' + JSON.stringify(apiContent));
+
+		if (!apiContent[that.contentKey]) {
+			apiContent[that.contentKey] = {
 				solutions: '[]',
 			};
 		}
 
-		const solutionsStr = apiContent['problemsolving_' + that.id].solutions;
+		const solutionsStr = apiContent[that.contentKey].solutions;
 
 		if (solutionsStr) {
 			const solutions = JSON.parse(solutionsStr);

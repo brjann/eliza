@@ -57,7 +57,7 @@ async function mounted() {
 				}
 			});
 
-			if (worksheet.unlocked && type === 'key-exercise') {
+			if (worksheet.unlocked && (type === 'key-exercise' || type === 'progress-key-exercise')) {
 				data.unlockedWorksheets.push(worksheet);
 			}
 		});

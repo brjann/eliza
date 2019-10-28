@@ -13,6 +13,8 @@ import problemSolving from './problemSolving';
 import range from './range';
 import VueScrollTo from 'vue-scrollto';
 import Vue from 'vue';
+import { stringify } from 'querystring';
+import { constants } from 'http2';
 
 Vue.use(VueScrollTo);
 
@@ -31,6 +33,10 @@ type WorksheetData = {
 	worksheet: any;
 	metadata: Metadata;
 };
+
+function scrollToSection(sectionIndex: number) {
+	VueScrollTo.scrollTo('#section_heading_' + Number(sectionIndex), 500, { container: '#content' })
+}
 
 /**
  * Worksheet component
@@ -51,19 +57,48 @@ function getWorksheetComponent() {
 			const that = this as unknown as WorksheetData;
 
 			// Load form data from API
-			const formData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
-			if (formData && formData[that.worksheet.namespace]) {
-				Object.keys(formData[that.worksheet.namespace]).forEach(formFieldName => {
-					if (that.worksheet === undefined) { return; } // Stoopid TypeScript
-					that.formData[formFieldName] = formData[that.worksheet.namespace][formFieldName];
+			const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
+			if (contentData && contentData[that.worksheet.namespace]) {
+				const namespaceData = contentData[that.worksheet.namespace];
+
+				Object.keys(namespaceData).forEach(formFieldName => {
+					if (that.worksheet === undefined || !formFieldName.includes('formData-')) { return; } // Stoopid TypeScript
+					that.formData[formFieldName.replace('formData-', '')] = namespaceData[formFieldName];
 				});
 
+				// Scroll to last section index
+				if (namespaceData.currentSectionIndex) {
+					if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
+						that.sectionIndex = namespaceData.currentSectionIndex;
+						Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
+					}
+				}
+
 				// tslint:disable-next-line
-				console.log('Form Data loaded from server: ', that.formData);
+				console.log('Content data loaded from server: ', contentData);
 			}
 		},
 
 		methods: {
+			isSectionVisible(sectionId: number) {
+				const that = this as unknown as WorksheetData;
+				if (that.metadata.type === 'carousel') {
+					return sectionId === that.sectionIndex;
+				} else if (that.metadata.type === 'progress-key-exercise') {
+					return sectionId <= that.sectionIndex;
+				} else {
+					return true;
+				}
+			},
+			isLastVisibleSection(sectionId: number) {
+				const that = this as unknown as WorksheetData;
+
+				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
+					return sectionId === that.sectionIndex;
+				}
+
+				return false;
+			},
 			setActiveCard(activeCardIndex: number) {
 				const that = this as unknown as WorksheetData;
 				that.sectionIndex = activeCardIndex;
@@ -84,10 +119,19 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				const contentData = {} as any;
-				contentData[that.worksheet.namespace] = that.formData;
+				contentData[that.worksheet.namespace] = {};
+				const namespaceData = contentData[that.worksheet.namespace];
+
+				// Save form data
+				for (const fieldName in that.formData) {
+					namespaceData['formData-' + fieldName] = that.formData[fieldName];
+				}
+
+				// Save current section index
+				namespaceData.currentSectionIndex = that.sectionIndex;
 
 				// tslint:disable-next-line
-				console.log('Form data written to server:', that.formData);
+				console.log('Form data written to server:', JSON.stringify(contentData));
 
 				await contentService.putContent(contentData);
 			},
@@ -106,6 +150,12 @@ function getWorksheetComponent() {
 
 					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) + 1), 500, { container: '#content' });
 					that.popupFromSectionId = '';
+				} else if (that.metadata.type === 'progress-key-exercise') {
+					const srcSectionId = that.popupFromSectionId || sectionId;
+
+					that.sectionIndex = Number(srcSectionId) + 1;
+					that.popupFromSectionId = '';
+					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				}
 			},
 			action_previous(sectionId: string) {
@@ -117,6 +167,12 @@ function getWorksheetComponent() {
 
 					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) - 1), 500, { container: '#content' });
 					that.popupFromSectionId = '';
+				} else if (that.metadata.type === 'progress-key-exercise') {
+					const srcSectionId = that.popupFromSectionId || sectionId;
+
+					that.sectionIndex = Number(srcSectionId) - 1;
+					that.popupFromSectionId = '';
+					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				}
 			},
 			action_popup(fromSectionId: string, popupid: string) {
@@ -128,7 +184,7 @@ function getWorksheetComponent() {
 			action_hidepopups() {
 				// @ts-ignore
 				this.showPopup = '';
-			},
+			}
 		},
 
 		components: {
@@ -160,7 +216,7 @@ const wrapperComponent = {
 			return acc;
 		}, {});
 
-		this.wsTemplate = await formatWorksheetText(this.worksheet.text, this.metadata.type);
+		this.wsTemplate = await formatWorksheetText(this.worksheet.text, this.metadata.type, this.worksheet.namespace);
 
 		// Get the amount of "cards"/sections
 		const templateDOM = document.createElement('div');
@@ -185,10 +241,10 @@ const wrapperComponent = {
 				<div class="d-flex flex-column h-100" id="cards-container">
 					${this.wsTemplate}
 					<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
-						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveCard(index)" :class="{active: sectionIndex === index}">&bullet;</button>
+						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveCard(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button>
 					</div>
 				</div>`;
-		} else if (this.metadata.type === 'key-exercise') {
+		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise') {
 			this.wsTemplate = /*html*/`<div>${this.wsTemplate}</div>`;
 		} else {
 			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
@@ -210,7 +266,7 @@ const wrapperComponent = {
 			const worksheetData: WorksheetData = {
 				formData: this.emptyFormData,
 				sectionCount: this.sectionCount,
-				sectionIndex: 1,
+				sectionIndex: 0,
 				showPopup: '',
 				popupFromSectionId: '',
 				worksheet: this.worksheet,

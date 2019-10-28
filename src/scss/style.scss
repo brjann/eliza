@@ -323,9 +323,13 @@ button.no-button {
 	}
 }
 
-	.card:not(:first-child) {
-		margin-top: 3vw;
-	}
+.card:not(:first-child) {
+	margin-top: 3vw;
+}
+
+.stretch-height {
+	min-height: 95vh;
+}
 
 .header {
 	background-color: $bluegreen-bright;

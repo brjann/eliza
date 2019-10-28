@@ -7,8 +7,12 @@ import marked from 'marked';
  *
  * Transforms from markdown to HTML and does some tweaks
  */
-function formatWorksheetText(content: string, flavour: string): string {
+function formatWorksheetText(content: string, flavour: string, namespace: string): string {
 	let returnStr = '';
+
+	if (!['carousel', 'key-exercise', 'progress-key-exercise'].includes(flavour)) {
+		return 'Flavour not supported';
+	}
 
 	// Remove indents from all HTML elements, since marked will treat the content as indented
 	// and change it to <code>-tags
@@ -33,24 +37,29 @@ function formatWorksheetText(content: string, flavour: string): string {
 	let sectionIndex = 0;
 	container.childNodes.forEach(el => {
 		if (el.nodeName === 'H1') {
-			returnStr += /*html*/`<h1 class="header" id="section_heading_${sectionIndex + 1}">${el.textContent}</h1>`;
+			returnStr += /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${el.textContent}</h1>`;
 		} else if (el.nodeName === 'SECTION') {
-			sectionIndex++;
 			const sectionEl = el as HTMLDivElement;
 
-			if (flavour === 'carousel') {
-				returnStr += /*html*/`
-					<div class="card eliza-carousel-item container" v-if="${sectionIndex} === sectionIndex">
-						${formatSectionContent(sectionEl.innerHTML, sectionIndex)}
-					</div>`;
-			} else if (flavour === 'key-exercise') {
-				returnStr += /*html*/`
-					<div class="card container">
-						${formatSectionContent(sectionEl.innerHTML, sectionIndex)}
-					</div>`;
-			} else {
-				returnStr += 'Flavour not supported';
+			// Output title as a H1
+			const sectionTitle = sectionEl.getAttribute('title');
+			let sectionTitleHtml = '';
+			if (sectionTitle) {
+				sectionTitleHtml = /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${sectionTitle}</h1>`;
 			}
+
+			const sectionCardClasses = ['card', 'container']
+			if (flavour === 'carousel') sectionCardClasses.push('eliza-carousel-item');
+
+			returnStr += /*html*/`
+				<div class="section" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}) }" v-if="isSectionVisible(${sectionIndex})">
+					${sectionTitleHtml}
+					<div class="${sectionCardClasses.join(' ')}">
+						${formatSectionContent(sectionEl.innerHTML, sectionIndex, namespace)}
+					</div>
+				</div>`;
+
+			sectionIndex++;
 		}
 	});
 
@@ -157,7 +166,7 @@ async function formatContainerContent(worksheet: WorksheetDetails): Promise<stri
 	return container.innerHTML;
 }
 
-function formatSectionContent(content: string, sectionIndex: number): string {
+function formatSectionContent(content: string, sectionIndex: number, namespace: string): string {
 	let returnStr = '';
 
 	// We need a container to be able to query the DOM in it
@@ -332,6 +341,7 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 		} else if (node.nodeName === 'PROBLEMSOLVING') {
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
+			node.setAttribute('namespace', namespace);
 
 			// Find all bubbles and inject them as attributes to problemsolving
 			for (const element of node.querySelectorAll('bubble')) {
