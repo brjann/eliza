@@ -69,7 +69,8 @@ function getWorksheetComponent() {
 				// Scroll to last section index
 				if (namespaceData.currentSectionIndex) {
 					if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
-						that.sectionIndex = namespaceData.currentSectionIndex;
+						// @ts-ignore
+						this.setActiveCard(namespaceData.currentSectionIndex);
 						Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 					}
 				}
@@ -82,6 +83,7 @@ function getWorksheetComponent() {
 		methods: {
 			isSectionVisible(sectionId: number) {
 				const that = this as unknown as WorksheetData;
+
 				if (that.metadata.type === 'carousel') {
 					return sectionId === that.sectionIndex;
 				} else if (that.metadata.type === 'progress-key-exercise') {
@@ -137,12 +139,14 @@ function getWorksheetComponent() {
 			},
 			async action_complete() {
 				const that = this as unknown as WorksheetData;
+
 				await progressDataService.unlock(that.worksheet.moduleId, that.worksheet.namespace);
 				// @ts-ignore
-				this.$router.push('/');
+				this.$router.push((that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') ? '/key-exercises' : '/');
 			},
 			action_next(sectionId: string) {
 				const that = this as unknown as WorksheetData;
+
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex++;
 				} else if (that.metadata.type === 'key-exercise') {
@@ -160,6 +164,7 @@ function getWorksheetComponent() {
 			},
 			action_previous(sectionId: string) {
 				const that = this as unknown as WorksheetData;
+
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex--;
 				} else if (that.metadata.type === 'key-exercise') {
@@ -206,7 +211,7 @@ function getWorksheetComponent() {
 const wrapperComponent = {
 	async created() {
 		const { moduleId, worksheetId } = this.$route.params;
-
+console.log('route: ' + JSON.stringify(this.$route.params));
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
 
 		// Get metadata from worksheet tags
