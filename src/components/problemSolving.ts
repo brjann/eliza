@@ -75,10 +75,10 @@ function createTemplate(problemSolvingComponent: any) : string {
 
 						${problemSolvingComponent.bubbleSolutionReview}
 					</div>
+
+					<button class="btn btn-block btn-secondary" @click="deleteSolution(solution)">Radera lösning</button>
 				</div>
 			</div>
-
-			<button class="btn btn-block btn-primary" @click="clear" v-if="solutions.length">Ta bort alla</button>
 		</div>`;
 
 	return problemSovlingTemplate;
@@ -200,6 +200,16 @@ export default {
 
 			for (let i = that.solutions.length; i !== -1; i--) {
 				that.solutions.splice(i, 1);
+			}
+		},
+		async deleteSolution(solution: any) {
+			const that = this as any;
+			const solutionIndex = that.solutions.indexOf(solution);
+			if (solutionIndex === -1) return;
+
+			if (confirm("Vill du verkligen ta bort din lösning?")) {
+				that.solutions.splice(solutionIndex, 1);
+				await that.putContent();
 			}
 		},
 		async save(solution: any) {
