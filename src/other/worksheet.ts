@@ -1,7 +1,6 @@
 import { WorksheetDetails } from '../models';
 import { removeIndentation } from './utils';
 import marked from 'marked';
-import bubble from '../components/bubble';
 
 /**
  * Format the main worksheet content text
@@ -18,6 +17,7 @@ function formatWorksheetText(content: string, flavour: string): string {
 	rawContainer.childNodes.forEach(el => {
 		if (el.nodeName !== '#text') {
 			const thisEl = el as HTMLDivElement;
+
 			thisEl.innerHTML = removeIndentation(thisEl.innerHTML);
 		}
 	});
@@ -27,7 +27,6 @@ function formatWorksheetText(content: string, flavour: string): string {
 
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 	// Use our now un-indented innerHTML of our rawContainer we created above
-
 	container.innerHTML = marked(rawContainer.innerHTML);
 
 	// Set h1:s and sections
@@ -336,7 +335,7 @@ function formatSectionContent(content: string, sectionIndex: number): string {
 
 			// Find all bubbles and inject them as attributes to problemsolving
 			for (const element of node.querySelectorAll('bubble')) {
-				//node.setAttribute(element.id, element.outerHTML);
+				node.setAttribute(element.id, element.outerHTML);
 				node.removeChild(element);
 			}
 

@@ -1,3 +1,4 @@
+import Vue from 'vue';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import bubble from './bubble';
@@ -9,70 +10,79 @@ const defaultVolatileData = {
 	invalidInputPlannedDate: false
 }
 
-const template = /*html*/`
-	<div :id="id" class="problemsolving">
-		<p>{{ labelIntro }}</p>
-		<input type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+function createTemplate(problemSolvingComponent: any) : string {
+	const problemSovlingTemplate = /*html*/`
+		<div :id="id" class="problemsolving">
+			<p>{{ labelIntro }}</p>
+			<input type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
-		<div class="solution" v-for="solution in solutions">
-			<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
-				<span class="solution-summary">{{ solution.summary }}</span>
-				<span class="solution-summary-icons">
-					<span class="solution-try-count solution-summary-icon" v-if="solution.tryCount">{{ solution.tryCount }}x</span>
-					<span v-if="solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/starActive.svg" alt="Har testat!"/></span>
-					<span v-if="!solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/starInactive.svg" alt="Ej testat"/></span>
-					<span v-if="solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
-					<span v-if="!solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockInactive.svg" alt="Ej planerad"/></span>
-				</span>
-			</p>
+			<div class="solution" v-for="solution in solutions">
+				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
+					<span class="solution-summary">{{ solution.summary }}</span>
+					<span class="solution-summary-icons">
+						<span class="solution-try-count solution-summary-icon" v-if="solution.tryCount">{{ solution.tryCount }}x</span>
+						<span v-if="solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/starActive.svg" alt="Har testat!"/></span>
+						<span v-if="!solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/starInactive.svg" alt="Ej testat"/></span>
+						<span v-if="solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
+						<span v-if="!solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockInactive.svg" alt="Ej planerad"/></span>
+					</span>
+				</p>
 
-			<div class="solution-content" v-if="solution.volatileData.show">
-				<label>
-					<p v-if="!solution.planned">{{ labelSolutionPlan }}</p>
-					<p v-if="solution.planned">{{ labelSolutionPlanned }}</p>
-				</label>
-				<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
-
-				<div v-if="!solution.volatileData.showReview" id="planningAndTryingDiv">
+				<div class="solution-content" v-if="solution.volatileData.show">
 					<label>
-						<p v-if="!solution.planned">{{ labelSolutionPlanWhen }}</p>
-						<p v-if="solution.planned">{{ labelSolutionPlannedWhen }}</p>
+						<p v-if="!solution.planned">{{ labelSolutionPlan }}</p>
+						<p v-if="solution.planned">{{ labelSolutionPlanned }}</p>
 					</label>
-					<input type="datetime-local" :class="{ 'text-danger': solution.volatileData.planSubmitted && solution.volatileData.invalidInputPlannedDate }" placeholder="Välj datum och tid" v-model="solution.when" />
+					<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
 
-					<button class="btn btn-block btn-primary" @click="save(solution)" v-if="!solution.planned">Spara</button>
-					<button class="btn btn-block btn-primary" @click="trySolution(solution)" v-if="solution.planned && !solution.tryCount">Har testat</button>
+					<div v-if="!solution.volatileData.showReview" id="planningAndTryingDiv">
+						<label>
+							<p v-if="!solution.planned">{{ labelSolutionPlanWhen }}</p>
+							<p v-if="solution.planned">{{ labelSolutionPlannedWhen }}</p>
+						</label>
+						<input type="datetime-local" :class="{ 'text-danger': solution.volatileData.planSubmitted && solution.volatileData.invalidInputPlannedDate }" placeholder="Välj datum och tid" v-model="solution.when" />
 
-					<div class="horizontal-button-group">
-						<div><button class="btn btn-block btn-secondary" @click="trySolution(solution)" v-if="solution.tryCount">Testa igen</button></div>
-						<div><button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.tryCount">Utvärdera</button></div>
-					</div>
-				</div>
+						<button class="btn btn-block btn-primary" @click="save(solution)" v-if="!solution.planned">Spara</button>
+						<button class="btn btn-block btn-primary" @click="trySolution(solution)" v-if="solution.planned && !solution.tryCount">Har testat</button>
 
-				<div v-if="solution.volatileData.showReview" id="reviewDiv">
-					<label>
-						<p>{{ labelSolutionReviewEmotions }}</p>
-					</label>
-					<div class="review-group">
-						<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
-							<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
-							<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkActive.svg"/>
-							<label>{{ reviewOption }}</label>
+						<div class="horizontal-button-group">
+							<div><button class="btn btn-block btn-secondary" @click="trySolution(solution)" v-if="solution.tryCount">Testa igen</button></div>
+							<div><button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.tryCount">Utvärdera</button></div>
 						</div>
+
+						<div v-if=!solution.planned>${problemSolvingComponent.bubbleSolutionPlan}</div>
+						<div v-if=solution.planned>${problemSolvingComponent.bubbleSolutionPlanned}</div>
 					</div>
 
-					<label>
-						<p>{{ labelSolutionReviewText }}</p>
-					</label>
-					<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
+					<div v-if="solution.volatileData.showReview" id="reviewDiv">
+						<label>
+							<p>{{ labelSolutionReviewEmotions }}</p>
+						</label>
+						<div class="review-group">
+							<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
+								<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
+								<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkActive.svg"/>
+								<label>{{ reviewOption }}</label>
+							</div>
+						</div>
 
-					<button class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button>
+						<label>
+							<p>{{ labelSolutionReviewText }}</p>
+						</label>
+						<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
+
+						<button class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button>
+
+						${problemSolvingComponent.bubbleSolutionReview}
+					</div>
 				</div>
 			</div>
-		</div>
 
-		<button class="btn btn-block btn-primary" @click="clear" v-if="solutions.length">Ta bort alla</button>
-	</div>`;
+			<button class="btn btn-block btn-primary" @click="clear" v-if="solutions.length">Ta bort alla</button>
+		</div>`;
+
+	return problemSovlingTemplate;
+}
 
 export default {
 	props: {
@@ -116,13 +126,35 @@ export default {
 		labelSolutionReviewTextInput: {
 			type: String,
 			default: 'Skriv din text här'
+		},
+		bubbleSolutionPlan: {
+			type: String,
+			default: ''
+		},
+		bubbleSolutionPlanned: {
+			type: String,
+			default: ''
+		},
+		bubbleSolutionReview: {
+			type: String,
+			default: ''
 		}
 	},
 	components: {
 		bubble
 	},
-	template,
+	computed: {
+		template() {
+			const that = this as any;
 
+			return Vue.compile(createTemplate(that)).render;
+		}
+	},
+	render() {
+		const that = this as any;
+
+		return that.template();
+	},
 	data: () => {
 		return {
 			solutions: [],
