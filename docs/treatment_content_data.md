@@ -197,7 +197,7 @@ Det finns inga specialare för content i carousel som inte också finns i key-ex
 
 Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finnas exakt en rubrik ovanför varje section. Exempel nedan:
 
-```HTML
+```html
 # Första rubriken
 
 <section>
@@ -229,6 +229,46 @@ Denna fungerar bäst i key-exercise eftersom den tenderar att bli lång.
 
 För att lägga till en problemlösnings-modul, skriv:
 
-```HTML
-<problemsolving>Informationstext som hamnar överst i problemlösning</problemsolving>
+```html
+<problemsolving></problemsolving>
+```
+
+Samtliga texter som visas kan ändras genom att skicka med dom som attribut i problemsolving-taggen, exempel för samtliga attribut:
+
+```html
+<problemsolving 
+    label-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
+    label-solution-input="Skriv en lösning här"
+    label-solution-plan="Planera när, var och hur det ska göras:"
+    label-solution-planned="Jag ska:"
+    label-solution-plan-input="Skriv din plan här"
+    label-solution-plan-when="Välj när du ska utvärdera din lösning:"
+    label-solution-planned-when="Utvärdera senast:"
+    label-solution-review-emotions="Hur kände du dig när du gjorde det?"
+    label-solution-review-text="Utveckla gärna:"
+    label-solution-review-text-input="Skriv din text här"></problemsolving>
+```
+
+Pratbubblor kan ändras genom att specificera dom som element innuti problemsolving-elementet med rätt id, exempel med de olika id som finns tillängliga:
+
+```html
+<problemsolving>
+    <div class="bubble collapsable" id="bubble-solution-plan">
+      **Tips!**
+    
+      Tips för att skapa en lösning...
+    </div>
+    
+    <div class="bubble collapsable" id="bubble-solution-planned">
+      **Tips!**
+    
+      Tips när lösningen är planerad...
+    </div>
+    
+    <div class="bubble collapsable" id="bubble-solution-review">
+      **Tips!**
+    
+      Tips när lösningen skall utvärderas...
+    </div>
+</problemsolving>
 ```
