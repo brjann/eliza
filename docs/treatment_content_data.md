@@ -46,19 +46,16 @@ Content i treatment containers skrivs om till HTML i Eliza och fungerar lite ann
 
 ### Generellt - alla typer
 
-För att sätta den h1:an på sidan, skriv din titel med # framför högst uppe i content.
+För att sätta rubrik för en sektion (h1:an på sidan), skriv din titel i title-attributet i section-taggen.
+```html
+<section title="Sidtitel">
+	**Fetare text i början på kortet, med _färgad text_ i**
 
-All annan content skall vara inom section-taggar (Förutom lite specialregler för key-exercise, se nedan)
+	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
+</section>
+```
 
-    # Sidtitel
-
-    <section>
-    	**Fetare text i början på kortet, med _färgad text_ i**
-
-    	Bildar ett "kort", en sektion med vit bakgrund. Detta kort tar upp hela sidans höjd.
-    </section>
-
-Alla andra HTML-element med speciella funktioner måste ligga inuti en section. (Undantag är popups, se dokumentation här under)
+Alla HTML-element måste ligga inuti en section. (Undantag är popups, se dokumentation här under)
 
 Content inuti section-taggar konverteras från [markdown (showdown style)](https://github.com/showdownjs/showdown/wiki/Showdown%27s-Markdown-syntax) till HTML, med vissa inbyggda specialare, se nedan:
 
@@ -91,6 +88,13 @@ Det finns några olika inputs, dessa är:
       <option value="else">Något annat</option>
     </select>
     <input type="range" name="ettFjaerdeNamn" min="0" max="10">
+
+Inputs kan ha olika actions som utförs när ENTER-knappen trycks ner. Se [Knappar](#knappar) för list över de actions som finns tillgängliga.
+
+Exempel:
+
+    <input type="text" name="ettNamn" data-enter-action="next">
+    <input type="text" name="ettNamn" data-enter-action="popup" data-popupid="ett-popup-id">
 
 #### Högerställd toppbild i en sektion
 
@@ -160,7 +164,7 @@ Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i ku
 
 #### Popup
 
-Popups är dolda tills de aktiveras med en knapp. De beskrivs i content som så här:
+Popups är dolda tills de aktiveras med en action från t.ex. knapp eller input. De beskrivs i content som så här:
 
     <section>...</section>
     <div class="popup" id="uniktPopupId1">Innehåll i popupen</div>
@@ -169,8 +173,10 @@ Popups är dolda tills de aktiveras med en knapp. De beskrivs i content som så 
 För att göra en knapp som visar just den här popupen:
 
     <button data-action="popup" data-popupid="uniktPopupId1">Visa popup</button>
+    
+För att göra en input som visar just den här popupen vid ENTER:
 
-**OBS!** Inuti en popup fungerar endast button actions: hidepopups, save och complete
+    <input type="text" name="input-namn" data-enter-action="popup" data-popupid="uniktPopupId1">
 
 ##### Popup med medalj
 
@@ -180,18 +186,20 @@ En popup kan också ha en något annorlunda design, med en förstaprismedalj. De
 
 ### carousel
 
-Det finns inga specialare för content i carousel som inte också finns i key-exercise. Tänk på att en carousel endast kan ha en överskrift, allt annat är sections eller popups.
+Det finns inga specialare för content i carousel som inte också finns i key-exercise.
 
-### Specifik funktionalitet för type=key-exercise
+### Specifik funktionalitet för type=key-exercise och type=progress-key-exercise
 
 **OBS! Alla popups måste ligga högst upp, ovanför allt annat content, i key-exercises**
 
-Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finnas exakt en rubrik ovanför varje section. Exempel nedan:
+Key exercises byggs upp av flera sections. Det som skiljer key-exercise mot
+progress-key-exercise är att man ser allt innehåll i key-exercise medans
+progress-key-exercise kräver att man går vidare för att se nästa steg
+(likt carousel). Man kan dock alltid se tidigare steg i progress-key-exercise.
+Exempel nedan:
 
-```HTML
-# Första rubriken
-
-<section>
+```html
+<section title="Första rubriken">
 	Här är en beskrivande text om just den här sektionen.
 
 	Här är två olika textinputs som kan spara och hämta data.
@@ -201,25 +209,86 @@ Key exercises byggs upp av rubriker varvat med sections. Det måste alltid finna
 
 	Här nedan visas en knapp som sparar innehållet i de två inputsen ovan och går till nästa sektion
 
-	<button data-action="save,next">Spara</button>
+	<button data-action="next,save">Spara</button>
 </section>
 
 <div class="popup" id="liteinfo">En popup som är dold från början</div>
 
-# Ytterliggare en rubrik
-
-<section>
+<section title="Ytterliggare en rubrik">
 	vanlig text
+	
 	<button data-action="complete">Slutför övningen</button>
 </section>
 ```
 
 # Problemlösning
 
-Denna fungerar bäst i key-exercise eftersom den tenderar att bli lång.
+Denna fungerar bäst i progress-key-exercise eller key-exercise eftersom den
+tenderar att bli lång och att man ofta vill kunna gå tillbaka och titta på
+tidigare steg.
 
 För att lägga till en problemlösnings-modul, skriv:
 
-```HTML
-<problemsolving>Informationstext som hamnar överst i problemlösning</problemsolving>
+```html
+<problemsolving></problemsolving>
+```
+
+## Konfiguration
+
+## Parametrar
+
+Följade parametrar går att ändra på genom att sätta attribut i problemsolving-taggen:
+
+| attribut-namn | beskrivning |
+| ------ | ------ |
+| solution-when-max-days | Anger max antal dagar som kan matas in vid plannering av en lösning. |
+
+Exempel:
+```html
+<problemsolving solution-when-max-days="14"></problemsolving>
+```
+## Texter / Labels
+
+Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
+problemsolving-taggen, exempel för samtliga attribut:
+
+```html
+<problemsolving 
+    label-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
+    label-solution-input="Skriv en lösning här"
+    label-solution-plan="Planera när, var och hur det ska göras:"
+    label-solution-planned="Jag ska:"
+    label-solution-plan-input="Skriv din plan här"
+    label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
+    label-solution-plan-when-input="Skriv antal dagar här"
+    label-solution-planned-when="Utvärdera senast:"
+    label-solution-review-emotions="Hur kände du dig när du gjorde det?"
+    label-solution-review-text="Utveckla gärna:"
+    label-solution-review-text-input="Skriv din text här"></problemsolving>
+```
+
+Pratbubblor kan ändras genom att specificera dom som element innuti
+problemsolving-elementet med rätt id, exempel med de olika id som finns
+tillängliga:
+
+```html
+<problemsolving>
+    <div class="bubble collapsable" id="bubble-solution-plan">
+      **Tips!**
+    
+      Tips för att skapa en lösning...
+    </div>
+    
+    <div class="bubble collapsable" id="bubble-solution-planned">
+      **Tips!**
+    
+      Tips när lösningen är planerad...
+    </div>
+    
+    <div class="bubble collapsable" id="bubble-solution-review">
+      **Tips!**
+    
+      Tips när lösningen skall utvärderas...
+    </div>
+</problemsolving>
 ```
