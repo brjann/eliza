@@ -10,6 +10,7 @@ const template = /*html*/`
 				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group">
 					<router-link v-for="ws in worksheets" :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
 						<img :src="getIcon(ws)" alt="Icon" class="ws-icon">
+						<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
 						{{ ws.name }}
 					</router-link>
 				</li>

@@ -22,7 +22,7 @@ class ProgressDataService {
 		return returnData;
 	}
 
-	public async unlock(moduleId: number, worksheetName: string): Promise<void> {
+	public async complete(moduleId: number, worksheetName: string): Promise<void> {
 		const apiContent = await contentService.getContent(['progressData']) || {} as APIContent;
 
 		if (!apiContent.progressData) {
@@ -32,12 +32,23 @@ class ProgressDataService {
 		if (!apiContent.progressData['module_' + moduleId]) {
 			apiContent.progressData['module_' + moduleId] = worksheetName;
 		} else {
-			const currentUnlockedWorksheets = apiContent.progressData['module_' + moduleId].split(',');
-			if (!currentUnlockedWorksheets.includes(worksheetName)) {
-				currentUnlockedWorksheets.push(worksheetName);
+			const currentCompletedWorksheets = apiContent.progressData['module_' + moduleId].split(',');
+			if (!currentCompletedWorksheets.includes(worksheetName)) {
+				currentCompletedWorksheets.push(worksheetName);
 			}
-			apiContent.progressData['module_' + moduleId] = currentUnlockedWorksheets.join(',');
+			apiContent.progressData['module_' + moduleId] = currentCompletedWorksheets.join(',');
 		}
+
+		await contentService.putContent(apiContent);
+	}
+
+	public async clearAll(): Promise<void> {
+		const apiContent = await contentService.getContent(['progressData']) || {} as APIContent;
+
+		for (const module in apiContent.progressData) {
+			apiContent.progressData[module] = '';
+		}
+
 
 		await contentService.putContent(apiContent);
 	}

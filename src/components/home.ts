@@ -17,6 +17,7 @@ const template = /*html*/`
 		<h1 class="header">Huvudspår</h1>
 		<div class="container">
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
+			<!-- <button @click="clearAllProgress">Clear progress</button> -->
 		</div>
 	</div>`;
 
@@ -37,6 +38,11 @@ const instance = {
 	template,
 	data: () => data,
 	mounted,
+	methods: {
+		async clearAllProgress() {
+			await progressDataService.clearAll();
+		}
+	}
 };
 
 export default instance;

@@ -140,7 +140,7 @@ function getWorksheetComponent() {
 			async action_complete() {
 				const that = this as unknown as WorksheetData;
 
-				await progressDataService.unlock(that.worksheet.moduleId, that.worksheet.namespace);
+				await progressDataService.complete(that.worksheet.moduleId, that.worksheet.namespace);
 				// @ts-ignore
 				this.$router.push((that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') ? '/key-exercises' : '/');
 			},

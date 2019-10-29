@@ -7,7 +7,7 @@ import progressDataService from './progressDataService';
 
 class WorksheetsService {
 	public async completeWorksheet(moduleId: number, wsNamespace: string, router: any): Promise<void> {
-		await progressDataService.unlock(moduleId, wsNamespace);
+		await progressDataService.complete(moduleId, wsNamespace);
 		router.push('/');
 	}
 

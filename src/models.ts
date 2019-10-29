@@ -47,6 +47,7 @@ export interface WorksheetOverview {
 	namespace: string;
 	accessed?: boolean;
 	tags: string[];
+	completed: boolean;
 	unlocked: boolean;
 	parentModule: Module;
 }

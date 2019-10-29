@@ -403,6 +403,18 @@ button.no-button {
 	height: 18vw;
 }
 
+.ws-completed-icon {
+	position: relative;
+    left: 7vw;
+    top: -7vw;
+    margin-bottom: -7vw;
+    box-shadow: 0 3px 2px rgba(0, 0, 0, 0.3);
+    width: 7vw;
+    border-radius: 99em;
+    -webkit-border-radius: 99em;
+    -moz-border-radius: 99em;
+}
+
 div.bubble {
 	position: relative;
 	background-color: $blue-bright;

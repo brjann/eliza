@@ -19,7 +19,7 @@ export function getFormattedModules(modules: Module[], progressData: ProgressDat
 				worksheet.unlocked = true;
 			}
 
-			// If the previous worksheet is unlocked in the progressData,
+			// If the previous worksheet is complete in the progressData,
 			// the current worksheet should also be unlocked here
 			for (const moduleId of Object.keys(progressData.modules)) {
 				const worksheets = progressData.modules[moduleId];
@@ -27,11 +27,20 @@ export function getFormattedModules(modules: Module[], progressData: ProgressDat
 				if (worksheets.includes(previousWorksheet)) {
 					worksheet.unlocked = true;
 				}
+
+				// Set to complete if it is in progress data
+				if (worksheets.includes(worksheet.namespace)) {
+					worksheet.completed = true;
+				}
 			}
 
-			// If it haven't been unlocked by now, it should not be
+			// If it haven't been unlocked or completed by now, it should not be
 			if (worksheet.unlocked === undefined) {
 				worksheet.unlocked = false;
+			}
+
+			if (worksheet.completed === undefined) {
+				worksheet.completed = false;
 			}
 
 			previousWorksheet = worksheet.namespace;
