@@ -1,4 +1,5 @@
 import Vue from 'vue';
+import { DateTime } from 'luxon';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import bubble from './bubble';
@@ -6,8 +7,7 @@ import bubble from './bubble';
 const defaultVolatileData = {
 	show: false,
 	showReview: false,
-	planSubmitted: false,
-	invalidInputPlannedDate: false
+	whenInDays: ''
 }
 
 function createTemplate(problemSolvingComponent: any) : string {
@@ -36,11 +36,15 @@ function createTemplate(problemSolvingComponent: any) : string {
 					<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
 
 					<div v-if="!solution.volatileData.showReview" id="planningAndTryingDiv">
-						<label>
-							<p v-if="!solution.planned">{{ labelSolutionPlanWhen }}</p>
-							<p v-if="solution.planned">{{ labelSolutionPlannedWhen }}</p>
+						<label v-if="!solution.planned">
+							<p>{{ labelSolutionPlanWhen }} <span v-if="solutionWhenMaxDays">(0 - {{ solutionWhenMaxDays }})</span></p>
 						</label>
-						<input type="datetime-local" :class="{ 'text-danger': solution.volatileData.planSubmitted && solution.volatileData.invalidInputPlannedDate }" placeholder="Välj datum och tid" v-model="solution.when" />
+
+						<input v-if="!solution.planned" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
+						<label v-if="solution.volatileData.whenInDays">
+							<p v-if="!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays)" class="text-danger">Felaktigt antal dagar</span></p>
+							<p v-else>{{ labelSolutionPlannedWhen }} <span>{{ formatWhenDate(solution.when) }}</span></p>
+						</label>
 
 						<button class="btn btn-block btn-primary" @click="save(solution)" v-if="!solution.planned">Spara</button>
 						<button class="btn btn-block btn-primary" @click="trySolution(solution)" v-if="solution.planned && !solution.tryCount">Har testat</button>
@@ -88,6 +92,10 @@ export default {
 	props: {
 		id: String,
 		namespace: String,
+		solutionWhenMaxDays: {
+			type: String,
+			default: ''
+		},
 		labelIntro: {
 			type: String,
 			default: 'Skriv ned så många förslag du bara kan på lösningar till ditt problem.'
@@ -110,11 +118,15 @@ export default {
 		},
 		labelSolutionPlanWhen: {
 			type: String,
-			default: 'Välj när du ska utvärdera din lösning:'
+			default: 'Välj om hur många dagar du ska utvärdera:'
+		},
+		labelSolutionPlanWhenInput: {
+			type: String,
+			default: 'Skriv antal dagar här:'
 		},
 		labelSolutionPlannedWhen: {
 			type: String,
-			default: 'Utvärdera senast:'
+			default: 'Utvärdering'
 		},
 		labelSolutionReviewEmotions: {
 			type: String,
@@ -145,30 +157,30 @@ export default {
 		bubble
 	},
 	computed: {
-		template() {
-			const that = this as any;
-
-			return Vue.compile(createTemplate(that)).render;
-		},
 		contentKey() {
 			const that = this as any;
 			return 'problemsolving_' + that.namespace + '_' + that.id;
 		}
 	},
-	render() {
+	render(h: any) {
 		const that = this as any;
 
-		return that.template();
+		if (!that.templateRenderer) {
+			return h('div', '<p>Laddar...</p>');
+		}
+
+		return that.templateRenderer();
 	},
 	data: () => {
 		return {
 			solutions: [],
-			reviewOptions: ['Glad', 'Hoppfull', 'Ledsen', 'Skeptisk', 'Lugn', 'Fokuserad', 'Orolig', 'Splittrad']
+			reviewOptions: ['Glad', 'Hoppfull', 'Ledsen', 'Skeptisk', 'Lugn', 'Fokuserad', 'Orolig', 'Splittrad'],
+			templateRenderFns: []
 		};
 	},
 
 	methods: {
-		addSolution(event: any) {
+		async addSolution(event: any) {
 			const newSolution = {
 				summary: event.srcElement.value,
 				plan: '',
@@ -188,9 +200,9 @@ export default {
 			// @ts-ignore
 			this.solutions.unshift(newSolution);
 
-
-
 			event.srcElement.value = '';
+
+			await this.putContent();
 		},
 		async clear() {
 			const that = this as any;
@@ -215,14 +227,11 @@ export default {
 		async save(solution: any) {
 			const that = this as any;
 
-			const parsedDate: any = new Date(solution.when);
+			const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
 
-			solution.volatileData.planSubmitted = true;
-			if (isNaN(parsedDate)) {
-				solution.volatileData.invalidInputPlannedDate = true;
+			if (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays))) {
 				return;
 			}
-			solution.volatileData.planSubmitted = false;
 
 			solution.planned = true;
 
@@ -250,7 +259,7 @@ export default {
 
 			await that.putContent();
 		},
-		async review(solution: any) {
+		review(solution: any) {
 			solution.volatileData.showReview = true;
 		},
 		async putContent() {
@@ -284,6 +293,25 @@ export default {
 		},
 		isOptionSelected(option: string, solution:any) {
 			return solution.reviewOptions.includes(option)
+		},
+		onSolutionWhenDaysChanged(solution: any) {
+			if (!solution.volatileData.whenInDays) {
+				solution.when = '';
+				return;
+			}
+
+			solution.when = DateTime
+				.local()
+				.plus({'days': solution.volatileData.whenInDays})
+				.toISO();
+
+		},
+		formatWhenDate(date: string) : string {
+			if (!date) return '';
+
+			return DateTime
+				.fromISO(date)
+				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long'});
 		}
 	},
 
@@ -312,5 +340,20 @@ export default {
 
 			that.solutions = solutions;
 		}
+	},
+
+	async created() {
+		const that = this as any;
+
+		const compiledTemplate = Vue.compile(createTemplate(that));
+
+		that.$options.staticRenderFns = [];
+		that._staticTrees = []
+
+		for (const staticRenderFn of compiledTemplate.staticRenderFns) {
+			that.$options.staticRenderFns.push(staticRenderFn);
+		}
+
+		that.templateRenderer = compiledTemplate.render;
 	}
 };

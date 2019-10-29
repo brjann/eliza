@@ -211,7 +211,7 @@ function getWorksheetComponent() {
 const wrapperComponent = {
 	async created() {
 		const { moduleId, worksheetId } = this.$route.params;
-console.log('route: ' + JSON.stringify(this.$route.params));
+
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
 
 		// Get metadata from worksheet tags
@@ -283,6 +283,7 @@ console.log('route: ' + JSON.stringify(this.$route.params));
 				return worksheetData;
 			};
 
+			// @ts-ignore
 			return h(worksheetComponent);
 		} else {
 			return h({ template: '<p>Laddar...</p>' });
