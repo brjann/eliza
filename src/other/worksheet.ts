@@ -1,4 +1,3 @@
-import { WorksheetDetails } from '../models';
 import { removeIndentation } from './utils';
 import marked from 'marked';
 
@@ -97,7 +96,9 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 				returnStr += /*html*/`
 					<div class="popup ${firstPlace ? 'firstPlace' : ''}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
 						<div class="background"></div>
-						<div class="content">${divEl.innerHTML}</div>`;
+						<div class="content">
+							${formatSectionContent(divEl.innerHTML, 0 /* dummy value for now*/, namespace)}
+						</div>`;
 
 				if (firstPlace) {
 					returnStr += /*html*/`<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />`;
@@ -146,26 +147,6 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 	return returnStr;
 }
 
-/**
- * Format the content in the top level container
- *
- * @param container The DOM Div Element that should contain the data
- */
-async function formatContainerContent(worksheet: WorksheetDetails): Promise<string> {
-	const container = document.createElement('div');
-
-	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
-	container.innerHTML = marked(worksheet.text);
-
-	// Set header class on h1:s
-	container.querySelectorAll('h1').forEach(el => el.classList.add('header'));
-
-	// Add card class to sections
-	container.querySelectorAll('section').forEach(el => el.classList.add('card'));
-
-	return container.innerHTML;
-}
-
 function formatSectionContent(content: string, sectionIndex: number, namespace: string): string {
 	let returnStr = '';
 
@@ -179,7 +160,7 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 	const buttons = container.querySelectorAll('button');
 	for (let i = 0; buttons.length !== i; i++) {
 		const btn = buttons[i];
-		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2');
+		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2', 'mt-2');
 
 		// Bind the actions to an actual method call in the component
 		if (btn.dataset && btn.dataset.action) {
@@ -361,6 +342,5 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 
 export {
 	formatWorksheetText,
-	formatContainerContent,
 	formatSectionContent
 };

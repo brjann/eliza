@@ -479,6 +479,11 @@ div.bubble {
 	/*position: sticky;*/
 	top: 0;
 
+	a {
+		color: $blue-dark;
+		font-weight: bold;
+	}
+
 	.icon-first-place {
 		position: absolute;
 		top: 39vw;

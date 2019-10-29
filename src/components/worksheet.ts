@@ -13,8 +13,6 @@ import problemSolving from './problemSolving';
 import range from './range';
 import VueScrollTo from 'vue-scrollto';
 import Vue from 'vue';
-import { stringify } from 'querystring';
-import { constants } from 'http2';
 
 Vue.use(VueScrollTo);
 
@@ -70,7 +68,7 @@ function getWorksheetComponent() {
 				if (namespaceData.currentSectionIndex) {
 					if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 						// @ts-ignore
-						this.setActiveCard(namespaceData.currentSectionIndex);
+						this.setActiveSection(Number(namespaceData.currentSectionIndex));
 						Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 					}
 				}
@@ -101,7 +99,7 @@ function getWorksheetComponent() {
 
 				return false;
 			},
-			setActiveCard(activeCardIndex: number) {
+			setActiveSection(activeCardIndex: number) {
 				const that = this as unknown as WorksheetData;
 				that.sectionIndex = activeCardIndex;
 			},
@@ -133,7 +131,7 @@ function getWorksheetComponent() {
 				namespaceData.currentSectionIndex = that.sectionIndex;
 
 				// tslint:disable-next-line
-				console.log('Form data written to server:', JSON.stringify(contentData));
+				console.log('Content data written to server:', JSON.stringify(contentData));
 
 				await contentService.putContent(contentData);
 			},
@@ -152,7 +150,7 @@ function getWorksheetComponent() {
 				} else if (that.metadata.type === 'key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionId;
 
-					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) + 1), 500, { container: '#content' });
+					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) + 1));
 					that.popupFromSectionId = '';
 				} else if (that.metadata.type === 'progress-key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionId;
@@ -170,7 +168,7 @@ function getWorksheetComponent() {
 				} else if (that.metadata.type === 'key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionId;
 
-					VueScrollTo.scrollTo('#section_heading_' + (Number(srcSectionId) - 1), 500, { container: '#content' });
+					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) - 1));
 					that.popupFromSectionId = '';
 				} else if (that.metadata.type === 'progress-key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionId;
@@ -246,7 +244,7 @@ const wrapperComponent = {
 				<div class="d-flex flex-column h-100" id="cards-container">
 					${this.wsTemplate}
 					<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
-						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveCard(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button>
+						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveSection(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button>
 					</div>
 				</div>`;
 		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise') {
