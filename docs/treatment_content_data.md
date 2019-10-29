@@ -243,7 +243,7 @@ problemsolving-taggen, exempel för samtliga attribut:
     label-solution-plan="Planera när, var och hur det ska göras:"
     label-solution-planned="Jag ska:"
     label-solution-plan-input="Skriv din plan här"
-    label-solution-plan-when="Välj när du ska utvärdera din lösning:"
+    label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
     label-solution-planned-when="Utvärdera senast:"
     label-solution-review-emotions="Hur kände du dig när du gjorde det?"
     label-solution-review-text="Utveckla gärna:"
