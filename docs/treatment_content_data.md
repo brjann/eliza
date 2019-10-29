@@ -233,6 +233,22 @@ För att lägga till en problemlösnings-modul, skriv:
 <problemsolving></problemsolving>
 ```
 
+## Konfiguration
+
+## Parametrar
+
+Följade parametrar går att ändra på genom att sätta attribut i problemsolving-taggen:
+
+| attribut-namn | beskrivning |
+| ------ | ------ |
+| solution-when-max-days | Anger max antal dagar som kan matas in vid plannering av en lösning. |
+
+Exempel:
+```html
+<problemsolving solution-when-max-days="14"></problemsolving>
+```
+## Texter / Labels
+
 Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
 problemsolving-taggen, exempel för samtliga attribut:
 
