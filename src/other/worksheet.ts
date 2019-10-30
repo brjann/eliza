@@ -68,23 +68,12 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 		if (el.nodeName === 'DIV') {
 			const divEl = el as HTMLDivElement;
 			if (divEl.classList.contains('popup') && divEl.id) {
-				let firstPlace = '';
-				if (divEl.classList.contains('firstPlace')) {
-					firstPlace = 'firstPlace';
-				}
+				const firstPlace = divEl.classList.contains('firstPlace');
 
 				returnStr += /*html*/`
-					<div class="popup ${firstPlace ? 'firstPlace' : ''}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
-						<div class="background"></div>
-						<div class="content">
-							${formatSectionContent(divEl.innerHTML, 0 /* dummy value for now*/, namespace)}
-						</div>`;
-
-				if (firstPlace) {
-					returnStr += /*html*/`<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />`;
-				}
-
-				returnStr += /*html*/`</div>`;
+					<popup ${firstPlace ? 'firstPlace' : ''} id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
+						${formatSectionContent(divEl.innerHTML, 0 /* dummy value for now*/, namespace)}
+					</popup>`;
 			}
 		}
 	});

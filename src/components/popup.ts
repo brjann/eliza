@@ -6,6 +6,9 @@ const template = /*html*/`
 	</div>`;
 
 export default {
-	props: ['firstPlace', 'id'],
+	props: {
+		id: String,
+		firstPlace: Boolean,
+	},
 	template,
 };
