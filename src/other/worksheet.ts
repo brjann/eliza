@@ -73,26 +73,6 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 					firstPlace = 'firstPlace';
 				}
 
-				divEl.innerHTML = marked(removeIndentation(divEl.innerHTML.trim()));
-
-				// Set up buttons with classes and actions
-                const buttons = container.querySelectorAll('button');
-                for (let i = 0; buttons.length !== i; i++) {
-                        const btn = buttons[i] as HTMLButtonElement;
-                        btn.classList.add('btn', 'btn-block');
-						// Bind the actions to an actual method call in the component
-						// NOTE: sectionIndex is incorrect here since popup buttons are parsed outside of any section
-						//	this is solved by storing fromSectionId when action_popup is ran
-                        if (btn.dataset && btn.dataset.action) {
-							if (btn.dataset.popupid) {
-								btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}', '${btn.dataset.popupid}')`);
-							} else {
-								btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}')`);
-							}
-                        }
-                }
-
-
 				returnStr += /*html*/`
 					<div class="popup ${firstPlace ? 'firstPlace' : ''}" id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
 						<div class="background"></div>
@@ -186,20 +166,19 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 	const paragraphs = container.querySelectorAll('p');
 	for (let i = 0; paragraphs.length !== i; i++) {
 		const paragraph = paragraphs[i];
-		let foundImg = false;
 		let foundText = false;
 		for (let i2 = 0; paragraph.childNodes.length !== i2; i2++) {
 			const childNode = paragraph.childNodes[i2];
-			if (childNode.nodeName === 'IMG') {
-				foundImg = true;
 			// @ts-ignore
-			} else if (childNode.nodeName === '#text' && childNode.data.trim() !== '') {
+			if (childNode.nodeName === '#text' && childNode.data.trim() !== '') {
 				foundText = true;
 			}
 		}
 
-		if (foundImg) {
-			const img = paragraph.querySelector('img') as HTMLImageElement;
+		// Only set special class attributes if there is a single image in the paragraph
+		const imgs = paragraph.querySelectorAll('img');
+		if (imgs.length === 1) {
+			const img = imgs[0] as HTMLImageElement;
 			if (foundText) {
 				img.classList.add('with-text');
 			} else {
