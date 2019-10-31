@@ -473,7 +473,7 @@ div.bubble {
 	}
 }
 
-.popup {
+.popup-page {
 	display: block;
 	z-index: 10;
 	/*position: sticky;*/
@@ -517,22 +517,18 @@ div.bubble {
 	}
 }
 
-	#cards-container .popup {
-		position: absolute;
-	}
+.popup-page.firstPlace div.content {
+	top: 0;
+	width: 86vw;
+	margin: 28vw 7vw 5vw;
+	padding: 9vw 6vw;
+	padding-left: 22vw;
+}
 
-	.popup.firstPlace div.content {
-		top: 0;
-		width: 86vw;
-		margin: 28vw 7vw 5vw;
-		padding: 9vw 6vw;
-		padding-left: 22vw;
-	}
-
-		.popup.firstPlace div.content p button {
-			margin-left: -16vw;
-			width: calc(100% + 16vw);
-		}
+.popup-page.firstPlace div.content p button {
+	margin-left: -16vw;
+	width: calc(100% + 16vw);
+}
 
 /**
  * App main scope related styles

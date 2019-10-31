@@ -65,53 +65,45 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 	// Set popup divs
 	// We do this in a forEach() of itself because we want them at the bottom
 	container.childNodes.forEach(el => {
-		if (el.nodeName === 'DIV') {
-			const divEl = el as HTMLDivElement;
-			if (divEl.classList.contains('popup') && divEl.id) {
-				const firstPlace = divEl.classList.contains('firstPlace');
+		if (el.nodeName === 'POPUP') {
+			const popupEl = el as HTMLElement;
 
-				returnStr += /*html*/`
-					<popup ${firstPlace ? 'firstPlace' : ''} id="${divEl.id}" v-if="showPopup === '${divEl.id}'">
-						${formatSectionContent(divEl.innerHTML, 0 /* dummy value for now*/, namespace)}
-					</popup>`;
+			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, namespace);
+
+			popupEl.setAttribute('v-if', `showPopup === '${popupEl.id}'`);
+
+			// Create popup-pages
+			const pages: HTMLElement[] = [];
+			popupEl.querySelectorAll('popup-page').forEach(pageEl => {
+				const page = document.createElement('popup-page');
+				for (const attribute of pageEl.attributes) {
+					page.setAttribute(attribute.name, attribute.value);
+				}
+				page.setAttribute('slot', 'popupPageSlot');
+				page.id = `popup-page-${pages.length}`;
+				page.innerHTML = pageEl.innerHTML;
+				pages.push(page);
+			});
+
+			// Alway create at least 1 page
+			if (!pages.length) {
+				const firstPlace = popupEl.hasAttribute('firstPlace');
+				const page = document.createElement('popup-page');
+
+				if (firstPlace) page.setAttribute('first-place', '');
+
+				page.setAttribute('slot', 'popupPageSlot');
+				page.id = `popup-page-0`;
+				page.innerHTML = popupEl.innerHTML;
+				popupEl.innerHTML = '';
+				pages.push(page);
 			}
+
+			pages.forEach(page => popupEl.appendChild(page));
+
+			returnStr += popupEl.outerHTML;
 		}
 	});
-
-	// Special popup for problemSolving
-	returnStr += /*html*/`
-		<div class="popup firstPlace" id="problemsolving_first" v-if="showPopup === 'problemsolving_first'">
-			<div class="background"></div>
-			<div class="content">
-				<p><strong>Toppen</strong></p>
-				<p>Toppen! Du har nu planerat din första lösning. Nu kan du testa den på en gång - eller göra den en annan gång.</p>
-				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
-			</div>
-			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
-		</div>`;
-	returnStr += /*html*/`
-		<div class="popup firstPlace" id="problemsolving_tried" v-if="showPopup === 'problemsolving_tried'">
-			<div class="background"></div>
-			<div class="content">
-				<p><strong>Toppen</strong></p>
-				<p>Nu har du prövat din lösning, bra jobbat! Nu kan du utvärdera den, eller testa den igen!</p>
-				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
-			</div>
-			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
-		</div>`;
-	returnStr += /*html*/`
-		<div class="popup firstPlace" id="problemsolving_reviewed" v-if="showPopup === 'problemsolving_reviewed'">
-			<div class="background"></div>
-			<div class="content">
-				<p><strong>Bra jobbat! Din utvärdering är nu sparad!</strong></p>
-				<p>Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!</p>
-				<p><button class="btn btn-block" v-on:click="action('hidepopups,complete')">Jag är nöjd med min lösning på problemet!</button></p>
-				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Gör den här lösningen en gång till</button></p>
-				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Lägg till en ny lösning</button></p>
-				<p><button class="btn btn-block" v-on:click="action('hidepopups')">Stäng</button></p>
-			</div>
-			<img src="icons/1st_place.svg" alt="First place" class="icon-first-place" />
-		</div>`;
 
 	return returnStr;
 }

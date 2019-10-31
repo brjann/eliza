@@ -9,6 +9,7 @@ import progressDataService from '../services/progressDataService';
 import alert from './alert';
 import bubble from './bubble';
 import popup from './popup';
+import popupPage from './popupPage';
 import problemSolving from './problemSolving';
 import range from './range';
 import VueScrollTo from 'vue-scrollto';
@@ -196,6 +197,7 @@ function getWorksheetComponent() {
 			popup,
 			problemsolving: problemSolving,
 			range,
+			popupPage,
 		},
 	};
 }
