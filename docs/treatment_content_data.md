@@ -133,26 +133,55 @@ Det går att ladda upp bilder i adminet där treatment containers (alltså conte
 #### Pratbubblor
 
 Visa pratbubbla:
+```html
+<section>
+	<div class="bubble">
+		**Fet text**
 
-    <section>
-    	<div class="bubble">
-    		**Fet text**
-
-    		Annat innehåll
-    	</div>
-    </section>
-
+		Annat innehåll
+	</div>
+</section>
+```
 Gör en pratbubbla möjlig att dölja:
+```html
+<section>
+	<div class="bubble collapsable">
+		**Fet text, visas alltid (oavsett fethet)**
 
-    <section>
-    	<div class="bubble collapsable">
-    		**Fet text, visas alltid (oavsett fethet)**
+		Annat innehåll, kommer vara dolt om inte rutan är utfälld.
 
-    		Annat innehåll, kommer vara dolt om inte rutan är utfälld.
+		Det här kommer också vara dolt
+	</div>
+</section>
+```
+En pratbubbla kan ha flera sidor, för att lägga till en sida skapa ett
+div-element med class ```bubble-page```.  
+En sida kan ha en "topp-bild" vilket sätts genom attributet ```data-top-image```.  
+När pratbubblan har flera sidor
+dyker automatiskt en navigeringspanel upp längst ner men man kan också skapa
+länkar till sidor genom att skapa ett div-element med class ```bubble-page-link```
+och attributet ```data-page``` satt till sidan man vill länka till.
 
-    		Det här kommer också vara dolt
-    	</div>
-    </section>
+Gör en pratbubbla med flera sidor, bild och med "topp-bild":
+```html
+<div class="bubble collapsable">
+    **Tips!**
+    
+    <div class="bubble-page">
+        Detta är sida ett.
+        
+        ![En bildbeskrivning](länk-till-bild.png)
+        
+        <div class="bubble-page-link" data-page="2">Gå till sida 2</div>
+    </div>
+    
+    <div class="bubble-page" data-top-image="länk-till-bild.svg">
+        **En rubrik**  
+        Detta är sida två.
+    </div>
+</div>
+```
+
 
 #### Visa innehåll från en input
 
@@ -167,7 +196,7 @@ Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i ku
 Popups är dolda tills de aktiveras med en action från t.ex. knapp eller input. De beskrivs i content som så här:
 
     <section>...</section>
-    <div class="popup" id="uniktPopupId1">Innehåll i popupen</div>
+    <popup id="uniktPopupId1">Innehåll i popupen</popup>
     <section>...</section>
 
 För att göra en knapp som visar just den här popupen:
@@ -182,7 +211,7 @@ För att göra en input som visar just den här popupen vid ENTER:
 
 En popup kan också ha en något annorlunda design, med en förstaprismedalj. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
 
-    <div class="popup firstPlace" id="uniktPopupId2">Innehåll i popupen</div>
+    <popup firstPlace id="uniktPopupId2">Innehåll i popupen</popup>
 
 ### carousel
 
@@ -235,7 +264,7 @@ För att lägga till en problemlösnings-modul, skriv:
 
 ## Konfiguration
 
-## Parametrar
+### Parametrar
 
 Följade parametrar går att ändra på genom att sätta attribut i problemsolving-taggen:
 
@@ -247,7 +276,7 @@ Exempel:
 ```html
 <problemsolving solution-when-max-days="14"></problemsolving>
 ```
-## Texter / Labels
+### Texter / Labels
 
 Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
 problemsolving-taggen, exempel för samtliga attribut:
@@ -291,4 +320,43 @@ tillängliga:
       Tips när lösningen skall utvärderas...
     </div>
 </problemsolving>
+```
+
+### Popups
+
+Popups i problemlösning kan konfigureras genom att sätta korrekt id på en popup-tag.  
+Följande id finns tillgängliga:  
+- ```problemsolving_first``` (när första lösningen är planerad)
+- ```problemsolving_tried``` (när en lösning har testats)
+- ```problemsolving_reviewed``` (när en lösning har utvärderats)
+
+Nedan följer exempel där samtliga popups för problemlösning är konfigurerade:
+
+```html
+<popup firstPlace id="problemsolving_first">
+  **Toppen**
+  
+  Toppen! Du har nu planerat din första lösning. Nu kan du testa den på en gång - eller göra den en annan gång.
+  
+  <button data-action="hidepopups">Stäng</button>
+</popup>
+
+<popup firstPlace id="problemsolving_tried">
+  **Toppen**
+  
+  Nu har du prövat din lösning, bra jobbat! Nu kan du utvärdera den, eller testa den igen!
+  
+  <button data-action="hidepopups">Stäng</button>
+</popup>
+
+<popup firstPlace id="problemsolving_reviewed">
+  **Bra jobbat! Din utvärdering är nu sparad!**
+  
+  Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!
+  
+  <button data-action="hidepopups,complete">Jag är nöjd med min lösning på problemet!</button>
+  <button data-action="hidepopups">Gör den här lösningen en gång till</button>
+  <button data-action="hidepopups">Lägg till en ny lösning</button>
+  <button data-action="hidepopups">Stäng</button>
+</popup>
 ```
