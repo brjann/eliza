@@ -1,5 +1,6 @@
 import { removeIndentation } from './utils';
 import marked from 'marked';
+import uuid from 'uuid';
 
 /**
  * Format the main worksheet content text
@@ -197,30 +198,96 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 		const bubbleDivElement = element as HTMLDivElement;
 		const bubbleElement = document.createElement('bubble')
 
-		let topText: string = '';
-		let bubbleSlot: string = '';
-
 		bubbleDivElement.innerHTML = marked(removeIndentation(bubbleDivElement.innerHTML.trim()));
 
+		// Set id, generate one if no one is specified
+		bubbleElement.id = bubbleDivElement.id || uuid.v4();
+
+		if (bubbleDivElement.classList.contains('collapsable')) {
+			bubbleElement.setAttribute('collapsable', '');
+		}
+
+		let topText: string = '';
 		bubbleDivElement.childNodes.forEach(bubbleChildNode => {
-			if (bubbleChildNode.nodeType === 1) {
-				const bubbleNode = bubbleChildNode as HTMLElement;
-				if (!topText) {
-					topText = bubbleNode.innerHTML;
-				} else {
-					bubbleSlot += bubbleNode.outerHTML;
+			if (!topText && bubbleChildNode.nodeType === 1) {
+				const topTextNode = bubbleChildNode as HTMLElement;
+				topText = topTextNode.innerHTML;
+
+				// Remove top-text element so that it doesn't end up in a page if no pages are specified in div
+				if (topTextNode.parentNode) {
+					topTextNode.parentNode.removeChild(topTextNode);
 				}
 			}
 		});
-
 		bubbleElement.setAttribute('top-text', topText);
-		bubbleElement.id = bubbleDivElement.id;
 
-		if (bubbleDivElement.classList.contains('collapsable')) {
-			bubbleElement.setAttribute('collapsable', 'collapsable');
+		// Always create atleast one bubble-page
+		if (!bubbleDivElement.querySelectorAll('div.bubble-page').length) {
+			bubbleDivElement.innerHTML = `<div class="bubble-page">${bubbleDivElement.innerHTML}</div>`
 		}
 
-		bubbleElement.innerHTML = bubbleSlot;
+		// Create all bubble-pages
+		bubbleDivElement.querySelectorAll('div.bubble-page').forEach((el, pageIndex) => {
+			const pageDiv = el as HTMLDivElement;
+			const pageElement = document.createElement('bubble-page');
+			pageElement.setAttribute('slot', `bubblePageSlot-${pageIndex}`);
+
+			// Set top-image if specified
+			if (pageDiv.dataset && pageDiv.dataset.topImage) {
+				pageElement.setAttribute('top-image', pageDiv.dataset.topImage);
+			}
+
+			pageDiv.innerHTML = marked(removeIndentation(pageDiv.innerHTML.trim()));
+
+			// Set page content
+			let pageHtml: string = '';
+			pageDiv.childNodes.forEach(pageChildNode => {
+				// Only care about HTML nodes (text should have been converted by marked)
+				if (pageChildNode.nodeType !== 1) return;
+
+				const pageContentNode = pageChildNode as HTMLElement;
+
+				let imagesAdded = false;
+				if (pageContentNode.nodeName === 'P' && !pageContentNode.querySelector('img')) {
+					// Add paragraphs, ignore paragraphs with images, they are handled below
+					pageHtml += pageContentNode.outerHTML;
+				} else if (!imagesAdded && ((pageContentNode.nodeName === 'P' && pageContentNode.querySelector('img')) || pageContentNode.nodeName === 'IMG')) {
+					// Group all images in page together in one container
+					const imageContainer = document.createElement('div');
+
+					imageContainer.classList.add('bubble-page-images');
+					imageContainer.classList.add('d-flex', 'justify-content-center');
+
+					pageDiv.querySelectorAll('img').forEach((imgEl : HTMLImageElement) => {
+						imageContainer.appendChild(imgEl);
+					});
+
+					pageHtml += imageContainer.outerHTML;
+					imagesAdded = true;
+				} else if (pageContentNode.nodeName === 'DIV' && pageContentNode.classList.contains('bubble-page-link')) {
+					const pageLinkWrapper = document.createElement('div');
+					pageLinkWrapper.classList.add('d-flex', 'justify-content-center', 'mt-2');
+
+					const pageLinkEl = document.createElement('bubble-page-link');
+					pageLinkEl.setAttribute('bubble-id', bubbleElement.id);
+
+					// Set link target page
+					if (pageContentNode.dataset && pageContentNode.dataset.page) {
+						pageLinkEl.setAttribute('page', pageContentNode.dataset.page);
+					}
+
+					pageLinkEl.innerHTML = pageContentNode.innerHTML;
+					pageLinkWrapper.appendChild(pageLinkEl)
+					pageHtml += pageLinkWrapper.outerHTML;
+				} else {
+					pageHtml += pageContentNode.outerHTML;
+				}
+			});
+			pageElement.innerHTML = pageHtml;
+
+			bubbleElement.appendChild(pageElement);
+		});
+
 		bubbleDivElement.outerHTML = bubbleElement.outerHTML;
 	}
 

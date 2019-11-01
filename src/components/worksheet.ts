@@ -11,6 +11,8 @@ import bubble from './bubble';
 import popup from './popup';
 import popupPage from './popupPage';
 import problemSolving from './problemSolving';
+import bubblePage from './bubblePage';
+import bubblePageLink from './bubblePageLink';
 import range from './range';
 import VueScrollTo from 'vue-scrollto';
 import Vue from 'vue';
@@ -198,6 +200,8 @@ function getWorksheetComponent() {
 			problemsolving: problemSolving,
 			range,
 			popupPage,
+			bubblePage,
+			bubblePageLink,
 		},
 	};
 }

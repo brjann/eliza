@@ -419,44 +419,76 @@ div.bubble {
 	position: relative;
 	background-color: $blue-bright;
 	color: $blue-dark;
-	padding: 4vw 6vw;
-	margin-top: 4vw
+	margin-top: 4vw;
 }
 
-	div.bubble:after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 12%;
-		width: 0;
-		height: 0;
-		border: 4vw solid transparent;
-		border-bottom-color: $blue-bright;
-		border-top: 0;
-		margin-top: -3.5vw;
+div.bubble:after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 12%;
+	width: 0;
+	height: 0;
+	border: 4vw solid transparent;
+	border-bottom-color: $blue-bright;
+	border-top: 0;
+	margin-top: -3.5vw;
+}
+
+div.bubble.collapsable a.collapse-link {
+	font-size: 10vw;
+	position: absolute;
+	right: 5vw;
+
+	&.down {
+		top: -1vw;
 	}
 
-	div.bubble.collapsable a.collapse-link {
-		font-size: 10vw;
-		position: absolute;
-		right: 5vw;
-
-		&.down {
-			top: -1vw;
-		}
-
-		&.up {
-			top: 2vw;
-		}
-
-		&:hover {
-			text-decoration: none;
-		}
+	&.up {
+		top: 2vw;
 	}
 
-	div.bubble.collapsable:first-child {
-		cursor: pointer;
+	&:hover {
+		text-decoration: none;
 	}
+}
+
+div.bubble.collapsable:first-child {
+	cursor: pointer;
+}
+
+.bubble-top {
+	padding: 4vw 6vw;
+}
+
+.bubble-page-top-image {
+	height: 40vw;
+	padding-top: 2vw;
+	background-color: $blue-medium;
+	overflow: hidden;
+    background-size: contain;
+    background-position: center;
+	background-repeat: no-repeat;
+	background-origin: content-box;
+	margin-bottom: 4vw;
+}
+
+.bubble-page-content {
+	padding: 4vw 6vw;
+	margin-top: -4vw;
+}
+
+.bubble-page-images img {
+	margin: 1vw;
+	width: 15vw;
+}
+
+.bubble-page-link {
+	font-weight: bold;
+    color: #006a82;
+	font-size: 4vw;
+	cursor: pointer;
+}
 
 .range-container {
 	padding-top: 6vw;
@@ -655,25 +687,28 @@ div.bubble {
 	padding-top: 0 !important;
 }
 
-	.card-chooser {
-		font-size: 8vw;
-		margin-left: 4vw !important;
-		color: $grey-medium;
-		background: transparent;
-		margin: 0;
-		padding: 0;
-		border: none;
+.card-chooser {
+	font-size: 8vw;
+	color: $grey-medium;
+	background: transparent;
+	margin: 0;
+	padding: 0;
+	border: none;
 
-		@media (orientation: landscape) {
-			font-size: 8vh;
-			margin-left: 4vh !important;
-		}
+	@media (orientation: landscape) {
+		font-size: 8vh;
+		margin-left: 4vh !important;
 	}
+}
 
-		.card-chooser.active, .card-chooser:hover {
-			color: $bluegreen-dark;
-			text-decoration: none;
-		}
+.card-chooser:not(:first-child) {
+	margin-left: 4vw !important;
+}
+
+.card-chooser.active, .card-chooser:hover {
+	color: $bluegreen-dark;
+	text-decoration: none;
+}
 
 @media (orientation: landscape) {
 	.eliza-carousel-item {

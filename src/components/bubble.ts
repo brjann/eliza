@@ -1,23 +1,35 @@
+import bubblePage from './bubblePage';
+import eventBus from '../other/eventBus';
+
 const template = /*html*/`
-<div class="bubble" :class="collapsable">
-	<a v-if="upArrow" href="#" class="collapse-link up" v-on:click="toggle">⌃</a>
-	<a v-if="downArrow" href="#" class="collapse-link down" v-on:click="toggle">⌄</a>
-	<p v-html="topText" v-on:click="toggle"></p>
-	<slot v-if="showContent"></slot>
+<div class="bubble" :class="{collapsable: collapsable}">
+	<div class="bubble-top">
+		<a v-if="upArrow" href="#" class="collapse-link up" v-on:click="toggle">⌃</a>
+		<a v-if="downArrow" href="#" class="collapse-link down" v-on:click="toggle">⌄</a>
+		<p v-html="topText" v-on:click="toggle"></p>
+	</div>
+	<div v-if="showContent">
+		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
+
+		<div v-if="pages.length > 1" class="bubble-page-navigation d-flex justify-content-center">
+			<button v-for="page in pages" class="bubble-page-navigation-element card-chooser" :class="{'active': page === currentPage}" @click="gotoPage(page)">
+				&bullet;
+			</button>
+		</div>
+	</div>
 </div>`;
 
-function toggle() {
-	// @ts-ignore
-	const that = this as any;
-	that.expanded = !that.expanded;
-}
-
 export default {
-	props: ['collapsable', 'topText'],
+	props: {
+		id: String,
+		collapsable: Boolean,
+		topText: String
+	},
 	template,
 	data: () => {
 		return {
 			expanded: false,
+			currentPage: '',
 		};
 	},
 	computed: {
@@ -45,8 +57,55 @@ export default {
 				return false;
 			}
 		},
+		pages() : string[] {
+			// @ts-ignore
+			return Object.keys(this.$slots);
+		},
 	},
 	methods: {
-		toggle,
+		toggle() {
+			// @ts-ignore
+			const that = this as any;
+			that.expanded = !that.expanded;
+		},
+		nextPage() {
+			const that = this as any;
+
+			const currentIndex = that.pages.indexOf(that.currentPage);
+			if (currentIndex === -1) return;
+
+			const nextIndex = Math.min(currentIndex + 1, that.pages.length - 1);
+			that.currentPage = that.pages[nextIndex];
+		},
+		prevPage() {
+			const that = this as any;
+
+			const currentIndex = that.pages.indexOf(that.currentPage);
+			if (currentIndex === -1) return;
+
+			const prevIndex = Math.max(currentIndex - 1, 0);
+			that.currentPage = that.pages[prevIndex];
+		},
+		gotoPage(page: string) {
+			const that = this as any;
+
+			// If page is a number, convert it to the page name
+			if (!isNaN(Number(page))) {
+				const pageIndex: number = Math.min(Number(page) - 1, that.pages.length - 1);
+				page = that.pages[pageIndex];
+			}
+
+			if (!that.pages.includes(page)) return;
+			that.currentPage = page;
+		}
 	},
+	components: {
+		bubblePage,
+	},
+	mounted() {
+		const that = this as any;
+
+		that.currentPage = that.pages[0] || '';
+		eventBus.$on(`${that.id}-gotoBubblePage`, that.gotoPage);
+	}
 };
