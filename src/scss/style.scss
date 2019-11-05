@@ -82,7 +82,7 @@ button.no-button {
 	border: none;
 }
 
-.alert {
+.eliza-alert {
 	position: relative;
 	border: 0;
 	border-radius: 0;
@@ -90,38 +90,70 @@ button.no-button {
 	padding: 7vw 7vw 7vw 19vw;
 }
 
-	.alert-info {
+	.eliza-alert-info {
 		background-color: $blue-medium;
 		color: $grey-dark;
 	}
 
-		.alert-info h2 {
+		.eliza-alert-info h2 {
 			color: $blue-dark;
 			font-size: 5vw;
 			font-weight: bold;
 			margin: 0;
 		}
 
-		.alert-info svg {
+		.eliza-alert-info svg {
 			color: $blue-dark;
 		}
 
-			.alert-info svg.fa-lock {
+			.eliza-alert-info svg.fa-lock {
 				position: absolute;
 				top: 4vw;
 				left: 5vw;
 				width: 11vw;
 			}
 
-	.alert button.close {
+	.eliza-alert button.close {
 		position: absolute;
 		top: 2vw;
 		right: 2vw;
 	}
 
-		.alert button.close svg {
+		.eliza-alert button.close svg {
 			width: 4vw;
 		}
+
+.notification {
+	width: 90vw;
+}
+
+// Override bootstrap b-alert classes alert and alert-info
+.alert {
+	position: unset;
+	border: unset;
+	padding: 0;
+	margin: 0;
+}
+.alert-info {
+	background-color: inherit;
+	border-color: unset;
+	color: inherit;
+}
+
+.save-notification {
+	position: fixed;
+	bottom: 17vw;
+	background-color: $bluegreen-medium;
+
+	& .save-notification-text {
+		text-transform: uppercase;
+		line-height: 15vw;
+		letter-spacing: 0.4vw;
+		font-size: 4.5vw;
+		font-weight: 700;
+		color: white;
+	}
+}
 
 .btn {
 	border-radius: 0;

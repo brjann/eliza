@@ -14,6 +14,7 @@ import problemSolving from './problemSolving';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
+import eventBus from '../other/eventBus';
 import VueScrollTo from 'vue-scrollto';
 import Vue from 'vue';
 
@@ -137,6 +138,8 @@ function getWorksheetComponent() {
 				console.log('Content data written to server:', JSON.stringify(contentData));
 
 				await contentService.putContent(contentData);
+
+				eventBus.$emit('saved');
 			},
 			async action_complete() {
 				const that = this as unknown as WorksheetData;

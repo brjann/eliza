@@ -1,5 +1,5 @@
 const template = /*html*/`
-	<div role="alert" aria-live="polite" aria-atomic="true" class="alert alert-info" v-if="show">
+	<div role="alert" aria-live="polite" aria-atomic="true" class="eliza-alert eliza-alert-info" v-if="show">
 		<slot></slot>
 
 		<button class="no-button close" @click="close">

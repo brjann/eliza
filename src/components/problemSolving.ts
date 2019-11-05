@@ -3,6 +3,8 @@ import { DateTime } from 'luxon';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import bubble from './bubble';
+import bubblePage from './bubblePage';
+import eventBus from '../other/eventBus';
 
 const defaultVolatileData = {
 	show: false,
@@ -154,7 +156,8 @@ export default {
 		}
 	},
 	components: {
-		bubble
+		bubble,
+		bubblePage
 	},
 	computed: {
 		contentKey() {
@@ -237,6 +240,8 @@ export default {
 
 			if (that.solutions.length === 1) {
 				that.$emit('action_popup', '', 'problemsolving_first');
+			} else {
+				eventBus.$emit('saved');
 			}
 
 			await that.putContent();
