@@ -276,6 +276,13 @@ Exempel:
 ```html
 <problemsolving solution-when-max-days="14"></problemsolving>
 ```
+
+### Actions
+
+Följande actions är specifika för problemlösning och kan sättas som action på t.ex. en knapp:
+
+- ```problemsolving_enter_new_solution``` - Scrollar upp till början av sektionen och ställer markören i input-fältet för att mata in en ny lösning. Anropas som standard från sista popup-rutan när en lösning är utvärderad och man kan göra valet att lägga till en ny lösning.
+
 ### Texter / Labels
 
 Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
@@ -356,7 +363,7 @@ Nedan följer exempel där samtliga popups för problemlösning är konfigurerad
   
   <button data-action="hidepopups,complete">Jag är nöjd med min lösning på problemet!</button>
   <button data-action="hidepopups">Gör den här lösningen en gång till</button>
-  <button data-action="hidepopups">Lägg till en ny lösning</button>
+  <button data-action="hidepopups,problemsolving_enter_new_solution">Lägg till en ny lösning</button>
   <button data-action="hidepopups">Stäng</button>
 </popup>
 ```
