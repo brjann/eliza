@@ -16,7 +16,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
 		<div :id="id" class="problemsolving">
 			<p>{{ labelIntro }}</p>
-			<input type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+			<input ref="addSolutionInput" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
 			<div class="solution" v-for="solution in solutions">
 				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
@@ -94,6 +94,7 @@ export default {
 	props: {
 		id: String,
 		namespace: String,
+		sectionIndex: String,
 		solutionWhenMaxDays: {
 			type: String,
 			default: ''
@@ -162,7 +163,7 @@ export default {
 	computed: {
 		contentKey() {
 			const that = this as any;
-			return 'problemsolving_' + that.namespace + '_' + that.id;
+			return 'problemsolving_' + that.namespace;
 		}
 	},
 	render(h: any) {
@@ -251,9 +252,9 @@ export default {
 			const that = this as any;
 
 			solution.volatileData.showReview = false;
-			solution.volatileData.show = false;
 
 			that.$emit('action_popup', '', 'problemsolving_reviewed');
+
 			await that.putContent();
 		},
 		async trySolution(solution: any) {
@@ -280,11 +281,25 @@ export default {
 
 			console.log('Stored problemsolving content: ' + JSON.stringify(apiContent));
 		},
-		toggleSolution(solution: any) {
-			if (solution.volatileData.show) {
+		toggleSolution(solutionToToggle: any) {
+			const that = this as any;
+
+			// Toggle current solution and hide all other
+			for (const solution of that.solutions) {
+				if (solution === solutionToToggle && solutionToToggle.volatileData.show) {
+					solutionToToggle.volatileData.show = false;
+				} else if (solution === solutionToToggle) {
+					solutionToToggle.volatileData.show = true;
+				} else {
+					solution.volatileData.show = false;
+				}
+			}
+		},
+		hideAllSolutions() {
+			const that = this as any;
+
+			for (const solution of that.solutions) {
 				solution.volatileData.show = false;
-			} else {
-				solution.volatileData.show = true;
 			}
 		},
 		toggleReviewOption(solution: any, option: string) {
@@ -317,13 +332,20 @@ export default {
 			return DateTime
 				.fromISO(date)
 				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long'});
+		},
+		onEnterNewSolution() {
+			const that = this as any;
+
+			that.hideAllSolutions();
+			eventBus.$emit('scrollToSection', that.sectionIndex);
+			that.$refs.addSolutionInput.focus();
 		}
 	},
 
 	async mounted() {
 		const that = this as any;
-		const apiContent = await contentService.getContent([that.contentKey]) || {} as APIContent;
 
+		const apiContent = await contentService.getContent([that.contentKey]) || {} as APIContent;
 		console.log('Loaded problemsolving content: ' + JSON.stringify(apiContent));
 
 		if (!apiContent[that.contentKey]) {
@@ -345,6 +367,9 @@ export default {
 
 			that.solutions = solutions;
 		}
+
+		// Subscribe to problemsovling actions
+		eventBus.$on('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 	},
 
 	async created() {

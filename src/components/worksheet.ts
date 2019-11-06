@@ -58,6 +58,10 @@ function getWorksheetComponent() {
 		async mounted() {
 			const that = this as unknown as WorksheetData;
 
+			// @ts-ignore
+			eventBus.$on('scrollTo', this.onScrollTo);
+			eventBus.$on('scrollToSection', this.onScrollToSection);
+
 			// Load form data from API
 			const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
 			if (contentData && contentData[that.worksheet.namespace]) {
@@ -110,12 +114,13 @@ function getWorksheetComponent() {
 
 			// Button actions
 			async action(actionNames: string, fromSectionIndex: string, data: string) {
+				const that = this as any;
+
 				actionNames.split(',').forEach(async actionName => {
-					try {
-						// @ts-ignore
-						await this['action_' + actionName](fromSectionIndex, data);
-					} catch (err) {
-						throw new Error('Could not run action: "' + actionName + '", err: ' + err.message);
+					if (that['action_' + actionName]) {
+						await that['action_' + actionName](fromSectionIndex, data);
+					} else {
+						eventBus.$emit(`action_${actionName}`, data);
 					}
 				});
 			},
@@ -193,7 +198,13 @@ function getWorksheetComponent() {
 			action_hidepopups() {
 				// @ts-ignore
 				this.showPopup = '';
-			}
+			},
+			onScrollTo(destination: string) {
+				VueScrollTo.scrollTo(destination, 500, { container: '#content', force: true });
+			},
+			onScrollToSection(sectionIndex: string) {
+				scrollToSection(Number(sectionIndex));
+			},
 		},
 
 		components: {

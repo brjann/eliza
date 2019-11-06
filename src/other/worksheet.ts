@@ -201,7 +201,7 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 		bubbleDivElement.innerHTML = marked(removeIndentation(bubbleDivElement.innerHTML.trim()));
 
 		// Set id, generate one if no one is specified
-		bubbleElement.id = bubbleDivElement.id || uuid.v4();
+		bubbleElement.id = bubbleDivElement.id || `id_${uuid.v4()}`;
 
 		if (bubbleDivElement.classList.contains('collapsable')) {
 			bubbleElement.setAttribute('collapsable', '');
@@ -350,6 +350,10 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
 			node.setAttribute('namespace', namespace);
+			node.setAttribute('section-index', String(sectionIndex));
+
+			// Generate ID if not already specified
+			node.id = node.id || `id_${uuid.v4()}`;
 
 			// Find all bubbles and inject them as attributes to problemsolving
 			for (const element of node.querySelectorAll('bubble')) {
