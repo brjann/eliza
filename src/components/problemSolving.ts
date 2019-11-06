@@ -24,8 +24,8 @@ function createTemplate(problemSolvingComponent: any) : string {
 					<span class="solution-summary">{{ solution.summary }}</span>
 					<span class="solution-summary-icons">
 						<span class="solution-try-count solution-summary-icon" v-if="solution.tryCount">{{ solution.tryCount }}x</span>
-						<span v-if="solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/starActive.svg" alt="Har testat!"/></span>
-						<span v-if="!solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/starInactive.svg" alt="Ej testat"/></span>
+						<span v-if="solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har testat!"/></span>
+						<span v-if="!solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneInactive.svg" alt="Ej testat"/></span>
 						<span v-if="solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
 						<span v-if="!solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockInactive.svg" alt="Ej planerad"/></span>
 					</span>
