@@ -42,5 +42,10 @@ export default {
 		const that = this as any;
 
 		eventBus.$on(`saved`, that.onSaved);
+	},
+	destroyed() {
+		const that = this as any;
+
+		eventBus.$off(`saved`, that.onSaved);
 	}
 };

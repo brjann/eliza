@@ -60,6 +60,7 @@ function getWorksheetComponent() {
 
 			// @ts-ignore
 			eventBus.$on('scrollTo', this.onScrollTo);
+			// @ts-ignore
 			eventBus.$on('scrollToSection', this.onScrollToSection);
 
 			// Load form data from API
@@ -84,6 +85,13 @@ function getWorksheetComponent() {
 				// tslint:disable-next-line
 				console.log('Content data loaded from server: ', contentData);
 			}
+		},
+
+		destroyed() {
+			// @ts-ignore
+			eventBus.$off('scrollTo', this.onScrollTo);
+			// @ts-ignore
+			eventBus.$off('scrollToSection', this.onScrollToSection);
 		},
 
 		methods: {

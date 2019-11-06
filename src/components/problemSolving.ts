@@ -385,5 +385,11 @@ export default {
 		}
 
 		that.templateRenderer = compiledTemplate.render;
+	},
+
+	destroyed() {
+		const that = this as any;
+
+		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 	}
 };

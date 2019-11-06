@@ -107,5 +107,10 @@ export default {
 
 		that.currentPage = that.pages[0] || '';
 		eventBus.$on(`${that.id}-gotoBubblePage`, that.gotoPage);
+	},
+	destroyed() {
+		const that = this as any;
+
+		eventBus.$off(`${that.id}-gotoBubblePage`, that.gotoPage);
 	}
 };
