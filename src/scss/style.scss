@@ -536,6 +536,15 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.icon-popup-close {
+	position: absolute;
+	top: 31vw;
+	right: 10vw;
+	width: 6vw;
+	opacity: 0.5;
+	z-index: 2;
+}
+
 .popup-page {
 	display: block;
 	z-index: 10;
@@ -792,7 +801,7 @@ div.bubble.collapsable:first-child {
 			span.solution-summary {
 				display: inline-block;
 				padding-left: 2vw;
-				width: 75%;
+				width: 70%;
 			}
 
 			span.solution-summary-icons {
@@ -806,10 +815,6 @@ div.bubble.collapsable:first-child {
 
 			span.solution-summary-icon:not(:first-child) {
 				margin-left: 1vw;
-			}
-
-			&.showing span.solution-summary {
-				padding-left: 2.7vw;
 			}
 		}
 

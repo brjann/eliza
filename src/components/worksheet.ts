@@ -62,6 +62,8 @@ function getWorksheetComponent() {
 			eventBus.$on('scrollTo', this.onScrollTo);
 			// @ts-ignore
 			eventBus.$on('scrollToSection', this.onScrollToSection);
+			// @ts-ignore
+			eventBus.$on('hidepopups', this.onHidePopups);
 
 			// Load form data from API
 			const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
@@ -92,6 +94,8 @@ function getWorksheetComponent() {
 			eventBus.$off('scrollTo', this.onScrollTo);
 			// @ts-ignore
 			eventBus.$off('scrollToSection', this.onScrollToSection);
+			// @ts-ignore
+			eventBus.$off('hidepopups', this.onHidePopups);
 		},
 
 		methods: {
@@ -213,6 +217,9 @@ function getWorksheetComponent() {
 			onScrollToSection(sectionIndex: string) {
 				scrollToSection(Number(sectionIndex));
 			},
+			onHidePopups() {
+				this.action_hidepopups();
+			}
 		},
 
 		components: {
