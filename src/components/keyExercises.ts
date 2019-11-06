@@ -16,7 +16,7 @@ type DataKeyExercise = {
 
 const template = /*html*/`
 	<div>
-		<h1 class="header">Nyckelövningar</h1>
+		<h1 class="header uppercase">Nyckelövningar</h1>
 
 		<alert v-if="unlockedWorksheets.length === 0">
 			<h2>Låst innehåll</h2>

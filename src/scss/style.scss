@@ -18,7 +18,7 @@ body {
 	background-color: $grey-bright;
 	color: $grey-dark;
 	font-family: 'Lato', sans-serif;
-	font-size: 5vw;
+	font-size: 4.5vw;
 	margin: 0;
 	padding: 0;
 }
@@ -54,24 +54,6 @@ input, textarea, select {
 		input::placeholder, textarea::placeholder {
 			color: $blue-medium;
 		}
-
-/*
-input[type=range]::-moz-range-track {
-	width: 100%;
-	height: 0.5vw;
-	cursor: pointer;
-	background: $grey-dark;
-	border: none;
-}
-input[type=range]::-moz-range-thumb {
-	height: 10vw;
-	width: 10vw;
-	border-radius: 5vw;
-	background-color: $blue-dark;
-	border: none;
-	cursor: pointer;
-}
-*/
 
 .h-100 {
 	height: 100%;
@@ -165,8 +147,13 @@ button.no-button {
 	text-transform: uppercase;
 }
 
+
 	.card .btn {
-		margin-top: 1rem;
+		margin-top: 0.5rem;
+	}
+
+	.card .btn:first-child {
+		margin-top: 1.5rem;
 	}
 
 	.btn-primary {
@@ -364,15 +351,19 @@ button.no-button {
 }
 
 .header {
-	background-color: $bluegreen-bright;
+	background-color: $bluegreen-medium;
 	color: $white;
 	text-transform: none;
 	text-align: center;
-	letter-spacing: 0.2vw;
 	padding: 7vw;
 	font-size: 4.8vw;
 	font-weight: 700;
 	margin: 0;
+
+	&.uppercase {
+		letter-spacing: 0.2vw;
+		text-transform: uppercase;
+	}
 
 	@media (orientation: landscape) {
 		padding: 7vh;
@@ -577,6 +568,7 @@ div.bubble.collapsable:first-child {
 			border-color: $white;
 			background-color: $white;
 			color: $blue-dark;
+			margin-top: 0.7rem;
 		}
 	}
 }
@@ -751,7 +743,7 @@ div.bubble.collapsable:first-child {
 .problemsolving {
 	.solution {
 		border: thin solid $bluegreen-bright;
-		margin-top: 5vw;
+		margin-top: 2.5vw;
 		padding: 0 6vw;
 
 		.solution-content {
@@ -825,7 +817,7 @@ div.bubble.collapsable:first-child {
 		}
 
 		input, textarea {
-			margin: 0vw 0 2vw 0;
+			margin: 0 0 0 0;
 			padding: 3vw;
 			font-size: 4vw;
 		}

@@ -4,7 +4,7 @@
 
 const template = /*html*/`
 <div>
-	<h1 class="header">Min profil</h1>
+	<h1 class="header uppercase">Min profil</h1>
 	<div class="card">
 		<h2>Förnamn Efternamnsson</h2>
 		<div class="text-center mt-3">

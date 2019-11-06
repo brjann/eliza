@@ -16,7 +16,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
 		<div :id="id" class="problemsolving">
 			<p>{{ labelIntro }}</p>
-			<input ref="addSolutionInput" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+			<input ref="addSolutionInput" class="mb-1" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
 			<div class="solution" v-for="solution in solutions">
 				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
@@ -48,8 +48,8 @@ function createTemplate(problemSolvingComponent: any) : string {
 							<p v-else>{{ labelSolutionPlannedWhen }} <span>{{ formatWhenDate(solution.when) }}</span></p>
 						</label>
 
-						<button class="btn btn-block btn-primary" @click="save(solution)" v-if="!solution.planned">Spara</button>
-						<button class="btn btn-block btn-primary" @click="trySolution(solution)" v-if="solution.planned && !solution.tryCount">Har testat</button>
+						<p v-if="!solution.planned"><button class="btn btn-block btn-primary" @click="save(solution)">Spara</button></p>
+						<p v-if="solution.planned && !solution.tryCount"><button class="btn btn-block btn-primary" @click="trySolution(solution)">Har testat</button></p>
 
 						<div class="horizontal-button-group">
 							<div><button class="btn btn-block btn-secondary" @click="trySolution(solution)" v-if="solution.tryCount">Testa igen</button></div>
@@ -77,7 +77,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 						</label>
 						<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
 
-						<button class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button>
+						<p><button class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button></p>
 
 						${problemSolvingComponent.bubbleSolutionReview}
 					</div>

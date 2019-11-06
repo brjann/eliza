@@ -122,7 +122,7 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 	const buttons = container.querySelectorAll('button');
 	for (let i = 0; buttons.length !== i; i++) {
 		const btn = buttons[i];
-		btn.classList.add('btn', 'btn-block', 'btn-primary', 'mb-2', 'mt-2');
+		btn.classList.add('btn', 'btn-block', 'btn-primary');
 
 		// Bind the actions to an actual method call in the component
 		if (btn.dataset && btn.dataset.action) {
