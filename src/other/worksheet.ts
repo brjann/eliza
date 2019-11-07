@@ -52,7 +52,7 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 			if (flavour === 'carousel') sectionCardClasses.push('eliza-carousel-item');
 
 			returnStr += /*html*/`
-				<div class="section" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}) }" v-if="isSectionVisible(${sectionIndex})">
+				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'opacity25': !isSectionEnabled(${sectionIndex}) }">
 					${sectionTitleHtml}
 					<div class="${sectionCardClasses.join(' ')}">
 						${formatSectionContent(sectionEl.innerHTML, sectionIndex, namespace)}

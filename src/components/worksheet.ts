@@ -99,13 +99,20 @@ function getWorksheetComponent() {
 		},
 
 		methods: {
+			isSectionEnabled(sectionId: number) {
+				const that = this as unknown as WorksheetData;
+
+				if (that.metadata.type === 'progress-key-exercise') {
+					return sectionId <= that.sectionIndex;
+				} else {
+					return true;
+				}
+			},
 			isSectionVisible(sectionId: number) {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'carousel') {
 					return sectionId === that.sectionIndex;
-				} else if (that.metadata.type === 'progress-key-exercise') {
-					return sectionId <= that.sectionIndex;
 				} else {
 					return true;
 				}
@@ -219,7 +226,7 @@ function getWorksheetComponent() {
 			},
 			onHidePopups() {
 				this.action_hidepopups();
-			}
+			},
 		},
 
 		components: {
