@@ -3,10 +3,9 @@ import eventBus from '../other/eventBus';
 
 const template = /*html*/`
 <div class="bubble" :class="{collapsable: collapsable}">
-	<div class="bubble-top">
-		<a v-if="upArrow" href="#" class="collapse-link up" v-on:click="toggle">⌃</a>
-		<a v-if="downArrow" href="#" class="collapse-link down" v-on:click="toggle">⌄</a>
+	<div class="bubble-top d-flex justify-content-between">
 		<p v-html="topText" v-on:click="toggle"></p>
+		<div class="collapse-link" :class="{ rotate180: expanded }" :style="{'-webkit-mask-image': collapseImageUrl, 'mask-image': collapseImageUrl}" @click="toggle"/>
 	</div>
 	<div v-if="showContent">
 		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
@@ -30,6 +29,7 @@ export default {
 		return {
 			expanded: false,
 			currentPage: '',
+			collapseImageUrl: 'url(icons/downArrowActive.svg)',
 		};
 	},
 	computed: {

@@ -20,7 +20,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 
 			<div class="solution" v-for="solution in solutions">
 				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
-					<span class="solution-summary-expand"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/problemsolving/downArrowActive.svg" alt="Expandera"/></span>
+					<span class="solution-summary-expand"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary">{{ solution.summary }}</span>
 					<span class="solution-summary-icons">
 						<span class="solution-try-count solution-summary-icon" v-if="solution.tryCount">{{ solution.tryCount }}x</span>
