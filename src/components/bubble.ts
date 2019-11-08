@@ -3,7 +3,7 @@ import eventBus from '../other/eventBus';
 
 const template = /*html*/`
 <div class="bubble" :class="{collapsable: collapsable}">
-	<div class="bubble-top d-flex justify-content-between">
+	<div class="bubble-top d-flex justify-content-between align-items-baseline">
 		<p v-html="topText" v-on:click="toggle"></p>
 		<img class="collapse-link" :class="{ rotate180: expanded }" src="icons/downArrowDarkBlue.svg" @click="toggle"/>
 	</div>
