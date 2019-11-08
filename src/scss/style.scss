@@ -482,11 +482,6 @@ div.bubble:after {
 div.bubble.collapsable .collapse-link {
 	cursor: pointer;
 	width: 4vw;
-	-webkit-mask-repeat: no-repeat;
-	mask-repeat: no-repeat;
-	-webkit-mask-position: center;
-	mask-position: center;
-	background-color: $blue-dark;
 }
 
 div.bubble.collapsable:first-child {

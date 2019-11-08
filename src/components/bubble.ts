@@ -5,7 +5,7 @@ const template = /*html*/`
 <div class="bubble" :class="{collapsable: collapsable}">
 	<div class="bubble-top d-flex justify-content-between">
 		<p v-html="topText" v-on:click="toggle"></p>
-		<div class="collapse-link" :class="{ rotate180: expanded }" :style="{'-webkit-mask-image': collapseImageUrl, 'mask-image': collapseImageUrl}" @click="toggle"/>
+		<img class="collapse-link" :class="{ rotate180: expanded }" src="icons/downArrowDarkBlue.svg" @click="toggle"/>
 	</div>
 	<div v-if="showContent">
 		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
