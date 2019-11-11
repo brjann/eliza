@@ -22,12 +22,13 @@ function createTemplate(problemSolvingComponent: any) : string {
 				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
 					<span class="solution-summary-expand"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary">{{ solution.summary }}</span>
-					<span class="solution-summary-icons">
+					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
 						<span class="solution-try-count solution-summary-icon" v-if="solution.tryCount">{{ solution.tryCount }}x</span>
 						<span v-if="solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har testat!"/></span>
-						<span v-if="!solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneInactive.svg" alt="Ej testat"/></span>
 						<span v-if="solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
-						<span v-if="!solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockInactive.svg" alt="Ej planerad"/></span>
+					</span>
+					<span v-else class="solution-summary-icons">
+						<span class="solution-summary-icon"><img class="icon-problemsolving" src="icons/delete.svg" alt="Radera lösning" @click="deleteSolution(solution)"/></span>
 					</span>
 				</p>
 
@@ -50,12 +51,9 @@ function createTemplate(problemSolvingComponent: any) : string {
 						</label>
 
 						<p v-if="!solution.planned"><button class="btn btn-block btn-primary" @click="save(solution)">Spara</button></p>
-						<p v-if="solution.planned && !solution.tryCount"><button class="btn btn-block btn-primary" @click="trySolution(solution)">Har testat</button></p>
-
-						<div class="horizontal-button-group">
-							<div><button class="btn btn-block btn-secondary" @click="trySolution(solution)" v-if="solution.tryCount">Testa igen</button></div>
-							<div><button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.tryCount">Utvärdera</button></div>
-						</div>
+						<p v-if="solution.planned && !solution.tryCount"><button class="btn btn-block btn-primary" @click="trySolution(solution)">{{ labelSolutionTryButton }}</button></p>
+						<button class="btn btn-block btn-secondary" @click="trySolution(solution)" v-if="solution.tryCount">Testa igen</button>
+						<button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.tryCount">Utvärdera</button>
 
 						<div v-if=!solution.planned>${problemSolvingComponent.bubbleSolutionPlan}</div>
 						<div v-if=solution.planned>${problemSolvingComponent.bubbleSolutionPlanned}</div>
@@ -82,8 +80,6 @@ function createTemplate(problemSolvingComponent: any) : string {
 
 						${problemSolvingComponent.bubbleSolutionReview}
 					</div>
-
-					<button class="btn btn-block btn-secondary" @click="deleteSolution(solution)">Radera lösning</button>
 				</div>
 			</div>
 		</div>`;
@@ -131,6 +127,10 @@ export default {
 		labelSolutionPlannedWhen: {
 			type: String,
 			default: 'Utvärdering'
+		},
+		labelSolutionTryButton: {
+			type: String,
+			default: 'Jag har testat'
 		},
 		labelSolutionReviewEmotions: {
 			type: String,
@@ -224,6 +224,7 @@ export default {
 			if (confirm("Vill du verkligen ta bort din lösning?")) {
 				that.solutions.splice(solutionIndex, 1);
 				await that.putContent();
+				that.hideAllSolutions();
 			}
 		},
 		async save(solution: any) {
