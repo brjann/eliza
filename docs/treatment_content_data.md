@@ -63,7 +63,7 @@ Content inuti section-taggar konverteras från [markdown (showdown style)](https
 
 #### Knappar
 
-Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, previous, complete, popup
+Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, previous, complete, popup. Det kan även finnas specifika actions för vissa special-element, t.ex. problemsolving.
 
 **save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet  
 **next** Flyttar användaren till nästa <section>  
@@ -76,6 +76,16 @@ Flera actions kan kombineras. Exempel:
 
     <button data-action="save">Spara</button>
     <button data-action="save,next">Färdig, visa nästa</button>
+
+##### Validering av inputs
+
+För att validera input-fält vid knapptryckning så kan ett attribut sättas. För att t.ex. validera att flera fält har text i sig:
+
+```html
+    <input type="text" name="namn">
+    <input type="text" name="efternamn">
+    <button data-action="save" data-validate="namn,efternamn">Spara</button>
+```
 
 #### Användar-genererad data, inputs
 
