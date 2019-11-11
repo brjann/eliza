@@ -124,13 +124,12 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 		const btn = buttons[i];
 		btn.classList.add('btn', 'btn-block', 'btn-primary');
 
+		const data = btn.dataset || {};
+		data.sectionIndex = String(sectionIndex);
+
 		// Bind the actions to an actual method call in the component
-		if (btn.dataset && btn.dataset.action) {
-			if (btn.dataset.popupid) {
-				btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}', '${btn.dataset.popupid}')`);
-			} else {
-				btn.setAttribute('v-on:click', `action('${btn.dataset.action}','${sectionIndex}')`);
-			}
+		if (data.action) {
+			btn.setAttribute('v-on:click', `action('${data.action}', '${JSON.stringify(data)}')`);
 		}
 	}
 
@@ -175,7 +174,9 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 		const formEl = formEls[i] as HTMLInputElement;
 
 		if (formEl.name) {
+			formEl.id = formEl.name;
 			formEl.setAttribute('v-model', 'formData[\'' + formEl.name + '\']');
+			formEl.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${formEl.name}'] }`);
 		}
 	}
 
@@ -183,12 +184,11 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 	for (const element of container.querySelectorAll('input, textarea, select')) {
 		const inputElement = element as HTMLInputElement;
 
-		if (inputElement.dataset && inputElement.dataset.enterAction) {
-			if (inputElement.dataset.popupid) {
-				inputElement.setAttribute('v-on:keypress.enter', `action('${inputElement.dataset.enterAction}','${sectionIndex}', '${inputElement.dataset.popupid}')`);
-			} else {
-				inputElement.setAttribute('v-on:keypress.enter', `action('${inputElement.dataset.enterAction}','${sectionIndex}')`);
-			}
+		const data = inputElement.dataset || {};
+		data.sectionIndex = String(sectionIndex);
+
+		if (data.enterAction) {
+			inputElement.setAttribute('v-on:keypress.enter', `action('${data.enterAction}','${JSON.stringify(data)}')`);
 		}
 	}
 

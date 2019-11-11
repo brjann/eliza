@@ -28,6 +28,7 @@ type Metadata = {
 
 type WorksheetData = {
 	formData: any;
+	formDataInvalid: any;
 	sectionCount: number;
 	sectionIndex: number;
 	showPopup: string;
@@ -132,16 +133,46 @@ function getWorksheetComponent() {
 			},
 
 			// Button actions
-			async action(actionNames: string, fromSectionIndex: string, data: string) {
+			async action(actionNames: string, actionDataJsonStr: string) {
 				const that = this as any;
 
-				actionNames.split(',').forEach(async actionName => {
-					if (that['action_' + actionName]) {
-						await that['action_' + actionName](fromSectionIndex, data);
-					} else {
-						eventBus.$emit(`action_${actionName}`, data);
-					}
-				});
+				// Parse action data
+				let actionData: any = {};
+				try {
+					actionData = actionDataJsonStr ? JSON.parse(actionDataJsonStr) : {};
+				} catch (err) {
+					console.log('Badly formated action data: ' + actionDataJsonStr + ', err: ' + err);
+					return;
+				}
+
+				// Input validation
+				console.log('actionData: ' + JSON.stringify(actionData));
+				that.formDataInvalid = {};
+				if (actionData.validate) {
+					actionData.validate.split(',').forEach((inputName: string) => {
+						if (!that.validateInput(inputName)) {
+							that.formDataInvalid[inputName] = true;
+						}
+					});
+				}
+
+				// Run actions
+				if (!Object.keys(that.formDataInvalid).length) {
+					actionNames.split(',').forEach(async actionName => {
+						if (that['action_' + actionName]) {
+							await that['action_' + actionName](actionData);
+						} else {
+							eventBus.$emit(`action_${actionName}`, actionData);
+						}
+					});
+				} else {
+					// VueScrollTo.scrollTo(`#${Object.keys(that.formDataInvalid)[0]}`, 500, { container: '#content', force: true });
+				}
+			},
+			validateInput(inputName: string): boolean {
+				const that = this as any;
+
+				return that.formData[inputName] && that.formData[inputName].trim().length;
 			},
 			async action_save() {
 				const that = this as unknown as WorksheetData;
@@ -172,47 +203,53 @@ function getWorksheetComponent() {
 				// @ts-ignore
 				this.$router.push((that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') ? '/key-exercises' : '/');
 			},
-			action_next(sectionId: string) {
+			action_next(data: any) {
 				const that = this as unknown as WorksheetData;
+
+				const sectionIndex = data.sectionIndex || that.sectionIndex;
 
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex++;
 				} else if (that.metadata.type === 'key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionId;
+					const srcSectionId = that.popupFromSectionId || sectionIndex;
 
 					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) + 1));
 					that.popupFromSectionId = '';
 				} else if (that.metadata.type === 'progress-key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionId;
+					const srcSectionId = that.popupFromSectionId || sectionIndex;
 
 					that.sectionIndex = Number(srcSectionId) + 1;
 					that.popupFromSectionId = '';
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				}
 			},
-			action_previous(sectionId: string) {
+			action_previous(data: any) {
 				const that = this as unknown as WorksheetData;
+
+				const sectionIndex = data.sectionIndex || that.sectionIndex
 
 				if (that.metadata.type === 'carousel') {
 					that.sectionIndex--;
 				} else if (that.metadata.type === 'key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionId;
+					const srcSectionId = that.popupFromSectionId || sectionIndex;
 
 					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) - 1));
 					that.popupFromSectionId = '';
 				} else if (that.metadata.type === 'progress-key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionId;
+					const srcSectionId = that.popupFromSectionId || sectionIndex;
 
 					that.sectionIndex = Number(srcSectionId) - 1;
 					that.popupFromSectionId = '';
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				}
 			},
-			action_popup(fromSectionId: string, popupid: string) {
+			action_popup(data: any) {
 				const that = this as unknown as WorksheetData;
 
-				that.showPopup = popupid;
-				that.popupFromSectionId = fromSectionId;
+				if (!data.popupid) throw new Error('Missing valid action data popupid');
+
+				that.showPopup = data.popupid || '';
+				that.popupFromSectionId = data.sectionIndex || that.sectionIndex;
 			},
 			action_hidepopups() {
 				// @ts-ignore
@@ -270,6 +307,7 @@ const wrapperComponent = {
 
 		// We must set all form data element names to make Vue reactivity work
 		this.emptyFormData = {} as any;
+		this.emptyFormDataInvalid = {} as any;
 		const namedElements = templateDOM.querySelectorAll('[name]');
 		for (let i = 0; namedElements.length !== i; i++) {
 			const el = namedElements[i] as HTMLInputElement;
@@ -277,6 +315,7 @@ const wrapperComponent = {
 
 			if (elName) {
 				this.emptyFormData[elName] = '';
+				this.emptyFormDataInvalid[elName] = false;
 			}
 		}
 
@@ -310,6 +349,7 @@ const wrapperComponent = {
 
 			const worksheetData: WorksheetData = {
 				formData: this.emptyFormData,
+				formDataInvalid: this.emptyFormDataInvalid,
 				sectionCount: this.sectionCount,
 				sectionIndex: 0,
 				showPopup: '',

@@ -238,7 +238,7 @@ export default {
 			solution.planned = true;
 
 			if (that.solutions.length === 1) {
-				that.$emit('action_popup', '', 'problemsolving_first');
+				that.$emit('action_popup', { popupid: 'problemsolving_first' });
 			} else {
 				eventBus.$emit('saved');
 			}
@@ -251,7 +251,7 @@ export default {
 
 			solution.volatileData.showReview = false;
 
-			that.$emit('action_popup', '', 'problemsolving_reviewed');
+			that.$emit('action_popup', { popupid: 'problemsolving_reviewed' });
 
 			await that.putContent();
 		},
@@ -259,7 +259,7 @@ export default {
 			const that = this as any;
 
 			solution.tryCount += 1;
-			that.$emit('action_popup', '', 'problemsolving_tried');
+			that.$emit('action_popup', { popupid: 'problemsolving_tried' });
 
 			await that.putContent();
 		},
