@@ -146,7 +146,6 @@ function getWorksheetComponent() {
 				}
 
 				// Input validation
-				console.log('actionData: ' + JSON.stringify(actionData));
 				that.formDataInvalid = {};
 				if (actionData.validate) {
 					actionData.validate.split(',').forEach((inputName: string) => {
