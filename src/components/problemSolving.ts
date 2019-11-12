@@ -45,8 +45,8 @@ function createTemplate(problemSolvingComponent: any) : string {
 						</label>
 
 						<input v-if="!solution.planned" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
-						<label v-if="solution.volatileData.whenInDays">
-							<p v-if="!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays)" class="text-danger">Felaktigt antal dagar</span></p>
+						<label v-if="solution.volatileData.whenInDays || solution.planned">
+							<p v-if="!solution.planned && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></p>
 							<p v-else>{{ labelSolutionPlannedWhen }} <span>{{ formatWhenDate(solution.when) }}</span></p>
 						</label>
 
