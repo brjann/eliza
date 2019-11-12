@@ -16,7 +16,7 @@ const template = /*html*/`
 </div>`;
 
 async function logout(): Promise<void> {
-	await fetch('/api/logout', { method: 'POST' });
+	await fetch('/api/logout', { method: 'POST', credentials: 'include' });
 	window.location.href = '/';
 }
 

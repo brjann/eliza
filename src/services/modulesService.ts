@@ -21,7 +21,7 @@ interface ModuleFromAPI {
 
 class ModulesService {
 	public async getAll(): Promise<Module[]> {
-		const response = await fetch('/api/user/tx/modules');
+		const response = await fetch('/api/user/tx/modules', { credentials: 'include' });
 
 		if (response.status !== 200) {
 			handleLoginTimeout(response);

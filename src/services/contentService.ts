@@ -7,7 +7,7 @@ import { APIContent, APIPUTContent } from '../models';
 
 class ContentService {
 	public async getContent(namespaces: string[]): Promise<APIContent> {
-		const response = await fetch('/api/user/tx/content-data?namespaces=' + namespaces.join('&namespaces='));
+		const response = await fetch('/api/user/tx/content-data?namespaces=' + namespaces.join('&namespaces='), { credentials: 'include' });
 
 		if (response.status !== 200) {
 			handleLoginTimeout(response);
@@ -18,7 +18,7 @@ class ContentService {
 
 	public async putContent(data: APIContent): Promise<void> {
 		// Get CSRF token
-		const tokenResponse = await fetch(`/api/user/csrf`);
+		const tokenResponse = await fetch(`/api/user/csrf`, { credentials: 'include' });
 		const token = await tokenResponse.text();
 
 		await fetch('/api/user/tx/content-data', {
@@ -28,6 +28,7 @@ class ContentService {
 				'X-CSRF-Token': token,
 			},
 			method: 'PUT',
+			credentials: 'include',
 		});
 	}
 }
