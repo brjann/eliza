@@ -2,14 +2,14 @@
  * Root component for home
  */
 
-import { Module, ProgressData } from '../models';
+import { Module, ModulesProgressData } from '../models';
 import modulesService from '../services/modulesService';
 import progressDataService from '../services/progressDataService';
 import ModulesListView from './modulesListView';
 
 type DataHome = {
 	modules: Module[];
-	progressData: ProgressData;
+	progressData: ModulesProgressData;
 };
 
 const template = /*html*/`
@@ -17,13 +17,13 @@ const template = /*html*/`
 		<h1 class="header uppercase">Huvudspår</h1>
 		<div class="container">
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
-			<!-- <button @click="clearAllProgress">Clear progress</button> -->
+			<button @click="clearAllProgress">Clear progress</button>
 		</div>
 	</div>`;
 
 const data: DataHome = {
 	modules: [],
-	progressData: { modules: {} },
+	progressData: {},
 };
 
 async function mounted() {

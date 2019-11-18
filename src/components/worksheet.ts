@@ -2,8 +2,10 @@
  * Root component for Worksheet (not in the main menu though...)
  */
 
+import { WorksheetDetails } from '../models';
 import worksheetsService from '../services/worksheetsService';
 import { formatWorksheetText } from '../other/worksheet';
+import { DateTime } from 'luxon';
 import contentService from '../services/contentService';
 import progressDataService from '../services/progressDataService';
 import alert from './alert';
@@ -17,6 +19,7 @@ import range from './range';
 import eventBus from '../other/eventBus';
 import VueScrollTo from 'vue-scrollto';
 import Vue from 'vue';
+import uuid from 'uuid'
 
 Vue.use(VueScrollTo);
 
@@ -33,8 +36,10 @@ type WorksheetData = {
 	sectionIndex: number;
 	showPopup: string;
 	popupFromSectionId: string;
-	worksheet: any;
+	worksheet: WorksheetDetails;
 	metadata: Metadata;
+	instanceId: string;
+	instanceName: string;
 };
 
 function scrollToSection(sectionIndex: number) {
@@ -70,19 +75,32 @@ function getWorksheetComponent() {
 			const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
 			if (contentData && contentData[that.worksheet.namespace]) {
 				const namespaceData = contentData[that.worksheet.namespace];
+				let instanceData: any = {};
+				if (namespaceData && namespaceData[that.instanceId]) {
+					try {
+						instanceData = JSON.parse(namespaceData[that.instanceId]);
+					} catch (err) {
+						console.log('Badly formated instance content data: ' + namespaceData[that.instanceId] + ', err: ' + err.message);
+					}
+				}
 
-				Object.keys(namespaceData).forEach(formFieldName => {
+				Object.keys(instanceData).forEach(formFieldName => {
 					if (that.worksheet === undefined || !formFieldName.includes('formData-')) { return; } // Stoopid TypeScript
-					that.formData[formFieldName.replace('formData-', '')] = namespaceData[formFieldName];
+					that.formData[formFieldName.replace('formData-', '')] = instanceData[formFieldName];
 				});
 
 				// Scroll to last section index
-				if (namespaceData.currentSectionIndex) {
+				if (instanceData.currentSectionIndex) {
 					if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 						// @ts-ignore
-						this.setActiveSection(Number(namespaceData.currentSectionIndex));
+						this.setActiveSection(Number(instanceData.currentSectionIndex));
 						Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 					}
+				}
+
+				// Set instance name if loaded
+				if (instanceData.instanceName) {
+					that.instanceName = instanceData.instanceName;
 				}
 
 				// tslint:disable-next-line
@@ -121,7 +139,7 @@ function getWorksheetComponent() {
 			isLastVisibleSection(sectionId: number) {
 				const that = this as unknown as WorksheetData;
 
-				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
+				if (that.metadata.type === 'progress-key-exercise') {
 					return sectionId === that.sectionIndex;
 				}
 
@@ -175,30 +193,39 @@ function getWorksheetComponent() {
 			},
 			async action_save() {
 				const that = this as unknown as WorksheetData;
-
-				const contentData = {} as any;
-				contentData[that.worksheet.namespace] = {};
-				const namespaceData = contentData[that.worksheet.namespace];
+				const instanceData: any = {};
 
 				// Save form data
 				for (const fieldName in that.formData) {
-					namespaceData['formData-' + fieldName] = that.formData[fieldName];
+					instanceData['formData-' + fieldName] = that.formData[fieldName];
 				}
 
 				// Save current section index
-				namespaceData.currentSectionIndex = that.sectionIndex;
+				instanceData.currentSectionIndex = that.sectionIndex;
 
-				// tslint:disable-next-line
+				// Save instance name
+				instanceData.instanceName = that.instanceName;
+
+				// Load existing content data
+				const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
+				if (!contentData[that.worksheet.namespace]) contentData[that.worksheet.namespace] = {};
+
+				// Save new instance data
+				contentData[that.worksheet.namespace][that.instanceId] = JSON.stringify(instanceData);
+
+				await Promise.all([
+					contentService.putContent(contentData),
+					progressDataService.updateInstance(that.worksheet, that.instanceId, that.instanceName)
+				]);
+
 				console.log('Content data written to server:', JSON.stringify(contentData));
-
-				await contentService.putContent(contentData);
 
 				eventBus.$emit('saved');
 			},
 			async action_complete() {
 				const that = this as unknown as WorksheetData;
 
-				await progressDataService.complete(that.worksheet.moduleId, that.worksheet.namespace);
+				await progressDataService.completeInstance(that.worksheet, that.instanceId, that.instanceName);
 				// @ts-ignore
 				this.$router.push((that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') ? '/key-exercises' : '/');
 			},
@@ -263,6 +290,16 @@ function getWorksheetComponent() {
 			onHidePopups() {
 				this.action_hidepopups();
 			},
+			onFormDataInput(inputName: string, value: string) {
+				const that = this as unknown as WorksheetData;
+
+				that.formData[inputName] = value;
+			},
+			onInstanceNameInput(instanceName: string) {
+				const that = this as unknown as WorksheetData;
+
+				that.instanceName = instanceName;
+			}
 		},
 
 		components: {
@@ -286,9 +323,19 @@ function getWorksheetComponent() {
  */
 const wrapperComponent = {
 	async created() {
-		const { moduleId, worksheetId } = this.$route.params;
+		const { moduleId, worksheetId, instanceId } = this.$route.params;
 
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
+
+		// Create new instance if not specified
+		this.instanceId = instanceId;
+		if (!this.instanceId) {
+			this.instanceId = uuid.v4();
+			this.instanceName = DateTime.local().toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short', year: 'numeric'});
+
+			// Save instance progress in background
+			progressDataService.updateInstance(this.worksheet, this.instanceId, this.instanceName);
+		}
 
 		// Get metadata from worksheet tags
 		this.metadata = this.worksheet.tags.reduce((acc: any, curr: any) => {
@@ -297,7 +344,7 @@ const wrapperComponent = {
 			return acc;
 		}, {});
 
-		this.wsTemplate = await formatWorksheetText(this.worksheet.text, this.metadata.type, this.worksheet.namespace);
+		this.wsTemplate = await formatWorksheetText(this.worksheet.text, this.metadata.type, this.instanceId);
 
 		// Get the amount of "cards"/sections
 		const templateDOM = document.createElement('div');
@@ -355,6 +402,8 @@ const wrapperComponent = {
 				popupFromSectionId: '',
 				worksheet: this.worksheet,
 				metadata: this.metadata,
+				instanceId: this.instanceId,
+				instanceName: this.instanceName,
 			};
 
 			worksheetComponent.template = this.wsTemplate;

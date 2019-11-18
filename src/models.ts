@@ -16,14 +16,6 @@ export interface Module {
 	worksheets: WorksheetOverview[];
 }
 
-export interface ModuleProgressData {
-	[key: string]: string[]; /* Key is module id, value is array of worksheet names */
-}
-
-export interface ProgressData {
-	modules: ModuleProgressData;
-}
-
 export interface RawFormData {
 	[key: string]: string;
 }
@@ -50,4 +42,23 @@ export interface WorksheetOverview {
 	completed: boolean;
 	unlocked: boolean;
 	parentModule: Module;
+	instances: InstanceProgressData[];
+}
+
+export interface InstanceProgressData {
+	instanceId: string,
+	instanceName: string,
+	complete: boolean,
+}
+
+export interface NamespaceProgressData {
+	worksheetId: number,
+	instances: InstanceProgressData[]
+}
+export interface ModuleProgressData {
+	[namespace: string]: NamespaceProgressData[],
+}
+
+export interface ModulesProgressData {
+	[moduleId: string]: ModuleProgressData
 }

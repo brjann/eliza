@@ -1,4 +1,4 @@
-import { Module, WorksheetOverview, ProgressData } from '../models';
+import { Module, WorksheetOverview, ModulesProgressData } from '../models';
 
 /**
  * Get formatted modules
@@ -8,30 +8,37 @@ import { Module, WorksheetOverview, ProgressData } from '../models';
  * @param modules The modules to be formatted
  * @param progressData Progress data to determine unlocked status
  */
-export function getFormattedModules(modules: Module[], progressData: ProgressData): Module[] {
+export function getFormattedModules(modules: Module[], progressData: ModulesProgressData): Module[] {
 	// Set unlocked status on worksheets
-	let previousWorksheet: string;
+	let previousWorksheet: WorksheetOverview;
 	modules.forEach((module, moduleIdx) => {
 		module.worksheets.forEach((worksheet, wsIdx) => {
+			// Check if progress data exists
+			const moduleData = progressData[module.id] || {};
+			const namespaceData = moduleData[worksheet.namespace] || [];
+			const worksheetData = namespaceData.find(worksheetData => {
+				return worksheetData.worksheetId === worksheet.id;
+			})
+
+			// Check if any worksheet instance is complete and store instances on overview
+			worksheet.instances = [];
+			if (worksheetData && worksheetData.instances) {
+				if (worksheetData.instances.some(instance => instance.complete)) {
+					worksheet.unlocked = true;
+					worksheet.completed = true;
+				}
+
+				worksheet.instances = worksheetData.instances;
+			}
+
+			// If previous worksheet is completed, unlock this one
+			if (previousWorksheet && previousWorksheet.completed) {
+				worksheet.unlocked = true;
+			}
 
 			// First worksheet in first module is always unlocked
 			if (moduleIdx === 0 && wsIdx === 0) {
 				worksheet.unlocked = true;
-			}
-
-			// If the previous worksheet is complete in the progressData,
-			// the current worksheet should also be unlocked here
-			for (const moduleId of Object.keys(progressData.modules)) {
-				const worksheets = progressData.modules[moduleId];
-
-				if (worksheets.includes(previousWorksheet)) {
-					worksheet.unlocked = true;
-				}
-
-				// Set to complete if it is in progress data
-				if (worksheets.includes(worksheet.namespace)) {
-					worksheet.completed = true;
-				}
 			}
 
 			// If it haven't been unlocked or completed by now, it should not be
@@ -43,7 +50,7 @@ export function getFormattedModules(modules: Module[], progressData: ProgressDat
 				worksheet.completed = false;
 			}
 
-			previousWorksheet = worksheet.namespace;
+			previousWorksheet = worksheet;
 		});
 	});
 

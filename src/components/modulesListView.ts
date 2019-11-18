@@ -1,5 +1,9 @@
-import { Module, ProgressData, WorksheetOverview } from '../models';
+import { Module, ModulesProgressData, WorksheetOverview } from '../models';
 import { getFormattedModules, getGroupedWorksheets, getIcon } from '../other/moduleListUtils';
+import eventBus from '../other/eventBus';
+import popup from './popup';
+import popupPage from './popupPage';
+import worksheetInstances from './worksheetInstances'
 
 const template = /*html*/`
 	<div>
@@ -8,22 +12,56 @@ const template = /*html*/`
 
 			<ul class="icon-list">
 				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group">
-					<router-link v-for="ws in worksheets" :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
-						<img :src="getIcon(ws)" alt="Icon" class="ws-icon">
-						<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
-						{{ ws.name }}
-					</router-link>
+					<div v-for="ws in worksheets" v-if="!isKeyExercise(ws)">
+						<router-link :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id + '/00000000-0000-0000-0000-000000000000'" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
+							<img :src="getIcon(ws)" alt="Icon" class="ws-icon"/>
+							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
+							{{ ws.name }}
+						</router-link>
+					</div>
+					<div v-else @click="showInstancesPopup(ws)">
+						<a href="#" class="unlocked">
+							<img :src="getIcon(ws)" alt="Icon" class="ws-icon"/>
+							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
+							{{ ws.name }}
+						</a>
+					</div>
 				</li>
 			</ul>
 		</div>
+
+		<popup id="instancesPopup" collapsable v-if="showPopup === 'instancesPopup'">
+			<popup-page id="popup-page-0" slot=popupPageSlot>
+				<p><strong>{{ popupTitle }}</strong></p>
+				<p>
+					Välj pågående nyckelövning eller börja på en ny.
+				</p>
+				<p>
+					<worksheet-instances :worksheet="popupWs" color="white"/>
+				</p>
+				<p><button class="btn btn-block btn-secondary" @click="onHidePopups">Stäng</button></p>
+			</popup-page>
+		</popup>
 	</div>
 `;
 
 const instance = {
 	template,
+	components: {
+		popup,
+		popupPage,
+		'worksheet-instances': worksheetInstances,
+	},
 	props: ['modules', 'progressData'],
+	data() {
+		return {
+			showPopup: '',
+			popupTitle: '',
+			popupWs: null
+		}
+	},
 	methods: {
-		getFormattedModules: (modules: Module[], progressData: ProgressData): Module[] => {
+		getFormattedModules: (modules: Module[], progressData: ModulesProgressData): Module[] => {
 			return getFormattedModules(modules, progressData);
 		},
 		getGroupedWorksheets: (module: Module): any => {
@@ -32,6 +70,33 @@ const instance = {
 		getIcon: (ws: WorksheetOverview): string => {
 			return getIcon(ws);
 		},
+		isKeyExercise(ws: WorksheetOverview) : boolean {
+			const isKeyExercise = ws.tags.some(tag =>
+				tag.startsWith('type=') &&
+				(tag.split('=')[1] == 'key-exercise' || tag.split('=')[1] == 'progress-key-exercise'));
+
+			return isKeyExercise;
+		},
+		showInstancesPopup(ws: WorksheetOverview) {
+			const that = this as any;
+
+			that.popupTitle = ws.name;
+			that.showPopup = 'instancesPopup';
+			that.popupWs = ws;
+		},
+		onHidePopups() {
+			const that = this as any;
+
+			that.showPopup = '';
+		}
+	},
+	mounted() {
+		// @ts-ignore
+		eventBus.$on('hidepopups', this.onHidePopups);
+	},
+	destroyed() {
+		// @ts-ignore
+		eventBus.$off('hidepopups', this.onHidePopups);
 	},
 };
 

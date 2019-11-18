@@ -85,6 +85,11 @@ button.no-button {
 	opacity: 0.5;
 }
 
+.c-white { color: $white }
+.c-blue-dark { color: $blue-dark }
+.c-blue-medium { color: $blue-medium }
+.c-blue-bright { color: $blue-bright }
+
 .eliza-alert {
 	position: relative;
 	border: 0;
@@ -416,7 +421,6 @@ button.no-button {
 
 	.icon-list li {
 		display: flex;
-		align-items: center;
 		justify-content: center;
 		margin-top: 8.5vw;
 		font-size: 4vw;
@@ -582,6 +586,7 @@ div.bubble.collapsable:first-child {
 		color: $white;
 		position: absolute;
 		top: 0;
+		left: 0;
 		width: 86vw;
 		margin: 28vw 7vw 5vw;
 		padding: 9vw 6vw;
@@ -690,26 +695,28 @@ div.bubble.collapsable:first-child {
  * Key exercises specific CSS
  */
 
-.key-exercises a {
-	display: block;
-	margin-left: auto;
-	margin-right: auto;
-	width: 60vw;
-	margin-top: 10vw;
-	clear: both;
+.key-exercises-instances-container {
+	display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+	justify-content: space-evenly;
+	margin-top: 8.5vw;
 }
 
-	.key-exercises a img {
-		float: left;
-	}
+.key-exercises-instance-container {
+	display: flex;
+    flex-direction: column;
+	align-items: center;
+	padding: 1.5vw 3vw;
+	font-size: 4vw;
+}
 
-	.key-exercises a p {
-		display: flex;
-		align-items: center;
-		height: 18vw;
-		padding-left: 3vw;
-		font-size: 4vw;
-	}
+.key-exercises-instance-container a {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
 
 /**
  * Carousel stuff

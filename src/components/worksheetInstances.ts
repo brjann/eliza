@@ -1,0 +1,62 @@
+import { WorksheetOverview, InstanceProgressData } from '../models';
+import { getIcon } from '../other/moduleListUtils';
+
+const template = /*html*/`
+	<div class="key-exercises-instances-container">
+		<div class="key-exercises-instance-container" v-for="instance in instances">
+			<router-link :to="getInstanceRouterLink(worksheet, instance)" class="unlocked">
+				<img :src="getIcon(worksheet)" alt="Icon" class="ws-icon">
+				<p :class="colorClass">{{ instance.instanceName }}</p>
+			</router-link>
+		</div>
+
+		<div class="key-exercises-instance-container">
+			<router-link :to="getNewInstanceRouterLink(worksheet)" class="unlocked" :class="colorClass">
+				<img :src="newInstanceIcon" alt="Lägg till ny" class="ws-icon">
+				<p :class="colorClass">Lägg till ny</p>
+			</router-link>
+		</div>
+	</div>`;
+
+export default {
+	props: {
+		worksheet: {
+			type: Object as () => WorksheetOverview,
+		},
+		color: String
+	},
+	template,
+	data: () => {
+		return {
+			instances: [] as InstanceProgressData[],
+			colorClass: '',
+			newInstanceIcon: '',
+		}
+	},
+	components: {
+	},
+	mounted() {
+		const that = this as any;
+
+		that.instances = that.worksheet.instances;
+
+		if (that.color === 'white') {
+			that.colorClass = 'c-white';
+			that.newInstanceIcon = 'icons/plusWhite.svg';
+		} else {
+			that.colorClass = '';
+			that.newInstanceIcon = 'icons/plusDarkBlue.svg';
+		}
+	},
+	methods: {
+		getIcon(ws: WorksheetOverview): string {
+			return getIcon(ws);
+		},
+		getNewInstanceRouterLink(ws: WorksheetOverview): string {
+			return `/worksheet/${ws.parentModule.id}/${ws.id}`
+		},
+		getInstanceRouterLink(ws: WorksheetOverview, instance: InstanceProgressData): string {
+			return `/worksheet/${ws.parentModule.id}/${ws.id}/${instance.instanceId}`
+		},
+	},
+};

@@ -25,7 +25,7 @@ const routes = [
 		component: Profile,
 	},
 	{
-		path: '/worksheet/:moduleId/:worksheetId',
+		path: '/worksheet/:moduleId/:worksheetId/:instanceId?',
 		name: 'worksheet',
 		component: Worksheet,
 	},

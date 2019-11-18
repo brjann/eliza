@@ -3,43 +3,99 @@
  */
 
 import contentService from './contentService';
-import { ProgressData, APIContent } from '../models';
+import { APIContent, WorksheetDetails, InstanceProgressData, NamespaceProgressData, ModuleProgressData, ModulesProgressData } from '../models';
 
 class ProgressDataService {
-	public async getAll(): Promise<ProgressData> {
+	public async getAll(): Promise<ModulesProgressData> {
 		const apiResponse = await contentService.getContent(['progressData']);
-		const returnData = {modules: {}} as ProgressData;
+		const returnData = {} as ModulesProgressData;
 
 		if (apiResponse && apiResponse.progressData) {
 			for (const moduleStr of Object.keys(apiResponse.progressData)) {
 				const moduleId = String(moduleStr.split('_')[1]);
-				const worksheetNamespaces = apiResponse.progressData[moduleStr].split(',');
 
-				returnData.modules[moduleId] = worksheetNamespaces;
+				// Parse JSON in APIContent
+				let moduleData: ModuleProgressData = {};
+				try {
+					if (apiResponse.progressData[`module_${moduleId}`]) {
+						moduleData = JSON.parse(apiResponse.progressData[`module_${moduleId}`]);
+					}
+				} catch (err) {
+					console.log(`Bad module progress data loaded, err: ${err.message}. data: ${apiResponse.progressData[`module_${moduleId}`]}`);
+				}
+
+				returnData[moduleId] = moduleData;
 			}
 		}
 
 		return returnData;
 	}
 
-	public async complete(moduleId: number, worksheetName: string): Promise<void> {
+	public async completeInstance(worksheet: WorksheetDetails, instanceId: string, instanceName: string): Promise<void> {
+		await this.updateInstance(worksheet, instanceId, instanceName, true);
+	}
+
+	public async updateInstance(worksheet: WorksheetDetails, instanceId: string, instanceName: string, complete: boolean | undefined = undefined): Promise<void> {
 		const apiContent = await contentService.getContent(['progressData']) || {} as APIContent;
 
 		if (!apiContent.progressData) {
 			apiContent.progressData = {};
 		}
 
-		if (!apiContent.progressData['module_' + moduleId]) {
-			apiContent.progressData['module_' + moduleId] = worksheetName;
-		} else {
-			const currentCompletedWorksheets = apiContent.progressData['module_' + moduleId].split(',');
-			if (!currentCompletedWorksheets.includes(worksheetName)) {
-				currentCompletedWorksheets.push(worksheetName);
-			}
-			apiContent.progressData['module_' + moduleId] = currentCompletedWorksheets.join(',');
+		if (!apiContent.progressData[`module_${worksheet.moduleId}`]) {
+			apiContent.progressData[`module_${worksheet.moduleId}`] = '{}';
 		}
 
+		// Parse JSON in APIContent
+		let moduleData: ModuleProgressData = {};
+		try {
+			moduleData = JSON.parse(apiContent.progressData[`module_${worksheet.moduleId}`]);
+		} catch (err) {
+			console.log(`Bad module progress data loaded, err: ${err.message}`);
+		}
+
+		if (!moduleData[worksheet.namespace]) {
+			moduleData[worksheet.namespace] = new Array<NamespaceProgressData>();
+		}
+
+		// Find existing namespace progress data or create a new one
+		let namespaceData: NamespaceProgressData = { worksheetId: worksheet.id, instances: []};
+		const existingNamespaceData = moduleData[worksheet.namespace].find((namespaceData: NamespaceProgressData) => {
+			return namespaceData.worksheetId === worksheet.id;
+		});
+
+		if (!existingNamespaceData) {
+			moduleData[worksheet.namespace].push(namespaceData);
+		} else {
+			namespaceData = existingNamespaceData;
+		}
+
+		// Complete existing instance or create a new one
+		let instanceData: InstanceProgressData = {
+			instanceId,
+			instanceName,
+			complete: complete ? true : false
+		};
+		const existingInstanceData = namespaceData.instances.find((instance: InstanceProgressData) => {
+			return instance.instanceId === instanceId;
+		});
+
+		if (!existingInstanceData) {
+			namespaceData.instances.push(instanceData);
+		} else {
+			instanceData = existingInstanceData;
+		}
+
+		instanceData.instanceName = instanceName;
+
+		if (complete !== undefined) {
+			instanceData.complete = complete;
+		}
+
+		apiContent.progressData['module_' + worksheet.moduleId] = JSON.stringify(moduleData);
+
 		await contentService.putContent(apiContent);
+		console.log('Saved progress data: ' + JSON.stringify(apiContent));
 	}
 
 	public async clearAll(): Promise<void> {

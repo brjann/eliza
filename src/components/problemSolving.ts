@@ -90,7 +90,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 export default {
 	props: {
 		id: String,
-		namespace: String,
+		instanceId: String,
 		sectionIndex: String,
 		solutionWhenMaxDays: {
 			type: String,
@@ -162,9 +162,9 @@ export default {
 		bubblePage
 	},
 	computed: {
-		contentKey() {
+		psContentKey() {
 			const that = this as any;
-			return 'problemsolving_' + that.namespace;
+			return 'problemsolving_' + that.instanceId;
 		}
 	},
 	render(h: any) {
@@ -209,7 +209,7 @@ export default {
 		async clear() {
 			const that = this as any;
 			const apiContent: APIContent = {};
-			apiContent[that.contentKey] = { solutions: '' };
+			apiContent[that.psContentKey] = { solutions: '' };
 			await contentService.putContent(apiContent);
 
 			for (let i = that.solutions.length; i !== -1; i--) {
@@ -274,7 +274,7 @@ export default {
 			const solutionsCopy = JSON.parse(JSON.stringify(that.solutions));
 
 			delete solutionsCopy.volatileData;
-			apiContent[that.contentKey] = { solutions: JSON.stringify(solutionsCopy) };
+			apiContent[that.psContentKey] = { solutions: JSON.stringify(solutionsCopy) };
 
 			await contentService.putContent(apiContent);
 
@@ -344,16 +344,16 @@ export default {
 	async mounted() {
 		const that = this as any;
 
-		const apiContent = await contentService.getContent([that.contentKey]) || {} as APIContent;
+		const apiContent = await contentService.getContent([that.psContentKey]) || {} as APIContent;
 		console.log('Loaded problemsolving content: ' + JSON.stringify(apiContent));
 
-		if (!apiContent[that.contentKey]) {
-			apiContent[that.contentKey] = {
+		if (!apiContent[that.psContentKey]) {
+			apiContent[that.psContentKey] = {
 				solutions: '[]',
 			};
 		}
 
-		const solutionsStr = apiContent[that.contentKey].solutions;
+		const solutionsStr = apiContent[that.psContentKey].solutions;
 
 		if (solutionsStr) {
 			const solutions = JSON.parse(solutionsStr);

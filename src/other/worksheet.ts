@@ -7,7 +7,7 @@ import uuid from 'uuid';
  *
  * Transforms from markdown to HTML and does some tweaks
  */
-function formatWorksheetText(content: string, flavour: string, namespace: string): string {
+function formatWorksheetText(content: string, flavour: string, instanceId: string): string {
 	let returnStr = '';
 
 	if (!['carousel', 'key-exercise', 'progress-key-exercise'].includes(flavour)) {
@@ -55,7 +55,7 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'opacity25': !isSectionEnabled(${sectionIndex}) }">
 					${sectionTitleHtml}
 					<div class="${sectionCardClasses.join(' ')}">
-						${formatSectionContent(sectionEl.innerHTML, sectionIndex, namespace)}
+						${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
 					</div>
 				</div>`;
 
@@ -69,7 +69,7 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 		if (el.nodeName === 'POPUP') {
 			const popupEl = el as HTMLElement;
 
-			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, namespace);
+			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, instanceId);
 
 			popupEl.setAttribute('v-if', `showPopup === '${popupEl.id}'`);
 
@@ -109,7 +109,7 @@ function formatWorksheetText(content: string, flavour: string, namespace: string
 	return returnStr;
 }
 
-function formatSectionContent(content: string, sectionIndex: number, namespace: string): string {
+function formatSectionContent(content: string, sectionIndex: number, instanceId: string): string {
 	let returnStr = '';
 
 	// We need a container to be able to query the DOM in it
@@ -168,27 +168,27 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 		}
 	}
 
-	// Bind forms to formdata
-	const formEls = container.querySelectorAll('input, textarea, select');
-	for (let i = 0; formEls.length !== i; i++) {
-		const formEl = formEls[i] as HTMLInputElement;
-
-		if (formEl.name) {
-			formEl.id = formEl.name;
-			formEl.setAttribute('v-model', 'formData[\'' + formEl.name + '\']');
-			formEl.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${formEl.name}'] }`);
-		}
-	}
-
-	// Bind actions on input elements
+	// Handle user inputs
 	for (const element of container.querySelectorAll('input, textarea, select')) {
 		const inputElement = element as HTMLInputElement;
 
+		// Get data set
 		const data = inputElement.dataset || {};
 		data.sectionIndex = String(sectionIndex);
 
+		// Bind actions on input elements
 		if (data.enterAction) {
 			inputElement.setAttribute('v-on:keypress.enter', `action('${data.enterAction}','${JSON.stringify(data)}')`);
+		}
+
+		// Bind forms to formdata
+		if (inputElement.name) {
+			inputElement.id = inputElement.name;
+			inputElement.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${inputElement.name}'] }`);
+			inputElement.setAttribute('v-bind:value', 'formData[\'' + inputElement.name + '\']');
+
+			const onInstanceNameInputStr = Object.keys(data).includes('instanceName') ? '; onInstanceNameInput($event.target.value)' : '';
+			inputElement.setAttribute('v-on:input', `onFormDataInput('${inputElement.name}', $event.target.value)${onInstanceNameInputStr}`);
 		}
 	}
 
@@ -349,7 +349,7 @@ function formatSectionContent(content: string, sectionIndex: number, namespace: 
 		} else if (node.nodeName === 'PROBLEMSOLVING') {
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
-			node.setAttribute('namespace', namespace);
+			node.setAttribute('instance-id', instanceId);
 			node.setAttribute('section-index', String(sectionIndex));
 
 			// Generate ID if not already specified
