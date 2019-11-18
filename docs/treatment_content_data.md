@@ -264,6 +264,18 @@ Exempel nedan:
 </section>
 ```
 
+#### Instanser
+
+Nyckelövningar kan startas i flera olika instanser. För att sätta namn på en
+instans (vilket kommer synas i menyerna) så kan attributet ```data-instance-name```
+användas på en input.
+
+För att t.ex. gör en input som styr namnet på en instans:
+
+```html
+    <input type="text" name="aName" data-enter-action="save" data-instance-name>
+```
+
 # Problemlösning
 
 Denna fungerar bäst i progress-key-exercise eller key-exercise eftersom den
