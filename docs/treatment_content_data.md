@@ -30,7 +30,7 @@ Används på samma sätt som group typ, exempel:
 
 ### type
 
-Det finns i dagsläget endast två typer:
+Det finns i dagsläget tre typer:
 
 #### carousel
 
@@ -39,6 +39,10 @@ Används för "vanliga" övningar, flera kort som det går att klicka sig fram o
 #### key-exercise
 
 Används för nyckelövningar, då använder den olika komponenter i innehållet för hur innehållet ska rendreras. Huvudskillnaden är att nyckelövningar scrollas nedåt och karusellen åt sidan.
+
+#### progress-key-exercise
+
+Samma som key-exercise men sektioner låses upp genom att göra en next-action. Ej upplåsta sektioner är utgråade.
 
 ## Content
 
@@ -258,6 +262,18 @@ Exempel nedan:
 	
 	<button data-action="complete">Slutför övningen</button>
 </section>
+```
+
+#### Instanser
+
+Nyckelövningar kan startas i flera olika instanser. För att sätta namn på en
+instans (vilket kommer synas i menyerna) så kan attributet ```data-instance-name```
+användas på en input.
+
+För att t.ex. gör en input som styr namnet på en instans:
+
+```html
+    <input type="text" name="aName" data-enter-action="save" data-instance-name>
 ```
 
 # Problemlösning
