@@ -39,7 +39,6 @@ const template = /*html*/`
 				<p>
 					<worksheet-instances :worksheet="popupWs" color="white"/>
 				</p>
-				<p><button class="btn btn-block btn-secondary" @click="onHidePopups">Stäng</button></p>
 			</popup-page>
 		</popup>
 	</div>
