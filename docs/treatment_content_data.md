@@ -221,11 +221,14 @@ För att göra en input som visar just den här popupen vid ENTER:
 
     <input type="text" name="input-namn" data-enter-action="popup" data-popupid="uniktPopupId1">
 
-##### Popup med medalj
+##### Popup med medalj eller klarmarkering
 
-En popup kan också ha en något annorlunda design, med en förstaprismedalj. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
+En popup kan också ha en något annorlunda design, med en förstaprismedalj eller klarmarkering som bild. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
 
+```html
     <popup firstPlace id="uniktPopupId2">Innehåll i popupen</popup>
+    <popup done id="uniktPopupId2">Innehåll i popupen</popup>
+```
 
 ### carousel
 
@@ -319,12 +322,10 @@ problemsolving-taggen, exempel för samtliga attribut:
     label-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
     label-solution-input="Skriv en lösning här"
     label-solution-plan="Planera när, var och hur det ska göras:"
-    label-solution-planned="Jag ska:"
     label-solution-plan-input="Skriv din plan här"
     label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
     label-solution-plan-when-input="Skriv antal dagar här"
     label-solution-planned-when="Utvärdera senast:"
-    label-solution-try-button="Jag har testat"
     label-solution-review-emotions="Hur kände du dig när du gjorde det?"
     label-solution-review-text="Utveckla gärna:"
     label-solution-review-text-input="Skriv din text här"></problemsolving>
