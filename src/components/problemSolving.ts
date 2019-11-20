@@ -9,7 +9,9 @@ import eventBus from '../other/eventBus';
 const defaultVolatileData = {
 	show: false,
 	showReview: false,
-	whenInDays: ''
+	whenInDays: '',
+	solutionHash: '',
+	reviewHash: '',
 }
 
 function createTemplate(problemSolvingComponent: any) : string {
@@ -19,13 +21,12 @@ function createTemplate(problemSolvingComponent: any) : string {
 			<input ref="addSolutionInput" class="mb-1" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
 			<div class="solution" v-for="solution in solutions">
-				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show }">
-					<span class="solution-summary-expand"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
+				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
+					<span class="solution-summary-expand d-flex"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary">{{ solution.summary }}</span>
 					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
-						<span class="solution-try-count solution-summary-icon" v-if="solution.tryCount">{{ solution.tryCount }}x</span>
-						<span v-if="solution.tryCount" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har testat!"/></span>
-						<span v-if="solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
+						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har utvärderat!"/></span>
+						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
 					</span>
 					<span v-else class="solution-summary-icons">
 						<span class="solution-summary-icon"><img class="icon-problemsolving" src="icons/delete.svg" alt="Radera lösning" @click="deleteSolution(solution)"/></span>
@@ -33,52 +34,56 @@ function createTemplate(problemSolvingComponent: any) : string {
 				</p>
 
 				<div class="solution-content" v-if="solution.volatileData.show">
-					<label>
-						<p v-if="!solution.planned">{{ labelSolutionPlan }}</p>
-						<p v-if="solution.planned">{{ labelSolutionPlanned }}</p>
-					</label>
-					<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
+					<div class="problemsolving-plan-div">
+						<label>
+							<p>{{ labelSolutionPlan }}</p>
+						</label>
+						<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
 
-					<div v-if="!solution.volatileData.showReview" id="planningAndTryingDiv">
 						<label v-if="!solution.planned">
 							<p>{{ labelSolutionPlanWhen }} <span v-if="solutionWhenMaxDays">(0 - {{ solutionWhenMaxDays }})</span></p>
 						</label>
 
 						<input v-if="!solution.planned" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
+						<p></p>
 						<label v-if="solution.volatileData.whenInDays || solution.planned">
-							<p v-if="!solution.planned && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></p>
-							<p v-else>{{ labelSolutionPlannedWhen }} <span>{{ formatWhenDate(solution.when) }}</span></p>
+							<p class="d-flex">
+								<img class="icon-problemsolving" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
+								<span v-if="!solution.planned && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></span>
+								<span v-else>{{ labelSolutionPlannedWhen }} &nbsp;<span>{{ formatWhenDate(solution.when) }}</span></span>
+							</p>
 						</label>
 
-						<p v-if="!solution.planned"><button class="btn btn-block btn-primary" @click="save(solution)">Spara</button></p>
-						<p v-if="solution.planned && !solution.tryCount"><button class="btn btn-block btn-primary" @click="trySolution(solution)">{{ labelSolutionTryButton }}</button></p>
-						<button class="btn btn-block btn-secondary" @click="trySolution(solution)" v-if="solution.tryCount">Testa igen</button>
-						<button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.tryCount">Utvärdera</button>
+						<p v-if="!solution.planned || hasSolutionChanged(solution)"><button class="btn btn-block btn-primary" @click="save(solution)">Spara</button></p>
+						<button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
 
-						<div v-if=!solution.planned>${problemSolvingComponent.bubbleSolutionPlan}</div>
-						<div v-if=solution.planned>${problemSolvingComponent.bubbleSolutionPlanned}</div>
+						<div v-if="!solution.planned">${problemSolvingComponent.bubbleSolutionPlan}</div>
+						<div v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">${problemSolvingComponent.bubbleSolutionPlanned}</div>
 					</div>
 
-					<div v-if="solution.volatileData.showReview" id="reviewDiv">
-						<label>
-							<p>{{ labelSolutionReviewEmotions }}</p>
-						</label>
-						<div class="review-group">
-							<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
-								<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
-								<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkActive.svg"/>
-								<label>{{ reviewOption }}</label>
+					<div v-if="solution.volatileData.showReview || isReviewed(solution)" class="problemsolving-review-div">
+						<div class="position-relative" v-if="solution.volatileData.showReview"><img class="icon-problemsolving icon-problemsolving-review-close" src="icons/problemsolving/close.svg" @click="solution.volatileData.showReview = false;"/></div>
+						<div class="problemsolving-inner-review-div">
+							<label>
+								<p>{{ labelSolutionReviewEmotions }}</p>
+							</label>
+							<div class="review-group">
+								<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
+									<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
+									<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkActive.svg"/>
+									<label>{{ reviewOption }}</label>
+								</div>
 							</div>
+
+							<label>
+								<p>{{ labelSolutionReviewText }}</p>
+							</label>
+							<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
+
+							<p><button v-if="!isReviewed(solution) || hasReviewChanged(solution)" class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button></p>
+
+							${problemSolvingComponent.bubbleSolutionReview}
 						</div>
-
-						<label>
-							<p>{{ labelSolutionReviewText }}</p>
-						</label>
-						<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
-
-						<p><button class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button></p>
-
-						${problemSolvingComponent.bubbleSolutionReview}
 					</div>
 				</div>
 			</div>
@@ -106,15 +111,11 @@ export default {
 		},
 		labelSolutionPlan: {
 			type: String,
-			default: 'Planera när, var och hur det ska göras:'
+			default: 'Jag ska:'
 		},
 		labelSolutionPlanInput: {
 			type: String,
 			default: 'Skriv din plan här'
-		},
-		labelSolutionPlanned: {
-			type: String,
-			default: 'Jag ska:'
 		},
 		labelSolutionPlanWhen: {
 			type: String,
@@ -126,11 +127,7 @@ export default {
 		},
 		labelSolutionPlannedWhen: {
 			type: String,
-			default: 'Utvärdering'
-		},
-		labelSolutionTryButton: {
-			type: String,
-			default: 'Jag har testat'
+			default: 'Utvärdering:'
 		},
 		labelSolutionReviewEmotions: {
 			type: String,
@@ -190,7 +187,6 @@ export default {
 				summary: event.srcElement.value,
 				plan: '',
 				when: '',
-				tryCount: 0,
 				planned: false,
 				reviewText: '',
 				reviewOptions: [],
@@ -231,12 +227,14 @@ export default {
 			const that = this as any;
 
 			const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
+			const isInDaysInvalid = isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays));
 
-			if (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays))) {
+			if (!solution.when && isInDaysInvalid) {
 				return;
 			}
 
 			solution.planned = true;
+			solution.volatileData.solutionHash = that.solutionHash(solution);
 
 			if (that.solutions.length === 1) {
 				that.$emit('action_popup', { popupid: 'problemsolving_first' });
@@ -250,17 +248,9 @@ export default {
 		async saveReview(solution: any) {
 			const that = this as any;
 
-			solution.volatileData.showReview = false;
+			solution.volatileData.reviewHash = that.reviewHash(solution);
 
 			that.$emit('action_popup', { popupid: 'problemsolving_reviewed' });
-
-			await that.putContent();
-		},
-		async trySolution(solution: any) {
-			const that = this as any;
-
-			solution.tryCount += 1;
-			that.$emit('action_popup', { popupid: 'problemsolving_tried' });
 
 			await that.putContent();
 		},
@@ -338,7 +328,24 @@ export default {
 			that.hideAllSolutions();
 			eventBus.$emit('scrollToSection', that.sectionIndex);
 			that.$refs.addSolutionInput.focus();
-		}
+		},
+		isReviewed(solution: any): boolean {
+			return (!!solution.reviewText || !!solution.reviewOptions.length);
+		},
+		solutionHash(solution: any): string {
+			// Not really a hash due to problems with getting builtins from node to work
+			return solution.summary + solution.plan + solution.when;
+		},
+		reviewHash(solution: any): string {
+			// Not really a hash due to problems with getting builtins from node to work
+			return solution.reviewText + solution.reviewOptions.join();
+		},
+		hasSolutionChanged(solution: any): boolean {
+			return (solution.volatileData.solutionHash !== this.solutionHash(solution));
+		},
+		hasReviewChanged(solution: any): boolean {
+			return (solution.volatileData.reviewHash !== this.reviewHash(solution));
+		},
 	},
 
 	async mounted() {
@@ -362,6 +369,9 @@ export default {
 				solution.volatileData = {
 					...defaultVolatileData
 				}
+
+				solution.volatileData.solutionHash = that.solutionHash(solution);
+				solution.volatileData.reviewHash = that.reviewHash(solution);
 			});
 
 			that.solutions = solutions;

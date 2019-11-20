@@ -173,13 +173,12 @@ button.no-button {
 	text-transform: uppercase;
 }
 
-
-	.card .btn {
-		margin-top: 0.7rem;
-	}
+.btn-block + .btn-block {
+	margin-top: 3vmin;
+}
 
 	.card .btn:first-child {
-		margin-top: 1.5rem;
+		margin-top: 3vmin;
 	}
 
 	.btn-primary {
@@ -595,12 +594,11 @@ div.bubble.collapsable:first-child {
 			border-color: $white;
 			background-color: $white;
 			color: $blue-dark;
-			margin-top: 0.7rem;
 		}
 	}
 }
 
-.popup-page.firstPlace div.content {
+.popup-page.has-icon div.content {
 	top: 0;
 	width: 86vw;
 	margin: 28vw 7vw 5vw;
@@ -608,9 +606,13 @@ div.bubble.collapsable:first-child {
 	padding-left: 22vw;
 }
 
-.popup-page.firstPlace div.content p button {
+.popup-page.has-icon div.content p button {
 	margin-left: -16vw;
 	width: calc(100% + 16vw);
+}
+
+.popup-page button:first-child {
+	margin-top: 6vmin;
 }
 
 /**
@@ -773,11 +775,6 @@ div.bubble.collapsable:first-child {
 	.solution {
 		border: thin solid $bluegreen-bright;
 		margin-top: 2.5vw;
-		padding: 0 6vw;
-
-		.solution-content {
-			padding-bottom: 6vw;
-		};
 
 		p {
 			font-size: 4vw;
@@ -798,16 +795,14 @@ div.bubble.collapsable:first-child {
 		&> p {
 			background: $bluegreen-bright;
 			color: $white;
-			padding: 2vw;
-			margin-left: -6vw;
-			margin-right: -6vw;
+			padding: 2vw 3vw 2vw 3vw;
 			cursor: pointer;
 
 			display: flex;
 			flex-wrap: nowrap;
 			flex-direction: row;
 			justify-content: space-between;
-			align-items: flex-start;
+			align-items: center;
 			align-content: flex-start;
 
 			span.solution-summary {
@@ -823,6 +818,7 @@ div.bubble.collapsable:first-child {
 				justify-content: flex-end;
 				align-items: baseline;
 				flex-grow: 1;
+				line-height: 0;
 			}
 
 			span.solution-summary-icon:not(:first-child) {
@@ -854,6 +850,7 @@ div.bubble.collapsable:first-child {
 
 		.btn {
 			margin-bottom: 2vw;
+			margin-top: 2vmin;
 			padding: 2vw;
 		}
 
@@ -865,16 +862,38 @@ div.bubble.collapsable:first-child {
 			width: 3vw;
 		}
 
+		img.icon-problemsolving-review-close {
+			position: absolute;
+    		right: 1.5vw;
+    		top: 1.5vw;
+		}
+
+		.problemsolving-plan-div {
+			padding: 0 6vw;
+			padding-bottom: 3vmin;
+		}
+
+		.problemsolving-review-div {
+			background-color: #f4f4f4ff;
+		}
+
+		.problemsolving-inner-review-div {
+			padding: 0 6vw;
+			padding-top: 3vmin;
+			padding-bottom: 6vmin;
+		}
+
 		.review-group {
 			display: flex;
 			flex-direction: row;
 			flex-wrap: wrap;
+			margin-top: 2vmin;
 
 			.review-group-item {
 				cursor: pointer;
 				background-color: #cde1e7;
 				font-weight: bold;
-				color: $blue-medium;
+				color: $blue-dark;
 				font-size: 3.5vw;
 				padding: 2vw;
 				flex: 1 0 41%;
@@ -898,6 +917,10 @@ div.bubble.collapsable:first-child {
 				margin-right: 1vw;
 				width: 4vw;
 			}
+		}
+
+		.solution-done {
+			background-color: rgba(64, 193, 197, 0.75);
 		}
 	}
 }

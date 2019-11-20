@@ -3,10 +3,16 @@
  */
 
 import { WorksheetDetails } from '../models';
+import handleLoginTimeout from '../other/handleLoginTimeout';
 
 class WorksheetsService {
 	public async getById(moduleId: number, worksheetId: number): Promise<WorksheetDetails> {
 		const response = await fetch(`/api/user/tx/module-worksheet/${moduleId}/${worksheetId}`, { credentials: 'include' });
+
+		if (response.status !== 200) {
+			handleLoginTimeout(response);
+		}
+
 		const data = await response.json();
 
 		return {

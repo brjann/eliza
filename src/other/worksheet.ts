@@ -89,9 +89,11 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			// Alway create at least 1 page
 			if (!pages.length) {
 				const firstPlace = popupEl.hasAttribute('firstPlace');
+				const done = popupEl.hasAttribute('done');
 				const page = document.createElement('popup-page');
 
 				if (firstPlace) page.setAttribute('first-place', '');
+				else if (done) page.setAttribute('done', '');
 
 				page.setAttribute('slot', 'popupPageSlot');
 				page.id = `popup-page-0`;
