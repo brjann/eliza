@@ -95,6 +95,7 @@ För att validera input-fält vid knapptryckning så kan ett attribut sättas. F
 
 Det finns några olika inputs, dessa är:
 
+```html
     <input type="text" name="ettNamn">
     <textarea rows="3" name="ettAnnatNamn">Kan ha fler eller färre rows också</textarea>
     <select name="ettTredjeNamn">
@@ -102,13 +103,22 @@ Det finns några olika inputs, dessa är:
       <option value="else">Något annat</option>
     </select>
     <input type="range" name="ettFjaerdeNamn" min="0" max="10">
+```
 
 Inputs kan ha olika actions som utförs när ENTER-knappen trycks ner. Se [Knappar](#knappar) för list över de actions som finns tillgängliga.
 
 Exempel:
 
+```html
     <input type="text" name="ettNamn" data-enter-action="next">
     <input type="text" name="ettNamn" data-enter-action="popup" data-popupid="ett-popup-id">
+```
+
+För att begränsa hur många tecken som skan skrivas in i ett input-fält så kan attributet ```maxlength``` användas, ex:
+
+```html
+    <input type="text" name="ettNamn" maxlength="10">
+```
 
 #### Högerställd toppbild i en sektion
 
