@@ -4,7 +4,7 @@ import eventBus from '../other/eventBus';
 const defaultNotificationDurationSec: number = 3;
 
 const template = /*html*/`
-<div class="save-notification-container d-flex justify-content-center">
+<div v-if="showNotificationSec > 0" class="save-notification-container d-flex justify-content-center">
 	<div class="notification save-notification d-flex justify-content-center">
 		<b-alert :show="showNotificationSec" fade @dismiss-count-down="countDownChanged">
 			<span class="save-notification-text">Sparat</span>

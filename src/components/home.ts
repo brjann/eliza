@@ -17,7 +17,7 @@ const template = /*html*/`
 		<h1 class="header uppercase">Huvudspår</h1>
 		<div class="container">
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
-			<button @click="clearAllProgress">Clear progress</button>
+			<!-- <button @click="clearAllProgress">Clear progress</button> -->
 		</div>
 	</div>`;
 

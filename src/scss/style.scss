@@ -151,11 +151,19 @@ button.no-button {
 .save-notification {
 	position: fixed;
 	bottom: 17vw;
-	background-color: $bluegreen-medium;
+	background-color: $orange-medium;
+	padding-top: 1px;
+	padding-bottom: 1px;
+
+	// border: 0.1vmin solid black;
+	// box-shadow: 0 3px 2px rgba(0, 0, 0, 0.3);
+    // border-radius: 99em;
+    // -webkit-border-radius: 99em;
+    // -moz-border-radius: 99em;
 
 	& .save-notification-text {
 		text-transform: uppercase;
-		line-height: 15vw;
+		line-height: 12vw;
 		letter-spacing: 0.4vw;
 		font-size: 4.5vw;
 		font-weight: 700;

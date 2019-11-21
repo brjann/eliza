@@ -6,14 +6,14 @@ const template = /*html*/`
 		<div class="key-exercises-instance-container" v-for="instance in instances">
 			<router-link :to="getInstanceRouterLink(worksheet, instance)" class="unlocked">
 				<img :src="getIcon(worksheet)" alt="Icon" class="ws-icon">
-				<p :class="colorClass">{{ instance.instanceName }}</p>
+				<p class="text-center" :class="colorClass">{{ instance.instanceName }}</p>
 			</router-link>
 		</div>
 
 		<div class="key-exercises-instance-container">
 			<router-link :to="getNewInstanceRouterLink(worksheet)" class="unlocked" :class="colorClass">
 				<img :src="newInstanceIcon" alt="Lägg till ny" class="ws-icon">
-				<p :class="colorClass">Lägg till ny</p>
+				<p class="text-center" :class="colorClass">Lägg till ny</p>
 			</router-link>
 		</div>
 	</div>`;
