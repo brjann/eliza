@@ -95,6 +95,7 @@ För att validera input-fält vid knapptryckning så kan ett attribut sättas. F
 
 Det finns några olika inputs, dessa är:
 
+```html
     <input type="text" name="ettNamn">
     <textarea rows="3" name="ettAnnatNamn">Kan ha fler eller färre rows också</textarea>
     <select name="ettTredjeNamn">
@@ -102,13 +103,22 @@ Det finns några olika inputs, dessa är:
       <option value="else">Något annat</option>
     </select>
     <input type="range" name="ettFjaerdeNamn" min="0" max="10">
+```
 
 Inputs kan ha olika actions som utförs när ENTER-knappen trycks ner. Se [Knappar](#knappar) för list över de actions som finns tillgängliga.
 
 Exempel:
 
+```html
     <input type="text" name="ettNamn" data-enter-action="next">
     <input type="text" name="ettNamn" data-enter-action="popup" data-popupid="ett-popup-id">
+```
+
+För att begränsa hur många tecken som skan skrivas in i ett input-fält så kan attributet ```maxlength``` användas, ex:
+
+```html
+    <input type="text" name="ettNamn" maxlength="10">
+```
 
 #### Högerställd toppbild i en sektion
 
@@ -221,11 +231,14 @@ För att göra en input som visar just den här popupen vid ENTER:
 
     <input type="text" name="input-namn" data-enter-action="popup" data-popupid="uniktPopupId1">
 
-##### Popup med medalj
+##### Popup med medalj eller klarmarkering
 
-En popup kan också ha en något annorlunda design, med en förstaprismedalj. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
+En popup kan också ha en något annorlunda design, med en förstaprismedalj eller klarmarkering som bild. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
 
+```html
     <popup firstPlace id="uniktPopupId2">Innehåll i popupen</popup>
+    <popup done id="uniktPopupId2">Innehåll i popupen</popup>
+```
 
 ### carousel
 
@@ -319,12 +332,10 @@ problemsolving-taggen, exempel för samtliga attribut:
     label-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
     label-solution-input="Skriv en lösning här"
     label-solution-plan="Planera när, var och hur det ska göras:"
-    label-solution-planned="Jag ska:"
     label-solution-plan-input="Skriv din plan här"
     label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
     label-solution-plan-when-input="Skriv antal dagar här"
     label-solution-planned-when="Utvärdera senast:"
-    label-solution-try-button="Jag har testat"
     label-solution-review-emotions="Hur kände du dig när du gjorde det?"
     label-solution-review-text="Utveckla gärna:"
     label-solution-review-text-input="Skriv din text här"></problemsolving>
