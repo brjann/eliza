@@ -1,6 +1,27 @@
-import { removeIndentation } from './utils';
+import {removeIndentation} from './utils';
 import marked from 'marked';
 import uuid from 'uuid';
+
+function parseMarkdown(root: HTMLElement): string {
+	let result = '';
+
+	for (const node of root.childNodes) {
+		if (node.nodeType === 1) {
+			const element = node as HTMLElement;
+			element.innerHTML = parseMarkdown(element);
+			result += element.outerHTML;
+		} else if (node.nodeType === 3) {
+			const element = node as Text;
+
+			if (element.textContent) {
+				const parsed = marked(removeIndentation(element.textContent));
+				result += parsed;
+			}
+		}
+	}
+
+	return result;
+}
 
 /**
  * Format the main worksheet content text
@@ -14,24 +35,11 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 		return 'Flavour not supported';
 	}
 
-	// Remove indents from all HTML elements, since marked will treat the content as indented
-	// and change it to <code>-tags
-	const rawContainer = document.createElement('div');
-	rawContainer.innerHTML = content;
-	rawContainer.childNodes.forEach(el => {
-		if (el.nodeName !== '#text') {
-			const thisEl = el as HTMLDivElement;
-
-			thisEl.innerHTML = removeIndentation(thisEl.innerHTML);
-		}
-	});
-
-	// We need a container to be able to query the DOM in it
-	const container = document.createElement('div');
-
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
-	// Use our now un-indented innerHTML of our rawContainer we created above
-	container.innerHTML = marked(rawContainer.innerHTML);
+	const rawContainer = document.createElement('div');
+	const container = document.createElement('div');
+	rawContainer.innerHTML = content;
+	container.innerHTML = parseMarkdown(rawContainer);
 
 	// Set h1:s and sections
 	let sectionIndex = 0;
@@ -117,8 +125,8 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 	// We need a container to be able to query the DOM in it
 	const container = document.createElement('div');
 
-	// Convert markdown to HTML
-	container.innerHTML = marked(removeIndentation(content).trim());
+	// container.innerHTML = parseMarkdown(rawContainer);
+	container.innerHTML = content;
 
 	// Set up buttons with classes and actions
 	const buttons = container.querySelectorAll('button');
@@ -200,8 +208,6 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 		const bubbleDivElement = element as HTMLDivElement;
 		const bubbleElement = document.createElement('bubble')
 
-		bubbleDivElement.innerHTML = marked(removeIndentation(bubbleDivElement.innerHTML.trim()));
-
 		// Set id, generate one if no one is specified
 		bubbleElement.id = bubbleDivElement.id || `id_${uuid.v4()}`;
 
@@ -238,8 +244,6 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 			if (pageDiv.dataset && pageDiv.dataset.topImage) {
 				pageElement.setAttribute('top-image', pageDiv.dataset.topImage);
 			}
-
-			pageDiv.innerHTML = marked(removeIndentation(pageDiv.innerHTML.trim()));
 
 			// Set page content
 			let pageHtml: string = '';

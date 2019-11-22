@@ -187,7 +187,7 @@ button.no-button {
 	margin-top: 1.3rem;
 }
 
-	.card .btn:first-child {
+	.card .btn:first-of-type {
 		margin-top: 1.3rem;
 	}
 
@@ -565,7 +565,7 @@ div.bubble.collapsable:first-child {
 		width: 36rem;
 		padding: 3rem 3rem;
 
-		p button {
+		button {
 			border-color: $white;
 			background-color: $white;
 			color: $blue-dark;
@@ -586,13 +586,13 @@ div.bubble.collapsable:first-child {
 	padding-left: 9rem;
 }
 
-.popup-page.has-icon div.content p button {
+.popup-page.has-icon div.content button {
 	margin-left: -6rem;
 	width: calc(100% + 6rem);
 }
 
-.popup-page button:first-child {
-	margin-top: 2.5rem;
+.popup-page button:first-of-type {
+	margin-top: 1.3rem;
 }
 
 /**

@@ -53,7 +53,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 							</p>
 						</label>
 
-						<p v-if="!solution.planned || hasSolutionChanged(solution)"><button class="btn btn-block btn-primary mt-4" @click="save(solution)">Spara</button></p>
+						<button v-if="!solution.planned || hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save(solution)">Spara</button>
 						<button class="btn btn-block btn-primary mt-4" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
 
 						<div v-if="!solution.planned">${problemSolvingComponent.bubbleSolutionPlan}</div>
@@ -79,7 +79,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 							</label>
 							<textarea rows="3" :placeholder="labelSolutionReviewTextInput" v-model="solution.reviewText"></textarea>
 
-							<p><button v-if="!isReviewed(solution) || hasReviewChanged(solution)" class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button></p>
+							<button v-if="!isReviewed(solution) || hasReviewChanged(solution)" class="btn btn-block btn-primary" @click="saveReview(solution)">Spara</button>
 
 							${problemSolvingComponent.bubbleSolutionReview}
 						</div>
