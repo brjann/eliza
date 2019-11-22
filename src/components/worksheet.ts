@@ -370,7 +370,7 @@ const wrapperComponent = {
 			this.wsTemplate = /*html*/`
 				<div class="d-flex flex-column h-100" id="cards-container">
 					${this.wsTemplate}
-					<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
+					<div class="eliza-carousel-selectors p-5 d-flex justify-content-center">
 						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveSection(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button>
 					</div>
 				</div>`;

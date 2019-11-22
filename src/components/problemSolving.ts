@@ -18,7 +18,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
 		<div :id="id" class="problemsolving">
 			<p>{{ labelIntro }}</p>
-			<input ref="addSolutionInput" class="mb-1" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+			<input ref="addSolutionInput" class="mb-2" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
 			<div class="solution" v-for="solution in solutions">
 				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
@@ -45,7 +45,6 @@ function createTemplate(problemSolvingComponent: any) : string {
 						</label>
 
 						<input v-if="!solution.planned" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
-						<p></p>
 						<label v-if="solution.volatileData.whenInDays || solution.planned">
 							<p class="d-flex">
 								<img class="icon-problemsolving" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
@@ -54,8 +53,8 @@ function createTemplate(problemSolvingComponent: any) : string {
 							</p>
 						</label>
 
-						<p v-if="!solution.planned || hasSolutionChanged(solution)"><button class="btn btn-block btn-primary" @click="save(solution)">Spara</button></p>
-						<button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
+						<p v-if="!solution.planned || hasSolutionChanged(solution)"><button class="btn btn-block btn-primary mt-4" @click="save(solution)">Spara</button></p>
+						<button class="btn btn-block btn-primary mt-4" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
 
 						<div v-if="!solution.planned">${problemSolvingComponent.bubbleSolutionPlan}</div>
 						<div v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">${problemSolvingComponent.bubbleSolutionPlanned}</div>
@@ -64,14 +63,14 @@ function createTemplate(problemSolvingComponent: any) : string {
 					<div v-if="solution.volatileData.showReview || isReviewed(solution)" class="problemsolving-review-div">
 						<div class="position-relative" v-if="solution.volatileData.showReview"><img class="icon-problemsolving icon-problemsolving-review-close" src="icons/problemsolving/close.svg" @click="solution.volatileData.showReview = false;"/></div>
 						<div class="problemsolving-inner-review-div">
-							<label>
+							<label class="pr-5">
 								<p>{{ labelSolutionReviewEmotions }}</p>
 							</label>
 							<div class="review-group">
 								<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
 									<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
 									<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkActive.svg"/>
-									<label>{{ reviewOption }}</label>
+									<span class="align-middle">{{ reviewOption }}</span>
 								</div>
 							</div>
 

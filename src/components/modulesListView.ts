@@ -11,19 +11,19 @@ const template = /*html*/`
 			<h2>{{ mod.name }}</h2>
 
 			<ul class="icon-list">
-				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group">
+				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group" class="icon-list-text">
 					<div v-for="ws in worksheets" v-if="!isKeyExercise(ws)">
 						<router-link :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id + '/00000000-0000-0000-0000-000000000000'" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
 							<img :src="getIcon(ws)" alt="Icon" class="ws-icon"/>
 							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
-							{{ ws.name }}
+							<p>{{ ws.name }}</p>
 						</router-link>
 					</div>
 					<div v-else @click="showInstancesPopup(ws)">
 						<a href="#" class="unlocked">
 							<img :src="getIcon(ws)" alt="Icon" class="ws-icon"/>
 							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
-							{{ ws.name }}
+							<p>{{ ws.name }}</p>
 						</a>
 					</div>
 				</li>

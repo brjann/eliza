@@ -18,15 +18,14 @@ body {
 	background-color: $grey-bright;
 	color: $grey-dark;
 	font-family: 'Lato', sans-serif;
-	font-size: 4.5vw;
+	font-size: 2rem;
+	line-height: 2.5rem;
 	margin: 0;
 	padding: 0;
 }
 
-@media (orientation: landscape) {
-	body {
-		font-size: 5vh;
-	}
+@media screen {
+	html { font-size: calc( 8px + (16 - 8) * (100vw - 320px) / (1920 - 320) ); }
 }
 
 p:last-child {
@@ -38,22 +37,28 @@ a[disabled="disabled"] {
 }
 
 input, textarea, select {
+	font-size: 1.8rem;
 	color: $bluegreen-dark;
 	border: thin solid $bluegreen-dark;
 	width: 100%;
-	padding: 1vw 3vw;
+	padding: 0.5rem 1rem;
 	background: $white;
 }
 
-	input:not(:first-child),
-	select:not(:first-child),
-	textarea:not(:first-child) {
-		margin-top: 4vw;
-	}
+input:not(:last-child),
+select:not(:last-child),
+textarea:not(:last-child) {
+	margin-bottom: 1rem;
+}
 
-		input::placeholder, textarea::placeholder {
-			color: $blue-medium;
-		}
+input::placeholder, textarea::placeholder {
+	color: $blue-medium;
+}
+
+label {
+	font-size: 1.8rem;
+	margin-bottom: 1rem;
+}
 
 .invalid-input {
 	border-color: #9b101c;
@@ -85,17 +90,17 @@ button.no-button {
 	opacity: 0.5;
 }
 
-.c-white { color: $white }
-.c-blue-dark { color: $blue-dark }
-.c-blue-medium { color: $blue-medium }
-.c-blue-bright { color: $blue-bright }
+.c-white { color: $white !important }
+.c-blue-dark { color: $blue-dark !important }
+.c-blue-medium { color: $blue-medium !important }
+.c-blue-bright { color: $blue-bright !important }
 
 .eliza-alert {
 	position: relative;
 	border: 0;
 	border-radius: 0;
-	margin: 3vw;
-	padding: 7vw 7vw 7vw 19vw;
+	margin: 1.3rem;
+	padding: 3rem 3rem 3rem 8.5rem;
 }
 
 	.eliza-alert-info {
@@ -105,7 +110,6 @@ button.no-button {
 
 		.eliza-alert-info h2 {
 			color: $blue-dark;
-			font-size: 5vw;
 			font-weight: bold;
 			margin: 0;
 		}
@@ -116,23 +120,27 @@ button.no-button {
 
 			.eliza-alert-info svg.fa-lock {
 				position: absolute;
-				top: 4vw;
-				left: 5vw;
-				width: 11vw;
+				top: 3rem;
+				left: 2rem;
+				width: 5rem;
 			}
 
 	.eliza-alert button.close {
 		position: absolute;
-		top: 2vw;
-		right: 2vw;
+		top: 1rem;
+		right: 1rem;
 	}
 
 		.eliza-alert button.close svg {
-			width: 4vw;
+			width: 3rem;
 		}
 
 .notification {
 	width: 90vw;
+
+	@media screen and (min-width: 1040px) {
+		max-width: calc(1040px - 3rem);
+	}
 }
 
 // Override bootstrap b-alert classes alert and alert-info
@@ -150,22 +158,16 @@ button.no-button {
 
 .save-notification {
 	position: fixed;
-	bottom: 17vw;
+	bottom: 8rem;
 	background-color: $orange-medium;
 	padding-top: 1px;
 	padding-bottom: 1px;
 
-	// border: 0.1vmin solid black;
-	// box-shadow: 0 3px 2px rgba(0, 0, 0, 0.3);
-    // border-radius: 99em;
-    // -webkit-border-radius: 99em;
-    // -moz-border-radius: 99em;
-
 	& .save-notification-text {
 		text-transform: uppercase;
-		line-height: 12vw;
-		letter-spacing: 0.4vw;
-		font-size: 4.5vw;
+		line-height: 6rem;
+		letter-spacing: 0.3rem;
+		font-size: 1.7rem;
 		font-weight: 700;
 		color: white;
 	}
@@ -173,20 +175,20 @@ button.no-button {
 
 .btn {
 	border-radius: 0;
-	font-size: 4vw;
+	font-size: 1.6rem;
 	font-weight: 700;
-	letter-spacing: 0.2vw;
-	padding-top: 3vw;
-	padding-bottom: 3vw;
+	letter-spacing: 0.2rem;
+	padding-top: 1.3rem;
+	padding-bottom: 1.3rem;
 	text-transform: uppercase;
 }
 
 .btn-block + .btn-block {
-	margin-top: 3vmin;
+	margin-top: 1.3rem;
 }
 
 	.card .btn:first-child {
-		margin-top: 3vmin;
+		margin-top: 1.3rem;
 	}
 
 	.btn-primary {
@@ -292,27 +294,20 @@ button.no-button {
 .container {
 	width: 94vw;
 	padding: 0;
-	margin: 2.5vw;
-	max-width: 100vw;
-}
-
-@media (orientation: landscape) {
-	.container {
-		width: 50vw;
-		margin: 3vh auto;
-	}
+	max-width: 1040px;
+	margin-top: 1rem;
+	margin-bottom: 1rem;
 }
 
 /* Cards are the white main content holders in the excersises */
 .card {
 	border: 0;
 	border-radius: 0;
-	padding: 5vw;
+	padding: 2.5rem;
 	margin-left: auto;
 	margin-right: auto;
 
 	h2 {
-		font-size: 4.5vw;
 		margin: 0;
 		padding: 0;
 		text-align: center;
@@ -331,53 +326,30 @@ button.no-button {
 
 	p {
 		img.without-text {
-			width: calc(100% + 12vw);
-			margin-left: -6vw;
-			margin-top: -6vw;
+			width: calc(100% + 5rem);
+			margin-left: -2.5rem;
+			margin-top: -2.5rem;
 		}
 
 		img.with-text {
 			float: right;
-			padding-left: 3vw;
-			padding-bottom: 3vw;
-			width: 25vw;
+			padding-left: 1rem;
+			padding-bottom: 1rem;
+			width: 10rem;
 		}
 	}
 
 	ul {
-		padding-left: 5vw;
-
-		ul li {
-			margin-bottom: 2vw;
-			padding-left: 0;
-			line-height: 1.2;
-		}
+		padding-left: 2rem;
 	}
 
 	ul.icon-list {
 		padding-left: 0;
 	}
-
-	@media (orientation: landscape) {
-		padding: 8.5vh;
-
-		h2 {
-			font-size: 4.5vh;
-		}
-
-		ul {
-			margin-left: -5vh;
-
-			ul li {
-				margin-bottom: 2vh;
-				padding-left: 4vh;
-			}
-		}
-	}
 }
 
 .card:not(:first-child) {
-	margin-top: 3vw;
+	margin-top: 1rem;
 }
 
 .stretch-height {
@@ -389,29 +361,31 @@ button.no-button {
 	color: $white;
 	text-transform: none;
 	text-align: center;
-	padding: 7vw;
-	font-size: 4.8vw;
+	padding-left: 3rem;
+	padding-right: 3rem;
+	padding-top: 2.5rem;
+	padding-bottom: 2.5rem;
+	width: 100%;
+
+	font-size: 2rem;
 	font-weight: 700;
 	margin: 0;
+	margin-left: auto;
+	margin-right: auto;
 
 	&.uppercase {
-		letter-spacing: 0.2vw;
+		letter-spacing: 0.1rem;
 		text-transform: uppercase;
 	}
 
-	@media (orientation: landscape) {
-		padding: 7vh;
-		font-size: 4.8vh;
+	@media screen and (min-width: 1040px) {
+		max-width: 1040px;
 	}
 }
 
-	.header:not(:first-child) {
-		margin-top: 3vw;
-	}
-
-	#subheader {
-		text-transform: none;
-	}
+#subheader {
+	text-transform: none;
+}
 
 .tip {
 	background-color: rgb(194, 219, 227);
@@ -429,53 +403,54 @@ button.no-button {
 	.icon-list li {
 		display: flex;
 		justify-content: center;
-		margin-top: 8.5vw;
-		font-size: 4vw;
-		text-align: center;
+		margin-top: 3.5rem;
 	}
 
 		.icon-list li a {
 			display: flex;
 			align-items: center;
 			flex-direction: column;
-			margin: 0 4vw;
+			margin: 0 1.5rem;
 			color: $bluegreen-medium;
-			width: 28vw;
+			width: 13rem;
 		}
 
-			.icon-list li a:not(.unlocked) {
-				color: $grey-bright;
-			}
+		.icon-list li a:not(.unlocked) {
+			color: $grey-bright;
+		}
 
-			@media (orientation: landscape) {
-				.icon-list li {
-					margin-top: 8.5vh;
-					font-size: 4vh;
-				}
-			}
+		.icon-list li a p{
+			margin-top: 0.5rem;
+		}
+
+		.icon-list-text {
+			font-size: 2rem;
+			text-align: center;
+			color: $bluegreen-medium;
+		}
 
 .ws-icon {
-	width: 18vw;
-	height: 18vw;
+	width: 7.5rem;
+	height: 7.5rem;
 }
 
 .ws-completed-icon {
 	position: relative;
-    left: 7vw;
-    top: -7vw;
-    margin-bottom: -7vw;
-    box-shadow: 0 3px 2px rgba(0, 0, 0, 0.3);
-    width: 7vw;
-    border-radius: 99em;
-    -webkit-border-radius: 99em;
-    -moz-border-radius: 99em;
+    left: 3.4rem;
+    top: -3.4rem;
+    margin-bottom: -3.4rem;
+    box-shadow: 0 0.3rem 0.2rem rgba(0, 0, 0, 0.3);
+    width: 3rem;
+    border-radius: 99rem;
+    -webkit-border-radius: 99rem;
+    -moz-border-radius: 99rem;
 }
 
 div.bubble {
 	position: relative;
 	background-color: $blue-bright;
 	color: $blue-dark;
-	margin-top: 6vw;
+	margin-top: 2rem;
 
 	p {
 		margin-bottom: 0;
@@ -489,15 +464,15 @@ div.bubble:after {
 	left: 12%;
 	width: 0;
 	height: 0;
-	border: 4vw solid transparent;
+	border: 1.5rem solid transparent;
 	border-bottom-color: $blue-bright;
 	border-top: 0;
-	margin-top: -3.5vw;
+	margin-top: -1.5rem;
 }
 
 div.bubble.collapsable .collapse-link {
 	cursor: pointer;
-	width: 4vw;
+	width: 1.5rem;
 }
 
 div.bubble.collapsable:first-child {
@@ -505,40 +480,43 @@ div.bubble.collapsable:first-child {
 }
 
 .bubble-top {
-	padding: 4vw 6vw;
+	padding: 1.5rem 2rem;
 }
 
 .bubble-page-top-image {
-	height: 40vw;
-	padding-top: 2vw;
+	height: 16rem;
+	padding-top: 1rem;
 	background-color: $blue-medium;
 	overflow: hidden;
     background-size: contain;
     background-position: center;
 	background-repeat: no-repeat;
 	background-origin: content-box;
-	margin-bottom: 4vw;
+	margin-bottom: 1.5rem;
 }
 
 .bubble-page-content {
-	padding: 4vw 6vw;
-	margin-top: -4vw;
+	padding: 1.5rem 2rem;
+	margin-top: -1.5rem;
+}
+
+.bubble-page-images {
+	margin-top: 1rem;
 }
 
 .bubble-page-images img {
-	margin: 1vw;
-	width: 15vw;
+	margin: 1rem;
+	width: 6rem;
 }
 
 .bubble-page-link {
 	font-weight: bold;
     color: #006a82;
-	font-size: 4vw;
 	cursor: pointer;
 }
 
 .range-container {
-	padding-top: 6vw;
+	padding-top: 4.5rem;
 
 	.label {
 		float: left;
@@ -554,9 +532,9 @@ div.bubble.collapsable:first-child {
 
 .icon-popup-close {
 	position: absolute;
-	top: 31vw;
-	right: 10vw;
-	width: 6vw;
+	top: calc(5% + 1rem);
+    left: calc(50% + 14.6rem);
+	width: 2.5rem;
 	opacity: 0.5;
 	z-index: 2;
 }
@@ -564,7 +542,6 @@ div.bubble.collapsable:first-child {
 .popup-page {
 	display: block;
 	z-index: 10;
-	/*position: sticky;*/
 	top: 0;
 
 	a {
@@ -574,29 +551,19 @@ div.bubble.collapsable:first-child {
 
 	.icon-first-place {
 		position: absolute;
-		top: 39vw;
-		left: 12vw;
-		width: 14vw;
-	}
-
-	div.background {
-		position: fixed;
-		top: 0;
-		width: 100%;
-		height: calc(100% - 15.5vw);
-		background-color: white;
-		opacity: 0.8;
+		top: calc(5% + 3rem);
+    	left: calc(50% - 16rem);
+		width: 6rem;
 	}
 
 	div.content {
 		background-color: $blue-dark;
 		color: $white;
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 86vw;
-		margin: 28vw 7vw 5vw;
-		padding: 9vw 6vw;
+		top: 5%;
+		left: calc(50% - 18rem);
+		width: 36rem;
+		padding: 3rem 3rem;
 
 		p button {
 			border-color: $white;
@@ -606,21 +573,26 @@ div.bubble.collapsable:first-child {
 	}
 }
 
-.popup-page.has-icon div.content {
+.popup .background {
+	position: fixed;
 	top: 0;
-	width: 86vw;
-	margin: 28vw 7vw 5vw;
-	padding: 9vw 6vw;
-	padding-left: 22vw;
+	width: 100%;
+	height: calc(100% - 6.5rem);
+	background-color: white;
+	opacity: 0.8;
+}
+
+.popup-page.has-icon div.content {
+	padding-left: 9rem;
 }
 
 .popup-page.has-icon div.content p button {
-	margin-left: -16vw;
-	width: calc(100% + 16vw);
+	margin-left: -6rem;
+	width: calc(100% + 6rem);
 }
 
 .popup-page button:first-child {
-	margin-top: 6vmin;
+	margin-top: 2.5rem;
 }
 
 /**
@@ -647,59 +619,50 @@ div.bubble.collapsable:first-child {
 	background-color: $bluegreen-dark;
 	display: flex;
 	flex-grow: 0;
+	margin-left: auto;
+	margin-right: auto;
+
+	@media screen and (min-width: 1040px) {
+		max-width: 1040px;
+	}
 }
 
-	#footer a {
-		border-right: 1px solid $blue-dark;
-		color: white;
-		display: flex;
-		width: 33.33vw;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		flex-grow: 1;
-		height: 15.5vw;
-		font-size: 3vw;
-		font-weight: 700;
-	}
+#footer a {
+	border-right: 1px solid $blue-dark;
+	color: white;
+	display: flex;
+	width: 33.33vw;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	flex-grow: 1;
+	height: 6.5rem;
+	font-size: 1.2rem;
+	font-weight: 700;
+	padding-top: 0.5rem;
+}
 
-		#footer a:hover {
-			text-decoration: none;
-		}
+#footer a:hover {
+	text-decoration: none;
+}
 
-		#footer a:last-child {
-			border-right: 0;
-		}
+#footer a:last-child {
+	border-right: 0;
+}
 
-		#footer a.router-link-exact-active {
-			background-color: $orange-medium;
-			color: $white;
-		}
+#footer a.router-link-exact-active {
+	background-color: $orange-medium;
+	color: $white;
+}
 
-		#footer a span {
-			padding-top: 1vw;
-		}
+#footer a span {
+	padding-top: 0.1rem;
+}
 
-		#footer .menu-icon {
-			width: 5vw;
-			height: 5vw;
-		}
-
-		@media (orientation: landscape) {
-			#footer a {
-				height: 15.5vh;
-				font-size: 3vh;
-			}
-
-				#footer a span {
-					padding-top: 1vh;
-				}
-
-				#footer .menu-icon {
-					width: 5vh;
-					height: 5vh;
-				}
-		}
+#footer .menu-icon {
+	width: 2rem;
+	height: 2rem;
+}
 
 /**
  * Key exercises specific CSS
@@ -710,15 +673,15 @@ div.bubble.collapsable:first-child {
     flex-direction: row;
     flex-wrap: wrap;
 	justify-content: space-evenly;
-	margin-top: 8.5vw;
 }
 
 .key-exercises-instance-container {
 	display: flex;
     flex-direction: column;
 	align-items: center;
-	padding: 1.5vw 3vw;
-	font-size: 4vw;
+	padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-top: 3.5rem;
 }
 
 .key-exercises-instance-container a {
@@ -726,6 +689,12 @@ div.bubble.collapsable:first-child {
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+	color: $bluegreen-medium;
+	width: 13rem;
+}
+
+.key-exercises-instance-container a p {
+	margin-top: 0.5rem;
 }
 
 /**
@@ -743,7 +712,7 @@ div.bubble.collapsable:first-child {
 }
 
 .eliza-carousel-item {
-	padding: 6vw;
+	padding: 2.5rem;
 }
 
 .eliza-carousel-selectors {
@@ -751,21 +720,16 @@ div.bubble.collapsable:first-child {
 }
 
 .card-chooser {
-	font-size: 8vw;
+	font-size: 3.5rem;
 	color: $grey-medium;
 	background: transparent;
 	margin: 0;
 	padding: 0;
 	border: none;
-
-	@media (orientation: landscape) {
-		font-size: 8vh;
-		margin-left: 4vh !important;
-	}
 }
 
 .card-chooser:not(:first-child) {
-	margin-left: 4vw !important;
+	margin-left: 2rem !important;
 }
 
 .card-chooser.active, .card-chooser:hover {
@@ -773,37 +737,20 @@ div.bubble.collapsable:first-child {
 	text-decoration: none;
 }
 
-@media (orientation: landscape) {
-	.eliza-carousel-item {
-		padding: 6vh;
-	}
-}
-
 .problemsolving {
 	.solution {
 		border: thin solid $bluegreen-bright;
-		margin-top: 2.5vw;
+		margin-top: 1rem;
+		margin-bottom: 1rem;
 
-		p {
-			font-size: 4vw;
-		}
-
-		span {
-			font-size: 4vw;
-		}
-
-		span.solution-try-count {
-			font-size: 3vw;
-		}
-
-		label {
-			margin-bottom: 0;
-		}
+		// p {
+		// 	font-size: 1.6rem;
+		// }
 
 		&> p {
 			background: $bluegreen-bright;
 			color: $white;
-			padding: 2vw 3vw 2vw 3vw;
+			padding: 0.8rem 1rem;
 			cursor: pointer;
 
 			display: flex;
@@ -814,8 +761,9 @@ div.bubble.collapsable:first-child {
 			align-content: flex-start;
 
 			span.solution-summary {
+				font-size: 1.8rem;
 				display: inline-block;
-				padding-left: 2vw;
+				padding-left: 0.9rem;
 				width: 70%;
 			}
 
@@ -830,7 +778,7 @@ div.bubble.collapsable:first-child {
 			}
 
 			span.solution-summary-icon:not(:first-child) {
-				margin-left: 1vw;
+				margin-left: 0.5rem;
 			}
 		}
 
@@ -839,46 +787,26 @@ div.bubble.collapsable:first-child {
 				font-weight: bold;
 				color: $bluegreen-dark;
 				margin: 0;
-				margin-bottom: 1vw;
 			}
 		}
 
-		input, textarea {
-			margin: 0 0 0 0;
-			padding: 3vw;
-			font-size: 4vw;
-		}
-
-		.horizontal-button-group {
-			display: flex;
-			flex-direction: row;
-			flex-wrap: nowrap;
-			justify-content: space-between
-		}
-
-		.btn {
-			margin-bottom: 2vw;
-			margin-top: 2vmin;
-			padding: 2vw;
-		}
-
 		img.icon-problemsolving {
-			width: 5vw;
+			width: 2.3rem;
 		}
 
 		img.icon-problemsolving-expand {
-			width: 3vw;
+			width: 1.3rem;
 		}
 
 		img.icon-problemsolving-review-close {
 			position: absolute;
-    		right: 1.5vw;
-    		top: 1.5vw;
+    		right: 1rem;
+    		top: 1rem;
 		}
 
 		.problemsolving-plan-div {
-			padding: 0 6vw;
-			padding-bottom: 3vmin;
+			padding: 0 2.5rem;
+			padding-bottom: 2rem;
 		}
 
 		.problemsolving-review-div {
@@ -886,26 +814,28 @@ div.bubble.collapsable:first-child {
 		}
 
 		.problemsolving-inner-review-div {
-			padding: 0 6vw;
-			padding-top: 3vmin;
-			padding-bottom: 6vmin;
+			padding-top: 1rem;
+			padding-bottom: 2.5rem;
+			padding-left: 2.5rem;
+			padding-right: 2.5rem;
 		}
 
 		.review-group {
 			display: flex;
 			flex-direction: row;
 			flex-wrap: wrap;
-			margin-top: 2vmin;
+			margin-top: 1rem;
+			margin-bottom: 1rem;
 
 			.review-group-item {
+				font-size: 1.8rem;
 				cursor: pointer;
 				background-color: #cde1e7;
 				font-weight: bold;
 				color: $blue-dark;
-				font-size: 3.5vw;
-				padding: 2vw;
+				padding: 0.7rem 1rem;
 				flex: 1 0 41%;
-				margin-bottom: 2vw;
+				margin-bottom: 1rem;
 
 				label {
 					vertical-align: middle;
@@ -913,7 +843,7 @@ div.bubble.collapsable:first-child {
 			}
 
 			.review-group-item:nth-child(even) {
-				margin-left: 2vw;
+				margin-left: 1rem;
 			}
 
 			.review-group-item.checked {
@@ -922,8 +852,8 @@ div.bubble.collapsable:first-child {
 			}
 
 			.icon-review-option {
-				margin-right: 1vw;
-				width: 4vw;
+				margin-right: 0.5rem;
+				width: 1.8rem;
 			}
 		}
 

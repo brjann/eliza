@@ -7,7 +7,7 @@ const template = /*html*/`
 		<p v-html="topText" v-on:click="toggle"></p>
 		<img class="collapse-link" :class="{ rotate180: expanded }" src="icons/downArrowDarkBlue.svg" @click="toggle"/>
 	</div>
-	<div v-if="showContent">
+	<div v-if="showContent" class="pb-4">
 		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
 
 		<div v-if="pages.length > 1" class="bubble-page-navigation d-flex justify-content-center">
