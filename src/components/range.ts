@@ -1,6 +1,6 @@
 const template = /*html*/`<div class="range-container">
 	<span class="label">Välj ett värde:</span> <span class="cur-val">{{ curValue }}</span>
-	<input type="range" :name="name" :min="min" :max="max" v-model="curValue" @change="pushFormData">
+	<input type="range" :name="name" :min="min" :max="max" v-model="curValue" @change="pushFormData" v-touch:swipe.stop="">
 </div>`;
 
 export default {

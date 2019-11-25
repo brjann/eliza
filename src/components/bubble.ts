@@ -3,11 +3,11 @@ import eventBus from '../other/eventBus';
 
 const template = /*html*/`
 <div class="bubble" :class="{collapsable: collapsable}">
-	<div class="bubble-top d-flex justify-content-between align-items-baseline">
-		<p v-html="topText" v-on:click="toggle"></p>
-		<img class="collapse-link" :class="{ rotate180: expanded }" src="icons/downArrowDarkBlue.svg" @click="toggle"/>
+	<div class="bubble-top d-flex justify-content-between align-items-baseline" v-on:click="toggle">
+		<p v-html="topText"></p>
+		<img class="collapse-link" :class="{ rotate180: expanded }" src="icons/downArrowDarkBlue.svg"/>
 	</div>
-	<div v-if="showContent" class="pb-4">
+	<div v-if="showContent" class="pb-4" v-touch:swipe.left.stop="swipeLeftHandler" v-touch:swipe.right.stop="swipeRightHandler">
 		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
 
 		<div v-if="pages.length > 1" class="bubble-page-navigation d-flex justify-content-center">
@@ -97,7 +97,13 @@ export default {
 
 			if (!that.pages.includes(page)) return;
 			that.currentPage = page;
-		}
+		},
+		swipeLeftHandler() {
+			this.nextPage();
+		},
+		swipeRightHandler() {
+			this.prevPage();
+		},
 	},
 	components: {
 		bubblePage,

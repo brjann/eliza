@@ -57,12 +57,16 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			}
 
 			const sectionCardClasses = ['card', 'container']
-			if (flavour === 'carousel') sectionCardClasses.push('eliza-carousel-item');
+			let handleSwipe = '';
+			if (flavour === 'carousel') {
+				sectionCardClasses.push('eliza-carousel-item');
+				handleSwipe = `v-touch:swipe.left="swipeLeftHandler" v-touch:swipe.right="swipeRightHandler"`;
+			}
 
 			returnStr += /*html*/`
 				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'opacity25': !isSectionEnabled(${sectionIndex}) }">
 					${sectionTitleHtml}
-					<div class="${sectionCardClasses.join(' ')}">
+					<div class="${sectionCardClasses.join(' ')}" ${handleSwipe}>
 						${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
 					</div>
 				</div>`;
