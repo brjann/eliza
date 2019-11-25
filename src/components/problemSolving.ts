@@ -11,6 +11,7 @@ import eventBus from '../other/eventBus';
 const defaultVolatileData = {
 	show: false,
 	showReview: false,
+	showWhen: false,
 	whenInDays: '',
 	solutionHash: '',
 	reviewHash: '',
@@ -42,12 +43,12 @@ function createTemplate(problemSolvingComponent: any) : string {
 						</label>
 						<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
 
-						<label v-if="!solution.planned">
+						<label v-if="!solution.planned || solution.volatileData.showWhen">
 							<p>{{ labelSolutionPlanWhen }} <span v-if="solutionWhenMaxDays">(0 - {{ solutionWhenMaxDays }})</span></p>
 						</label>
 
-						<input v-if="!solution.planned" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
-						<label v-if="solution.volatileData.whenInDays || solution.planned">
+						<input v-if="!solution.planned || solution.volatileData.showWhen" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
+						<label v-if="solution.volatileData.whenInDays || solution.planned" @click="toggleShowWhen(solution)">
 							<p class="d-flex">
 								<img class="icon-problemsolving" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
 								<span v-if="!solution.planned && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></span>
@@ -263,6 +264,7 @@ export default {
 
 			solution.planned = true;
 			solution.volatileData.solutionHash = that.solutionHash(solution);
+			solution.volatileData.showWhen = false;
 
 			if (that.solutions.length === 1) {
 				that.$emit('action_popup', { popupid: 'problemsolving_first' });
@@ -377,6 +379,37 @@ export default {
 		onHidePopups() {
 			// @ts-ignore
 			this.showPopup = '';
+		},
+		toggleShowWhen(solution: any) {
+			let whenInDays = '';
+
+			if (solution.volatileData.showWhen) {
+				solution.volatileData.showWhen = false;
+				return;
+			}
+
+			if (solution.when) {
+				const when = DateTime.fromISO(solution.when)
+				let now = DateTime.local();
+
+				let calculatedWhenInDays = DateTime
+					.fromObject({
+						year: when.year,
+						month: when.month,
+						day: when.day
+					})
+					.diff(DateTime.fromObject({
+						year: now.year,
+						month: now.month,
+						day: now.day
+					}), 'days')
+					.days;
+
+				whenInDays = calculatedWhenInDays < 0 ? '' : String(calculatedWhenInDays);
+			}
+
+			solution.volatileData.whenInDays = whenInDays;
+			solution.volatileData.showWhen = true;
 		}
 	},
 
