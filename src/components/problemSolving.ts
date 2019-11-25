@@ -4,6 +4,8 @@ import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import bubble from './bubble';
 import bubblePage from './bubblePage';
+import popup from './popup';
+import popupPage from './popupPage';
 import eventBus from '../other/eventBus';
 
 const defaultVolatileData = {
@@ -29,7 +31,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
 					</span>
 					<span v-else class="solution-summary-icons">
-						<span class="solution-summary-icon"><img class="icon-problemsolving" src="icons/delete.svg" alt="Radera lösning" @click="deleteSolution(solution)"/></span>
+						<span class="solution-summary-icon"><img class="icon-problemsolving" src="icons/delete.svg" alt="Radera lösning" @click.stop="deleteSolution(solution)"/></span>
 					</span>
 				</p>
 
@@ -86,6 +88,19 @@ function createTemplate(problemSolvingComponent: any) : string {
 					</div>
 				</div>
 			</div>
+
+			<popup id="confirmDelete" collapsable v-if="showPopup === 'confirmDelete'">
+				<popup-page id="popup-page-0" slot=popupPageSlot>
+					<p><strong>Ta bort lösning</strong></p>
+					<p>
+						Vill du verkligen ta bort din lösning?
+					</p>
+					<p>
+						<button class="btn btn-block btn-primary" @click="confirmDeleteSolution">Ja</button>
+						<button class="btn btn-block btn-primary" @click="onHidePopups">Nej</button>
+					</p>
+				</popup-page>
+			</popup>
 		</div>`;
 
 	return problemSovlingTemplate;
@@ -155,7 +170,9 @@ export default {
 	},
 	components: {
 		bubble,
-		bubblePage
+		bubblePage,
+		popup,
+		popupPage,
 	},
 	computed: {
 		psContentKey() {
@@ -176,7 +193,9 @@ export default {
 		return {
 			solutions: [],
 			reviewOptions: ['Glad', 'Ledsen', 'Hoppfull', 'Skeptisk', 'Lugn', 'Orolig', 'Fokuserad', 'Splittrad'],
-			templateRenderFns: []
+			templateRenderFns: [],
+			showPopup: '',
+			solutionToDelete: null,
 		};
 	},
 
@@ -216,11 +235,21 @@ export default {
 			const solutionIndex = that.solutions.indexOf(solution);
 			if (solutionIndex === -1) return;
 
-			if (confirm("Vill du verkligen ta bort din lösning?")) {
-				that.solutions.splice(solutionIndex, 1);
-				await that.putContent();
-				that.hideAllSolutions();
-			}
+			that.solutionToDelete = solution;
+			that.showPopup = 'confirmDelete';
+		},
+		async confirmDeleteSolution() {
+			const that = this as any;
+
+			if (!that.solutionToDelete) return;
+
+			const solutionIndex = that.solutions.indexOf(that.solutionToDelete);
+			if (solutionIndex === -1) return;
+
+			that.solutions.splice(solutionIndex, 1);
+			await that.putContent();
+			that.hideAllSolutions();
+			that.onHidePopups();
 		},
 		async save(solution: any) {
 			const that = this as any;
@@ -345,6 +374,10 @@ export default {
 		hasReviewChanged(solution: any): boolean {
 			return (solution.volatileData.reviewHash !== this.reviewHash(solution));
 		},
+		onHidePopups() {
+			// @ts-ignore
+			this.showPopup = '';
+		}
 	},
 
 	async mounted() {
@@ -378,6 +411,8 @@ export default {
 
 		// Subscribe to problemsovling actions
 		eventBus.$on('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
+
+		eventBus.$on('hidepopups', that.onHidePopups);
 	},
 
 	async created() {
@@ -399,5 +434,6 @@ export default {
 		const that = this as any;
 
 		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
+		eventBus.$off('hidepopups', that.onHidePopups);
 	}
 };

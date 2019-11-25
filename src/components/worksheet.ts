@@ -232,11 +232,11 @@ function getWorksheetComponent() {
 			action_next(data: any) {
 				const that = this as unknown as WorksheetData;
 
-				if (that.sectionIndex >= that.sectionCount - 1) return;
-
 				const sectionIndex = data.sectionIndex || that.sectionIndex;
 
 				if (that.metadata.type === 'carousel') {
+					if (that.sectionIndex >= that.sectionCount - 1) return;
+
 					that.sectionIndex++;
 				} else if (that.metadata.type === 'key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionIndex;
@@ -254,11 +254,11 @@ function getWorksheetComponent() {
 			action_previous(data: any) {
 				const that = this as unknown as WorksheetData;
 
-				if (that.sectionIndex === 0) return;
-
 				const sectionIndex = data.sectionIndex || that.sectionIndex
 
 				if (that.metadata.type === 'carousel') {
+					if (that.sectionIndex === 0) return;
+
 					that.sectionIndex--;
 				} else if (that.metadata.type === 'key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionIndex;

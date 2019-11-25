@@ -531,7 +531,7 @@ div.bubble.collapsable:first-child {
 }
 
 .icon-popup-close {
-	position: absolute;
+	position: fixed;
 	top: calc(5% + 1rem);
     left: calc(50% + 14.6rem);
 	width: 2.5rem;
@@ -550,7 +550,7 @@ div.bubble.collapsable:first-child {
 	}
 
 	.icon-first-place {
-		position: absolute;
+		position: fixed;
 		top: calc(5% + 3rem);
     	left: calc(50% - 16rem);
 		width: 6rem;
@@ -559,7 +559,7 @@ div.bubble.collapsable:first-child {
 	div.content {
 		background-color: $blue-dark;
 		color: $white;
-		position: absolute;
+		position: fixed;
 		top: 5%;
 		left: calc(50% - 18rem);
 		width: 36rem;
@@ -576,6 +576,7 @@ div.bubble.collapsable:first-child {
 .popup .background {
 	position: fixed;
 	top: 0;
+	left: 0;
 	width: 100%;
 	height: calc(100% - 6.5rem);
 	background-color: white;
