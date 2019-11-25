@@ -61,7 +61,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 					</div>
 
 					<div v-if="solution.volatileData.showReview || isReviewed(solution)" class="problemsolving-review-div">
-						<div class="position-relative" v-if="solution.volatileData.showReview"><img class="icon-problemsolving icon-problemsolving-review-close" src="icons/problemsolving/close.svg" @click="solution.volatileData.showReview = false;"/></div>
+						<div class="position-relative" v-if="solution.volatileData.showReview && !isReviewed(solution)"><img class="icon-problemsolving icon-problemsolving-review-close" src="icons/problemsolving/close.svg" @click="solution.volatileData.showReview = false;"/></div>
 						<div class="problemsolving-inner-review-div">
 							<label class="pr-5">
 								<p>{{ labelSolutionReviewEmotions }}</p>
@@ -175,7 +175,7 @@ export default {
 	data: () => {
 		return {
 			solutions: [],
-			reviewOptions: ['Glad', 'Hoppfull', 'Ledsen', 'Skeptisk', 'Lugn', 'Fokuserad', 'Orolig', 'Splittrad'],
+			reviewOptions: ['Glad', 'Ledsen', 'Hoppfull', 'Skeptisk', 'Lugn', 'Orolig', 'Fokuserad', 'Splittrad'],
 			templateRenderFns: []
 		};
 	},
