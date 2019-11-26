@@ -645,6 +645,7 @@ div.bubble.collapsable:first-child {
 	flex-grow: 0;
 	margin-left: auto;
 	margin-right: auto;
+	z-index: 10;
 
 	@media screen and (min-width: 1040px) {
 		max-width: 1040px;
@@ -885,4 +886,32 @@ div.bubble.collapsable:first-child {
 			background-color: rgba(64, 193, 197, 0.75);
 		}
 	}
+}
+
+.vue-notification-save {
+	padding: 1rem;
+	margin-bottom: 2rem;
+
+	text-transform: uppercase;
+	text-align: center !important;
+
+	line-height: 4rem;
+	letter-spacing: 0.3rem;
+	font-size: 1.7rem;
+	font-weight: 700;
+	color: white;
+
+	background: $yellow-dark !important;
+	border-left: 5px solid $yellow-dark;
+
+	margin-left: auto;
+	margin-right: auto;
+	width: 90vw;
+	@media screen and (min-width: 1040px) {
+		max-width: calc(1040px - 3rem);
+	}
+  }
+
+.vue-notification-group {
+	z-index: 5 !important;
 }

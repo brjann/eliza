@@ -4,12 +4,16 @@ import eventBus from '../other/eventBus';
 const defaultNotificationDurationSec: number = 3;
 
 const template = /*html*/`
-<div v-if="showNotificationSec > 0" class="save-notification-container d-flex justify-content-center">
-	<div class="notification save-notification d-flex justify-content-center">
-		<b-alert :show="showNotificationSec" fade @dismiss-count-down="countDownChanged">
-			<span class="save-notification-text">Sparat</span>
-		</b-alert>
-	</div>
+<div>
+	<notifications
+		classes="vue-notification-save"
+		group="saveNotifications"
+		width="100%"
+		position="bottom center"
+		animation-type="velocity"
+		:speed="500"
+		:animation="animation"
+	/>
 </div>`;
 
 export default {
@@ -19,20 +23,39 @@ export default {
 	data: () => {
 		return {
 			showNotificationSec: 0,
+			animation: {
+				enter(element: any) {
+					let height = element.clientHeight
+
+					return {
+						// Animates from 2xheight to height
+						height: [height * 2, height],
+						opacity: 0.8
+					}
+				},
+				leave: {
+				  height: 0,
+				  opacity: 0
+				}
+			}
 		};
 	},
 	computed: {
 	},
 	methods: {
 		onSaved() {
-			const that = this as any;
+			// @ts-ignore
+			this.$notify({
+				group: 'saveNotifications',
+				clean: true
+			});
 
-			that.showNotificationSec = defaultNotificationDurationSec;
-		},
-		countDownChanged(countDownSec: number) {
-			const that = this as any;
-
-			that.showNotificationSec = countDownSec;
+			// @ts-ignore
+			this.$notify({
+				group: 'saveNotifications',
+				text: 'Sparat',
+				duration: defaultNotificationDurationSec * 1000,
+			});
 		}
 	},
 	components: {

@@ -262,15 +262,15 @@ export default {
 				return;
 			}
 
-			solution.planned = true;
-			solution.volatileData.solutionHash = that.solutionHash(solution);
-			solution.volatileData.showWhen = false;
-
-			if (that.solutions.length === 1) {
+			if (that.solutions.length === 1 && !solution.planned) {
 				that.$emit('action_popup', { popupid: 'problemsolving_first' });
 			} else {
 				eventBus.$emit('saved');
 			}
+
+			solution.planned = true;
+			solution.volatileData.solutionHash = that.solutionHash(solution);
+			solution.volatileData.showWhen = false;
 
 			await that.putContent();
 		},
