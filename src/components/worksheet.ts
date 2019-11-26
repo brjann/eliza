@@ -310,6 +310,11 @@ function getWorksheetComponent() {
 			swipeRightHandler() {
 				this.action_previous({});
 			},
+			deleteCurrentInstance() {
+				const that = this as unknown as WorksheetData;
+
+				progressDataService.deleteInstance(that.worksheet, that.instanceId);
+			}
 		},
 
 		components: {
@@ -338,9 +343,10 @@ const wrapperComponent = {
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
 
 		// Create new instance if not specified
-		this.instanceId = instanceId;
-		if (!this.instanceId) {
-			this.instanceId = uuid.v4();
+		this.instanceId = instanceId || uuid.v4();
+
+		const progressData = await progressDataService.getInstance(this.worksheet, this.instanceId);
+		if (!progressData) {
 			this.instanceName = DateTime.local().toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short', year: 'numeric'});
 
 			// Save instance progress in background
@@ -385,7 +391,11 @@ const wrapperComponent = {
 					</div>
 				</div>`;
 		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise') {
-			this.wsTemplate = /*html*/`<div class="key-exercise-content">${this.wsTemplate}</div>`;
+			this.wsTemplate = /*html*/`
+				<div class="key-exercise-content">
+					${this.wsTemplate}
+					<!-- <button @click="deleteCurrentInstance">Delete instance</button> -->
+				</div>`;
 		} else {
 			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
 		}

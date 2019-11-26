@@ -1,5 +1,6 @@
 import { WorksheetOverview, InstanceProgressData } from '../models';
 import { getIcon } from '../other/moduleListUtils';
+import uuid from 'uuid'
 
 const template = /*html*/`
 	<div class="key-exercises-instances-container">
@@ -53,7 +54,7 @@ export default {
 			return getIcon(ws);
 		},
 		getNewInstanceRouterLink(ws: WorksheetOverview): string {
-			return `/worksheet/${ws.parentModule.id}/${ws.id}`
+			return `/worksheet/${ws.parentModule.id}/${ws.id}/${uuid.v4()}`
 		},
 		getInstanceRouterLink(ws: WorksheetOverview, instance: InstanceProgressData): string {
 			return `/worksheet/${ws.parentModule.id}/${ws.id}/${instance.instanceId}`
