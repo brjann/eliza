@@ -41,6 +41,13 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 	rawContainer.innerHTML = content;
 	container.innerHTML = parseMarkdown(rawContainer);
 
+	// Append an overlay div for key exercises
+	if (flavour === 'key-exercise' || flavour === 'progress-key-exercise') {
+		const overlay = document.createElement('div');
+		overlay.classList.add('overlay');
+		container.appendChild(overlay);
+	}
+
 	// Set h1:s and sections
 	let sectionIndex = 0;
 	container.childNodes.forEach(el => {
@@ -64,7 +71,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			}
 
 			returnStr += /*html*/`
-				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'opacity25': !isSectionEnabled(${sectionIndex}) }">
+				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
 					${sectionTitleHtml}
 					<div class="${sectionCardClasses.join(' ')}" ${handleSwipe}>
 						${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
@@ -72,6 +79,11 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 				</div>`;
 
 			sectionIndex++;
+		} else if (el.nodeName === 'DIV') {
+			const divEl = el as HTMLDivElement;
+			if (divEl.classList.contains('overlay')) {
+				returnStr += divEl.outerHTML;
+			}
 		}
 	});
 

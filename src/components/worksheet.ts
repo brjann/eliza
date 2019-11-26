@@ -385,7 +385,7 @@ const wrapperComponent = {
 					</div>
 				</div>`;
 		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise') {
-			this.wsTemplate = /*html*/`<div>${this.wsTemplate}</div>`;
+			this.wsTemplate = /*html*/`<div class="key-exercise-content">${this.wsTemplate}</div>`;
 		} else {
 			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
 		}
