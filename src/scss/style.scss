@@ -369,6 +369,20 @@ button.no-button {
 	ul.icon-list {
 		padding-left: 0;
 	}
+
+	.card-section {
+		margin-left: -2.5rem;
+		margin-right: -2.5rem;
+		padding-left: 2.5rem;
+		padding-right: 2.5rem;
+		padding-top: 1rem;
+		padding-bottom: 1rem;
+		border-top: 0.1rem solid $grey-bright;
+	}
+
+	.card-section:last-child {
+		border-bottom: 0.1rem solid $grey-bright;
+	}
 }
 
 .card:not(:first-child) {
@@ -885,6 +899,13 @@ div.bubble.collapsable:first-child {
 		.solution-done {
 			background-color: rgba(64, 193, 197, 0.75);
 		}
+	}
+}
+
+.sleep-window {
+	label {
+		font-size: 1.6rem;
+    	font-weight: 800;
 	}
 }
 

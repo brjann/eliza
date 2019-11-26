@@ -13,6 +13,7 @@ import bubble from './bubble';
 import popup from './popup';
 import popupPage from './popupPage';
 import problemSolving from './problemSolving';
+import sleepWindowEstimate from './sleepWindowEstimate';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
@@ -322,6 +323,7 @@ function getWorksheetComponent() {
 			bubble,
 			popup,
 			problemsolving: problemSolving,
+			sleepWindowEstimate,
 			range,
 			popupPage,
 			bubblePage,
