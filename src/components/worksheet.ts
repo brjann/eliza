@@ -14,6 +14,7 @@ import popup from './popup';
 import popupPage from './popupPage';
 import problemSolving from './problemSolving';
 import sleepWindowEstimate from './sleepWindowEstimate';
+import sleepWindowConfiguration from './sleepWindowConfiguration';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
@@ -179,9 +180,9 @@ function getWorksheetComponent() {
 					actionNames.split(',').forEach(async actionName => {
 						if (that['action_' + actionName]) {
 							await that['action_' + actionName](actionData);
-						} else {
-							eventBus.$emit(`action_${actionName}`, actionData);
 						}
+
+						eventBus.$emit(`action_${actionName}`, actionData);
 					});
 				} else {
 					// VueScrollTo.scrollTo(`#${Object.keys(that.formDataInvalid)[0]}`, 500, { container: '#content', force: true });
@@ -324,6 +325,7 @@ function getWorksheetComponent() {
 			popup,
 			problemsolving: problemSolving,
 			sleepWindowEstimate,
+			sleepWindowConfiguration,
 			range,
 			popupPage,
 			bubblePage,

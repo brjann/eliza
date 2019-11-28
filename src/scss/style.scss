@@ -9,6 +9,7 @@ $theme-colors: (
 
 @import '../../node_modules/bootstrap/scss/bootstrap';
 @import '../../node_modules/bootstrap-vue/src/index.scss';
+@import '../../node_modules/vue2-timepicker/dist/VueTimepicker';
 
 html, body {
 	height: 100%;
@@ -907,6 +908,19 @@ div.bubble.collapsable:first-child {
 		font-size: 1.6rem;
     	font-weight: 800;
 	}
+
+	.sleep-window-result-box {
+		background-color: $blue-bright;
+		color: $blue-dark;
+		font-size: 1.8rem;
+	}
+
+	.sleep-window-timepicker-input {
+		width: 100% !important;
+		margin-bottom: 0;
+		font-size: 1.6rem !important;
+		border: none !important;
+	}
 }
 
 .vue-notification-save {
@@ -931,8 +945,18 @@ div.bubble.collapsable:first-child {
 	@media screen and (min-width: 1040px) {
 		max-width: calc(1040px - 3rem);
 	}
-  }
+}
 
+// Hacks to get vue-notification to work
 .vue-notification-group {
 	z-index: 5 !important;
+}
+
+// Hacks to get vue2-timepicker to work
+.vue__time-picker .time-picker-overlay {
+	position: absolute !important;
+}
+
+.vue__time-picker .dropdown {
+	left: -10rem;
 }

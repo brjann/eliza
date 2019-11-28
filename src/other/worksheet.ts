@@ -366,8 +366,6 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 			} else {
 				returnStr += node.outerHTML;
 			}
-
-		// In all other cases, just add the content to the return string
 		} else if (node.nodeName === 'PROBLEMSOLVING') {
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
@@ -384,7 +382,20 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 			}
 
 			returnStr += node.outerHTML;
+		} else if (node.nodeName === 'SLEEP-WINDOW-ESTIMATE' || node.nodeName === 'SLEEP-WINDOW-CONFIGURATION') {
+			node.setAttribute('instance-id', instanceId);
+			node.setAttribute('section-index', String(sectionIndex));
+
+			if (node.nodeName === 'SLEEP-WINDOW-ESTIMATE') {
+				node.setAttribute('ref', 'sleepWindowEstimate');
+			}
+
+			// Generate ID if not already specified
+			node.id = node.id || `id_${uuid.v4()}`;
+
+			returnStr += node.outerHTML;
 		} else {
+			// In all other cases, just add the content to the return string
 			returnStr += node.outerHTML;
 		}
 	});
