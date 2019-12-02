@@ -602,6 +602,9 @@ div.bubble.collapsable:first-child {
 		left: calc(50% - 18rem);
 		width: 36rem;
 		padding: 3rem 3rem;
+		max-height: 80vh;
+		overflow-x: scroll;
+		overflow-y: scroll;
 
 		button {
 			border-color: $white;
@@ -735,6 +738,8 @@ div.bubble.collapsable:first-child {
 
 .key-exercises-instance-container a p {
 	margin-top: 0.5rem;
+	word-break: break-word;
+	overflow-wrap: break-word;
 }
 
 /**
