@@ -1,10 +1,12 @@
 // @ts-ignore
+import { mapMutations } from 'vuex';
 import VueTimepicker from 'vue2-timepicker';
 import { DateTime } from 'luxon';
 
 import { APIContent } from '../models';
 import contentService from '../services/contentService';
 import eventBus from '../other/eventBus';
+import { SleepWindowDuration } from '../models/sleepWindowModels';
 
 const template = `
     <div class="sleep-window sleep-window-estimate mb-5 mt-5">
@@ -36,11 +38,6 @@ type SleepWindowEstimateData = {
 	goesOutOfBed: string,
 	awakeInBed: string
 };
-
-type Duration = {
-	hours?: number,
-	minutes?: number,
-}
 
 export default {
     props: {
@@ -76,6 +73,9 @@ export default {
 		await this.load();
 
 		// @ts-ignore
+		this.storeSuggestedWindow({ hours: this.asleepInBed.hours, minutes: 0 });
+
+		// @ts-ignore
 		eventBus.$on('action_save', this.onSave);
 	},
 	destroyed() {
@@ -85,6 +85,9 @@ export default {
 	methods: {
 		onSave() {
 			this.save();
+
+			// @ts-ignore
+			this.storeSuggestedWindow({ hours: this.asleepInBed.hours, minutes: 0 });
 		},
 		async save() {
 			const that = this as unknown as SleepWindowEstimateData;
@@ -120,10 +123,13 @@ export default {
 		},
 		getSleep(): string {
 			return `heey`;
-		}
+		},
+		...mapMutations('sleepWindow', [
+			'storeSuggestedWindow',
+		]),
 	},
 	computed: {
-		timeInBed(): Duration {
+		timeInBed(): SleepWindowDuration {
 			const that = this as unknown as SleepWindowEstimateData;
 
 			if (!that.goesToBed || !that.goesOutOfBed) {
@@ -154,6 +160,24 @@ export default {
 			const diff = endTime.diff(startTime, ['hours', 'minutes']).toObject();
 
 			return diff;
+		},
+		asleepInBed(): SleepWindowDuration {
+			const that = this as unknown as SleepWindowEstimateData;
+
+			const awakeHours = Number(that.awakeInBed.split(':')[0]) || 0;
+			const awakeMinutes = Number(that.awakeInBed.split(':')[1]) || 0;
+			const durationInBed = this.timeInBed as SleepWindowDuration;
+			const hoursInBed = durationInBed.hours || 0;
+			const minutesInBed = durationInBed.minutes || 0;
+
+			const minutesAsleep = (hoursInBed - awakeHours) * 60 + (minutesInBed - awakeMinutes);
+
+			const asleepInBed: SleepWindowDuration = {
+				hours: Math.floor(minutesAsleep / 60),
+				minutes: minutesAsleep % 60,
+			}
+
+			return asleepInBed;
 		}
 	},
 	components: {

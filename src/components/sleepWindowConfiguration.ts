@@ -1,11 +1,13 @@
 // @ts-ignore
+import { mapState } from 'vuex';
 import VueTimepicker from 'vue2-timepicker';
-import { DateTime } from 'luxon';
+import { DateTime, Duration } from 'luxon';
 import uuid from 'uuid';
 
 import { APIContent } from '../models';
 import contentService from '../services/contentService';
 import eventBus from '../other/eventBus';
+import { SleepWindowDuration } from '../models/sleepWindowModels';
 
 const template = `
     <div class="sleep-window sleep-window-estimate mb-5">
@@ -14,13 +16,13 @@ const template = `
 		</p>
 		<p>
 			<div class="sleep-window-result-box p-4 mb-5 text-center w-100">
-				<h2><span class="font-weight-bold">{{ suggestedWindow }} timmar</span></h2>
+				<h2><span class="font-weight-bold">{{ suggestedWindowDuration.hours }} timmar</span></h2>
 			</div>
 		</p>
 
 		<div class="card-section d-flex align-items-center">
 			<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-			<vue-timepicker v-model="activeWindow.outOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
+			<vue-timepicker v-model="activeWindow.outOfBed" @change="calcInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
 		</div>
 
 		<div class="card-section d-flex align-items-center">
@@ -135,13 +137,36 @@ export default {
 			}
 
 			that.activeWindow = that.windows.find((window: SleepWindow) => window.active);
+		},
+		calcInBed() {
+			const that = this as unknown as SleepWindowConfigurationData;
+			// @ts-ignore
+			const suggestedWindow: SleepWindowDuration = this.suggestedWindowDuration;
+
+			if (that.activeWindow && that.activeWindow.outOfBed && suggestedWindow && suggestedWindow.hours) {
+				const outOfBed = that.activeWindow.outOfBed;
+
+				if (!Number(outOfBed.split(':')[0]) || !Number(outOfBed.split(':')[0])) return;
+
+				const outOfBedHour = Number(outOfBed.split(':')[0]);
+				const outOfBedMinutes = Number(outOfBed.split(':')[1]);
+
+				console.log('outOfBed: ' + outOfBed + ', window: ' + JSON.stringify(suggestedWindow));
+
+				that.activeWindow.inBed = DateTime.fromObject({
+					hour: outOfBedHour,
+					minute: outOfBedMinutes
+				}).minus(Duration.fromObject({
+					hours: suggestedWindow.hours,
+					minutes: suggestedWindow.minutes
+				})).toLocaleString({locale: 'sv-SE', hour: '2-digit', minute: '2-digit'});
+			}
 		}
 	},
 	computed: {
-		suggestedWindow() {
-			// @ts-ignore
-			this.$refs.sleepWindowEstimate.getSleep()
-		}
+		...mapState('sleepWindow', {
+			suggestedWindowDuration: (state: any) => state.suggestedWindowDuration
+		}),
 	},
 	components: {
 		VueTimepicker,
