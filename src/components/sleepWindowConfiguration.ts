@@ -27,7 +27,7 @@ const template = `
 
 		<div class="card-section d-flex align-items-center">
 			<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesinBed }}</label>
-			<vue-timepicker v-model="activeWindow.inBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
+			<vue-timepicker disabled v-model="activeWindow.inBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
 		</div>
     </div>
 `;
@@ -146,12 +146,10 @@ export default {
 			if (that.activeWindow && that.activeWindow.outOfBed && suggestedWindow && suggestedWindow.hours) {
 				const outOfBed = that.activeWindow.outOfBed;
 
-				if (!Number(outOfBed.split(':')[0]) || !Number(outOfBed.split(':')[0])) return;
+				if (isNaN(Number(outOfBed.split(':')[0])) || isNaN(Number(outOfBed.split(':')[1]))) return;
 
 				const outOfBedHour = Number(outOfBed.split(':')[0]);
 				const outOfBedMinutes = Number(outOfBed.split(':')[1]);
-
-				console.log('outOfBed: ' + outOfBed + ', window: ' + JSON.stringify(suggestedWindow));
 
 				that.activeWindow.inBed = DateTime.fromObject({
 					hour: outOfBedHour,

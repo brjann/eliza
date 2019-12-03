@@ -12,23 +12,23 @@ const template = `
     <div class="sleep-window sleep-window-estimate mb-5 mt-5">
 		<div class="card-section d-flex align-items-center">
 			<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
-			<vue-timepicker v-model="goesToBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
+			<vue-timepicker v-model="goesToBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 6], [18, 23]]" hide-disabled-hours/>
 		</div>
 
 		<div class="card-section d-flex align-items-center">
 			<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-			<vue-timepicker v-model="goesOutOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
+			<vue-timepicker v-model="goesOutOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours/>
 		</div>
 
 		<div class="card-section d-flex align-items-center">
 			<div class="sleep-window-result-box p-4 text-center w-100">
-				<span class="font-weight-bold">{{ labelTimeInBed }}</span>&nbsp;{{ timeInBed.hours }}<small>tim</small>&nbsp;{{ timeInBed.minutes }}<small>min</small>
+				<span class="font-weight-bold">{{ labelTimeInBed }}</span><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }}<small>tim</small>&nbsp;{{ timeInBed.minutes }}<small>min</small></span>
 			</div>
 		</div>
 
 		<div class="card-section d-flex align-items-center">
 			<label class="flex-shrink-0 w-75 mb-0">{{ labelAwakeInBed }}</label>
-			<vue-timepicker v-model="awakeInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="10"/>
+			<vue-timepicker v-model="awakeInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours/>
 		</div>
     </div>
 `;
