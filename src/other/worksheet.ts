@@ -226,6 +226,7 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 
 		// Set id, generate one if no one is specified
 		bubbleElement.id = bubbleDivElement.id || `id_${uuid.v4()}`;
+		bubbleElement.setAttribute('key', bubbleElement.id);
 
 		if (bubbleDivElement.classList.contains('collapsable')) {
 			bubbleElement.setAttribute('collapsable', '');
