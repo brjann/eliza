@@ -96,6 +96,11 @@ button.no-button {
 .c-blue-medium { color: $blue-medium !important }
 .c-blue-bright { color: $blue-bright !important }
 
+.center {
+	margin-left: auto;
+	margin-right: auto;
+}
+
 .overlay {
 	position: absolute;
 	top: 0;
