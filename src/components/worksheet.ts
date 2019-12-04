@@ -96,7 +96,6 @@ function getWorksheetComponent() {
 					if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 						// @ts-ignore
 						this.setActiveSection(Number(instanceData.currentSectionIndex));
-						Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 					}
 				}
 
@@ -150,6 +149,12 @@ function getWorksheetComponent() {
 			setActiveSection(activeCardIndex: number) {
 				const that = this as unknown as WorksheetData;
 				that.sectionIndex = activeCardIndex;
+
+				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
+					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
+				} else if (that.metadata.type === 'carousel') {
+					Promise.resolve().then(() => scrollToSection(0));
+				}
 			},
 
 			// Button actions
@@ -239,7 +244,7 @@ function getWorksheetComponent() {
 				if (that.metadata.type === 'carousel') {
 					if (that.sectionIndex >= that.sectionCount - 1) return;
 
-					that.sectionIndex++;
+					this.setActiveSection(that.sectionIndex + 1);
 				} else if (that.metadata.type === 'key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionIndex;
 
@@ -261,7 +266,7 @@ function getWorksheetComponent() {
 				if (that.metadata.type === 'carousel') {
 					if (that.sectionIndex === 0) return;
 
-					that.sectionIndex--;
+					this.setActiveSection(that.sectionIndex - 1);
 				} else if (that.metadata.type === 'key-exercise') {
 					const srcSectionId = that.popupFromSectionId || sectionIndex;
 

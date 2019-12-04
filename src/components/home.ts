@@ -14,10 +14,9 @@ type DataHome = {
 
 const template = /*html*/`
 	<div>
-		<h1 class="header uppercase">Huvudspår</h1>
+		<h1 class="header uppercase">Huvudmeny</h1>
 		<div class="container">
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
-			<!-- <button @click="clearAllProgress">Clear progress</button> -->
 		</div>
 	</div>`;
 
@@ -39,9 +38,6 @@ const instance = {
 	data: () => data,
 	mounted,
 	methods: {
-		async clearAllProgress() {
-			await progressDataService.clearAll();
-		}
 	}
 };
 

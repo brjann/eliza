@@ -29,10 +29,6 @@ body {
 	html { font-size: calc( 8px + (16 - 8) * (100vw - 320px) / (1920 - 320) ); }
 }
 
-p:last-child {
-	margin-bottom: 0;
-}
-
 a[disabled="disabled"] {
 	pointer-events: none;
 }
@@ -73,6 +69,10 @@ label {
 button.no-button {
 	background: transparent;
 	border: none;
+}
+
+button p {
+	margin: 0;
 }
 
 .rotate180 {
@@ -788,16 +788,14 @@ div.bubble.collapsable:first-child {
 }
 
 .problemsolving {
+	margin-top: 2rem;
+
 	.solution {
 		border: thin solid $bluegreen-bright;
 		margin-top: 1rem;
 		margin-bottom: 1rem;
 
-		// p {
-		// 	font-size: 1.6rem;
-		// }
-
-		&> p {
+		.solution-inner-div {
 			background: $bluegreen-bright;
 			color: $white;
 			padding: 0.8rem 1rem;

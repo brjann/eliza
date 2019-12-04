@@ -15,16 +15,17 @@ const defaultVolatileData = {
 	whenInDays: '',
 	solutionHash: '',
 	reviewHash: '',
+	invalidPlan: false,
+	invalidWhen: false,
 }
 
 function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
 		<div :id="id" class="problemsolving">
-			<p>{{ labelIntro }}</p>
 			<input ref="addSolutionInput" class="mb-2" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
 			<div class="solution" v-for="solution in solutions">
-				<p @click="toggleSolution(solution)" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
+				<div @click="toggleSolution(solution)" class="solution-inner-div" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
 					<span class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary">{{ solution.summary }}</span>
 					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
@@ -34,20 +35,20 @@ function createTemplate(problemSolvingComponent: any) : string {
 					<span v-else class="solution-summary-icons">
 						<span class="solution-summary-icon"><img class="icon-problemsolving" src="icons/delete.svg" alt="Radera lösning" @click.stop="deleteSolution(solution)"/></span>
 					</span>
-				</p>
+				</div>
 
-				<div class="solution-content" v-if="solution.volatileData.show">
+				<div class="solution-content mt-3" v-if="solution.volatileData.show">
 					<div class="problemsolving-plan-div">
 						<label>
 							<p>{{ labelSolutionPlan }}</p>
 						</label>
-						<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan"></textarea>
+						<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan" :class="{'invalid-input': solution.volatileData.invalidPlan}"></textarea>
 
 						<label v-if="!solution.planned || solution.volatileData.showWhen">
 							<p>{{ labelSolutionPlanWhen }} <span v-if="solutionWhenMaxDays">(0 - {{ solutionWhenMaxDays }})</span></p>
 						</label>
 
-						<input v-if="!solution.planned || solution.volatileData.showWhen" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput"/>
+						<input v-if="!solution.planned || solution.volatileData.showWhen" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput" :class="{'invalid-input': solution.volatileData.invalidWhen}"/>
 						<label v-if="solution.volatileData.whenInDays || solution.planned" @click="toggleShowWhen(solution)">
 							<p class="d-flex">
 								<img class="icon-problemsolving" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
@@ -115,10 +116,6 @@ export default {
 		solutionWhenMaxDays: {
 			type: String,
 			default: ''
-		},
-		labelIntro: {
-			type: String,
-			default: 'Skriv ned så många förslag du bara kan på lösningar till ditt problem.'
 		},
 		labelSolutionInput: {
 			type: String,
@@ -256,9 +253,10 @@ export default {
 			const that = this as any;
 
 			const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
-			const isInDaysInvalid = isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays));
+			solution.volatileData.invalidWhen = !solution.when && (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays)));
+			solution.volatileData.invalidPlan = (solution.plan.trim() === '');
 
-			if (!solution.when && isInDaysInvalid) {
+			if (solution.volatileData.invalidWhen || solution.volatileData.invalidPlan) {
 				return;
 			}
 

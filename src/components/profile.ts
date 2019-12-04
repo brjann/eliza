@@ -2,6 +2,8 @@
  * Root component for Profile
  */
 
+import progressDataService from '../services/progressDataService';
+
 const template = /*html*/`
 <div>
 	<h1 class="header uppercase">Min profil</h1>
@@ -13,6 +15,7 @@ const template = /*html*/`
 				<p>070-977 13 37</p>
 			</div>
 			<button class="btn btn-primary m-3" @click="logout()">Logga ut</button>
+			<button class="btn btn-secondary m-3" @click="clearAllProgress()">Nollställ konto</button>
 		</div>
 	</div>
 </div>`;
@@ -26,5 +29,8 @@ export default {
 	template,
 	methods: {
 		logout,
+		async clearAllProgress() {
+			await progressDataService.clearAll();
+		},
 	},
 };
