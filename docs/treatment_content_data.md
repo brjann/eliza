@@ -124,19 +124,60 @@ För att begränsa hur många tecken som skan skrivas in i ett input-fält så k
 
 En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
 
-    <section>
-    	![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
-    </section>
+```html
+<section>
+	![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
+</section>
+```
 
 #### Bild högst upp
 
 För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
 
-    <section>
-    	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+```html
+<section>
+	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
 
-    	Text eller annat längre ned i sektionen
-    </section>
+	Text eller annat längre ned i sektionen
+</section>
+```
+
+#### Bild i en section
+
+För att visa en bild vart som helst i en section gör man på samma sätt som för att visa en bild högst upp i en section, t.ex:
+
+```html
+<section>
+	Text innan bilden
+	
+	![En bild](bildlänk)
+
+	Text efter bilden
+</section>
+```
+
+I ovanstående exempel så får dock bilden alltid maxbredd satt (skalar upp för att fylla upp hela sidan). Vill man justera
+storleken på en bild så måste HTML-elementet ```<img>``` användas istället med tillhörande width/height attribut. T.ex:
+
+```html
+<section>
+    Här kommer det en bild som har en procentuell bredd av sektionens bredd:
+    
+    <img src="icons/person01.svg" width="20%"/>
+    
+    Här kommer det en bild som är 150 pixlar bred, kommer ej att skala med olika skärmstorlekar:
+    
+    <img src="icons/person01.svg" width="150"/>
+    
+    Här kommer det en bild som är centrerad:
+    
+    <img src="icons/person01.svg" width="10%" class="center"/>
+</section>
+```
+
+#### Ladda upp bilder
+
+Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
 
 #### Extra vertikalt utrymme
 
@@ -149,10 +190,6 @@ För att lägga till extra vertikalt utrymme, lägg till en `&nbsp;` mellan de t
 
     	Text som nu är rätt långt ifårn "Lite text" ovanför
     </section>
-
-#### Ladda upp bilder
-
-Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
 
 #### Pratbubblor
 
@@ -329,7 +366,6 @@ problemsolving-taggen, exempel för samtliga attribut:
 
 ```html
 <problemsolving 
-    label-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
     label-solution-input="Skriv en lösning här"
     label-solution-plan="Planera när, var och hur det ska göras:"
     label-solution-plan-input="Skriv din plan här"
