@@ -179,6 +179,24 @@ storleken på en bild så måste HTML-elementet ```<img>``` användas istället 
 
 Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
 
+#### Tillgängliga bilder och ikoner
+
+##### Exempelpersoner
+
+För att lägga in en bild på en exempelperson så kan man göra följande:
+
+```html
+<section>
+    Exempelperson:
+    
+    ![En person](icons/person03.svg)
+</section>
+```
+
+Sökvägen till bilden skall alltså vara ```icons/personXX.svg``` där ```XX``` är siffror (t.ex. 01, 02 03, 15). För att se vilka siffror som mappar mot vilka personer, se följande karta:
+
+![Karta över alla exempelpersoner](docs/all_persons.jpg)
+
 #### Extra vertikalt utrymme
 
 För att lägga till extra vertikalt utrymme, lägg till en `&nbsp;` mellan de två prylarna du vill ha utrymmet mellan. T ex så här:
