@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="19px" height="19px" viewBox="0 0 19 19" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 58 (84663) - https://sketch.com -->
+    <title>feel1</title>
+    <desc>Created with Sketch.</desc>
+    <g id="feel1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group-5" fill="#D15000" fill-rule="nonzero">
+            <path d="M9.5,19 C4.2617798,19 0,14.7382202 0,9.5 C0,4.2617798 4.2617798,0 9.5,0 C14.7382202,0 19,4.2617798 19,9.5 C19,14.7382202 14.7382202,19 9.5,19 Z M9.5,0.791666667 C4.69820149,0.791666667 0.791666667,4.69820149 0.791666667,9.5 C0.791666667,14.3017985 4.69820149,18.2083333 9.5,18.2083333 C14.3017985,18.2083333 18.2083333,14.3017985 18.2083333,9.5 C18.2083333,4.69820149 14.3017985,0.791666667 9.5,0.791666667 Z" id="Shape"></path>
+            <rect id="Rectangle" transform="translate(6.333237, 5.188740) rotate(-44.755921) translate(-6.333237, -5.188740) " x="5.93744236" y="2.95904717" width="1" height="4.45938643"></rect>
+            <rect id="Rectangle" transform="translate(6.333334, 5.188741) rotate(-44.762590) translate(-6.333334, -5.188741) " x="4.10370887" y="4.79294639" width="4.45925089" height="1"></rect>
+            <rect id="Rectangle" transform="translate(12.666570, 5.188740) rotate(-44.755921) translate(-12.666570, -5.188740) " x="12.2707753" y="2.95904709" width="1" height="4.45938643"></rect>
+            <rect id="Rectangle" transform="translate(12.666668, 5.188741) rotate(-44.762590) translate(-12.666668, -5.188741) " x="10.4370421" y="4.79294605" width="4.45925089" height="1"></rect>
+            <path d="M9.41186525,14.5576985 C5.96842448,14.5576985 3.16666667,11.756134 3.16666667,8.3125 L3.95833333,8.3125 C3.95833333,11.319519 6.40484621,13.7660319 9.41186525,13.7660319 C12.4188843,13.7660319 14.8653972,11.319519 14.8653972,8.3125 L15.6570638,8.3125 C15.6570638,11.756134 12.855306,14.5576985 9.41186525,14.5576985 Z" id="Path" transform="translate(9.411865, 11.435099) rotate(-180.000000) translate(-9.411865, -11.435099) "></path>
+        </g>
+    </g>
+</svg>

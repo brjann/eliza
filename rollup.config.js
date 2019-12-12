@@ -3,6 +3,7 @@ import typescript from 'rollup-plugin-typescript';
 import replace from 'rollup-plugin-replace';
 import fixVue from './rollup-plugin-fix-vue-for-browser';
 import commonjs from 'rollup-plugin-commonjs';
+import builtins from 'rollup-plugin-node-builtins';
 
 export default {
 	input: 'src/index.ts',
@@ -21,6 +22,8 @@ export default {
 
 		// Include the right dist-version of vue, see ./rollup-plugin-fix-vue-for-browser.ts for more details
 		fixVue(),
+
+		builtins(),
 
 		// Resolve files in node_modules to include in the bundle, see documentation for rollup-plugin-node-resolve for more details
 		resolve({

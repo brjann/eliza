@@ -389,6 +389,51 @@ button p {
 	.card-section:last-child {
 		border-bottom: 0.1rem solid $grey-bright;
 	}
+
+	table {
+		width: 100%;
+		border: 1px;
+
+		thead {
+			font-size: 1.5rem;
+			color: $blue-dark;
+			font-weight: normal;
+
+			th {
+				padding: 0.5rem 1rem;
+			}
+		}
+
+		tbody {
+			th {
+				background-color: $blue-dark;
+				color: $white;
+				font-size: 1.5rem;
+				padding: 0.5rem 1rem;
+				font-weight: normal;
+			}
+
+			tr {
+				border-bottom-style: solid;
+				border-bottom-width: 0.2rem;
+				border-bottom-color: $grey-bright;
+			}
+
+			td {
+				padding: 1.3rem 1rem;
+				font-size: 2.2rem;
+			}
+		}
+
+		tfoot {
+			background-color: $blue-dark;
+			color: $white;
+
+			tr td {
+				padding: 0.5rem 1rem;
+			}
+		}
+	}
 }
 
 .card:not(:first-child) {
@@ -917,6 +962,12 @@ div.bubble.collapsable:first-child {
     	font-weight: 800;
 	}
 
+	small {
+		font-weight: normal;
+		font-size: 1.2rem;
+    	padding-left: 0.2rem;
+	}
+
 	.sleep-window-result-box {
 		background-color: $blue-bright;
 		color: $blue-dark;
@@ -924,10 +975,91 @@ div.bubble.collapsable:first-child {
 	}
 
 	.sleep-window-timepicker-input {
-		width: 100% !important;
+		width: 8rem !important;
 		margin-bottom: 0;
 		font-size: 1.6rem !important;
 		border: none !important;
+	}
+
+	.sleep-window-list-quality {
+		font-size: 1.2rem;
+		color: $blue-dark;
+
+		img {
+			width: 2.5rem;
+		}
+	}
+
+	.sleep-window-list-first-place {
+		// This filter will give dark-blue when original color is black
+		filter: invert(22%) sepia(62%) saturate(3490%) hue-rotate(174deg) brightness(87%) contrast(101%);
+		width: 1.4rem;
+	}
+
+	&.sleep-window-list {
+		table {
+			tfoot {
+				tr td {
+					padding: 1.5rem 1rem;
+				}
+			}
+		}
+	}
+
+	&.sleep-window-register {
+		margin-top: -2.5rem;
+
+		.card-section{
+			label {
+				width: 60%;
+			}
+
+			select {
+				font-size: 1.6rem;
+				width: 12rem;
+			}
+		}
+	}
+
+	.sleep-window-register-quality {
+		font-size: 1.5rem;
+		color: $blue-dark;
+		opacity: 1;
+
+		img {
+			width: 3rem;
+		}
+
+		.inactive {
+			color: #000000;
+			opacity: 0.15;
+		}
+	}
+
+	.sleep-window-register-result {
+		table {
+			table-layout: fixed;
+			text-align: center;
+
+			thead th {
+				white-space: nowrap;
+				font-weight: normal;
+				padding: 0;
+			}
+
+			tbody {
+				tr {
+					border: 0;
+				}
+
+				td {
+					padding: 0;
+					color: $blue-dark;
+					font-weight: 700;
+					white-space: nowrap;
+				}
+			}
+		}
 	}
 }
 
@@ -967,4 +1099,7 @@ div.bubble.collapsable:first-child {
 
 .vue__time-picker .dropdown {
 	left: -10rem;
+}
+.vue__time-picker {
+	width: unset;
 }

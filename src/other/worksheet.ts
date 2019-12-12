@@ -279,7 +279,7 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 					const imageContainer = document.createElement('div');
 
 					imageContainer.classList.add('bubble-page-images');
-					imageContainer.classList.add('d-flex', 'justify-content-center');
+					imageContainer.classList.add('d-flex', 'justify-content-center', 'align-items-baseline');
 
 					pageDiv.querySelectorAll('img').forEach((imgEl : HTMLImageElement) => {
 						imageContainer.appendChild(imgEl);
@@ -383,13 +383,14 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 			}
 
 			returnStr += node.outerHTML;
-		} else if (node.nodeName === 'SLEEP-WINDOW-ESTIMATE' || node.nodeName === 'SLEEP-WINDOW-CONFIGURATION') {
+		} else if ([
+			'SLEEP-WINDOW-ESTIMATE',
+			'SLEEP-WINDOW-CONFIGURATION',
+			'SLEEP-WINDOW-LIST',
+			'SLEEP-WINDOW-REGISTER',
+		].includes(node.nodeName)) {
 			node.setAttribute('instance-id', instanceId);
 			node.setAttribute('section-index', String(sectionIndex));
-
-			if (node.nodeName === 'SLEEP-WINDOW-ESTIMATE') {
-				node.setAttribute('ref', 'sleepWindowEstimate');
-			}
 
 			// Generate ID if not already specified
 			node.id = node.id || `id_${uuid.v4()}`;

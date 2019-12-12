@@ -15,6 +15,8 @@ import popupPage from './popupPage';
 import problemSolving from './problemSolving';
 import sleepWindowEstimate from './sleepWindowEstimate';
 import sleepWindowConfiguration from './sleepWindowConfiguration';
+import sleepWindowList from './sleepWindowList';
+import sleepWindowRegister from './sleepWindowRegister';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
@@ -64,8 +66,15 @@ function getWorksheetComponent() {
 		template: '<p>Laddar...</p>',
 
 		async mounted() {
+			const thisAny = this as any;
 			const that = this as unknown as WorksheetData;
 
+			// @ts-ignore
+			eventBus.$on('save', this.action_save);
+			// @ts-ignore
+			eventBus.$on('next', this.action_next);
+			// @ts-ignore
+			eventBus.$on('previous', this.action_previous);
 			// @ts-ignore
 			eventBus.$on('scrollTo', this.onScrollTo);
 			// @ts-ignore
@@ -74,7 +83,10 @@ function getWorksheetComponent() {
 			eventBus.$on('hidepopups', this.onHidePopups);
 
 			// Load form data from API
-			const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
+			const [contentData] = await Promise.all([
+				worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id),
+			]);
+
 			if (contentData && contentData[that.worksheet.namespace]) {
 				const namespaceData = contentData[that.worksheet.namespace];
 				let instanceData: any = {};
@@ -110,6 +122,12 @@ function getWorksheetComponent() {
 		},
 
 		destroyed() {
+			// @ts-ignore
+			eventBus.$off('save', this.action_save);
+			// @ts-ignore
+			eventBus.$off('next', this.action_next);
+			// @ts-ignore
+			eventBus.$off('previous', this.action_previous);
 			// @ts-ignore
 			eventBus.$off('scrollTo', this.onScrollTo);
 			// @ts-ignore
@@ -199,6 +217,7 @@ function getWorksheetComponent() {
 				return that.formData[inputName] && that.formData[inputName].trim().length;
 			},
 			async action_save() {
+				const thisAny = this as any;
 				const that = this as unknown as WorksheetData;
 				const instanceData: any = {};
 
@@ -222,7 +241,8 @@ function getWorksheetComponent() {
 
 				await Promise.all([
 					contentService.putContent(contentData),
-					progressDataService.updateInstance(that.worksheet, that.instanceId, that.instanceName)
+					progressDataService.updateInstance(that.worksheet, that.instanceId, that.instanceName),
+					thisAny.$store.dispatch('sleepWindow/save', that.instanceId),
 				]);
 
 				console.log('Content data written to server:', JSON.stringify(contentData));
@@ -239,7 +259,7 @@ function getWorksheetComponent() {
 			action_next(data: any) {
 				const that = this as unknown as WorksheetData;
 
-				const sectionIndex = data.sectionIndex || that.sectionIndex;
+				const sectionIndex = (data ? data.sectionIndex : undefined) || that.sectionIndex;
 
 				if (that.metadata.type === 'carousel') {
 					if (that.sectionIndex >= that.sectionCount - 1) return;
@@ -261,7 +281,7 @@ function getWorksheetComponent() {
 			action_previous(data: any) {
 				const that = this as unknown as WorksheetData;
 
-				const sectionIndex = data.sectionIndex || that.sectionIndex
+				const sectionIndex = (data ? data.sectionIndex : undefined) || that.sectionIndex
 
 				if (that.metadata.type === 'carousel') {
 					if (that.sectionIndex === 0) return;
@@ -291,6 +311,8 @@ function getWorksheetComponent() {
 			action_hidepopups() {
 				// @ts-ignore
 				this.showPopup = '';
+				// @ts-ignore
+				this.popupFromSectionId = '';
 			},
 			onScrollTo(destination: string) {
 				VueScrollTo.scrollTo(destination, 500, { container: '#content', force: true });
@@ -331,6 +353,8 @@ function getWorksheetComponent() {
 			problemsolving: problemSolving,
 			sleepWindowEstimate,
 			sleepWindowConfiguration,
+			sleepWindowList,
+			sleepWindowRegister,
 			range,
 			popupPage,
 			bubblePage,
@@ -355,12 +379,15 @@ const wrapperComponent = {
 		this.instanceId = instanceId || uuid.v4();
 
 		const progressData = await progressDataService.getInstance(this.worksheet, this.instanceId);
-		if (!progressData) {
+		if (!progressData || !progressData.instanceName) {
 			this.instanceName = DateTime.local().toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short', year: 'numeric'});
 
-			// Save instance progress in background
-			progressDataService.updateInstance(this.worksheet, this.instanceId, this.instanceName);
+			// Save instance progress
+			await progressDataService.updateInstance(this.worksheet, this.instanceId, this.instanceName);
 		}
+
+		// Load store
+		await this.$store.dispatch('sleepWindow/load', this.instanceId);
 
 		// Get metadata from worksheet tags
 		this.metadata = this.worksheet.tags.reduce((acc: any, curr: any) => {
@@ -403,7 +430,7 @@ const wrapperComponent = {
 			this.wsTemplate = /*html*/`
 				<div class="key-exercise-content">
 					${this.wsTemplate}
-					<!-- <button @click="deleteCurrentInstance">Delete instance</button> -->
+					<button @click="deleteCurrentInstance">Delete instance</button>
 				</div>`;
 		} else {
 			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
