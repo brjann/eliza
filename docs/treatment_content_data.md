@@ -165,10 +165,6 @@ storleken på en bild så måste HTML-elementet ```<img>``` användas istället 
     
     <img src="icons/person01.svg" width="20%"/>
     
-    Här kommer det en bild som är 150 pixlar bred, kommer ej att skala med olika skärmstorlekar:
-    
-    <img src="icons/person01.svg" width="150"/>
-    
     Här kommer det en bild som är centrerad:
     
     <img src="icons/person01.svg" width="10%" class="center"/>
