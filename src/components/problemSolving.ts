@@ -199,6 +199,8 @@ export default {
 
 	methods: {
 		async addSolution(event: any) {
+			if (!event.srcElement.value || !event.srcElement.value.trim()) return;
+
 			const newSolution = {
 				summary: event.srcElement.value,
 				plan: '',
