@@ -624,12 +624,11 @@ div.bubble.collapsable:first-child {
     left: calc(50% + 14.6rem);
 	width: 2.5rem;
 	opacity: 0.5;
-	z-index: 2;
+	z-index: 11;
 }
 
 .popup-page {
 	display: block;
-	z-index: 10;
 	top: 0;
 
 	a {
@@ -645,6 +644,7 @@ div.bubble.collapsable:first-child {
 	}
 
 	div.content {
+		z-index: 10;
 		background-color: $blue-dark;
 		color: $white;
 		position: fixed;
@@ -665,6 +665,7 @@ div.bubble.collapsable:first-child {
 }
 
 .popup .background {
+	z-index: 9;
 	position: fixed;
 	top: 0;
 	left: 0;

@@ -260,21 +260,16 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				const sectionIndex = (data ? data.sectionIndex : undefined) || that.sectionIndex;
+				const srcSectionId = (data && data.fromPopupId ? that.popupFromSectionId || sectionIndex : sectionIndex);
 
 				if (that.metadata.type === 'carousel') {
 					if (that.sectionIndex >= that.sectionCount - 1) return;
 
 					this.setActiveSection(that.sectionIndex + 1);
 				} else if (that.metadata.type === 'key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionIndex;
-
 					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) + 1));
-					that.popupFromSectionId = '';
 				} else if (that.metadata.type === 'progress-key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionIndex;
-
 					that.sectionIndex = Number(srcSectionId) + 1;
-					that.popupFromSectionId = '';
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				}
 			},
@@ -282,21 +277,16 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				const sectionIndex = (data ? data.sectionIndex : undefined) || that.sectionIndex
+				const srcSectionId = (data && data.fromPopupId ? that.popupFromSectionId || sectionIndex : sectionIndex);
 
 				if (that.metadata.type === 'carousel') {
 					if (that.sectionIndex === 0) return;
 
 					this.setActiveSection(that.sectionIndex - 1);
 				} else if (that.metadata.type === 'key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionIndex;
-
 					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) - 1));
-					that.popupFromSectionId = '';
 				} else if (that.metadata.type === 'progress-key-exercise') {
-					const srcSectionId = that.popupFromSectionId || sectionIndex;
-
 					that.sectionIndex = Number(srcSectionId) - 1;
-					that.popupFromSectionId = '';
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				}
 			},
@@ -311,8 +301,6 @@ function getWorksheetComponent() {
 			action_hidepopups() {
 				// @ts-ignore
 				this.showPopup = '';
-				// @ts-ignore
-				this.popupFromSectionId = '';
 			},
 			onScrollTo(destination: string) {
 				VueScrollTo.scrollTo(destination, 500, { container: '#content', force: true });

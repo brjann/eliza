@@ -48,6 +48,58 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 		container.appendChild(overlay);
 	}
 
+	// Set popup divs
+	// We do this before sections because buttons must be tagged first
+	container.childNodes.forEach(el => {
+		if (el.nodeName === 'POPUP') {
+			const popupEl = el as HTMLElement;
+
+			// Set popupId as data property on buttons in popup so that actions can be traced to this popup
+			popupEl.querySelectorAll('button').forEach(buttonEl => {
+				buttonEl.dataset.fromPopupId = popupEl.id;
+			});
+
+			// Format content of popup
+			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, instanceId);
+
+			// Add logig to show popup
+			popupEl.setAttribute('v-if', `showPopup === '${popupEl.id}'`);
+
+			// Create popup-pages
+			const pages: HTMLElement[] = [];
+			popupEl.querySelectorAll('popup-page').forEach(pageEl => {
+				const page = document.createElement('popup-page');
+				for (const attribute of pageEl.attributes) {
+					page.setAttribute(attribute.name, attribute.value);
+				}
+				page.setAttribute('slot', 'popupPageSlot');
+				page.id = `popup-page-${pages.length}`;
+				page.innerHTML = pageEl.innerHTML;
+				pages.push(page);
+			});
+
+			// Alway create at least 1 page
+			if (!pages.length) {
+				const firstPlace = popupEl.hasAttribute('firstPlace');
+				const done = popupEl.hasAttribute('done');
+				const page = document.createElement('popup-page');
+
+				if (firstPlace) page.setAttribute('first-place', '');
+				else if (done) page.setAttribute('done', '');
+
+				page.setAttribute('slot', 'popupPageSlot');
+				page.id = `popup-page-0`;
+				page.innerHTML = popupEl.innerHTML;
+				popupEl.innerHTML = '';
+				pages.push(page);
+			}
+
+			pages.forEach(page => popupEl.appendChild(page));
+
+			returnStr += popupEl.outerHTML;
+		}
+	});
+
 	// Set h1:s and sections
 	let sectionIndex = 0;
 	container.childNodes.forEach(el => {
@@ -84,51 +136,6 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			if (divEl.classList.contains('overlay')) {
 				returnStr += divEl.outerHTML;
 			}
-		}
-	});
-
-	// Set popup divs
-	// We do this in a forEach() of itself because we want them at the bottom
-	container.childNodes.forEach(el => {
-		if (el.nodeName === 'POPUP') {
-			const popupEl = el as HTMLElement;
-
-			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, instanceId);
-
-			popupEl.setAttribute('v-if', `showPopup === '${popupEl.id}'`);
-
-			// Create popup-pages
-			const pages: HTMLElement[] = [];
-			popupEl.querySelectorAll('popup-page').forEach(pageEl => {
-				const page = document.createElement('popup-page');
-				for (const attribute of pageEl.attributes) {
-					page.setAttribute(attribute.name, attribute.value);
-				}
-				page.setAttribute('slot', 'popupPageSlot');
-				page.id = `popup-page-${pages.length}`;
-				page.innerHTML = pageEl.innerHTML;
-				pages.push(page);
-			});
-
-			// Alway create at least 1 page
-			if (!pages.length) {
-				const firstPlace = popupEl.hasAttribute('firstPlace');
-				const done = popupEl.hasAttribute('done');
-				const page = document.createElement('popup-page');
-
-				if (firstPlace) page.setAttribute('first-place', '');
-				else if (done) page.setAttribute('done', '');
-
-				page.setAttribute('slot', 'popupPageSlot');
-				page.id = `popup-page-0`;
-				page.innerHTML = popupEl.innerHTML;
-				popupEl.innerHTML = '';
-				pages.push(page);
-			}
-
-			pages.forEach(page => popupEl.appendChild(page));
-
-			returnStr += popupEl.outerHTML;
 		}
 	});
 
