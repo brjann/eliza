@@ -552,7 +552,7 @@ div.bubble:after {
 	left: 12%;
 	width: 0;
 	height: 0;
-	border: 1.5rem solid transparent;
+	border: 1.6rem solid transparent;
 	border-bottom-color: $blue-bright;
 	border-top: 0;
 	margin-top: -1.5rem;
@@ -637,6 +637,7 @@ div.bubble.collapsable:first-child {
 	}
 
 	.icon-first-place {
+		z-index: 10;
 		position: fixed;
 		top: calc(5% + 3rem);
     	left: calc(50% - 16rem);
