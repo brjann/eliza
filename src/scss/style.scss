@@ -321,11 +321,11 @@ button p {
 		}
 
 .container {
-	width: 95vw;
+	width: 97vw;
 	padding: 0;
 	max-width: 1040px;
 	margin-top: 1rem;
-	margin-bottom: 1rem;
+	margin-bottom: 2rem;
 
 	@media screen and (min-width: 769px) {
 		margin-top: 0;
@@ -341,7 +341,7 @@ button p {
 	margin-right: auto;
 
 	@media screen and (min-width: 769px) {
-		max-width: 95vw;
+		max-width: 97vw;
 	}
 
 	h2 {
@@ -451,7 +451,7 @@ button p {
 	}
 
 	@media screen and (min-width: 769px) {
-		width: 50rem;
+		width: 56rem;
 	}
 }
 
@@ -482,7 +482,7 @@ button p {
 	}
 
 	@media screen and (min-width: 769px) {
-		max-width: 95vw;
+		max-width: 97vw;
 	}
 }
 
@@ -737,7 +737,7 @@ div.bubble.collapsable:first-child {
 	z-index: 10;
 
 	@media screen and (min-width: 769px) {
-		margin-bottom: 2rem;
+		margin-bottom: 2.5rem;
 		justify-content: center;
 		width: 100vw;
 
