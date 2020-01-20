@@ -8,7 +8,7 @@ const template = /*html*/`
 <div>
 	<h1 class="header uppercase">Min profil</h1>
 	<div class="card container">
-		<div class="card card-content">
+		<div class="card-content">
 			<h2>Förnamn Efternamnsson</h2>
 			<div class="text-center mt-3">
 				<p>epost@domaen.com</p>

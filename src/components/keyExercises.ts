@@ -23,7 +23,7 @@ const template = /*html*/`
 			</div>
 
 			<div class="card container key-exercises" v-for="ws in worksheets">
-				<div class="card card-content">
+				<div class="card-content">
 					<h2>{{ ws.name }}</h2>
 
 					<worksheet-instances :worksheet="ws"/>

@@ -445,6 +445,10 @@ button p {
 }
 
 .card-content {
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+
 	@media screen and (max-width: 768px) {
 		width: 100%;
 		padding: 0;
@@ -839,7 +843,15 @@ div.bubble.collapsable:first-child {
 }
 
 .eliza-carousel-item {
-	flex-grow: 1;
+	display: flex;
+	flex-direction: row;
+    justify-content: space-between;
+}
+
+.carousel-nav-arrow {
+	@media screen and (max-width: 768px) {
+		display: none;
+	}
 }
 
 .eliza-carousel-selectors {

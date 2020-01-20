@@ -137,7 +137,7 @@ function getWorksheetComponent() {
 		},
 
 		methods: {
-			isSectionEnabled(sectionId: number) {
+			isSectionEnabled(sectionId: number): boolean {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'progress-key-exercise') {
@@ -146,7 +146,7 @@ function getWorksheetComponent() {
 					return true;
 				}
 			},
-			isSectionVisible(sectionId: number) {
+			isSectionVisible(sectionId: number): boolean {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'carousel') {
@@ -155,11 +155,29 @@ function getWorksheetComponent() {
 					return true;
 				}
 			},
-			isLastVisibleSection(sectionId: number) {
+			isLastVisibleSection(sectionId: number): boolean {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'progress-key-exercise') {
 					return sectionId === that.sectionIndex;
+				}
+
+				return false;
+			},
+			isAtFirstSection(): boolean {
+				const that = this as unknown as WorksheetData;
+
+				if (Number(that.sectionIndex) === 0) {
+					return true;
+				}
+
+				return false;
+			},
+			isAtLastSection(): boolean {
+				const that = this as unknown as WorksheetData;
+
+				if (Number(that.sectionIndex) === that.sectionCount - 1) {
+					return true;
 				}
 
 				return false;
