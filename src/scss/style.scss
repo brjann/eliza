@@ -26,7 +26,7 @@ body {
 }
 
 @media screen {
-	html { font-size: calc( 8px + (16 - 8) * (100vw - 320px) / (1920 - 320) ); }
+	html { font-size: calc( 8px + (12 - 8) * (100vw - 320px) / (1920 - 320) ); }
 }
 
 a[disabled="disabled"] {
@@ -321,11 +321,15 @@ button p {
 		}
 
 .container {
-	width: 94vw;
+	width: 95vw;
 	padding: 0;
 	max-width: 1040px;
 	margin-top: 1rem;
 	margin-bottom: 1rem;
+
+	@media screen and (min-width: 769px) {
+		margin-top: 0;
+	}
 }
 
 /* Cards are the white main content holders in the excersises */
@@ -335,6 +339,10 @@ button p {
 	padding: 2.5rem;
 	margin-left: auto;
 	margin-right: auto;
+
+	@media screen and (min-width: 769px) {
+		max-width: 95vw;
+	}
 
 	h2 {
 		margin: 0;
@@ -436,8 +444,15 @@ button p {
 	}
 }
 
-.card:not(:first-child) {
-	margin-top: 1rem;
+.card-content {
+	@media screen and (max-width: 768px) {
+		width: 100%;
+		padding: 0;
+	}
+
+	@media screen and (min-width: 769px) {
+		width: 50rem;
+	}
 }
 
 .stretch-height {
@@ -466,8 +481,8 @@ button p {
 		text-transform: uppercase;
 	}
 
-	@media screen and (min-width: 1040px) {
-		max-width: 1040px;
+	@media screen and (min-width: 769px) {
+		max-width: 95vw;
 	}
 }
 
@@ -620,7 +635,7 @@ div.bubble.collapsable:first-child {
 
 .icon-popup-close {
 	position: fixed;
-	top: calc(5% + 1rem);
+	top: calc(10% + 1rem);
     left: calc(50% + 14.6rem);
 	width: 2.5rem;
 	opacity: 0.5;
@@ -639,7 +654,7 @@ div.bubble.collapsable:first-child {
 	.icon-first-place {
 		z-index: 10;
 		position: fixed;
-		top: calc(5% + 3rem);
+		top: calc(10% + 3rem);
     	left: calc(50% - 16rem);
 		width: 6rem;
 	}
@@ -649,7 +664,7 @@ div.bubble.collapsable:first-child {
 		background-color: $blue-dark;
 		color: $white;
 		position: fixed;
-		top: 5%;
+		top: 10%;
 		left: calc(50% - 18rem);
 		width: 36rem;
 		padding: 3rem 3rem;
@@ -671,7 +686,7 @@ div.bubble.collapsable:first-child {
 	top: 0;
 	left: 0;
 	width: 100%;
-	height: calc(100% - 6.5rem);
+	height: 100%;
 	background-color: white;
 	opacity: 0.8;
 }
@@ -697,6 +712,10 @@ div.bubble.collapsable:first-child {
 	display: flex;
 	height: 100%;
 	flex-direction: column;
+
+	@media screen and (min-width: 769px) {
+		flex-direction: column-reverse;
+	}
 }
 
 #content {
@@ -717,8 +736,15 @@ div.bubble.collapsable:first-child {
 	margin-right: auto;
 	z-index: 10;
 
-	@media screen and (min-width: 1040px) {
-		max-width: 1040px;
+	@media screen and (min-width: 769px) {
+		margin-bottom: 2rem;
+		justify-content: center;
+		width: 100vw;
+
+		a {
+			max-width: 17rem;
+			max-height: 6rem;
+		}
 	}
 }
 
@@ -741,8 +767,16 @@ div.bubble.collapsable:first-child {
 	text-decoration: none;
 }
 
+#footer a:first-child {
+	@media screen and (min-width: 769px) {
+		border-left: 1px solid $blue-dark;
+	}
+}
+
 #footer a:last-child {
-	border-right: 0;
+	@media screen and (max-width: 768px) {
+		border-right: 0;
+	}
 }
 
 #footer a.router-link-exact-active {
@@ -806,10 +840,6 @@ div.bubble.collapsable:first-child {
 
 .eliza-carousel-item {
 	flex-grow: 1;
-}
-
-.eliza-carousel-item {
-	padding: 2.5rem;
 }
 
 .eliza-carousel-selectors {

@@ -15,7 +15,7 @@ type DataHome = {
 const template = /*html*/`
 	<div>
 		<h1 class="header uppercase">Huvudmeny</h1>
-		<div class="container">
+		<div>
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
 		</div>
 	</div>`;

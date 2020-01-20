@@ -126,7 +126,9 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
 					${sectionTitleHtml}
 					<div class="${sectionCardClasses.join(' ')}" ${handleSwipe}>
-						${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
+						<div class="card card-content">
+							${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
+						</div>
 					</div>
 				</div>`;
 
