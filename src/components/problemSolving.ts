@@ -24,7 +24,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 		<div :id="id" class="problemsolving">
 			<input ref="addSolutionInput" class="mb-2" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 
-			<div class="solution" v-for="solution in solutions">
+			<div class="solution" :class="{expanded: solution.volatileData.show}" v-for="solution in solutions">
 				<div @click="toggleSolution(solution)" class="solution-inner-div" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
 					<span class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ rotate180: solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary">{{ solution.summary }}</span>

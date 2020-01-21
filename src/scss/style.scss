@@ -904,6 +904,10 @@ div.bubble.collapsable:first-child {
 		margin-top: 1rem;
 		margin-bottom: 1rem;
 
+		&.expanded {
+			border: thin solid $bluegreen-bright;
+		}
+
 		.solution-inner-div {
 			background: $bluegreen-bright;
 			color: $white;
