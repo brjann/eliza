@@ -724,7 +724,6 @@ div.bubble.collapsable:first-child {
 
 #content {
 	flex-grow: 1;
-	height: 100%;
 	width: 100%;
 	overflow-y: scroll;
 	overflow-x: hidden;
@@ -735,7 +734,7 @@ div.bubble.collapsable:first-child {
 #footer {
 	background-color: $bluegreen-dark;
 	display: flex;
-	flex-grow: 0;
+	flex-shrink: 0;
 	margin-left: auto;
 	margin-right: auto;
 	z-index: 10;
@@ -845,17 +844,38 @@ div.bubble.collapsable:first-child {
 .eliza-carousel-item {
 	display: flex;
 	flex-direction: row;
-    justify-content: space-between;
-}
+	justify-content: space-between;
+	flex-grow: 1;
+	height: 0; /* https://github.com/philipwalton/flexbugs/issues/197 */
+	overflow-y: auto;
+	margin-bottom: 0;
 
-.carousel-nav-arrow {
-	@media screen and (max-width: 768px) {
-		display: none;
+	.card-content {
+		align-self: start;
 	}
 }
 
-.eliza-carousel-selectors {
-	padding-top: 0 !important;
+.carousel-nav-arrow-wrapper {
+	width: 35px;
+	height: 60px;
+}
+
+.carousel-nav-arrow {
+	background-image: url('../icons/bigArrow.svg');
+	background-repeat: no-repeat;
+	position: fixed;
+	width: inherit;
+	height: inherit;
+
+	@media screen and (max-width: 768px) {
+		display: none;
+	}
+
+	&.prev {
+	}
+
+	&.next {
+	}
 }
 
 .card-chooser {

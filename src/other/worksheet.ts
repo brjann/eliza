@@ -122,12 +122,12 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			if (flavour === 'carousel') {
 				sectionCardClasses.push('eliza-carousel-item');
 				handleSwipe = `v-touch:swipe.left="swipeLeftHandler" v-touch:swipe.right="swipeRightHandler"`;
-				carouselNavPrev = '<img src="icons/bigArrow.svg" class="carousel-nav-arrow rotate180" :class="{opacity25: isAtFirstSection()}" @click="action_previous({})"/>';
-				carouselNavNext = '<img src="icons/bigArrow.svg" class="carousel-nav-arrow" :class="{opacity25: isAtLastSection()}" @click="action_next({})"/>';
+				carouselNavPrev = '<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center"><div class="carousel-nav-arrow prev rotate180" :class="{opacity25: isAtFirstSection()}" @click="action_previous({})"/></div>';
+				carouselNavNext = '<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center"><div class="carousel-nav-arrow next" :class="{opacity25: isAtLastSection()}" @click="action_next({})"/></div>';
 			}
 
 			returnStr += /*html*/`
-				<div class="section" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
+				<div class="section d-flex flex-column flex-grow-1" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
 					${sectionTitleHtml}
 					<div class="${sectionCardClasses.join(' ')}" ${handleSwipe}>
 						${carouselNavPrev}
