@@ -16,11 +16,11 @@
 				<load-overlay></load-overlay>
 			</div>
 
-			<div id="content" class="d-flex flex-column flex-grow-1">
+			<div id="content" class="d-flex flex-column flex-grow-1 order-1 order-sm-1 order-md-2 order-lg-2 order-xl-2">
 				<router-view/>
 			</div>
 
-			<div id="footer" class="on-top-of-overlay">
+			<div id="footer" class="on-top-of-overlay order-3 order-sm-3 order-md-1 order-lg-1 order-xl-1">
 				<router-link to="/">
 					<img src="icons/huvudspar.svg" alt="Huvudmeny" class="menu-icon">
 					<span>Huvudmeny</span>
@@ -36,7 +36,8 @@
 					<span>Min profil</span>
 				</router-link>
 			</div>
-			<save-notification/>
+
+			<save-notification />
 		</div>
 		<script src="index.js" type="module" crossorigin="use-credentials"></script>
 	</body>

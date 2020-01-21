@@ -185,23 +185,6 @@ button p {
 	color: inherit;
 }
 
-.save-notification {
-	position: fixed;
-	bottom: 8rem;
-	background-color: $yellow-dark;
-	padding-top: 1px;
-	padding-bottom: 1px;
-
-	& .save-notification-text {
-		text-transform: uppercase;
-		line-height: 6rem;
-		letter-spacing: 0.3rem;
-		font-size: 1.7rem;
-		font-weight: 700;
-		color: white;
-	}
-}
-
 .btn {
 	border-radius: 0;
 	font-size: 1.6rem;
@@ -327,7 +310,7 @@ button p {
 	margin-top: 1rem;
 	margin-bottom: 2rem;
 
-	@media screen and (min-width: 769px) {
+	@media screen and (min-width: 768px) {
 		margin-top: 0;
 	}
 }
@@ -340,7 +323,7 @@ button p {
 	margin-left: auto;
 	margin-right: auto;
 
-	@media screen and (min-width: 769px) {
+	@media screen and (min-width: 768px) {
 		max-width: 97vw;
 	}
 
@@ -454,7 +437,7 @@ button p {
 		padding: 0;
 	}
 
-	@media screen and (min-width: 769px) {
+	@media screen and (min-width: 768px) {
 		width: 56rem;
 	}
 }
@@ -485,7 +468,7 @@ button p {
 		text-transform: uppercase;
 	}
 
-	@media screen and (min-width: 769px) {
+	@media screen and (min-width: 768px) {
 		max-width: 97vw;
 	}
 }
@@ -716,10 +699,6 @@ div.bubble.collapsable:first-child {
 	display: flex;
 	height: 100%;
 	flex-direction: column;
-
-	@media screen and (min-width: 769px) {
-		flex-direction: column-reverse;
-	}
 }
 
 #content {
@@ -739,7 +718,7 @@ div.bubble.collapsable:first-child {
 	margin-right: auto;
 	z-index: 10;
 
-	@media screen and (min-width: 769px) {
+	@media screen and (min-width: 768px) {
 		margin-bottom: 2.5rem;
 		justify-content: center;
 		width: 100vw;
@@ -771,7 +750,7 @@ div.bubble.collapsable:first-child {
 }
 
 #footer a:first-child {
-	@media screen and (min-width: 769px) {
+	@media screen and (min-width: 768px) {
 		border-left: 1px solid $blue-dark;
 	}
 }
@@ -869,12 +848,6 @@ div.bubble.collapsable:first-child {
 
 	@media screen and (max-width: 768px) {
 		display: none;
-	}
-
-	&.prev {
-	}
-
-	&.next {
 	}
 }
 
@@ -1132,9 +1105,6 @@ div.bubble.collapsable:first-child {
 }
 
 .vue-notification-save {
-	padding: 1rem;
-	margin-bottom: 2rem;
-
 	text-transform: uppercase;
 	text-align: center !important;
 
@@ -1144,20 +1114,20 @@ div.bubble.collapsable:first-child {
 	font-weight: 700;
 	color: white;
 
-	background: $yellow-dark !important;
-	border-left: 5px solid $yellow-dark;
+	background: $green-medium !important;
+	border-left: 5px solid $green-medium;
 
-	margin-left: auto;
-	margin-right: auto;
-	width: 90vw;
-	@media screen and (min-width: 1040px) {
-		max-width: calc(1040px - 3rem);
-	}
+	width: 100vw;
+}
+
+.vue-notification-wrapper {
+	height: unset !important;
 }
 
 // Hacks to get vue-notification to work
 .vue-notification-group {
 	z-index: 5 !important;
+	position: unset !important;
 }
 
 // Hacks to get vue2-timepicker to work

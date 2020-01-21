@@ -1,19 +1,20 @@
 import { BAlert } from 'bootstrap-vue';
 import eventBus from '../other/eventBus';
 
-const defaultNotificationDurationSec: number = 3;
+const defaultNotificationDurationSec: number = 1;
 
 const template = /*html*/`
-<div>
-	<notifications
-		classes="vue-notification-save"
-		group="saveNotifications"
-		width="100%"
-		position="bottom center"
-		animation-type="velocity"
-		:speed="500"
-		:animation="animation"
-	/>
+<div class="position-relative order-2 order-sm-2 order-md-3 order-lg-3 order-xl-3">
+	<div class="wrapper position-absolute" style="bottom: 0;">
+		<notifications
+			classes="vue-notification-save"
+			group="saveNotifications"
+			width="100%"
+			position="bottom center"
+			animation-type="velocity"
+			:speed="800"
+		/>
+	</div>
 </div>`;
 
 export default {
@@ -23,21 +24,6 @@ export default {
 	data: () => {
 		return {
 			showNotificationSec: 0,
-			animation: {
-				enter(element: any) {
-					let height = element.clientHeight
-
-					return {
-						// Animates from 2xheight to height
-						height: [height * 2, height],
-						opacity: 0.8
-					}
-				},
-				leave: {
-				  height: 0,
-				  opacity: 0
-				}
-			}
 		};
 	},
 	computed: {
@@ -53,7 +39,7 @@ export default {
 			// @ts-ignore
 			this.$notify({
 				group: 'saveNotifications',
-				text: 'Sparat',
+				text: '<img src="icons/checkBlack.svg" style="width:1.7rem; height: 1.7rem; filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); margin-right: 0.5rem" vertical-align: middle;/><span style="vertical-align: middle;">Sparad</span>',
 				duration: defaultNotificationDurationSec * 1000,
 			});
 		}
