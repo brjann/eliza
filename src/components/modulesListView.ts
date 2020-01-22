@@ -77,7 +77,7 @@ const instance = {
 			return isKeyExercise;
 		},
 		showInstancesPopup(ws: WorksheetOverview) {
-			if (!ws.completed) return;
+			if (!ws.unlocked) return;
 
 			const that = this as any;
 
