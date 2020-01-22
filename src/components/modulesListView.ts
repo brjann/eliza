@@ -20,7 +20,7 @@ const template = /*html*/`
 						</router-link>
 					</div>
 					<div v-else @click="showInstancesPopup(ws)">
-						<a href="#" class="unlocked">
+						<a href="#" :class="{ unlocked: ws.unlocked }">
 							<img :src="getIcon(ws)" alt="Icon" class="ws-icon"/>
 							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
 							<p>{{ ws.name }}</p>
@@ -77,6 +77,8 @@ const instance = {
 			return isKeyExercise;
 		},
 		showInstancesPopup(ws: WorksheetOverview) {
+			if (!ws.completed) return;
+
 			const that = this as any;
 
 			that.popupTitle = ws.name;
