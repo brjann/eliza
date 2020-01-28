@@ -4,7 +4,7 @@ import eventBus from '../other/eventBus';
 const defaultNotificationDurationSec: number = 1;
 
 const template = /*html*/`
-<div class="position-relative order-2 order-sm-2 order-md-3 order-lg-3 order-xl-3">
+<div class="position-relative order-2 order-sm-2 order-md-2 order-lg-3 order-xl-3">
 	<div class="wrapper position-absolute" style="bottom: 0;">
 		<notifications
 			classes="vue-notification-save"
