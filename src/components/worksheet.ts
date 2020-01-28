@@ -38,12 +38,14 @@ type WorksheetData = {
 	formDataInvalid: any;
 	sectionCount: number;
 	sectionIndex: number;
+	previewSectionIndex: number | null;
 	showPopup: string;
 	popupFromSectionId: string;
 	worksheet: WorksheetDetails;
 	metadata: Metadata;
 	instanceId: string;
 	instanceName: string;
+	dragging: boolean;
 };
 
 function scrollToSection(sectionIndex: number) {
@@ -150,7 +152,7 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'carousel') {
-					return sectionId === that.sectionIndex;
+					return sectionId === that.sectionIndex || sectionId === that.previewSectionIndex;
 				} else {
 					return true;
 				}
@@ -339,6 +341,85 @@ function getWorksheetComponent() {
 
 				that.instanceName = instanceName;
 			},
+			// @ts-ignore
+			onDragged({ el, offsetX, first, last }) {
+				if (first) return;
+				if (Math.abs(offsetX) < 20) last = true;
+
+				const that = this as unknown as WorksheetData;
+				const element = document.querySelector(`#section_${that.sectionIndex}`) as HTMLElement;
+
+				// Reset when swipe is stopped
+				if (last) {
+					if (that.previewSectionIndex !== null) {
+						const previewEl = document.querySelector(`#section_${that.previewSectionIndex}`) as HTMLElement;
+						if (previewEl) {
+							previewEl.style.opacity = '';
+							previewEl.style.left = '';
+						}
+					}
+
+					element.style.left = '';
+					element.style.opacity = '';
+					that.previewSectionIndex = null;
+					return;
+				}
+
+				// Calc offset
+				const dragInterval = 300;
+				const factor = Math.min(Math.abs(offsetX) / dragInterval, 1);
+				const offsetMultiplier = 1.3;
+
+				const width = element.getBoundingClientRect().width;
+				const nextSign: number = (offsetX < 0 ? 1 : -1);
+
+				if (nextSign === -1) {
+					element.style.left = `${-width + offsetX * offsetMultiplier}px`;
+				} else {
+					element.style.left = `${offsetX * offsetMultiplier}px`;
+				}
+				element.style.opacity = String(1 - factor);
+
+				// Check if there is a prev or next section card
+				const previewSectionIndex = that.sectionIndex + nextSign;
+
+				if (previewSectionIndex !== that.previewSectionIndex) {
+					const oldPreview = document.querySelector(`#section_${that.previewSectionIndex}`) as HTMLElement;
+					if (oldPreview) {
+						oldPreview.style.opacity = '';
+						oldPreview.style.left = '';
+					}
+				}
+
+				if (previewSectionIndex < 0 || previewSectionIndex >= that.sectionCount) {
+					that.previewSectionIndex = null;
+					return;
+				}
+
+				that.previewSectionIndex = previewSectionIndex;
+
+				// Show and tranform prev or next section card
+				const previewEl = document.querySelector(`#section_${previewSectionIndex}`) as HTMLElement;
+				if (previewEl) {
+					const gap = width * 0.1;
+					previewEl.style.opacity = String(factor);
+
+					if (nextSign === 1) {
+						previewEl.style.left = `${offsetX * offsetMultiplier + gap}px`;
+					} else {
+						previewEl.style.left = `${offsetX * offsetMultiplier - width - gap}px`;
+					}
+				}
+			},
+			onTouchStart(event: Event) {
+				const that = this as unknown as WorksheetData;
+				that.dragging = true;
+
+			},
+			onTouchEnd(event: Event) {
+				const that = this as unknown as WorksheetData;
+				that.dragging = false;
+			},
 			swipeLeftHandler() {
 				this.action_next({});
 			},
@@ -426,7 +507,7 @@ const wrapperComponent = {
 		// Set custom template stuff depending on "type" fetched from the API
 		if (this.metadata.type === 'carousel') {
 			this.wsTemplate = /*html*/`
-				<div class="d-flex flex-column flex-grow-1" id="cards-container">
+				<div class="d-flex flex-column flex-grow-1" id="carousel-container">
 					${this.wsTemplate}
 					<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
 						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveSection(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button>
@@ -460,12 +541,14 @@ const wrapperComponent = {
 				formDataInvalid: this.emptyFormDataInvalid,
 				sectionCount: this.sectionCount,
 				sectionIndex: 0,
+				previewSectionIndex: null,
 				showPopup: '',
 				popupFromSectionId: '',
 				worksheet: this.worksheet,
 				metadata: this.metadata,
 				instanceId: this.instanceId,
 				instanceName: this.instanceName,
+				dragging: false,
 			};
 
 			worksheetComponent.template = this.wsTemplate;

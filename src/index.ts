@@ -3,13 +3,19 @@ import router from './router';
 import store from './store/store';
 import Vue2TouchEvents from 'vue2-touch-events';
 import Notifications from 'vue-notification';
+// @ts-ignore
 import velocity from 'velocity-animate';
+// @ts-ignore
+import VDragged from 'v-dragged';
 
 import saveNotification from './components/saveNotification';
 import loadOverlay from './components/loadOverlay';
 
-Vue.use(Vue2TouchEvents);
+Vue.use(Vue2TouchEvents, {
+	swipeTolerance: 150
+});
 Vue.use(Notifications, { velocity });
+Vue.use(VDragged);
 
 const app = new Vue({
 	// @ts-ignore

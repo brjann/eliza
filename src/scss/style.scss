@@ -62,8 +62,8 @@ label {
     background-color: #ffe2e2;
 }
 
-.h-100 {
-	height: 100%;
+.h-0 {
+	height: 0;
 }
 
 button.no-button {
@@ -456,6 +456,7 @@ button p {
 	padding-top: 2.5rem;
 	padding-bottom: 2.5rem;
 	width: 100%;
+	z-index: 2;
 
 	font-size: 2rem;
 	font-weight: 700;
@@ -825,7 +826,6 @@ div.bubble.collapsable:first-child {
 	flex-direction: row;
 	justify-content: space-between;
 	flex-grow: 1;
-	height: 0; /* https://github.com/philipwalton/flexbugs/issues/197 */
 	overflow-y: auto;
 	margin-bottom: 0;
 

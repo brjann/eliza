@@ -7,7 +7,7 @@ const template = /*html*/`
 		<p v-html="topText"></p>
 		<img class="collapse-link" :class="{ rotate180: expanded }" src="icons/downArrowDarkBlue.svg"/>
 	</div>
-	<div v-if="showContent" class="pb-4" v-touch:swipe.left.stop="swipeLeftHandler" v-touch:swipe.right.stop="swipeRightHandler">
+	<div v-if="showContent" class="pb-4" v-touch:swipe.left.stop="swipeLeftHandler" v-touch:swipe.right.stop="swipeRightHandler" v-touch:moving.stop="" v-touch:start.stop="" v-touch:end.stop="">
 		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
 
 		<div v-if="pages.length > 1" class="bubble-page-navigation d-flex justify-content-center">

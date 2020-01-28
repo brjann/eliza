@@ -1,4 +1,4 @@
-import {removeIndentation} from './utils';
+import { removeIndentation, isMobile } from './utils';
 import marked from 'marked';
 import uuid from 'uuid';
 
@@ -100,52 +100,109 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 		}
 	});
 
-	// Set h1:s and sections
-	let sectionIndex = 0;
-	container.childNodes.forEach(el => {
-		if (el.nodeName === 'H1') {
-			returnStr += /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${el.textContent}</h1>`;
-		} else if (el.nodeName === 'SECTION') {
-			const sectionEl = el as HTMLDivElement;
+	if (flavour === 'carousel') {
+		// Sections container div
+		const sectionsContainer = document.createElement('div');
+		sectionsContainer.classList.add('sections-container', 'd-flex', 'flex-row', 'flex-grow-1', 'h-0');
 
-			// Output title as a H1
-			const sectionTitle = sectionEl.getAttribute('title');
-			let sectionTitleHtml = '';
-			if (sectionTitle) {
-				sectionTitleHtml = /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${sectionTitle}</h1>`;
-			}
-
-			const sectionCardClasses = ['card', 'container'];
-			let handleSwipe = '';
-			let carouselNavPrev = '';
-			let carouselNavNext = '';
-			if (flavour === 'carousel') {
-				sectionCardClasses.push('eliza-carousel-item');
-				handleSwipe = `v-touch:swipe.left="swipeLeftHandler" v-touch:swipe.right="swipeRightHandler"`;
-				carouselNavPrev = '<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center"><div class="carousel-nav-arrow prev rotate180" :class="{opacity25: isAtFirstSection()}" @click="action_previous({})"/></div>';
-				carouselNavNext = '<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center"><div class="carousel-nav-arrow next" :class="{opacity25: isAtLastSection()}" @click="action_next({})"/></div>';
-			}
-
-			returnStr += /*html*/`
-				<div class="section d-flex flex-column flex-grow-1" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
-					${sectionTitleHtml}
-					<div class="${sectionCardClasses.join(' ')}" ${handleSwipe}>
-						${carouselNavPrev}
-						<div class="card-content">
-							${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
-						</div>
-						${carouselNavNext}
-					</div>
-				</div>`;
-
-			sectionIndex++;
-		} else if (el.nodeName === 'DIV') {
-			const divEl = el as HTMLDivElement;
-			if (divEl.classList.contains('overlay')) {
-				returnStr += divEl.outerHTML;
-			}
+		if (isMobile()) {
+			sectionsContainer.setAttribute('v-touch:swipe.left', 'swipeLeftHandler');
+			sectionsContainer.setAttribute('v-touch:swipe.right', 'swipeRightHandler');
+			sectionsContainer.setAttribute('v-dragged', 'onDragged');
 		}
-	});
+
+		// Find header (only one supported for now in carousel)
+		let carouselTitleHtml = '';
+		container.childNodes.forEach((carouselTitle, sectionIndex) => {
+			if (carouselTitle.nodeName !== 'H1' || carouselTitleHtml) return;
+			carouselTitleHtml = `<h1 class="header" id="section_heading_${sectionIndex}">${carouselTitle.textContent}</h1>`;
+		});
+		returnStr += carouselTitleHtml;
+
+		// Iterate over all sections
+		let sectionIndex = 0;
+		container.childNodes.forEach((htmlElement) => {
+			if (htmlElement.nodeName !== 'SECTION') return;
+			const section = htmlElement as HTMLDivElement;
+
+			// Section div
+			const sectionDiv = document.createElement('div');
+			sectionDiv.id = `section_${sectionIndex}`;
+			sectionDiv.classList.add('section', 'd-flex', 'flex-column', 'flex-grow-1');
+			sectionDiv.setAttribute('v-if', `isSectionVisible(${sectionIndex})`);
+
+			// Section card
+			const sectionCardDiv = document.createElement('div');
+			sectionCardDiv.classList.add('card', 'container', 'eliza-carousel-item');
+			sectionDiv.appendChild(sectionCardDiv);
+
+			// Desktop navigation
+			const navArrowPrevWrapperDiv = document.createElement('div');
+			const navArrowNextWrapperDiv = document.createElement('div');
+			const navArrowPrevDiv = document.createElement('div');
+			const navArrowNextDiv = document.createElement('div');
+			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate180');
+			navArrowPrevDiv.setAttribute(':class', '{opacity25: isAtFirstSection()}');
+			navArrowPrevDiv.setAttribute('v-on:click', 'action_previous({})');
+			navArrowNextDiv.classList.add('carousel-nav-arrow', 'next');
+			navArrowNextDiv.setAttribute(':class', '{opacity25: isAtLastSection()}');
+			navArrowNextDiv.setAttribute('v-on:click', 'action_next({})');
+			navArrowPrevWrapperDiv.classList.add('carousel-nav-arrow-wrapper', 'd-flex', 'flex-column', 'align-self-center');
+			navArrowPrevWrapperDiv.appendChild(navArrowPrevDiv);
+			navArrowNextWrapperDiv.classList.add('carousel-nav-arrow-wrapper', 'd-flex', 'flex-column', 'align-self-center');
+			navArrowNextWrapperDiv.appendChild(navArrowNextDiv);
+
+			// Card content
+			const cardContentDiv = document.createElement('div');
+			cardContentDiv.classList.add('card-content');
+			cardContentDiv.innerHTML = formatSectionContent(section.innerHTML, sectionIndex, instanceId);
+
+
+			// Append card content in correct order
+			sectionCardDiv.appendChild(navArrowPrevWrapperDiv);
+			sectionCardDiv.appendChild(cardContentDiv);
+			sectionCardDiv.appendChild(navArrowNextWrapperDiv);
+
+			sectionsContainer.appendChild(sectionDiv);
+			 ++sectionIndex;
+		});
+
+		returnStr += sectionsContainer.outerHTML;
+	} else { // key-exercise and progress-key-exercise
+		// Set h1:s and sections
+		let sectionIndex = 0;
+		let sectionTitleHtml = '';
+		container.childNodes.forEach(el => {
+			if (el.nodeName === 'H1') {
+				sectionTitleHtml = /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${el.textContent}</h1>`;
+			} else if (el.nodeName === 'SECTION') {
+				const sectionEl = el as HTMLDivElement;
+
+				// Output title as a H1
+				const sectionTitle = sectionEl.getAttribute('title');
+				if (sectionTitle) {
+					sectionTitleHtml = /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${sectionTitle}</h1>`;
+				}
+
+				returnStr += /*html*/`
+					<div id="section_${sectionIndex}" class="section d-flex flex-column flex-grow-1" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
+						${sectionTitleHtml}
+						<div class="card container">
+							<div class="card-content">
+								${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
+							</div>
+						</div>
+					</div>`;
+
+				sectionIndex++;
+			} else if (el.nodeName === 'DIV') {
+				const divEl = el as HTMLDivElement;
+				if (divEl.classList.contains('overlay')) {
+					returnStr += divEl.outerHTML;
+				}
+			}
+		});
+	}
 
 	return returnStr;
 }
@@ -377,8 +434,8 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 					name="${rangeName}"
 					min="${rangeMin}"
 					max="${rangeMax}"
-					:initValue="formData['${rangeName}']"
-					:formData="formData"></range>`;
+					:init-value="formData['${rangeName}']"
+					:form-data="formData"></range>`;
 			} else {
 				returnStr += node.outerHTML;
 			}

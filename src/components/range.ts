@@ -1,10 +1,10 @@
 const template = /*html*/`<div class="range-container">
 	<span class="label">Välj ett värde:</span> <span class="cur-val">{{ curValue }}</span>
-	<input type="range" :name="name" :min="min" :max="max" v-model="curValue" @change="pushFormData" v-touch:swipe.stop="">
+	<input type="range" :name="name" :min="min" :max="max" v-model="curValue" @change="pushFormData" v-touch:swipe.stop="" v-touch:moving.stop="" v-touch:start.stop="" v-touch:end.stop="">
 </div>`;
 
 export default {
-	props: ['name', 'min', 'max', 'initValue', 'formData'],
+	props: ['name', 'min', 'max', 'init-value', 'form-data'],
 	template,
 	data(): any {
 		return {
