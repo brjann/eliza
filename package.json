@@ -7,9 +7,9 @@
     "build:clean": "rm -rf dist/*",
     "build:css": "sass src/scss:dist/css",
     "build:static": "cp -r static/* dist/",
-    "build": "npm run build:clean && npm run build:static && npm run build:css && rollup -c",
+    "build": "npm run build:clean && npm run build:static && npm run build:css && rollup -c --environment BUILD:production",
     "dev:css": "sass src/scss:dist/css --watch",
-    "dev": "npm run build && rollup -c -w",
+    "dev": "npm run build:clean && npm run build:static && npm run build:css && rollup -c -w --environment BUILD:development",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Lilleman",

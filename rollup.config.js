@@ -16,8 +16,8 @@ export default {
 
 		// Since we have no process at all in the browser, make a hard replace of all process.env.NODE_ENV to a spcific string
 		replace({
-			'process.env.NODE_ENV': JSON.stringify('develop')
-			// 'process.env.NODE_ENV': JSON.stringify('production')
+			//'process.env.NODE_ENV': JSON.stringify('develop')
+			'process.env.NODE_ENV': JSON.stringify(process.env.BUILD)
 		}),
 
 		// Include the right dist-version of vue, see ./rollup-plugin-fix-vue-for-browser.ts for more details
