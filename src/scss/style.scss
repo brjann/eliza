@@ -29,6 +29,12 @@ body {
 	html { font-size: calc( 8px + (12 - 8) * (100vw - 320px) / (1920 - 320) ); }
 }
 
+h4 {
+	font-size: 1.7rem;
+	color: $blue-dark;
+	font-weight: 700;
+}
+
 a[disabled="disabled"] {
 	pointer-events: none;
 }
@@ -75,7 +81,7 @@ button p {
 	margin: 0;
 }
 
-.rotate180 {
+.rotate-180 {
 	-webkit-transform:rotate(180deg);
 	-moz-transform: rotate(180deg);
 	-ms-transform: rotate(180deg);
@@ -95,6 +101,7 @@ button p {
 .c-blue-dark { color: $blue-dark !important }
 .c-blue-medium { color: $blue-medium !important }
 .c-blue-bright { color: $blue-bright !important }
+.c-orange-dark { color: $orange-dark !important }
 
 .center {
 	margin-left: auto;
@@ -525,6 +532,21 @@ button p {
 	height: 7.5rem;
 }
 
+.ws-instance-edit-icon {
+	width: 2rem;
+	height: 2rem;
+}
+
+.ws-instance-edit-row {
+	border-top: 0.2rem solid;
+	border-color: $grey-bright;
+
+	&:last-child {
+		border-bottom: 0.2rem solid;
+		border-color: $grey-bright;
+	}
+}
+
 .ws-completed-icon {
 	position: relative;
     left: 3.4rem;
@@ -561,7 +583,7 @@ div.bubble:after {
 	margin-top: -1.5rem;
 }
 
-div.bubble.collapsable .collapse-link {
+.collapse-link {
 	cursor: pointer;
 	width: 1.5rem;
 }

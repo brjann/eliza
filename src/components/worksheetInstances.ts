@@ -54,10 +54,10 @@ export default {
 			return getIcon(ws);
 		},
 		getNewInstanceRouterLink(ws: WorksheetOverview): string {
-			return `/worksheet/${ws.parentModule.id}/${ws.id}/${uuid.v4()}`
+			return `/worksheet/${ws.moduleId}/${ws.id}/${uuid.v4()}`
 		},
 		getInstanceRouterLink(ws: WorksheetOverview, instance: InstanceProgressData): string {
-			return `/worksheet/${ws.parentModule.id}/${ws.id}/${instance.instanceId}`
+			return `/worksheet/${ws.moduleId}/${ws.id}/${instance.instanceId}`
 		},
 	},
 };

@@ -8,6 +8,7 @@ import progressDataService from '../services/progressDataService';
 import { getFormattedModules } from '../other/moduleListUtils';
 import alert from './alert';
 import worksheetInstances from './worksheetInstances';
+import worksheetInstancesEdit from './worksheetInstancesEdit';
 
 const template = /*html*/`
 	<div>
@@ -27,6 +28,9 @@ const template = /*html*/`
 					<h2>{{ ws.name }}</h2>
 
 					<worksheet-instances :worksheet="ws"/>
+
+					<p class="mt-5"/>
+					<worksheet-instances-edit :worksheet="ws"/>
 				</div>
 			</div>
 		</div>
@@ -44,7 +48,8 @@ export default {
 	},
 	components: {
 		alert,
-		'worksheet-instances': worksheetInstances,
+		worksheetInstances,
+		worksheetInstancesEdit,
 	},
 	async mounted() {
 		const that = this as any;

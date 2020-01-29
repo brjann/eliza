@@ -41,7 +41,7 @@ export interface WorksheetOverview {
 	tags: string[];
 	completed: boolean;
 	unlocked: boolean;
-	parentModule: Module;
+	moduleId: number;
 	instances: InstanceProgressData[];
 }
 

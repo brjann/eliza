@@ -141,7 +141,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			const navArrowNextWrapperDiv = document.createElement('div');
 			const navArrowPrevDiv = document.createElement('div');
 			const navArrowNextDiv = document.createElement('div');
-			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate180');
+			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate-180');
 			navArrowPrevDiv.setAttribute(':class', '{opacity25: isAtFirstSection()}');
 			navArrowPrevDiv.setAttribute('v-on:click', 'action_previous({})');
 			navArrowNextDiv.classList.add('carousel-nav-arrow', 'next');
