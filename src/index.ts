@@ -10,6 +10,8 @@ import VDragged from 'v-dragged';
 
 import saveNotification from './components/saveNotification';
 import loadOverlay from './components/loadOverlay';
+//@ts-ignore
+import offlineOverlay from './components/offlineOverlay';
 
 Vue.use(Vue2TouchEvents, {
 	swipeTolerance: 150
@@ -24,6 +26,7 @@ const app = new Vue({
 	components: {
 		saveNotification,
 		loadOverlay,
+		offlineOverlay,
 	}
 });
 
