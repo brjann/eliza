@@ -42,10 +42,32 @@ a[disabled="disabled"] {
 input, textarea, select {
 	font-size: 1.8rem;
 	color: $bluegreen-dark;
-	border: thin solid $bluegreen-dark;
+	border: thin solid $blue-dark;
+	border-radius: 0;
 	width: 100%;
-	padding: 0.5rem 1rem;
 	background: $white;
+}
+
+input, textarea {
+	padding: 1.5rem 1rem;
+}
+
+/* select elements and padding are nasty business https://stackoverflow.com/questions/20477823/select-html-element-with-height */
+@media screen and (-webkit-min-device-pixel-ratio:0) {  /*safari and chrome*/
+    select {
+        height: 5.5rem;
+        line-height: 5.5rem;
+        background: white;
+    }
+}
+select::-moz-focus-inner { /*Remove button padding in FF*/
+    border: 0;
+    padding: 0;
+}
+@-moz-document url-prefix() { /* targets Firefox only */
+    select {
+        padding: 1.5rem 1rem !important;
+    }
 }
 
 input:not(:last-child),
