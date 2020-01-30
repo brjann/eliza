@@ -354,20 +354,16 @@ function getWorksheetComponent() {
 					if (that.previewSectionIndex !== null) {
 						const previewEl = document.querySelector(`#section_${that.previewSectionIndex}`) as HTMLElement;
 						if (previewEl) {
-							previewEl.style.opacity = '';
 							previewEl.style.left = '';
 						}
 					}
 
 					element.style.left = '';
-					element.style.opacity = '';
 					that.previewSectionIndex = null;
 					return;
 				}
 
 				// Calc offset
-				const dragInterval = 300;
-				const factor = Math.min(Math.abs(offsetX) / dragInterval, 1);
 				const offsetMultiplier = 1.3;
 
 				const width = element.getBoundingClientRect().width;
@@ -378,7 +374,6 @@ function getWorksheetComponent() {
 				} else {
 					element.style.left = `${offsetX * offsetMultiplier}px`;
 				}
-				element.style.opacity = String(1 - factor);
 
 				// Check if there is a prev or next section card
 				const previewSectionIndex = that.sectionIndex + nextSign;
@@ -386,7 +381,6 @@ function getWorksheetComponent() {
 				if (previewSectionIndex !== that.previewSectionIndex) {
 					const oldPreview = document.querySelector(`#section_${that.previewSectionIndex}`) as HTMLElement;
 					if (oldPreview) {
-						oldPreview.style.opacity = '';
 						oldPreview.style.left = '';
 					}
 				}
@@ -402,7 +396,6 @@ function getWorksheetComponent() {
 				const previewEl = document.querySelector(`#section_${previewSectionIndex}`) as HTMLElement;
 				if (previewEl) {
 					const gap = width * 0.1;
-					previewEl.style.opacity = String(factor);
 
 					if (nextSign === 1) {
 						previewEl.style.left = `${offsetX * offsetMultiplier + gap}px`;

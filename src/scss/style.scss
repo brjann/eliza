@@ -343,7 +343,7 @@ button p {
 	margin-top: 1rem;
 	margin-bottom: 2rem;
 
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		margin-top: 0;
 	}
 }
@@ -356,7 +356,7 @@ button p {
 	margin-left: auto;
 	margin-right: auto;
 
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		max-width: 97vw;
 	}
 
@@ -465,12 +465,12 @@ button p {
 	flex-direction: column;
 	align-self: center;
 
-	@media screen and (max-width: 768px) {
+	@media screen and (max-width: 992px) {
 		width: 100%;
 		padding: 0;
 	}
 
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		width: 56rem;
 	}
 }
@@ -502,7 +502,7 @@ button p {
 		text-transform: uppercase;
 	}
 
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		max-width: 97vw;
 	}
 }
@@ -767,7 +767,7 @@ div.bubble.collapsable:first-child {
 	margin-right: auto;
 	z-index: 10;
 
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		margin-bottom: 2.5rem;
 		justify-content: center;
 		width: 100vw;
@@ -799,13 +799,13 @@ div.bubble.collapsable:first-child {
 }
 
 #footer a:first-child {
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		border-left: 1px solid $blue-dark;
 	}
 }
 
 #footer a:last-child {
-	@media screen and (max-width: 768px) {
+	@media screen and (max-width: 992px) {
 		border-right: 0;
 	}
 }
@@ -889,7 +889,7 @@ div.bubble.collapsable:first-child {
 	visibility: hidden;
 	position: absolute;
 
-	@media screen and (min-width: 768px) {
+	@media screen and (min-width: 992px) {
 		visibility: visible;
 		position: relative;
 	}
