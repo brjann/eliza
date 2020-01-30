@@ -94,6 +94,10 @@ label {
 	height: 0;
 }
 
+.w-33 {
+	width: 33%;
+}
+
 button.no-button {
 	background: transparent;
 	border: none;
@@ -660,6 +664,24 @@ div.bubble.collapsable:first-child {
 	font-weight: bold;
     color: #006a82;
 	cursor: pointer;
+}
+
+.bubble-nav {
+	margin: 0 2rem;
+	height: 5rem;
+
+	.bubble-nav-text {
+		font-size: 1.8rem;
+	}
+
+	.bubble-nav-arrow {
+		filter: invert(100%) sepia(100%) saturate(0%) hue-rotate(9deg) brightness(105%) contrast(103%); /* White */
+		background-image: url('../icons/arrowRightBlack.svg');
+		background-repeat: no-repeat;
+		background-size: contain;
+		background-position: right center;
+		height: 2rem;
+	}
 }
 
 .range-container {

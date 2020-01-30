@@ -421,11 +421,6 @@ function getWorksheetComponent() {
 			swipeRightHandler() {
 				this.action_previous({});
 			},
-			deleteCurrentInstance() {
-				const that = this as unknown as WorksheetData;
-
-				progressDataService.deleteInstance(that.worksheet, that.instanceId);
-			},
 			closeSwipeInstructions() {
 				const that = this as unknown as WorksheetData;
 
@@ -518,7 +513,6 @@ const wrapperComponent = {
 			this.wsTemplate = /*html*/`
 				<div class="key-exercise-content">
 					${this.wsTemplate}
-					<button @click="deleteCurrentInstance">Delete instance</button>
 				</div>`;
 		} else {
 			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
