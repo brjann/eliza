@@ -19,6 +19,11 @@ class ContentService {
 	public async putContent(data: APIContent): Promise<void> {
 		// Get CSRF token
 		const tokenResponse = await fetch(`/api/user/csrf`, { credentials: 'include' });
+
+		if (tokenResponse.status !== 200) {
+			handleLoginTimeout(tokenResponse);
+		}
+
 		const token = await tokenResponse.text();
 
 		await fetch('/api/user/tx/content-data', {

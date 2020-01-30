@@ -13,6 +13,8 @@ import loadOverlay from './components/loadOverlay';
 //@ts-ignore
 import offlineOverlay from './components/offlineOverlay';
 
+import { monitorSessionTimeout } from './other/handleLoginTimeout';
+
 Vue.use(Vue2TouchEvents, {
 	swipeTolerance: 150
 });
@@ -31,3 +33,5 @@ const app = new Vue({
 });
 
 app.$mount('#app');
+
+monitorSessionTimeout();

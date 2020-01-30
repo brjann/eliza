@@ -1,4 +1,4 @@
-import { WorksheetOverview, InstanceProgressData, WorksheetDetails } from '../models';
+import { WorksheetOverview, InstanceProgressData, } from '../models';
 import { getIcon } from '../other/moduleListUtils';
 import popup from './popup';
 import popupPage from './popupPage';
@@ -7,7 +7,7 @@ import progressDataService from '../services/progressDataService';
 
 const template = /*html*/`
 	<div class="d-flex flex-column">
-		<div v-if="instances.length" class="d-flex flex-row justify-content-between align-items-baseline" @click="expanded = !expanded">
+		<div v-if="instances.length" class="d-flex flex-row justify-content-between align-items-baseline cursor-pointer" @click="expanded = !expanded">
 			<h4>Redigera nyckelövningar</h4>
 			<img class="collapse-link" :class="{ 'rotate-180': expanded }" src="icons/downArrowDarkBlue.svg"/>
 		</div>
@@ -22,7 +22,7 @@ const template = /*html*/`
 					<img :src="getIcon(worksheet)" alt="Icon" class="ws-instance-edit-icon mr-2">
 					<div class="c-blue-dark font-weight-bold small" :class="[colorClass]">{{ instance.instanceName }}</div>
 				</div>
-				<div class="d-flex flex-row align-items-center" @click="deleteInstance(instance)">
+				<div class="d-flex flex-row align-items-center cursor-pointer" @click="deleteInstance(instance)">
 					<img src="icons/delete.svg" alt="Radera" class="ws-instance-edit-icon mr-2">
 					<div class="c-orange-dark small font-weight-bold">Radera</div>
 				</div>

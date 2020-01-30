@@ -25,7 +25,6 @@ class ModulesService {
 
 		if (response.status !== 200) {
 			handleLoginTimeout(response);
-			// handleLoginTimeout() always kills further execution
 		}
 
 		const modulesFromAPI = await response.json() as ModuleFromAPI[];
