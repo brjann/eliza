@@ -26,7 +26,7 @@ body {
 }
 
 @media screen {
-	html { font-size: calc( 8px + (12 - 8) * (100vw - 320px) / (1920 - 320) ); }
+	html { font-size: calc( 8px + (11 - 8) * (100vw - 320px) / (1920 - 320) ); }
 }
 
 h4 {
@@ -885,6 +885,14 @@ div.bubble.collapsable:first-child {
 .carousel-nav-arrow-wrapper {
 	width: 35px;
 	height: 60px;
+
+	visibility: hidden;
+	position: absolute;
+
+	@media screen and (min-width: 768px) {
+		visibility: visible;
+		position: relative;
+	}
 }
 
 .carousel-nav-arrow {
@@ -893,10 +901,6 @@ div.bubble.collapsable:first-child {
 	position: fixed;
 	width: inherit;
 	height: inherit;
-
-	@media screen and (max-width: 768px) {
-		display: none;
-	}
 }
 
 .card-chooser {
