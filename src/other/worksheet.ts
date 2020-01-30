@@ -44,7 +44,8 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 	// Append an overlay div for key exercises
 	if (flavour === 'key-exercise' || flavour === 'progress-key-exercise') {
 		const overlay = document.createElement('div');
-		overlay.classList.add('overlay');
+		overlay.classList.add('overlay', 'opacity-60', 'bg-c-grey-bright');
+		overlay.style.zIndex = '-1';
 		container.appendChild(overlay);
 	}
 
@@ -119,6 +120,19 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 		});
 		returnStr += carouselTitleHtml;
 
+		// Swipe instructions overlay
+		if (isMobile()) {
+			returnStr += `
+				<div v-if="!swipeInstructionsRead" class="swipe-instructions overlay bg-c-blue-dark opacity-85" @click="closeSwipeInstructions" v-touch:swipe="closeSwipeInstructions">
+					<img src="icons/close.svg" alt="Stäng" class="icon-popup-close mt-3 mr-3"/>
+					<div class="d-flex flex-column w-75">
+						<img src="icons/swipe.svg" />
+						<p class="font-weight-bold c-white mt-3">För att bläddra fram och tillbaka, dra korten till vänster eller höger!</p>
+					</div>
+				</div>
+			`;
+		}
+
 		// Iterate over all sections
 		let sectionIndex = 0;
 		container.childNodes.forEach((htmlElement) => {
@@ -142,10 +156,10 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			const navArrowPrevDiv = document.createElement('div');
 			const navArrowNextDiv = document.createElement('div');
 			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate-180');
-			navArrowPrevDiv.setAttribute(':class', '{opacity25: isAtFirstSection()}');
+			navArrowPrevDiv.setAttribute(':class', '{"opacity-25": isAtFirstSection()}');
 			navArrowPrevDiv.setAttribute('v-on:click', 'action_previous({})');
 			navArrowNextDiv.classList.add('carousel-nav-arrow', 'next');
-			navArrowNextDiv.setAttribute(':class', '{opacity25: isAtLastSection()}');
+			navArrowNextDiv.setAttribute(':class', '{"opacity-25": isAtLastSection()}');
 			navArrowNextDiv.setAttribute('v-on:click', 'action_next({})');
 			navArrowPrevWrapperDiv.classList.add('carousel-nav-arrow-wrapper', 'd-flex', 'flex-column', 'align-self-center');
 			navArrowPrevWrapperDiv.appendChild(navArrowPrevDiv);

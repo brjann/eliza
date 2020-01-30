@@ -46,6 +46,7 @@ type WorksheetData = {
 	instanceId: string;
 	instanceName: string;
 	dragging: boolean;
+	swipeInstructionsRead: boolean;
 };
 
 function scrollToSection(sectionIndex: number) {
@@ -68,7 +69,6 @@ function getWorksheetComponent() {
 		template: '<p>Laddar...</p>',
 
 		async mounted() {
-			const thisAny = this as any;
 			const that = this as unknown as WorksheetData;
 
 			// @ts-ignore
@@ -121,6 +121,8 @@ function getWorksheetComponent() {
 				// tslint:disable-next-line
 				console.log('Content data loaded from server: ', contentData);
 			}
+
+			that.swipeInstructionsRead = !!localStorage.getItem('swipeInstructionsRead');
 		},
 
 		destroyed() {
@@ -423,6 +425,12 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				progressDataService.deleteInstance(that.worksheet, that.instanceId);
+			},
+			closeSwipeInstructions() {
+				const that = this as unknown as WorksheetData;
+
+				that.swipeInstructionsRead = true;
+				localStorage.setItem('swipeInstructionsRead', 'true');
 			}
 		},
 
@@ -542,6 +550,7 @@ const wrapperComponent = {
 				instanceId: this.instanceId,
 				instanceName: this.instanceName,
 				dragging: false,
+				swipeInstructionsRead: true,
 			};
 
 			worksheetComponent.template = this.wsTemplate;
