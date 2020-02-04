@@ -126,10 +126,12 @@ button p {
 .c-blue-medium { color: $blue-medium !important; }
 .c-blue-bright { color: $blue-bright !important; }
 .c-orange-dark { color: $orange-dark !important; }
+.c-orange-medium { color: $orange-medium !important; }
 
 .bg-c-grey-bright { background-color: $grey-bright !important; }
 .bg-c-blue-dark { background-color: $blue-dark !important; }
 .bg-c-blue-medium { background-color: $blue-medium !important; }
+.bg-c-pink-bright { background-color: $pink-bright !important; }
 
 .bg-c-white {
 	background-color: white;
@@ -173,41 +175,33 @@ button p {
 	position: relative;
 	border: 0;
 	border-radius: 0;
-	margin: 1.3rem;
-	padding: 3rem 3rem 3rem 8.5rem;
-}
+	padding: 1.5rem 2.5rem;
 
-	.eliza-alert-info {
-		background-color: $blue-medium;
-		color: $grey-dark;
-	}
-
-		.eliza-alert-info h2 {
-			color: $blue-dark;
-			font-weight: bold;
-			margin: 0;
-		}
-
-		.eliza-alert-info svg {
-			color: $blue-dark;
-		}
-
-			.eliza-alert-info svg.fa-lock {
-				position: absolute;
-				top: 3rem;
-				left: 2rem;
-				width: 5rem;
-			}
-
-	.eliza-alert button.close {
+	button.close {
 		position: absolute;
 		top: 1rem;
 		right: 1rem;
+
+		svg {
+			width: 2rem;
+		}
+	}
+}
+
+.eliza-alert-info {
+	background-color: $blue-bright;
+	color: $grey-dark;
+	font-size: 1.8rem;
+
+	h3 {
+		color: $blue-dark;
+		font-weight: bold;
 	}
 
-		.eliza-alert button.close svg {
-			width: 3rem;
-		}
+	svg {
+		color: $blue-dark;
+	}
+}
 
 .notification {
 	width: 90vw;

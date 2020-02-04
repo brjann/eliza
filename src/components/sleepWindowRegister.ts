@@ -1,8 +1,8 @@
 // @ts-ignore
 import Vue from 'vue';
+//@ts-ignore
 import VueTimepicker from 'vue2-timepicker';
 import eventBus from '../other/eventBus';
-import { DateTime } from 'luxon';
 //@ts-ignore
 import { mapFields } from 'vuex-map-fields';
 
@@ -33,19 +33,19 @@ const template = `
 		<!-- To bed -->
 		<div class="card-section d-flex align-items-center justify-content-between">
 			<label class="flex-shrink-0 mb-0">{{ labelWhenInBed }}</label>
-			<vue-timepicker v-model="entry.toBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 6], [18, 23]]" hide-disabled-hours hide-clear-button/>
+			<vue-timepicker ref="toBedRef" v-model="entry.toBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 6], [18, 23]]" hide-disabled-hours hide-clear-button/>
 		</div>
 
 		<!-- Out of bed -->
 		<div class="card-section d-flex align-items-center justify-content-between">
 			<label class="flex-shrink-0 mb-0">{{ labelWhenOutOfBed }}</label>
-			<vue-timepicker v-model="entry.outOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
+			<vue-timepicker ref="outOfBedRef" v-model="entry.outOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
 		</div>
 
 		<!-- Awake -->
 		<div class="card-section d-flex align-items-center justify-content-between">
 			<label class="flex-shrink-0 mb-0">{{ labelAwake }}</label>
-			<vue-timepicker v-model="entry.awake" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
+			<vue-timepicker ref="awakeRef" v-model="entry.awake" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
 		</div>
 
 		<!-- Quality -->
@@ -92,8 +92,14 @@ const template = `
     </div>
 `;
 
+enum RegisterMode {
+	New,
+	Edit,
+}
+
 type SleepWindowRegisterData = {
 	entry: SleepWindowEntry,
+	mode: RegisterMode,
 };
 
 export default {
@@ -137,18 +143,21 @@ export default {
 	data: (): SleepWindowRegisterData => {
 		return {
 			entry: createDefaultEntry(),
+			mode: RegisterMode.New,
 		}
 	},
 	mounted() {
 		const that = this as any;
 		eventBus.$on('action_sleep_window_register_save', that.onEntrySave);
 		eventBus.$on('action_sleep_window_register_focus', that.focus);
+		eventBus.$on('sleepWindowRegisterEntry', that.registerEntry);
 		eventBus.$on('sleepWindowRegisterShowEntry', that.showEntry);
 	},
 	destroyed() {
 		const that = this as any;
 		eventBus.$off('action_sleep_window_register_save', that.onEntrySave);
 		eventBus.$off('action_sleep_window_register_focus', that.focus);
+		eventBus.$off('sleepWindowRegisterEntry', that.registerEntry);
 		eventBus.$off('sleepWindowRegisterShowEntry', that.showEntry);
 	},
 	methods: {
@@ -156,11 +165,19 @@ export default {
 			const thisAny = this as any;
 			eventBus.$emit('scrollToSection', thisAny.sectionIndex);
 		},
+		registerEntry(entry: SleepWindowEntry) {
+			const that = this as unknown as SleepWindowRegisterData;
+
+			this.clearTimePickers();
+
+			that.mode = RegisterMode.New;
+		},
 		showEntry(entry: SleepWindowEntry) {
 			const that = this as unknown as SleepWindowRegisterData;
 
 			const copyToShow = JSON.parse(JSON.stringify(entry));
 			that.entry = copyToShow;
+			that.mode = RegisterMode.Edit;
 		},
 		isQualityActive(quality: number) {
 			const that = this as unknown as SleepWindowRegisterData;
@@ -186,16 +203,24 @@ export default {
 			const copyToStore = JSON.parse(JSON.stringify(that.entry));
 			thisAny.$store.commit('sleepWindow/addSleepWindowEntry', copyToStore);
 
-			// TODO: Does not reset vue2-timepicker for some reason
-			// Reset local entry
+			// Reset local entry, does not reset vue2-timepicker for some reason
 			Object.assign(that.entry, createDefaultEntry());
-
+			// Clear time pickers
+			this.clearTimePickers();
 
 			// TODO: Check if there are more days to register and stay in this view in that case?
 			eventBus.$emit('previous', {
 				sectionIndex: thisAny.sectionIndex
 			});
 			eventBus.$emit('save');
+		},
+		clearTimePickers() {
+			//@ts-ignore
+			this.$refs.toBedRef.clearTime();
+			//@ts-ignore
+			this.$refs.outOfBedRef.clearTime();
+			//@ts-ignore
+			this.$refs.awakeRef.clearTime();
 		}
 	},
 	computed: {
@@ -203,16 +228,29 @@ export default {
 			'fakeNow',
 		]),
 		datesToRegister() {
-			// @ts-ignore
-			const dates: string[] = this.$store.getters['sleepWindow/datesToRegister'];
+			const that = this as unknown as SleepWindowRegisterData;
+			let formattedDates = [];
 
-			const formattedDates = dates.map(date => {
-				return {
-					date: date,
-					display: (this.fakeNow == date ? 'idag' : date)
-					// TODO: WITHOUT FAKE DATE: display: (DateTime.local().toISODate() == date ? 'idag' : date)
-				}
-			});
+			// Edit existing entry, only return that date
+			if (that.mode === RegisterMode.Edit && that.entry) {
+				formattedDates = [{
+					date: that.entry.nightBefore,
+					display: that.entry.nightBefore
+				}];
+			} else {
+				// New entry, get all unregistered dates
+
+				// @ts-ignore
+				const dates: string[] = this.$store.getters['sleepWindow/datesToRegister'];
+
+				formattedDates = dates.map(date => {
+					return {
+						date: date,
+						display: (this.fakeNow == date ? 'idag' : date)
+						// TODO: WITHOUT FAKE DATE: display: (DateTime.local().toISODate() == date ? 'idag' : date)
+					};
+				});
+			}
 
 			return formattedDates;
 		},

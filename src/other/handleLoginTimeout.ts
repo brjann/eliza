@@ -15,7 +15,7 @@ export async function monitorSessionTimeout() {
 			handleLoginTimeout(response);
 		}
 	} catch (err) {
-		// Fetch or json failed, not much to do
+		handleLoginTimeout({});
 	}
 
 	setTimeout(monitorSessionTimeout, sessionTimeoutIntervalMs);

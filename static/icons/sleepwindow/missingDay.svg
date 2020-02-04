@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="22px" height="22px" viewBox="0 0 22 22" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 58 (84663) - https://sketch.com -->
+    <title>missade_dagar</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Artboard" transform="translate(-9.000000, -107.000000)">
+            <g id="missade_dagar" transform="translate(10.000000, 108.000000)">
+                <g id="Group">
+                    <path d="M0,0 L20,0 L20,20 L0,20 L0,0 Z" id="Rectangle-Copy" stroke="#FFA571" fill="#FFA571" stroke-dasharray="2,2"></path>
+                    <text id="?-copy" font-family="Lato-Bold, Lato" font-size="12" font-weight="bold" fill="#FFFFFF">
+                        <tspan x="7.48" y="14">?</tspan>
+                    </text>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
