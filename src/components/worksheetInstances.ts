@@ -12,7 +12,7 @@ const template = /*html*/`
 		</div>
 
 		<div class="key-exercises-instance-container">
-			<router-link :to="getNewInstanceRouterLink(worksheet)" class="unlocked">
+			<router-link :to="getNewInstanceRouterLink(worksheet)" class="unlocked" :disabled="!worksheet.unlocked">
 				<img :src="newInstanceIcon" alt="Lägg till ny" class="ws-icon">
 				<p :class="['icon-list-text', colorClass]">Lägg till ny</p>
 			</router-link>

@@ -15,22 +15,22 @@ const template = /*html*/`
 		<h1 class="header uppercase">Verktyg</h1>
 
 		<div>
-			<div v-if="loaded && worksheets.length === 0" class="container">
-				<alert v-if="loaded && worksheets.length === 0">
+			<div v-if="loaded && !hasUnlockedExercises" class="container mt-3">
+				<alert v-if="loaded && !hasUnlockedExercises">
 					<div class="d-flex">
 						<div>
 							<svg class="svg-inline--fa fa-lock mr-3" style="width: 30px;" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="lock" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M400 224h-24v-72C376 68.2 307.8 0 224 0S72 68.2 72 152v72H48c-26.5 0-48 21.5-48 48v192c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V272c0-26.5-21.5-48-48-48zm-104 0H152v-72c0-39.7 32.3-72 72-72s72 32.3 72 72v72z"></path></svg>
 						</div>
 						<div>
 							<h3>Låst innehåll</h3>
-							<p>När du arbetat med avsnitten i din huvudmeny kan du arbeta med dina verktyg här.</p>
+							<p>När du har arbetat klart med avsnitten i din Huvudmeny kan du arbeta med verktyget här.</p>
 						</div>
 					</div>
 				</alert>
 			</div>
 
-			<div class="card container key-exercises" v-for="ws in worksheets">
-				<div class="card-content">
+			<div class="card container key-exercises" v-for="(ws, index) in worksheets">
+				<div class="card-content" :class="{ 'opacity-25': !ws.unlocked }">
 					<h2>{{ ws.name }}</h2>
 
 					<worksheet-instances :worksheet="ws"/>
@@ -72,7 +72,7 @@ export default {
 					tag.startsWith('type=') &&
 					(tag.split('=')[1] == 'key-exercise' || tag.split('=')[1] == 'progress-key-exercise'))
 
-				if (worksheet.unlocked && isKeyExercise) {
+				if (isKeyExercise) {
 					that.worksheets.push(worksheet);
 				}
 			});
@@ -81,6 +81,12 @@ export default {
 		that.loaded = true;
 		that.$forceUpdate();
 	},
-	methods: {
+	computed: {
+		hasUnlockedExercises(): boolean {
+			const that = this as any;
+			const worksheets = that.worksheets as WorksheetOverview[];
+
+			return worksheets.some(worksheet => worksheet.unlocked);
+		}
 	},
 };

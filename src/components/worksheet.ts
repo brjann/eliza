@@ -222,13 +222,13 @@ function getWorksheetComponent() {
 
 				// Run actions
 				if (!Object.keys(that.formDataInvalid).length) {
-					actionNames.split(',').forEach(async actionName => {
+					for (const actionName of actionNames.split(',')) {
 						if (that['action_' + actionName]) {
 							await that['action_' + actionName](actionData);
 						}
 
 						eventBus.$emit(`action_${actionName}`, actionData);
-					});
+					}
 				} else {
 					// VueScrollTo.scrollTo(`#${Object.keys(that.formDataInvalid)[0]}`, 500, { container: '#content', force: true });
 				}

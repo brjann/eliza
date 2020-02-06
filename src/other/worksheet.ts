@@ -156,10 +156,10 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			const navArrowNextWrapperDiv = document.createElement('div');
 			const navArrowPrevDiv = document.createElement('div');
 			const navArrowNextDiv = document.createElement('div');
-			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate-180');
+			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate-180', 'cursor-pointer');
 			navArrowPrevDiv.setAttribute(':class', '{"opacity-25": isAtFirstSection()}');
 			navArrowPrevDiv.setAttribute('v-on:click', 'action_previous({})');
-			navArrowNextDiv.classList.add('carousel-nav-arrow', 'next');
+			navArrowNextDiv.classList.add('carousel-nav-arrow', 'next', 'cursor-pointer');
 			navArrowNextDiv.setAttribute(':class', '{"opacity-25": isAtLastSection()}');
 			navArrowNextDiv.setAttribute('v-on:click', 'action_next({})');
 			navArrowPrevWrapperDiv.classList.add('carousel-nav-arrow-wrapper', 'd-flex', 'flex-column', 'align-self-center');
