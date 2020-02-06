@@ -1,23 +1,14 @@
 import Vue from 'vue';
 import { DateTime } from 'luxon';
-import contentService from '../services/contentService';
-import { APIContent } from '../models';
+//@ts-ignore
+import { mapMultiRowFields } from 'vuex-map-fields';
+
+import eventBus from '../other/eventBus';
 import bubble from './bubble';
 import bubblePage from './bubblePage';
 import popup from './popup';
 import popupPage from './popupPage';
-import eventBus from '../other/eventBus';
-
-const defaultVolatileData = {
-	show: false,
-	showReview: false,
-	showWhen: false,
-	whenInDays: '',
-	solutionHash: '',
-	reviewHash: '',
-	invalidPlan: false,
-	invalidWhen: false,
-}
+import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 
 function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
@@ -111,6 +102,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 export default {
 	props: {
 		id: String,
+		namespace: String,
 		instanceId: String,
 		sectionIndex: String,
 		solutionWhenMaxDays: {
@@ -173,10 +165,9 @@ export default {
 		popupPage,
 	},
 	computed: {
-		psContentKey() {
-			const that = this as any;
-			return 'problemsolving_' + that.instanceId;
-		}
+		...mapMultiRowFields('problemSolving', [
+			'solutions'
+		]),
 	},
 	render(h: any) {
 		const that = this as any;
@@ -189,7 +180,6 @@ export default {
 	},
 	data: () => {
 		return {
-			solutions: [],
 			reviewOptions: ['Glad', 'Ledsen', 'Hoppfull', 'Skeptisk', 'Lugn', 'Orolig', 'Fokuserad', 'Splittrad'],
 			templateRenderFns: [],
 			showPopup: '',
@@ -199,36 +189,14 @@ export default {
 
 	methods: {
 		async addSolution(event: any) {
-			if (!event.srcElement.value || !event.srcElement.value.trim()) return;
-
-			const newSolution = {
-				summary: event.srcElement.value,
-				plan: '',
-				when: '',
-				planned: false,
-				reviewText: '',
-				reviewOptions: [],
-				volatileData: {
-					...defaultVolatileData
-				}
-			};
+			const summary = event.srcElement.value;
+			if (!summary || !summary.trim()) return;
 
 			// @ts-ignore
-			this.solutions.unshift(newSolution);
+			this.$store.commit('problemSolving/addSolution', summary);
+			await this.saveState();
 
 			event.srcElement.value = '';
-
-			await this.putContent();
-		},
-		async clear() {
-			const that = this as any;
-			const apiContent: APIContent = {};
-			apiContent[that.psContentKey] = { solutions: '' };
-			await contentService.putContent(apiContent);
-
-			for (let i = that.solutions.length; i !== -1; i--) {
-				that.solutions.splice(i, 1);
-			}
 		},
 		async deleteSolution(solution: any) {
 			const that = this as any;
@@ -243,11 +211,11 @@ export default {
 
 			if (!that.solutionToDelete) return;
 
-			const solutionIndex = that.solutions.indexOf(that.solutionToDelete);
-			if (solutionIndex === -1) return;
+			// @ts-ignore
+			this.$store.commit('problemSolving/deleteSolution', that.solutionToDelete);
+			await this.saveState();
+			that.solutionToDelete = null;
 
-			that.solutions.splice(solutionIndex, 1);
-			await that.putContent();
 			that.hideAllSolutions();
 			that.onHidePopups();
 		},
@@ -269,36 +237,23 @@ export default {
 			}
 
 			solution.planned = true;
-			solution.volatileData.solutionHash = that.solutionHash(solution);
+			solution.volatileData.solutionHash = solutionHash(solution);
 			solution.volatileData.showWhen = false;
 
-			await that.putContent();
+			await this.saveState();
 		},
 
 		async saveReview(solution: any) {
 			const that = this as any;
 
-			solution.volatileData.reviewHash = that.reviewHash(solution);
+			solution.volatileData.reviewHash = reviewHash(solution);
 
 			that.$emit('action_popup', { popupid: 'problemsolving_reviewed' });
 
-			await that.putContent();
+			await this.saveState();
 		},
 		review(solution: any) {
 			solution.volatileData.showReview = true;
-		},
-		async putContent() {
-			const that = this as any;
-
-			const apiContent: APIContent = {};
-			const solutionsCopy = JSON.parse(JSON.stringify(that.solutions));
-
-			delete solutionsCopy.volatileData;
-			apiContent[that.psContentKey] = { solutions: JSON.stringify(solutionsCopy) };
-
-			await contentService.putContent(apiContent);
-
-			console.log('Stored problemsolving content: ' + JSON.stringify(apiContent));
 		},
 		toggleSolution(solutionToToggle: any) {
 			const that = this as any;
@@ -362,19 +317,11 @@ export default {
 		isReviewed(solution: any): boolean {
 			return (!!solution.reviewText || !!solution.reviewOptions.length);
 		},
-		solutionHash(solution: any): string {
-			// Not really a hash due to problems with getting builtins from node to work
-			return solution.summary + solution.plan + solution.when;
-		},
-		reviewHash(solution: any): string {
-			// Not really a hash due to problems with getting builtins from node to work
-			return solution.reviewText + solution.reviewOptions.join();
-		},
 		hasSolutionChanged(solution: any): boolean {
-			return (solution.volatileData.solutionHash !== this.solutionHash(solution));
+			return (solution.volatileData.solutionHash !== solutionHash(solution));
 		},
 		hasReviewChanged(solution: any): boolean {
-			return (solution.volatileData.reviewHash !== this.reviewHash(solution));
+			return (solution.volatileData.reviewHash !== reviewHash(solution));
 		},
 		onHidePopups() {
 			// @ts-ignore
@@ -410,42 +357,23 @@ export default {
 
 			solution.volatileData.whenInDays = whenInDays;
 			solution.volatileData.showWhen = true;
-		}
+
+		},
+		async onSave() {
+			await this.saveState();
+		},
+		async saveState() {
+			// @ts-ignore
+			await this.$store.dispatch('problemSolving/save', { namespace: this.namespace, instanceId: this.instanceId }); // TODO, Not sure which component to put this in
+		},
 	},
 
 	async mounted() {
 		const that = this as any;
 
-		const apiContent = await contentService.getContent([that.psContentKey]) || {} as APIContent;
-		console.log('Loaded problemsolving content: ' + JSON.stringify(apiContent));
-
-		if (!apiContent[that.psContentKey]) {
-			apiContent[that.psContentKey] = {
-				solutions: '[]',
-			};
-		}
-
-		const solutionsStr = apiContent[that.psContentKey].solutions;
-
-		if (solutionsStr) {
-			const solutions = JSON.parse(solutionsStr);
-
-			solutions.forEach((solution: any) => {
-				solution.volatileData = {
-					...defaultVolatileData
-				}
-
-				solution.volatileData.solutionHash = that.solutionHash(solution);
-				solution.volatileData.reviewHash = that.reviewHash(solution);
-			});
-
-			that.solutions = solutions;
-		}
-
-		// Subscribe to problemsovling actions
 		eventBus.$on('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
-
 		eventBus.$on('hidepopups', that.onHidePopups);
+		eventBus.$on('action_save', that.onSave);
 	},
 
 	async created() {
@@ -461,6 +389,9 @@ export default {
 		}
 
 		that.templateRenderer = compiledTemplate.render;
+
+		// @ts-ignore
+		await this.$store.dispatch('problemSolving/load', { namespace: this.namespace, instanceId: this.instanceId }); // TODO: Not sure which component to put this in
 	},
 
 	destroyed() {
@@ -468,5 +399,6 @@ export default {
 
 		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 		eventBus.$off('hidepopups', that.onHidePopups);
+		eventBus.$off('action_save', that.onSave);
 	}
 };

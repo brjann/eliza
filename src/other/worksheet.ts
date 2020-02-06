@@ -1,6 +1,7 @@
 import { removeIndentation, isMobile } from './utils';
 import marked from 'marked';
 import uuid from 'uuid';
+import { WorksheetDetails } from '../models';
 
 function parseMarkdown(root: HTMLElement): string {
 	let result = '';
@@ -28,7 +29,7 @@ function parseMarkdown(root: HTMLElement): string {
  *
  * Transforms from markdown to HTML and does some tweaks
  */
-function formatWorksheetText(content: string, flavour: string, instanceId: string): string {
+function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, instanceId: string): string {
 	let returnStr = '';
 
 	if (!['carousel', 'key-exercise', 'progress-key-exercise'].includes(flavour)) {
@@ -38,7 +39,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 	// Convert markdown to HTML in this specific worksheet (outer scope, outside the "cards")
 	const rawContainer = document.createElement('div');
 	const container = document.createElement('div');
-	rawContainer.innerHTML = content;
+	rawContainer.innerHTML = worksheet.text;
 	container.innerHTML = parseMarkdown(rawContainer);
 
 	// Append an overlay div for key exercises
@@ -61,7 +62,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			});
 
 			// Format content of popup
-			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, instanceId);
+			popupEl.innerHTML = formatSectionContent(popupEl.innerHTML, 0 /* dummy value for now*/, worksheet, instanceId);
 
 			// Add logig to show popup
 			popupEl.setAttribute('v-if', `showPopup === '${popupEl.id}'`);
@@ -169,7 +170,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 			// Card content
 			const cardContentDiv = document.createElement('div');
 			cardContentDiv.classList.add('card-content');
-			cardContentDiv.innerHTML = formatSectionContent(section.innerHTML, sectionIndex, instanceId);
+			cardContentDiv.innerHTML = formatSectionContent(section.innerHTML, sectionIndex, worksheet, instanceId);
 
 
 			// Append card content in correct order
@@ -203,7 +204,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 						${sectionTitleHtml}
 						<div class="card container">
 							<div class="card-content">
-								${formatSectionContent(sectionEl.innerHTML, sectionIndex, instanceId)}
+								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
 							</div>
 						</div>
 					</div>`;
@@ -221,7 +222,7 @@ function formatWorksheetText(content: string, flavour: string, instanceId: strin
 	return returnStr;
 }
 
-function formatSectionContent(content: string, sectionIndex: number, instanceId: string): string {
+function formatSectionContent(content: string, sectionIndex: number, worksheet: WorksheetDetails, instanceId: string): string {
 	let returnStr = '';
 
 	// We need a container to be able to query the DOM in it
@@ -456,6 +457,7 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 		} else if (node.nodeName === 'PROBLEMSOLVING') {
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
+			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);
 			node.setAttribute('section-index', String(sectionIndex));
 
@@ -475,6 +477,7 @@ function formatSectionContent(content: string, sectionIndex: number, instanceId:
 			'SLEEP-WINDOW-LIST',
 			'SLEEP-WINDOW-REGISTER',
 		].includes(node.nodeName)) {
+			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);
 			node.setAttribute('section-index', String(sectionIndex));
 

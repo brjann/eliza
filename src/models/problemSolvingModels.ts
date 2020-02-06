@@ -1,0 +1,30 @@
+export type ProblemSolvingContentIdentifiers = {
+    namespace: string,
+    instanceId: string,
+};
+
+export type ProblemSolvingSolutionVolatileData = {
+	show: boolean,
+	showReview: boolean,
+	showWhen: boolean,
+	whenInDays: string,
+	solutionHash: string,
+	reviewHash: string,
+	invalidPlan: boolean,
+	invalidWhen: boolean,
+};
+
+export type ProblemSolvingSolution = {
+    id: string,
+    summary: string,
+    plan: string,
+    when: string,
+    planned: boolean,
+    reviewText: string,
+    reviewOptions: string[],
+    volatileData: ProblemSolvingSolutionVolatileData,
+};
+
+export type ProblemSolvingState = {
+    solutions: ProblemSolvingSolution[],
+};

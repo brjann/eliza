@@ -75,6 +75,7 @@ const template = `
 export default {
     props: {
 		instanceId: String,
+		namespace: String,
 		sectionIndex: String,
 		labelRegister: {
 			type: String,
@@ -98,13 +99,19 @@ export default {
 		},
 	},
 	template,
+	async created() {
+		//@ts-ignore
+		await this.$store.dispatch('sleepWindow/load', this.namespace, this.instanceId); // TODO: Not sure which component to put this in
+	},
 	mounted() {
 		const thisAny = this as any;
 		eventBus.$on('action_sleep_window_list_focus', thisAny.focus);
+		eventBus.$on('action_save', thisAny.onSave);
 	},
 	destroyed() {
 		const thisAny = this as any;
 		eventBus.$off('action_sleep_window_list_focus', thisAny.focus);
+		eventBus.$off('action_save', thisAny.onSave);
 	},
 	methods: {
 		focus() {
@@ -176,6 +183,10 @@ export default {
 			eventBus.$emit('next', {
 				sectionIndex: thisAny.sectionIndex
 			});
+		},
+		onSave() {
+			// @ts-ignore
+			this.$store.dispatch('sleepWindow/save', this.namespace, this.instanceId); // TODO: Not sure in which component to put this in
 		},
 	},
 	computed: {

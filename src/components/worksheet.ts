@@ -254,11 +254,9 @@ function getWorksheetComponent() {
 				// Save instance name
 				instanceData.instanceName = that.instanceName;
 
-				// Load existing content data
-				const contentData = await worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id);
-				if (!contentData[that.worksheet.namespace]) contentData[that.worksheet.namespace] = {};
-
 				// Save new instance data
+				const contentData = {} as any;
+				contentData[that.worksheet.namespace] = {};
 				contentData[that.worksheet.namespace][that.instanceId] = JSON.stringify(instanceData);
 
 				await Promise.all([
@@ -469,9 +467,6 @@ const wrapperComponent = {
 			await progressDataService.updateInstance(this.worksheet, this.instanceId, this.instanceName);
 		}
 
-		// Load store
-		await this.$store.dispatch('sleepWindow/load', this.instanceId);
-
 		// Get metadata from worksheet tags
 		this.metadata = this.worksheet.tags.reduce((acc: any, curr: any) => {
 			const t = curr.split('=');
@@ -479,7 +474,7 @@ const wrapperComponent = {
 			return acc;
 		}, {});
 
-		this.wsTemplate = await formatWorksheetText(this.worksheet.text, this.metadata.type, this.instanceId);
+		this.wsTemplate = await formatWorksheetText(this.worksheet, this.metadata.type, this.instanceId);
 
 		// Get the amount of "cards"/sections
 		const templateDOM = document.createElement('div');

@@ -5,7 +5,7 @@ import uuid from 'uuid';
 
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { SleepWindow, SleepWindowEstimate, SleepWindowState, SleepWindowEntry } from '../models/sleepWindowModels';
+import { SleepWindow, SleepWindowEstimate, SleepWindowState, SleepWindowEntry, ProblemSolvingContentIdentifiers } from '../models/sleepWindowModels';
 
 const sleepWindowContentKeyPrefix = 'sleep-window_';
 let loadedInstance = '';
@@ -125,11 +125,13 @@ const sleepWindowStore = {
         }
     },
     actions: {
-        async load(context: any, instanceId: string) {
+        async load(context: any, contentIdentifiers: ProblemSolvingContentIdentifiers) {
+            const { namespace, instanceId } = contentIdentifiers;
+
             // Check if instance is already loaded (need to wait for loading in case multiple calls from different places should be allowed)
             if (loadedInstance === instanceId) return;
 
-            const contentKey = `${sleepWindowContentKeyPrefix}${instanceId}`;
+            const contentKey = `${sleepWindowContentKeyPrefix}_${namespace}_${instanceId}`;
             const apiContent = await contentService.getContent([contentKey]) || {} as APIContent;
             const instanceData = apiContent[contentKey];
 
@@ -139,7 +141,7 @@ const sleepWindowStore = {
 			if (!instanceData || !instanceData.state) {
                 context.commit('resetState');
                 context.commit('setActiveWindow');
-                console.log(`state: ${JSON.stringify(context.state)}`);
+                console.log(`No instance data found for instance: ${instanceId}`);
                 return;
             }
 
@@ -157,9 +159,11 @@ const sleepWindowStore = {
                 console.log(`Failed to load sleep window data, err: ${err}`);
             }
         },
-        async save(context: any, instanceId: string) {
+        async save(context: any, contentIdentifiers: ProblemSolvingContentIdentifiers) {
+            const { namespace, instanceId } = contentIdentifiers;
+
             const apiContent: APIContent = {};
-            const contentKey = `${sleepWindowContentKeyPrefix}${instanceId}`;
+            const contentKey = `${sleepWindowContentKeyPrefix}_${namespace}_${instanceId}`;
 
             const stateToStore = JSON.parse(JSON.stringify(context.state));
             delete stateToStore.activeWindow;

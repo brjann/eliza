@@ -1,3 +1,8 @@
+export type ProblemSolvingContentIdentifiers = {
+    namespace: string,
+    instanceId: string,
+};
+
 export type SleepWindow = {
 	id: string;
 	inBed: string;
