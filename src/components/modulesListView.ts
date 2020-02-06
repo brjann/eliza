@@ -34,7 +34,7 @@ const template = /*html*/`
 			<popup-page id="popup-page-0" slot=popupPageSlot>
 				<p><strong>{{ popupTitle }}</strong></p>
 				<p>
-					Välj pågående nyckelövning eller börja på en ny.
+					Välj en pågående nyckelövning eller påbörja en ny.
 				</p>
 				<p>
 					<worksheet-instances :worksheet="popupWs" color="white"/>
