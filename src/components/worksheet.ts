@@ -53,6 +53,10 @@ function scrollToSection(sectionIndex: number) {
 	VueScrollTo.scrollTo('#section_heading_' + Number(sectionIndex), 500, { container: '#content' })
 }
 
+function createContentKey(namespace: string, instanceId: string) {
+	return `${namespace}_${instanceId}`;
+}
+
 /**
  * Worksheet component
  *
@@ -85,19 +89,19 @@ function getWorksheetComponent() {
 			eventBus.$on('hidepopups', this.onHidePopups);
 
 			// Load form data from API
-			const [contentData] = await Promise.all([
-				worksheetsService.getContentData(that.worksheet.moduleId, that.worksheet.id),
+			const contentKey = createContentKey(that.worksheet.namespace, that.instanceId);
+			const [apiData] = await Promise.all([
+				contentService.getContent([contentKey]),
 			]);
 
-			if (contentData && contentData[that.worksheet.namespace]) {
-				const namespaceData = contentData[that.worksheet.namespace];
+			const contentData = apiData ? apiData[contentKey] || {} : {};
+
+			if (contentData.instanceData) {
 				let instanceData: any = {};
-				if (namespaceData && namespaceData[that.instanceId]) {
-					try {
-						instanceData = JSON.parse(namespaceData[that.instanceId]);
-					} catch (err) {
-						console.log('Badly formated instance content data: ' + namespaceData[that.instanceId] + ', err: ' + err.message);
-					}
+				try {
+					instanceData = JSON.parse(contentData.instanceData);
+				} catch (err) {
+					console.log('Badly formated instance content data: ' + contentData.instanceData + ', err: ' + err.message);
 				}
 
 				Object.keys(instanceData).forEach(formFieldName => {
@@ -256,8 +260,9 @@ function getWorksheetComponent() {
 
 				// Save new instance data
 				const contentData = {} as any;
-				contentData[that.worksheet.namespace] = {};
-				contentData[that.worksheet.namespace][that.instanceId] = JSON.stringify(instanceData);
+				const contentKey = createContentKey(that.worksheet.namespace, that.instanceId);
+				contentData[contentKey] = {};
+				contentData[contentKey].instanceData = JSON.stringify(instanceData);
 
 				await Promise.all([
 					contentService.putContent(contentData),
