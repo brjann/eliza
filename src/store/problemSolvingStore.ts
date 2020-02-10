@@ -51,7 +51,9 @@ const problemSolvingStore = {
 				when: '',
 				planned: false,
 				reviewText: '',
-				reviewOptions: [],
+                reviewOptions: [],
+                pros: '',
+                cons: '',
 				volatileData: {
 					...defaultVolatileData()
 				}

@@ -476,6 +476,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'SLEEP-WINDOW-CONFIGURATION',
 			'SLEEP-WINDOW-LIST',
 			'SLEEP-WINDOW-REGISTER',
+			'PROBLEM-SOLVING-LIST',
 		].includes(node.nodeName)) {
 			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);

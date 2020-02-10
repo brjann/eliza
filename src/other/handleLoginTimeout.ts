@@ -9,13 +9,16 @@ export default function handleLoginTimeout(response: any): void {
 export async function monitorSessionTimeout() {
 	try {
 		const response = await fetch('/api/session/status');
-		const status = await response.json();
+		if (response.status !== 200) {
+			handleLoginTimeout(response);
+		}
 
-		if (response.status !== 200 || status.hard === 0 || status['re-auth'] === 0) {
+		const status = await response.json();
+		if (status.hard === 0 || status['re-auth'] === 0) {
 			handleLoginTimeout(response);
 		}
 	} catch (err) {
-		handleLoginTimeout({});
+		// Error in accessing status or parsing json, not much to do
 	}
 
 	setTimeout(monitorSessionTimeout, sessionTimeoutIntervalMs);

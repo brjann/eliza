@@ -118,6 +118,7 @@ button p {
 .opacity-25 { opacity: 0.25; }
 .opacity-50 { opacity: 0.5; }
 .opacity-60 { opacity: 0.6; }
+.opacity-65 { opacity: 0.65; }
 .opacity-75 { opacity: 0.75; }
 .opacity-85 { opacity: 0.85; }
 
@@ -131,11 +132,13 @@ button p {
 .bg-c-grey-bright { background-color: $grey-bright !important; }
 .bg-c-blue-dark { background-color: $blue-dark !important; }
 .bg-c-blue-medium { background-color: $blue-medium !important; }
+.bg-c-blue-bright { background-color: $blue-bright !important; }
 .bg-c-pink-bright { background-color: $pink-bright !important; }
 
-.bg-c-white {
-	background-color: white;
-}
+.bg-c-white { background-color: white; }
+
+.filter-white { filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); }
+.filter-blue-dark { filter: invert(60%) sepia(59%) saturate(326%) hue-rotate(149deg) brightness(79%) contrast(88%); }
 
 .center {
 	margin-left: auto;
@@ -962,8 +965,6 @@ div.bubble.collapsable:first-child {
 }
 
 .problemsolving {
-	margin-top: 2rem;
-
 	.solution {
 		border: 0;
 		margin-top: 1rem;
@@ -987,10 +988,8 @@ div.bubble.collapsable:first-child {
 			align-content: flex-start;
 
 			span.solution-summary {
-				font-size: 1.8rem;
+				font-size: 1.7rem;
 				display: inline-block;
-				padding-left: 0.9rem;
-				width: 70%;
 			}
 
 			span.solution-summary-icons {
@@ -1087,6 +1086,14 @@ div.bubble.collapsable:first-child {
 			background-color: rgba(64, 193, 197, 0.75);
 		}
 	}
+}
+
+.problemsolving-footer-menu {
+	font-size: 1.7rem;
+	width: 97vw;
+	max-width: 1040px;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 .sleep-window {

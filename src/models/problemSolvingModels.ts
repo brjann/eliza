@@ -1,3 +1,11 @@
+export type ProblemSolvingFooterMenuItemId = string | number;
+
+export type ProblemSolvingFooterMenuItem = {
+	id: ProblemSolvingFooterMenuItemId,
+	displayText: string,
+	displayIcon: string,
+};
+
 export type ProblemSolvingContentIdentifiers = {
     namespace: string,
     instanceId: string,
@@ -22,6 +30,8 @@ export type ProblemSolvingSolution = {
     planned: boolean,
     reviewText: string,
     reviewOptions: string[],
+    pros: string,
+    cons: string,
     volatileData: ProblemSolvingSolutionVolatileData,
 };
 

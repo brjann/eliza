@@ -359,12 +359,12 @@ export default {
 			solution.volatileData.showWhen = true;
 
 		},
-		async onSave() {
+		async onSave() { // TODO, Not sure which component to put this in
 			await this.saveState();
 		},
 		async saveState() {
 			// @ts-ignore
-			await this.$store.dispatch('problemSolving/save', { namespace: this.namespace, instanceId: this.instanceId }); // TODO, Not sure which component to put this in
+			await this.$store.dispatch('problemSolving/save', { namespace: this.namespace, instanceId: this.instanceId });
 		},
 	},
 

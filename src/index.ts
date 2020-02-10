@@ -10,6 +10,7 @@ import VDragged from 'v-dragged';
 
 import saveNotification from './components/saveNotification';
 import loadOverlay from './components/loadOverlay';
+import problemSolvingFooterMenu from './components/problemSolvingFooterMenu';
 //@ts-ignore
 import offlineOverlay from './components/offlineOverlay';
 
@@ -29,6 +30,7 @@ const app = new Vue({
 		saveNotification,
 		loadOverlay,
 		offlineOverlay,
+		problemSolvingFooterMenu,
 	}
 });
 
