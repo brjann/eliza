@@ -15,6 +15,8 @@ type Data = {
 	selectedFooterMenuItemId: ProblemSolvingFooterMenuItemId,
 	showPopup: string,
 	solutionToDelete: ProblemSolvingSolution | null,
+	footerMenuItems: ProblemSolvingFooterMenuItem[],
+	visibilityRoot: Element | null,
 };
 
 function createFooterMenuItems(labelList: string, labelPick: string): ProblemSolvingFooterMenuItem[] {
@@ -34,7 +36,14 @@ function createFooterMenuItems(labelList: string, labelPick: string): ProblemSol
 
 function createTemplate() : string {
 	const problemSovlingTemplate = /*html*/`
-		<div :id="id" class="problemsolving">
+		<div :id="id" class="problemsolving" v-observe-visibility="{
+			callback: visibilityChanged,
+			intersection: {
+				root: visibilityRoot,
+				rootMargin: '-20% 0%',
+				threshold: 0,
+			}
+		}">
 			<p v-if="isListSelected()">
 				{{ labelListIntro }}
 
@@ -142,6 +151,8 @@ export default {
 			selectedFooterMenuItemId: FooterMenuItem.List,
 			showPopup: '',
 			solutionToDelete: null,
+			footerMenuItems: [],
+			visibilityRoot: document.getElementById('app'),
 		};
 	},
 	methods: {
@@ -177,7 +188,6 @@ export default {
 			that.onHidePopups();
 		},
 		async save() {
-			console.log('SOlusions: ' + JSON.stringify(this.solutions));
 			await this.saveState();
 		},
 		onEnterNewSolution() {
@@ -207,8 +217,16 @@ export default {
 			//return (solution.volatileData.solutionHash !== solutionHash(solution));
 			return true;
 		},
-	},
+		visibilityChanged(isVisible: boolean, entry: any) {
+			const that = this as unknown as Data;
 
+			if (isVisible) {
+				eventBus.$emit('problemSolvingFooterMenuSet', that.footerMenuItems, that.selectedFooterMenuItemId);
+			} else {
+				eventBus.$emit('problemSolvingFooterMenuSet', []);
+			}
+		},
+	},
 	async mounted() {
 		const that = this as any;
 
@@ -221,9 +239,7 @@ export default {
 		const that = this as unknown as Data;
 
 		// @ts-ignore
-		const footerMenuItems = createFooterMenuItems(this.labelMenuList, this.labelMenuPick);
-
-		eventBus.$emit('problemSolvingFooterMenuSet', footerMenuItems, that.selectedFooterMenuItemId);
+		that.footerMenuItems = createFooterMenuItems(this.labelMenuList, this.labelMenuPick);
 	},
 
 	destroyed() {

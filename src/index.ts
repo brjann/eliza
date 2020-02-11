@@ -7,6 +7,7 @@ import Notifications from 'vue-notification';
 import velocity from 'velocity-animate';
 // @ts-ignore
 import VDragged from 'v-dragged';
+import VueObserveVisibility from 'vue-observe-visibility'
 
 import saveNotification from './components/saveNotification';
 import loadOverlay from './components/loadOverlay';
@@ -21,6 +22,7 @@ Vue.use(Vue2TouchEvents, {
 });
 Vue.use(Notifications, { velocity });
 Vue.use(VDragged);
+Vue.use(VueObserveVisibility);
 
 const app = new Vue({
 	// @ts-ignore
