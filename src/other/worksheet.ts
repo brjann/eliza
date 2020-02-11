@@ -454,7 +454,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			} else {
 				returnStr += node.outerHTML;
 			}
-		} else if (node.nodeName === 'PROBLEMSOLVING') {
+		} else if (node.nodeName === 'PROBLEMSOLVING' || node.nodeName === 'PROBLEM-SOLVING-LIST') {
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
 			node.setAttribute('namespace', worksheet.namespace);
@@ -476,7 +476,6 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'SLEEP-WINDOW-CONFIGURATION',
 			'SLEEP-WINDOW-LIST',
 			'SLEEP-WINDOW-REGISTER',
-			'PROBLEM-SOLVING-LIST',
 		].includes(node.nodeName)) {
 			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);

@@ -9,16 +9,15 @@ import bubblePage from './bubblePage';
 import popup from './popup';
 import popupPage from './popupPage';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
+import { ProblemSolvingSolution } from '../models/problemSolvingModels';
 
 function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
 		<div :id="id" class="problemsolving">
-			<input ref="addSolutionInput" class="mb-2" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
-
-			<div class="solution" :class="{expanded: solution.volatileData.show}" v-for="solution in solutions">
-				<div @click="toggleSolution(solution)" class="solution-inner-div" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
-					<span class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
-					<span class="solution-summary">{{ solution.summary }}</span>
+			<div class="solution" :class="{expanded: solution.volatileData.show}" v-for="solution in pickedSolutions">
+				<div @click="toggleSolution(solution)" class="solution-inner-div cursor-pointer" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
+					<span class="solution-summary-expand d-flex align-items-center mr-3"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
+					<span class="solution-summary w-75">{{ solution.summary }}</span>
 					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
 						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har utvärderat!"/></span>
 						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
@@ -43,7 +42,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 						<label v-if="solution.volatileData.whenInDays || solution.planned" @click="toggleShowWhen(solution)">
 							<p class="d-flex">
 								<img class="icon-problemsolving" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
-								<span v-if="!solution.planned && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></span>
+								<span v-if="solution.volatileData.whenInDays !== '' && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></span>
 								<span v-else>{{ labelSolutionPlannedWhen }} &nbsp;<span>{{ formatWhenDate(solution.when) }}</span></span>
 							</p>
 						</label>
@@ -80,6 +79,11 @@ function createTemplate(problemSolvingComponent: any) : string {
 						</div>
 					</div>
 				</div>
+			</div>
+
+			<!-- Review problem button -->
+			<div v-if="hasReviewed()">
+				<button class="btn btn-block btn-primary mt-5" @click="reviewProblem">{{ labelReviewProblemButton }}</button>
 			</div>
 
 			<popup id="confirmDelete" collapsable v-if="showPopup === 'confirmDelete'">
@@ -145,6 +149,10 @@ export default {
 			type: String,
 			default: 'Skriv din text här'
 		},
+		labelReviewProblemButton: {
+			type: String,
+			default: 'Utvärdera problem'
+		},
 		bubbleSolutionPlan: {
 			type: String,
 			default: ''
@@ -156,7 +164,7 @@ export default {
 		bubbleSolutionReview: {
 			type: String,
 			default: ''
-		}
+		},
 	},
 	components: {
 		bubble,
@@ -168,6 +176,10 @@ export default {
 		...mapMultiRowFields('problemSolving', [
 			'solutions'
 		]),
+		pickedSolutions(): ProblemSolvingSolution[] {
+			const solutions = this.solutions as unknown as ProblemSolvingSolution[];
+			return solutions.filter(solution => solution.picked);
+		},
 	},
 	render(h: any) {
 		const that = this as any;
@@ -188,16 +200,6 @@ export default {
 	},
 
 	methods: {
-		async addSolution(event: any) {
-			const summary = event.srcElement.value;
-			if (!summary || !summary.trim()) return;
-
-			// @ts-ignore
-			this.$store.commit('problemSolving/addSolution', summary);
-			await this.saveState();
-
-			event.srcElement.value = '';
-		},
 		async deleteSolution(solution: any) {
 			const that = this as any;
 			const solutionIndex = that.solutions.indexOf(solution);
@@ -211,9 +213,18 @@ export default {
 
 			if (!that.solutionToDelete) return;
 
-			// @ts-ignore
-			this.$store.commit('problemSolving/deleteSolution', that.solutionToDelete);
+			that.solutionToDelete.plan = '';
+			that.solutionToDelete.when = '';
+			that.solutionToDelete.reviewText = '';
+			that.solutionToDelete.reviewOptions = [];
+			that.solutionToDelete.planned = false;
+			that.solutionToDelete.picked = false;
+			that.solutionToDelete.volatileData.show = false;
+			that.solutionToDelete.volatileData.showReview = false;
+			that.solutionToDelete.volatileData.whenInDays = '';
+
 			await this.saveState();
+
 			that.solutionToDelete = null;
 
 			that.hideAllSolutions();
@@ -222,12 +233,14 @@ export default {
 		async save(solution: any) {
 			const that = this as any;
 
-			const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
-			solution.volatileData.invalidWhen = !solution.when && (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays)));
-			solution.volatileData.invalidPlan = (solution.plan.trim() === '');
+			if (solution.volatileData.whenInDays !== '') {
+				const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
+				solution.volatileData.invalidWhen = (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays)));
+				solution.volatileData.invalidPlan = (solution.plan.trim() === '');
 
-			if (solution.volatileData.invalidWhen || solution.volatileData.invalidPlan) {
-				return;
+				if (solution.volatileData.invalidWhen || solution.volatileData.invalidPlan) {
+					return;
+				}
 			}
 
 			if (that.solutions.length === 1 && !solution.planned) {
@@ -240,6 +253,8 @@ export default {
 			solution.volatileData.solutionHash = solutionHash(solution);
 			solution.volatileData.showWhen = false;
 
+			that.hideAllSolutions();
+
 			await this.saveState();
 		},
 
@@ -251,6 +266,9 @@ export default {
 			that.$emit('action_popup', { popupid: 'problemsolving_reviewed' });
 
 			await this.saveState();
+
+			that.hideAllSolutions();
+			eventBus.$emit('scrollToSection', that.sectionIndex);
 		},
 		review(solution: any) {
 			solution.volatileData.showReview = true;
@@ -307,15 +325,13 @@ export default {
 				.fromISO(date)
 				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long'});
 		},
-		onEnterNewSolution() {
-			const that = this as any;
-
-			that.hideAllSolutions();
-			eventBus.$emit('scrollToSection', that.sectionIndex);
-			that.$refs.addSolutionInput.focus();
-		},
 		isReviewed(solution: any): boolean {
 			return (!!solution.reviewText || !!solution.reviewOptions.length);
+		},
+		hasReviewed(): boolean {
+			const that = this as any;
+			const pickedSolutions = that.pickedSolutions as unknown as ProblemSolvingSolution[];
+			return pickedSolutions.some(solution => this.isReviewed(solution))
 		},
 		hasSolutionChanged(solution: any): boolean {
 			return (solution.volatileData.solutionHash !== solutionHash(solution));
@@ -366,12 +382,15 @@ export default {
 			// @ts-ignore
 			await this.$store.dispatch('problemSolving/save', { namespace: this.namespace, instanceId: this.instanceId });
 		},
+		reviewProblem() {
+			const that = this as any;
+			that.$emit('action_popup', { popupid: 'problemsolving_review_problem' });
+		},
 	},
 
 	async mounted() {
 		const that = this as any;
 
-		eventBus.$on('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 		eventBus.$on('hidepopups', that.onHidePopups);
 		eventBus.$on('action_save', that.onSave);
 	},
@@ -397,7 +416,6 @@ export default {
 	destroyed() {
 		const that = this as any;
 
-		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 		eventBus.$off('hidepopups', that.onHidePopups);
 		eventBus.$off('action_save', that.onSave);
 	}

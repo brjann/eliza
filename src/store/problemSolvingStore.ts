@@ -24,6 +24,8 @@ function defaultVolatileData(): ProblemSolvingSolutionVolatileData {
         whenInDays: '',
         solutionHash: '',
         reviewHash: '',
+        prosHash: '',
+        consHash: '',
         invalidPlan: false,
         invalidWhen: false,
     };
@@ -54,6 +56,7 @@ const problemSolvingStore = {
                 reviewOptions: [],
                 pros: '',
                 cons: '',
+                picked: false,
 				volatileData: {
 					...defaultVolatileData()
 				}
@@ -98,6 +101,8 @@ const problemSolvingStore = {
 
                     solution.volatileData.solutionHash = solutionHash(solution);
                     solution.volatileData.reviewHash = reviewHash(solution);
+                    solution.volatileData.prosHash = solution.pros;
+                    solution.volatileData.consHash = solution.cons;
                 }
 
                 context.commit('updateSolutions', state.solutions || []);

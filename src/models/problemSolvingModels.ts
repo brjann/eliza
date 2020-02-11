@@ -17,9 +17,11 @@ export type ProblemSolvingSolutionVolatileData = {
 	showWhen: boolean,
 	whenInDays: string,
 	solutionHash: string,
-	reviewHash: string,
+    reviewHash: string,
+    prosHash: string,
+    consHash: string,
 	invalidPlan: boolean,
-	invalidWhen: boolean,
+    invalidWhen: boolean,
 };
 
 export type ProblemSolvingSolution = {
@@ -32,6 +34,7 @@ export type ProblemSolvingSolution = {
     reviewOptions: string[],
     pros: string,
     cons: string,
+    picked: boolean,
     volatileData: ProblemSolvingSolutionVolatileData,
 };
 

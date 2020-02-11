@@ -82,7 +82,7 @@ input::placeholder, textarea::placeholder {
 
 label {
 	font-size: 1.8rem;
-	margin-bottom: 1rem;
+	margin-bottom: 0.6rem;
 }
 
 .invalid-input {
@@ -978,7 +978,6 @@ div.bubble.collapsable:first-child {
 			background: $bluegreen-bright;
 			color: $white;
 			padding: 0.8rem 1rem;
-			cursor: pointer;
 
 			display: flex;
 			flex-wrap: nowrap;

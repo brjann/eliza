@@ -44,14 +44,19 @@ function createTemplate() : string {
 				threshold: 0,
 			}
 		}">
-			<p v-if="isListSelected()">
-				{{ labelListIntro }}
+			<div v-if="isListSelected()">
+				<p class="mb-5">
+					{{ labelListIntro }}
+				</p>
 
-				<input ref="addSolutionInput" class="mb-2 mt-3" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
-			</p>
-			<p v-else>
-				{{ labelPickIntro }}
-			</p>
+				<input ref="addSolutionInput" class="mb-2" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+			</div>
+
+			<div v-else>
+				<p class="mb-5">
+					{{ labelPickIntro }}
+				</p>
+			</div>
 
 			<div class="solution" :class="{ expanded: !isListSelected() }" v-for="solution in solutions">
 				<div class="solution-inner-div">
@@ -65,14 +70,22 @@ function createTemplate() : string {
 						</label>
 						<input :placeholder="labelSolutionProsInput" v-model="solution.pros"/>
 
-						<label>
+						<label class="mt-3">
 							<p>{{ labelSolutionCons }}</p>
 						</label>
 						<input :placeholder="labelSolutionConsInput" v-model="solution.cons"/>
 
-						<button v-if="hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save()">Spara</button>
+						<button v-if="hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save(solution)">Spara</button>
+						<button v-if="isPickable(solution)" class="btn btn-block btn-primary mt-4" @click="pick(solution)">Välj</button>
+						<div v-if="solution.picked" class="p-4 text-center bg-c-grey-bright">
+							<span class="text-uppercase c-blue-dark font-weight-bold" style="font-size: 1.7rem;">Lösning tillagd</span>
+						</div>
 					</div>
 				</div>
+			</div>
+
+			<div v-if="hasPickedSolutions()">
+				<button class="btn btn-block btn-primary mt-5 mb-3" @click="next">{{ labelContinueButton }}</button>
 			</div>
 
 			<!-- Confirm delete popup -->
@@ -130,12 +143,28 @@ export default {
 		},
 		labelMenuList: {
 			type: String,
-			defaule: 'Lista'
+			default: 'Lista'
 		},
 		labelMenuPick: {
 			type: String,
-			defaule: 'Välj'
-		}
+			default: 'Välj'
+		},
+		labelSolutionSaveButton: {
+			type: String,
+			default: 'Spara'
+		},
+		labelSolutionPickButton: {
+			type: String,
+			default: 'Välj'
+		},
+		labelSolutionPicked: {
+			type: String,
+			default: 'Lösning tillagd'
+		},
+		labelContinueButton: {
+			type: String,
+			default: 'Gå vidare till testa & utvärdera!'
+		},
 	},
 	components: {
 		popup,
@@ -187,8 +216,31 @@ export default {
 			that.hideAllSolutions();
 			that.onHidePopups();
 		},
-		async save() {
+		async save(solution: ProblemSolvingSolution) {
+			solution.volatileData.prosHash = solution.pros;
+			solution.volatileData.consHash = solution.cons;
 			await this.saveState();
+		},
+		async pick(solution: ProblemSolvingSolution) {
+			if (!this.hasPickedSolutions()) {
+				const that = this as any;
+				that.$emit('action_popup', { popupid: 'problemsolving_first' });
+			}
+
+			solution.picked = true;
+			await this.saveState();
+		},
+		next() {
+			const that = this as any;
+			eventBus.$emit('next', {
+				sectionIndex: that.sectionIndex
+			});
+			eventBus.$emit('save');
+		},
+		hasPickedSolutions(): boolean {
+			// @ts-ignore
+			const solutions = this.solutions as unknown as ProblemSolvingSolution[];
+			return solutions.some(solution => solution.picked);
 		},
 		onEnterNewSolution() {
 			const that = this as any;
@@ -203,6 +255,9 @@ export default {
 		onFooterMenuSelected(menuItemId: ProblemSolvingFooterMenuItemId) {
 			const that = this as unknown as Data;
 			that.selectedFooterMenuItemId = menuItemId;
+
+			// @ts-ignore
+			eventBus.$emit('scrollToSection', this.sectionIndex);
 		},
 		async saveState() {
 			// @ts-ignore
@@ -213,9 +268,15 @@ export default {
 			const that = this as unknown as Data;
 			return that.selectedFooterMenuItemId === FooterMenuItem.List;
 		},
-		hasSolutionChanged(solution: any): boolean {
-			//return (solution.volatileData.solutionHash !== solutionHash(solution));
-			return true;
+		isPickable(solution: ProblemSolvingSolution): boolean {
+			return !solution.picked && (!!solution.pros.trim() || !!solution.cons.trim());
+		},
+		hasSolutionChanged(solution: ProblemSolvingSolution): boolean {
+			if (solution.volatileData.prosHash !== solution.pros || solution.volatileData.consHash !== solution.cons) {
+				return true;
+			}
+
+			return false;
 		},
 		visibilityChanged(isVisible: boolean, entry: any) {
 			const that = this as unknown as Data;
@@ -234,16 +295,16 @@ export default {
 		eventBus.$on('problemSolvingFooterMenuSelected', that.onFooterMenuSelected);
 		eventBus.$on('hidepopups', that.onHidePopups);
 	},
-
 	async created() {
 		const that = this as unknown as Data;
 
 		// @ts-ignore
 		that.footerMenuItems = createFooterMenuItems(this.labelMenuList, this.labelMenuPick);
 	},
-
 	destroyed() {
 		const that = this as any;
+
+		eventBus.$emit('problemSolvingFooterMenuSet', []);
 
 		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 		eventBus.$off('problemSolvingFooterMenuSelected', that.onFooterMenuSelected);
