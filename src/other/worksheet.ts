@@ -454,7 +454,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			} else {
 				returnStr += node.outerHTML;
 			}
-		} else if (node.nodeName === 'PROBLEMSOLVING' || node.nodeName === 'PROBLEM-SOLVING-LIST') {
+		} else if (node.nodeName === 'PROBLEM-SOLVING' || node.nodeName === 'PROBLEM-SOLVING-LIST') {
 			// Forward action_popup event
 			node.setAttribute('v-on:action_popup', 'action_popup');
 			node.setAttribute('namespace', worksheet.namespace);

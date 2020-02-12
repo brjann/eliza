@@ -437,7 +437,7 @@ function getWorksheetComponent() {
 			alert,
 			bubble,
 			popup,
-			problemsolving: problemSolving,
+			problemSolving,
 			problemSolvingList,
 			sleepWindowEstimate,
 			sleepWindowConfiguration,
