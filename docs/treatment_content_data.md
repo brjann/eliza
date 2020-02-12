@@ -346,41 +346,81 @@ Denna fungerar bäst i progress-key-exercise eller key-exercise eftersom den
 tenderar att bli lång och att man ofta vill kunna gå tillbaka och titta på
 tidigare steg.
 
-För att lägga till en problemlösnings-modul, skriv:
+En problemlösningsövning är uppdelad i två olika specialelement:
 
+- ```<problem-solving-list>``` - lista, skriva för- och nackdelar och välja lösninga
+- ```<problem-solving>``` - arbeta med valda lösningar (planera och utvärdera)
+- En popup med id ```problemsolving_review_problem``` som visas då användaren väljer att gå vidare till utvärdering av hela problemet
+
+Exempel:  
 ```html
-<problemsolving></problemsolving>
+<popup id="problemsolving_review_problem">
+  Känner du att ditt problem är löst eller vill du fortsätta testa fler lösningar?
+  
+  <button data-action="hidepopups">Testa fler lösningar</button>
+  <button data-action="next,save,hidepopups">Utvärdera problem</button>
+</popup>
+
+<section title="Lista och välj">
+    <problem-solving-list></problem-solving-list>
+</section>
+
+<section title="Testa och utvärdera">
+    <problem-solving></problem-solving>
+</section>
 ```
 
 ## Konfiguration
 
 ### Parametrar
 
-Följade parametrar går att ändra på genom att sätta attribut i problemsolving-taggen:
+Följade parametrar går att ändra på genom att sätta attribut i respektive problemlösnings-element:
 
-| attribut-namn | beskrivning |
-| ------ | ------ |
-| solution-when-max-days | Anger max antal dagar som kan matas in vid plannering av en lösning. |
+| element | attribut-namn | beskrivning |
+| ------- | ------------- | ----------- |
+| ```<problem-solving>``` | solution-when-max-days | Anger max antal dagar som kan matas in vid plannering av en lösning. |
 
-Exempel:
+Exempel:  
 ```html
-<problemsolving solution-when-max-days="14"></problemsolving>
+<problem-solving solution-when-max-days="14"></problem-solving>
 ```
 
 ### Actions
 
 Följande actions är specifika för problemlösning och kan sättas som action på t.ex. en knapp:
 
-- ```problemsolving_enter_new_solution``` - Scrollar upp till början av sektionen och ställer markören i input-fältet för att mata in en ny lösning. Anropas som standard från sista popup-rutan när en lösning är utvärderad och man kan göra valet att lägga till en ny lösning.
+- ```problemsolving_enter_new_solution``` - Scrollar upp till början av sektionen och ställer markören i input-fältet för att mata in en ny lösning.
+
+Exempel:  
+```html
+<button data-action="problemsolving_enter_new_solution">Lägg till fler lösningar</button>
+```
 
 ### Texter / Labels
 
 Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
-problemsolving-taggen, exempel för samtliga attribut:
+```<problem-solving-list>``` och ```<problem-solving>```, exempel för samtliga attribut:
 
 ```html
-<problemsolving 
+<problem-solving-list
+    label-list-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
+    label-pick-intro="Lista fördelar och nackdelar med de lösningar du har föreslagit, välj sen vilka du vill jobba vidare med!"
     label-solution-input="Skriv en lösning här"
+    label-solution-pros="Fördelar"
+    label-solution-cons="Nackdelar"
+    label-solution-pros-input="Skriv fördelar här"
+    label-solution-cons-input="Skriv nackdelar här"
+    label-menu-list="Lista"
+    label-menu-pick="Välj"
+    label-solution-save-button="Spara"
+    label-solution-pick-button="Välj"
+    label-solution-picked="Lösning tillagd"
+    label-continue-button="Gå vidare till testa & utvärdera!">
+</problem-solving-list>
+```
+
+```html
+<problem-solving 
     label-solution-plan="Planera när, var och hur det ska göras:"
     label-solution-plan-input="Skriv din plan här"
     label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
@@ -388,15 +428,16 @@ problemsolving-taggen, exempel för samtliga attribut:
     label-solution-planned-when="Utvärdera senast:"
     label-solution-review-emotions="Hur kände du dig när du gjorde det?"
     label-solution-review-text="Utveckla gärna:"
-    label-solution-review-text-input="Skriv din text här"></problemsolving>
+    label-solution-review-text-input="Skriv din text här">
+</problem-solving>
 ```
 
 Pratbubblor kan ändras genom att specificera dom som element innuti
-problemsolving-elementet med rätt id, exempel med de olika id som finns
+problem-solving-elementet med rätt id, exempel med de olika id som finns
 tillängliga:
 
 ```html
-<problemsolving>
+<problem-solving>
     <div class="bubble collapsable" id="bubble-solution-plan">
       **Tips!**
     
@@ -414,16 +455,16 @@ tillängliga:
     
       Tips när lösningen skall utvärderas...
     </div>
-</problemsolving>
+</problem-solving>
 ```
 
 ### Popups
 
 Popups i problemlösning kan konfigureras genom att sätta korrekt id på en popup-tag.  
 Följande id finns tillgängliga:  
-- ```problemsolving_first``` (när första lösningen är planerad)
-- ```problemsolving_tried``` (när en lösning har testats)
+- ```problemsolving_first``` (när första lösningen är vald)
 - ```problemsolving_reviewed``` (när en lösning har utvärderats)
+- ```problemsolving_review_problem``` (när användaren klickar på knappen för att gå vidare till utvärdering av hela problemet )
 
 Nedan följer exempel där samtliga popups för problemlösning är konfigurerade:
 
