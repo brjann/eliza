@@ -243,10 +243,14 @@ export default {
 			return solutions.some(solution => solution.picked);
 		},
 		onEnterNewSolution() {
-			const that = this as any;
+			const that = this as unknown as Data;
+			const thatAny = this as any;
 
-			eventBus.$emit('scrollToSection', that.sectionIndex);
-			that.$refs.addSolutionInput.focus();
+			that.selectedFooterMenuItemId = FooterMenuItem.List;
+			eventBus.$emit('problemSolvingFooterMenuSet', that.footerMenuItems, that.selectedFooterMenuItemId);
+
+			eventBus.$emit('scrollToSection', thatAny.sectionIndex);
+			setTimeout(() => thatAny.$refs.addSolutionInput.focus(), 1);
 		},
 		onHidePopups() {
 			// @ts-ignore
