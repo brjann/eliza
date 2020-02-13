@@ -308,6 +308,7 @@ export default {
 		async saveState() {
 			// @ts-ignore
 			await this.$store.dispatch('problemSolving/save', { namespace: this.namespace, instanceId: this.instanceId });
+			eventBus.$emit('saved');
 		},
 		isListSelected(): boolean {
 			// Cannot check this in template for some reason
