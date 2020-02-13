@@ -92,9 +92,14 @@ function getWorksheetComponent() {
 			eventBus.$on('hidepopups', this.onHidePopups);
 
 			// Load form data from API
+			// and load store, store load should maybe be done in each component but there is a problem with scroll to when setting active section if we do that
 			const contentKey = createContentKey(that.worksheet.namespace, that.instanceId);
 			const [apiData] = await Promise.all([
 				contentService.getContent([contentKey]),
+				// @ts-ignore
+				this.$store.dispatch('problemSolving/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
+				//@ts-ignore
+				this.$store.dispatch('sleepWindow/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 			]);
 
 			const contentData = apiData ? apiData[contentKey] || {} : {};
@@ -197,9 +202,6 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 				that.sectionIndex = activeCardIndex;
 
-				// @ts-ignore
-				console.log('scrollToSection, sectionIndex:' + activeCardIndex + ', sectionCount: ' + this.sectionCount);
-
 				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				} else if (that.metadata.type === 'carousel') {
@@ -273,7 +275,6 @@ function getWorksheetComponent() {
 				await Promise.all([
 					contentService.putContent(contentData),
 					progressDataService.updateInstance(that.worksheet, that.instanceId, that.instanceName),
-					thisAny.$store.dispatch('sleepWindow/save', that.instanceId),
 				]);
 
 				console.log('Content data written to server:', JSON.stringify(contentData));

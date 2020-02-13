@@ -100,8 +100,6 @@ export default {
 	},
 	template,
 	async created() {
-		//@ts-ignore
-		await this.$store.dispatch('sleepWindow/load', this.namespace, this.instanceId); // TODO: Not sure which component to put this in
 	},
 	mounted() {
 		const thisAny = this as any;
@@ -186,7 +184,7 @@ export default {
 		},
 		onSave() {
 			// @ts-ignore
-			this.$store.dispatch('sleepWindow/save', this.namespace, this.instanceId); // TODO: Not sure in which component to put this in
+			this.$store.dispatch('sleepWindow/save', { namespace: this.namespace, instanceId: this.instanceId }); // TODO: Not sure in which component to put this in
 		},
 	},
 	computed: {

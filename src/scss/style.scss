@@ -1133,7 +1133,8 @@ div.bubble.collapsable:first-child {
 	margin-left: auto;
 	margin-right: auto;
 
-	background-color: $grey-bright;
+	background-color: $orange-dark;
+	opacity: 0.5;
 
 	font-size: 1.5rem;
 	text-transform: uppercase;
@@ -1152,7 +1153,7 @@ div.bubble.collapsable:first-child {
 	}
 
 	&.active {
-		background-color: $orange-dark;
+		opacity: 1;
 
 		.text {
 			opacity: 1;

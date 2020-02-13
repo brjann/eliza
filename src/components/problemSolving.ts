@@ -408,9 +408,6 @@ export default {
 		}
 
 		that.templateRenderer = compiledTemplate.render;
-
-		// @ts-ignore
-		await this.$store.dispatch('problemSolving/load', { namespace: this.namespace, instanceId: this.instanceId }); // TODO: Not sure which component to put this in
 	},
 
 	destroyed() {
