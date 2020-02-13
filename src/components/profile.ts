@@ -6,7 +6,7 @@ import progressDataService from '../services/progressDataService';
 
 const template = /*html*/`
 <div>
-	<h1 class="header uppercase">Min profil</h1>
+	<div class="header"><h1 class="text-uppercase">Min profil</h1></div>
 	<div class="card container">
 		<div class="card-content">
 			<h2>Förnamn Efternamnsson</h2>

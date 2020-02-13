@@ -28,6 +28,7 @@ function defaultVolatileData(): ProblemSolvingSolutionVolatileData {
         consHash: '',
         invalidPlan: false,
         invalidWhen: false,
+        editSelected: false,
     };
 }
 
@@ -57,6 +58,7 @@ const problemSolvingStore = {
                 pros: '',
                 cons: '',
                 picked: false,
+                deletedFromList: false,
 				volatileData: {
 					...defaultVolatileData()
 				}

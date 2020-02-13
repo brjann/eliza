@@ -12,7 +12,7 @@ import worksheetInstancesEdit from './worksheetInstancesEdit';
 
 const template = /*html*/`
 	<div>
-		<h1 class="header uppercase">Verktyg</h1>
+		<div class="header"><h1 class="text-uppercase">Verktyg</h1></div>
 
 		<div>
 			<div v-if="loaded && !hasUnlockedExercises" class="container mt-3">

@@ -1,0 +1,55 @@
+import eventBus from '../other/eventBus';
+
+const template = `
+	<div v-if="isVisible" class="delete-menu order-3 order-sm-3 order-md-3 order-lg-3 order-xl-3" :class="{ active: active }" @click="onClicked()">
+		<div class="d-flex align-items-center">
+			<img class="icon" src="icons/deleteBlack.svg"/>
+			<span class="text">Radera</span>
+		</div>
+	</div>
+`;
+
+type Data = {
+	isVisible: boolean,
+	active: boolean,
+};
+
+export default {
+    props: {
+	},
+	template,
+	data: (): Data => {
+		return {
+			isVisible: false,
+			active: false,
+		}
+	},
+	mounted() {
+		const that = this as any;
+		eventBus.$on('deleteMenuSetVisible', that.onSetVisible);
+		eventBus.$on('deleteMenuSetActive', that.onSetActive);
+	},
+	destroyed() {
+		const that = this as any;
+		eventBus.$off('deleteMenuSetVisible', that.onSetVisible);
+		eventBus.$off('deleteMenuSetActive', that.onSetActive);
+	},
+	methods: {
+		onSetVisible(isVisible: boolean) {
+			const that = this as unknown as Data;
+			that.isVisible = isVisible;
+			that.active = false;
+		},
+		onSetActive(isActive: boolean) {
+			const that = this as unknown as Data;
+			that.active = isActive;
+		},
+		onClicked() {
+			eventBus.$emit('deleteMenuClicked');
+		},
+	},
+	computed: {
+	},
+	components: {
+	},
+};

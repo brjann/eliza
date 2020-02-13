@@ -22,6 +22,7 @@ export type ProblemSolvingSolutionVolatileData = {
     consHash: string,
 	invalidPlan: boolean,
     invalidWhen: boolean,
+    editSelected: boolean,
 };
 
 export type ProblemSolvingSolution = {
@@ -35,6 +36,7 @@ export type ProblemSolvingSolution = {
     pros: string,
     cons: string,
     picked: boolean,
+    deletedFromList: boolean,
     volatileData: ProblemSolvingSolutionVolatileData,
 };
 

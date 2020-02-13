@@ -17,6 +17,7 @@ type Data = {
 	solutionToDelete: ProblemSolvingSolution | null,
 	footerMenuItems: ProblemSolvingFooterMenuItem[],
 	visibilityRoot: Element | null,
+	isInEditMode: boolean,
 };
 
 function createFooterMenuItems(labelList: string, labelPick: string): ProblemSolvingFooterMenuItem[] {
@@ -40,7 +41,7 @@ function createTemplate() : string {
 			callback: visibilityChanged,
 			intersection: {
 				root: visibilityRoot,
-				rootMargin: '-20% 0%',
+				rootMargin: '-30% 0%',
 				threshold: 0,
 			}
 		}">
@@ -58,8 +59,10 @@ function createTemplate() : string {
 				</p>
 			</div>
 
-			<div class="solution" :class="{ expanded: !isListSelected() }" v-for="solution in solutions">
-				<div class="solution-inner-div">
+			<div class="solution" :class="{ expanded: !isListSelected() }" v-for="solution in visibleSolutions()">
+				<div class="solution-inner-div justify-content-start" :class="[ ...solutionClasses(solution) ]" @click="onSolutionClick(solution)">
+					<img v-if="isInEditMode && solution.volatileData.editSelected" src="icons/checkBlack.svg" style="width: 2rem; height: 2rem;" class="filter-white flex-shrink-0"/>
+					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" style="width: 2rem; height: 2rem;" class="filter-white flex-shrink-0"/>
 					<span class="solution-summary py-2 px-4">{{ solution.summary }}</span>
 				</div>
 
@@ -182,9 +185,15 @@ export default {
 			solutionToDelete: null,
 			footerMenuItems: [],
 			visibilityRoot: document.getElementById('app'),
+			isInEditMode: false,
 		};
 	},
 	methods: {
+		visibleSolutions(): ProblemSolvingSolution[] {
+			const thatAny = this as any;
+			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
+			return solutions.filter(solution => !solution.deletedFromList);
+		},
 		async addSolution(event: any) {
 			const summary = event.srcElement.value;
 			if (!summary || !summary.trim()) return;
@@ -232,6 +241,9 @@ export default {
 		},
 		next() {
 			const that = this as any;
+
+			that.isInEditMode = false;
+
 			eventBus.$emit('next', {
 				sectionIndex: that.sectionIndex
 			});
@@ -260,8 +272,38 @@ export default {
 			const that = this as unknown as Data;
 			that.selectedFooterMenuItemId = menuItemId;
 
+			that.isInEditMode = false;
+
+			const isEditButtonVisible = menuItemId === FooterMenuItem.List;
+			eventBus.$emit('sectionHeaderEditSetVisible', isEditButtonVisible);
+
 			// @ts-ignore
 			eventBus.$emit('scrollToSection', this.sectionIndex);
+		},
+		onSectionHeaderEditClick(sectionIndex: number) {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+			if (String(thatAny.sectionIndex) !== String(sectionIndex)) return;
+
+			that.isInEditMode = !that.isInEditMode;
+		},
+		onSolutionClick(solution: ProblemSolvingSolution) {
+			const that = this as unknown as Data;
+
+			if (that.isInEditMode) {
+				solution.volatileData.editSelected = !solution.volatileData.editSelected;
+
+				this.emitDeleteActiveStatus();
+			}
+		},
+		onDeleteMenuClicked() {
+			this.deleteSelectedSolutions();
+		},
+		emitDeleteActiveStatus() {
+			const thatAny = this as any;
+			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
+			const deleteActive = solutions.some(solution => solution.volatileData.editSelected && !solution.deletedFromList);
+			eventBus.$emit('deleteMenuSetActive', deleteActive);
 		},
 		async saveState() {
 			// @ts-ignore
@@ -287,9 +329,49 @@ export default {
 
 			if (isVisible) {
 				eventBus.$emit('problemSolvingFooterMenuSet', that.footerMenuItems, that.selectedFooterMenuItemId);
+				if (that.isInEditMode) {
+					eventBus.$emit('deleteMenuSetVisible', true);
+					this.emitDeleteActiveStatus();
+				}
 			} else {
 				eventBus.$emit('problemSolvingFooterMenuSet', []);
+				eventBus.$emit('deleteMenuSetVisible', false);
 			}
+		},
+		solutionClasses(solution: ProblemSolvingSolution): string[] {
+			const that = this as unknown as Data;
+
+			if (that.isInEditMode && solution.volatileData.editSelected) {
+				return ['bg-c-blue-dark'];
+			} else {
+				return ['bg-c-blue-green-bright'];
+			}
+		},
+		async deleteSelectedSolutions() {
+			const thatAny = this as any;
+			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
+			for (const solution of solutions.filter(solution => solution.volatileData.editSelected)) {
+				solution.deletedFromList = true;
+			}
+
+			await this.saveState();
+
+			this.emitDeleteActiveStatus();
+			thatAny.$forceUpdate();
+		},
+		clearSelectedSolutions() {
+			const thatAny = this as any;
+			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
+			for (const solution of solutions) {
+				solution.volatileData.editSelected = false;
+			}
+		},
+	},
+	watch: {
+		isInEditMode(newValue: boolean) {
+			const thatAny = this as any;
+			eventBus.$emit('deleteMenuSetVisible', newValue);
+			thatAny.emitDeleteActiveStatus();
 		},
 	},
 	async mounted() {
@@ -297,6 +379,8 @@ export default {
 
 		eventBus.$on('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 		eventBus.$on('problemSolvingFooterMenuSelected', that.onFooterMenuSelected);
+		eventBus.$on('sectionHeaderEditClick', that.onSectionHeaderEditClick);
+		eventBus.$on('deleteMenuClicked', that.onDeleteMenuClicked);
 		eventBus.$on('hidepopups', that.onHidePopups);
 	},
 	async created() {
@@ -309,9 +393,12 @@ export default {
 		const that = this as any;
 
 		eventBus.$emit('problemSolvingFooterMenuSet', []);
+		eventBus.$emit('deleteMenuSetVisible', false);
 
 		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
 		eventBus.$off('problemSolvingFooterMenuSelected', that.onFooterMenuSelected);
+		eventBus.$off('sectionHeaderEditClick', that.onSectionHeaderEditClick);
+		eventBus.$off('deleteMenuClicked', that.onDeleteMenuClicked);
 		eventBus.$off('hidepopups', that.onHidePopups);
 	}
 };

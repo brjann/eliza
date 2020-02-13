@@ -203,9 +203,11 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				// Output title as a H1
 				sectionTitle = sectionEl.getAttribute('title') || sectionTitle || '';
 
+				const editable = sectionEl.hasAttribute('editable') ? 'editable' : '';
+
 				returnStr += /*html*/`
 					<div id="section_${sectionIndex}" class="section d-flex flex-column flex-grow-1" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
-					<section-header :index="${sectionIndex}">${sectionTitle}</section-header>
+					<section-header :index="${sectionIndex}" ${editable}>${sectionTitle}</section-header>
 						<div class="card container">
 							<div class="card-content">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
