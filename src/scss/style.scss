@@ -491,7 +491,6 @@ button p {
 .header {
 	background-color: $bluegreen-medium;
 	color: $white;
-	text-transform: none;
 	text-align: center;
 	padding-left: 3rem;
 	padding-right: 3rem;
@@ -499,12 +498,16 @@ button p {
 	padding-bottom: 2.5rem;
 	width: 100%;
 	z-index: 2;
-
-	font-size: 2rem;
-	font-weight: 700;
 	margin: 0;
 	margin-left: auto;
 	margin-right: auto;
+
+	h1 {
+		margin: 0;
+		text-transform: none;
+		font-size: 2rem;
+		font-weight: 700;
+	}
 
 	&.uppercase {
 		letter-spacing: 0.1rem;

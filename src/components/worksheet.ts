@@ -8,6 +8,7 @@ import { formatWorksheetText } from '../other/worksheet';
 import { DateTime } from 'luxon';
 import contentService from '../services/contentService';
 import progressDataService from '../services/progressDataService';
+import sectionHeader from './sectionHeader';
 import alert from './alert';
 import bubble from './bubble';
 import popup from './popup';
@@ -51,6 +52,7 @@ type WorksheetData = {
 };
 
 function scrollToSection(sectionIndex: number) {
+	// @ts-ignore
 	VueScrollTo.scrollTo('#section_heading_' + Number(sectionIndex), 500, { container: '#content' })
 }
 
@@ -194,6 +196,9 @@ function getWorksheetComponent() {
 			setActiveSection(activeCardIndex: number) {
 				const that = this as unknown as WorksheetData;
 				that.sectionIndex = activeCardIndex;
+
+				// @ts-ignore
+				console.log('scrollToSection, sectionIndex:' + activeCardIndex + ', sectionCount: ' + this.sectionCount);
 
 				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
@@ -434,6 +439,7 @@ function getWorksheetComponent() {
 		},
 
 		components: {
+			sectionHeader,
 			alert,
 			bubble,
 			popup,
@@ -486,7 +492,7 @@ const wrapperComponent = {
 		// Get the amount of "cards"/sections
 		const templateDOM = document.createElement('div');
 		templateDOM.innerHTML = this.wsTemplate;
-		this.sectionCount = templateDOM.querySelectorAll('.eliza-carousel-item').length;
+		this.sectionCount = templateDOM.querySelectorAll('.section').length;
 
 		// We must set all form data element names to make Vue reactivity work
 		this.emptyFormData = {} as any;

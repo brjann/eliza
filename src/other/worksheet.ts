@@ -113,13 +113,20 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			sectionsContainer.setAttribute('v-dragged', 'onDragged');
 		}
 
-		// Find header (only one supported for now in carousel)
-		let carouselTitleHtml = '';
-		container.childNodes.forEach((carouselTitle, sectionIndex) => {
-			if (carouselTitle.nodeName !== 'H1' || carouselTitleHtml) return;
-			carouselTitleHtml = `<h1 class="header" id="section_heading_${sectionIndex}">${carouselTitle.textContent}</h1>`;
+		// Find header (only one supported for now in carousel since swipe is problematic otherwise)
+		let carouselTitle = '';
+		container.childNodes.forEach((carouselTitleElement, sectionIndex) => {
+			if (carouselTitle) return;
+
+			if(carouselTitleElement.nodeName === 'H1') {
+				carouselTitle = carouselTitleElement.textContent || '';
+			} else if (carouselTitleElement.nodeName === 'SECTION') {
+				const sectionElement = carouselTitleElement as HTMLDivElement;
+				const sectionTitle = sectionElement.getAttribute('title');
+				carouselTitle = sectionTitle || '';
+			}
 		});
-		returnStr += carouselTitleHtml;
+		returnStr += `<section-header :index="0">${carouselTitle}</section-header>`;
 
 		// Swipe instructions overlay
 		if (isMobile()) {
@@ -186,22 +193,19 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 	} else { // key-exercise and progress-key-exercise
 		// Set h1:s and sections
 		let sectionIndex = 0;
-		let sectionTitleHtml = '';
+		let sectionTitle = '';
 		container.childNodes.forEach(el => {
 			if (el.nodeName === 'H1') {
-				sectionTitleHtml = /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${el.textContent}</h1>`;
+				sectionTitle = el.textContent || '';
 			} else if (el.nodeName === 'SECTION') {
 				const sectionEl = el as HTMLDivElement;
 
 				// Output title as a H1
-				const sectionTitle = sectionEl.getAttribute('title');
-				if (sectionTitle) {
-					sectionTitleHtml = /*html*/`<h1 class="header" id="section_heading_${sectionIndex}">${sectionTitle}</h1>`;
-				}
+				sectionTitle = sectionEl.getAttribute('title') || sectionTitle || '';
 
 				returnStr += /*html*/`
 					<div id="section_${sectionIndex}" class="section d-flex flex-column flex-grow-1" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
-						${sectionTitleHtml}
+					<section-header :index="${sectionIndex}">${sectionTitle}</section-header>
 						<div class="card container">
 							<div class="card-content">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
