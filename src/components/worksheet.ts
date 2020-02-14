@@ -174,7 +174,7 @@ function getWorksheetComponent() {
 			isLastVisibleSection(sectionId: number): boolean {
 				const that = this as unknown as WorksheetData;
 
-				if (that.metadata.type === 'progress-key-exercise') {
+				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 					return sectionId === that.sectionIndex;
 				}
 
@@ -298,11 +298,8 @@ function getWorksheetComponent() {
 					if (that.sectionIndex >= that.sectionCount - 1) return;
 
 					this.setActiveSection(that.sectionIndex + 1);
-				} else if (that.metadata.type === 'key-exercise') {
-					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) + 1));
-				} else if (that.metadata.type === 'progress-key-exercise') {
-					that.sectionIndex = Number(srcSectionId) + 1;
-					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
+				} else if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
+					this.setActiveSection(Number(srcSectionId) + 1);
 				}
 			},
 			action_previous(data: any) {
@@ -315,11 +312,8 @@ function getWorksheetComponent() {
 					if (that.sectionIndex === 0) return;
 
 					this.setActiveSection(that.sectionIndex - 1);
-				} else if (that.metadata.type === 'key-exercise') {
-					Promise.resolve().then(() => scrollToSection(Number(srcSectionId) - 1));
-				} else if (that.metadata.type === 'progress-key-exercise') {
-					that.sectionIndex = Number(srcSectionId) - 1;
-					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
+				} else if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
+					this.setActiveSection(Number(srcSectionId) + 1);
 				}
 			},
 			action_popup(data: any) {

@@ -224,6 +224,7 @@ export default {
 			that.solutionToDelete.volatileData.whenInDays = '';
 
 			await this.saveState();
+			eventBus.$emit('saved');
 
 			that.solutionToDelete = null;
 
@@ -243,12 +244,6 @@ export default {
 				}
 			}
 
-			if (that.solutions.length === 1 && !solution.planned) {
-				that.$emit('action_popup', { popupid: 'problemsolving_first' });
-			} else {
-				eventBus.$emit('saved');
-			}
-
 			solution.planned = true;
 			solution.volatileData.solutionHash = solutionHash(solution);
 			solution.volatileData.showWhen = false;
@@ -256,6 +251,7 @@ export default {
 			that.hideAllSolutions();
 
 			await this.saveState();
+			eventBus.$emit('saved');
 		},
 
 		async saveReview(solution: any) {
@@ -266,6 +262,7 @@ export default {
 			that.$emit('action_popup', { popupid: 'problemsolving_reviewed' });
 
 			await this.saveState();
+			eventBus.$emit('saved');
 
 			that.hideAllSolutions();
 			eventBus.$emit('scrollToSection', that.sectionIndex);
