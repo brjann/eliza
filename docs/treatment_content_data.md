@@ -346,7 +346,8 @@ Denna fungerar bäst i progress-key-exercise eller key-exercise eftersom den
 tenderar att bli lång och att man ofta vill kunna gå tillbaka och titta på
 tidigare steg.
 
-En problemlösningsövning är uppdelad i två olika specialelement:
+En problemlösningsövning är uppdelad i två olika specialelement och kräver popup
+med visst id samt en editerbar ```<section>``` där  ```<problem-solving-list>``` ligger:
 
 - ```<problem-solving-list>``` - lista, skriva för- och nackdelar och välja lösninga
 - ```<problem-solving>``` - arbeta med valda lösningar (planera och utvärdera)
@@ -361,7 +362,7 @@ Exempel:
   <button data-action="next,save,hidepopups">Utvärdera problem</button>
 </popup>
 
-<section title="Lista och välj">
+<section title="Lista och välj" editable>
     <problem-solving-list></problem-solving-list>
 </section>
 
