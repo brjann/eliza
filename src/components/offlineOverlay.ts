@@ -6,8 +6,8 @@ const template = /*html*/`
         <offline @detected-condition="handleConnectivityChange">
         </offline>
 
-        <div v-if="!isOnline()" class="overlay bg-c-white">
-            <p>Saknar internetanslutning, dina osparade ändringar kan gå förlorade.</p>
+        <div v-if="!isOnline()" class="overlay bg-c-white" style="z-index: 25;">
+            <p class="text-center">Saknar internetanslutning, dina osparade ändringar kan gå förlorade.</p>
         </div>
     </div>`;
 

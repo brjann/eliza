@@ -9,12 +9,12 @@ import { entriesAverage } from '../other/sleepWindowHelpers';
 
 const template = `
 	<div>
-	<alert v-if="false">
-		<div>
-			<h3>Dags att ändra sömnfönster</h3>
-			<p>Men du har missat två dagar, så först behöver du estimera sömnen för de dagarna.</p>
-		</div>
-	</alert>
+		<alert v-if="false">
+			<div>
+				<h3>Dags att ändra sömnfönster</h3>
+				<p>Men du har missat två dagar, så först behöver du estimera sömnen för de dagarna.</p>
+			</div>
+		</alert>
 
 		<button class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
 		<div class="sleep-window sleep-window-list mb-5 mt-5">

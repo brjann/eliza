@@ -19,6 +19,7 @@ import sleepWindowEstimate from './sleepWindowEstimate';
 import sleepWindowConfiguration from './sleepWindowConfiguration';
 import sleepWindowList from './sleepWindowList';
 import sleepWindowRegister from './sleepWindowRegister';
+import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
@@ -48,7 +49,6 @@ type WorksheetData = {
 	instanceId: string;
 	instanceName: string;
 	dragging: boolean;
-	swipeInstructionsRead: boolean;
 };
 
 function scrollToSection(sectionIndex: number) {
@@ -133,8 +133,6 @@ function getWorksheetComponent() {
 				// tslint:disable-next-line
 				console.log('Content data loaded from server: ', contentData);
 			}
-
-			that.swipeInstructionsRead = !!localStorage.getItem('swipeInstructionsRead');
 		},
 
 		destroyed() {
@@ -425,12 +423,6 @@ function getWorksheetComponent() {
 			swipeRightHandler() {
 				this.action_previous({});
 			},
-			closeSwipeInstructions() {
-				const that = this as unknown as WorksheetData;
-
-				that.swipeInstructionsRead = true;
-				localStorage.setItem('swipeInstructionsRead', 'true');
-			}
 		},
 
 		components: {
@@ -444,6 +436,7 @@ function getWorksheetComponent() {
 			sleepWindowConfiguration,
 			sleepWindowList,
 			sleepWindowRegister,
+			instructionsOverlay,
 			range,
 			popupPage,
 			bubblePage,
@@ -547,7 +540,6 @@ const wrapperComponent = {
 				instanceId: this.instanceId,
 				instanceName: this.instanceName,
 				dragging: false,
-				swipeInstructionsRead: true,
 			};
 
 			worksheetComponent.template = this.wsTemplate;

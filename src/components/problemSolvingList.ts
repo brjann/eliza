@@ -4,6 +4,7 @@ import { mapMultiRowFields } from 'vuex-map-fields';
 import eventBus from '../other/eventBus';
 import popup from './popup';
 import popupPage from './popupPage';
+import instructionsOverlay from './instructionsOverlay';
 import { ProblemSolvingFooterMenuItem, ProblemSolvingSolution, ProblemSolvingFooterMenuItemId } from '../models/problemSolvingModels';
 
 enum FooterMenuItem {
@@ -45,6 +46,23 @@ function createTemplate() : string {
 				threshold: 0,
 			}
 		}">
+
+			<instructions-overlay id="problemSolvingListPickInstructions" once>
+				<div class="font-weight-bold c-white text-center d-flex flex-column justify-content-center flex-grow-1">
+					<span class="mb-5 mt-auto">Nu är det dags att lista och välja lösningar. Du kan med menyn enkelt gå mellan de två!</span>
+					<div class="d-flex flex-row justify-content-between mt-auto" style="margin-bottom: 15rem;">
+						<div class="d-flex flex-column">
+							<span class="mb-3">Lista lösning</span>
+							<img src="icons/arrowBlack.svg" class="filter-white" style="width: 9rem; height: 9rem;"/>
+						</div>
+						<div class="d-flex flex-column">
+							<span class="mb-3">Lista lösning</span>
+							<img src="icons/arrowBlack.svg" class="filter-white" style="width: 9rem; height: 9rem;"/>
+						</div>
+					</div>
+				</div>
+			</instructions-overlay>
+
 			<div v-if="isListSelected()">
 				<p class="mb-5">
 					{{ labelListIntro }}
@@ -172,6 +190,7 @@ export default {
 	components: {
 		popup,
 		popupPage,
+		instructionsOverlay,
 	},
 	computed: {
 		...mapMultiRowFields('problemSolving', [

@@ -131,13 +131,12 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 		// Swipe instructions overlay
 		if (isMobile()) {
 			returnStr += `
-				<div v-if="!swipeInstructionsRead" class="swipe-instructions overlay bg-c-blue-dark opacity-85" @click="closeSwipeInstructions" v-touch:swipe="closeSwipeInstructions">
-					<img src="icons/close.svg" alt="Stäng" class="icon-popup-close mt-3 mr-3"/>
+				<instructions-overlay id="swipeInstructions" once>
 					<div class="d-flex flex-column w-75">
 						<img src="icons/swipe.svg" />
 						<p class="font-weight-bold c-white mt-3">För att bläddra fram och tillbaka, dra korten till vänster eller höger!</p>
 					</div>
-				</div>
+				</instructions-overlay>
 			`;
 		}
 
