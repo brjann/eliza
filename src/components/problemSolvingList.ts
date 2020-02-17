@@ -42,7 +42,7 @@ function createTemplate() : string {
 			callback: visibilityChanged,
 			intersection: {
 				root: visibilityRoot,
-				rootMargin: '-30% 0%',
+				rootMargin: '-20% 0%',
 				threshold: 0,
 			}
 		}">
@@ -72,9 +72,14 @@ function createTemplate() : string {
 			</div>
 
 			<div v-else>
-				<p class="mb-5">
+				<p v-if="visibleSolutions().length" class="mb-5">
 					{{ labelPickIntro }}
 				</p>
+
+				<div v-else class="pinapple-circle d-flex flex-row justify-content-center align-items-center mx-auto">
+					<img class="float-left filter-grey-bright mr-2" src="icons/pinappleBlack.svg" />
+					<span style="max-width: 9rem;">Du har inte listat några förslag ännu</span>
+				</div>
 			</div>
 
 			<div class="solution" :class="{ expanded: !isListSelected() }" v-for="solution in visibleSolutions()">

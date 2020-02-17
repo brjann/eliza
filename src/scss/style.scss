@@ -141,6 +141,7 @@ button p {
 .filter-white { filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); }
 .filter-blue-medium { filter: invert(90%) sepia(12%) saturate(645%) hue-rotate(160deg) brightness(89%) contrast(90%); }
 .filter-blue-dark { filter: invert(60%) sepia(59%) saturate(326%) hue-rotate(149deg) brightness(79%) contrast(88%); }
+.filter-grey-bright { filter: invert(98%) sepia(3%) saturate(1202%) hue-rotate(212deg) brightness(113%) contrast(76%); }
 
 .center {
 	margin-left: auto;
@@ -168,6 +169,16 @@ button p {
 .cursor-pointer {
 	cursor: pointer;
 }
+
+.pinapple-circle{
+	border: 2px solid $grey-bright;
+	border-radius: 50%;
+	background: rgba(0,0,0,0);
+	width: 18rem;
+	height: 18rem;
+	color: $grey-bright;
+	font-size: 1.6rem;
+  }
 
 .key-exercise-content {
 	position: relative;
@@ -1142,8 +1153,7 @@ div.bubble.collapsable:first-child {
 	margin-left: auto;
 	margin-right: auto;
 
-	background-color: $orange-dark;
-	opacity: 0.5;
+	background-color: #d7a780; /* orange-dark at 50% opacity */
 
 	font-size: 1.5rem;
 	text-transform: uppercase;
@@ -1163,7 +1173,8 @@ div.bubble.collapsable:first-child {
 	}
 
 	&.active {
-		opacity: 1;
+		background-color: $orange-dark;
+
 	}
 }
 
