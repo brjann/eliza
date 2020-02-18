@@ -20,6 +20,7 @@ type Data = {
 	solutionToDelete: ProblemSolvingSolution | null,
 	visibilityRoot: Element | null,
 	isInEditMode: boolean,
+	showInstructions: boolean,
 };
 
 function createFooterMenuItems(labelList: string, labelPick: string): SectionFooterMenuItem[] {
@@ -48,7 +49,7 @@ function createTemplate() : string {
 			}
 		}">
 
-			<instructions-overlay id="problemSolvingListPickInstructions" once>
+			<instructions-overlay v-if="showInstructions" id="problemSolvingListPickInstructions" once>
 				<div class="font-weight-bold c-white text-center d-flex flex-column justify-content-center flex-grow-1">
 					<span class="mb-5 mt-auto">Nu är det dags att lista och välja lösningar. Du kan med menyn enkelt gå mellan de två!</span>
 					<div class="d-flex flex-row justify-content-between mt-auto" style="margin-bottom: 15rem;">
@@ -211,6 +212,7 @@ export default {
 			solutionToDelete: null,
 			visibilityRoot: document.getElementById('app'),
 			isInEditMode: false,
+			showInstructions: false,
 		};
 	},
 	methods: {
@@ -323,6 +325,12 @@ export default {
 		onDeleteMenuClicked() {
 			this.deleteSelectedSolutions();
 		},
+		onActiveSectionIndex(sectionIndex: number) {
+			const that = this as unknown as Data;
+			if (String(that.index) === String(sectionIndex)) {
+				that.showInstructions = true;
+			}
+		},
 		emitDeleteActiveStatus() {
 			const thatAny = this as any;
 			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
@@ -415,6 +423,7 @@ export default {
 		eventBus.$on('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
 		eventBus.$on('deleteMenuClicked', thatAny.onDeleteMenuClicked);
 		eventBus.$on('hidepopups', thatAny.onHidePopups);
+		eventBus.$on('activeSectionIndex', thatAny.onActiveSectionIndex);
 	},
 	destroyed() {
 		const thatAny = this as any;
@@ -426,5 +435,6 @@ export default {
 		eventBus.$off('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
 		eventBus.$off('deleteMenuClicked', thatAny.onDeleteMenuClicked);
 		eventBus.$off('hidepopups', thatAny.onHidePopups);
+		eventBus.$on('activeSectionIndex', thatAny.onActiveSectionIndex);
 	}
 };

@@ -217,6 +217,8 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 				that.sectionIndex = activeCardIndex;
 
+				eventBus.$emit('activeSectionIndex', that.sectionIndex);
+
 				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				} else if (that.metadata.type === 'carousel') {
