@@ -29,6 +29,9 @@ import VueScrollTo from 'vue-scrollto';
 import Vue from 'vue';
 import uuid from 'uuid'
 
+// @ts-ignore
+import { mapFields } from 'vuex-map-fields';
+
 Vue.use(VueScrollTo);
 
 type Metadata = {
@@ -93,6 +96,10 @@ function getWorksheetComponent() {
 
 		async mounted() {
 			const that = this as unknown as WorksheetData;
+			const thatAny = this as any;
+
+			// Update store with active exercise type
+			thatAny.activeExerciseType = that.metadata.type;
 
 			// Load form data from API
 			// and load store, store load should maybe be done in each component but there is a problem with scroll to when setting active section if we do that
@@ -139,6 +146,8 @@ function getWorksheetComponent() {
 		},
 
 		destroyed() {
+			const thatAny = this as any;
+
 			// @ts-ignore
 			eventBus.$off('save', this.action_save);
 			// @ts-ignore
@@ -151,8 +160,13 @@ function getWorksheetComponent() {
 			eventBus.$off('scrollToSection', this.onScrollToSection);
 			// @ts-ignore
 			eventBus.$off('hidepopups', this.onHidePopups);
-		},
 
+			// Reset store with active exercise type
+			thatAny.activeExerciseType = '';
+		},
+		computed: {
+			...mapFields(['activeExerciseType']),
+		},
 		methods: {
 			isSectionEnabled(sectionId: number): boolean {
 				const that = this as unknown as WorksheetData;
