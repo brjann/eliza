@@ -11,7 +11,7 @@ import VueObserveVisibility from 'vue-observe-visibility'
 
 import saveNotification from './components/saveNotification';
 import loadOverlay from './components/loadOverlay';
-import problemSolvingFooterMenu from './components/problemSolvingFooterMenu';
+import sectionFooterMenu from './components/sectionFooterMenu';
 import deleteMenu from './components/deleteMenu';
 //@ts-ignore
 import offlineOverlay from './components/offlineOverlay';
@@ -33,7 +33,7 @@ const app = new Vue({
 		saveNotification,
 		loadOverlay,
 		offlineOverlay,
-		problemSolvingFooterMenu,
+		sectionFooterMenu,
 		deleteMenu,
 	}
 });

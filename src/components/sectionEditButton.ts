@@ -1,5 +1,5 @@
 import eventBus from '../other/eventBus';
-import { ProblemSolvingFooterMenuItem, ProblemSolvingFooterMenuItemId } from '../models/problemSolvingModels';
+import { SectionFooterMenuItem, SectionFooterMenuItemId } from '../models';
 
 const template = `
 	<div v-if="menuItems.length" class="problemsolving-footer-menu order-3 order-sm-3 order-md-3 order-lg-3 order-xl-3 mb-5">
@@ -27,8 +27,8 @@ const template = `
 `;
 
 type Data = {
-	selectedId: ProblemSolvingFooterMenuItemId | null,
-	menuItems: ProblemSolvingFooterMenuItem[],
+	selectedId: SectionFooterMenuItemId | null,
+	menuItems: SectionFooterMenuItem[],
 };
 
 export default {
@@ -43,45 +43,45 @@ export default {
 	},
 	mounted() {
 		const that = this as any;
-		eventBus.$on('problemSolvingFooterMenuSet', that.onSet);
+		eventBus.$on('sectionFooterMenuSet', that.onSet);
 	},
 	destroyed() {
 		const that = this as any;
-		eventBus.$off('problemSolvingFooterMenuSet', that.onSet);
+		eventBus.$off('sectionFooterMenuSet', that.onSet);
 	},
 	methods: {
-		onSet(menuItems: ProblemSolvingFooterMenuItem[], selectedId: ProblemSolvingFooterMenuItemId) {
+		onSet(menuItems: SectionFooterMenuItem[], selectedId: SectionFooterMenuItemId) {
 			const that = this as unknown as Data;
 			that.menuItems = menuItems;
 			that.selectedId = selectedId;
 		},
-		onMenuItemClicked(menuItem: ProblemSolvingFooterMenuItem) {
+		onMenuItemClicked(menuItem: SectionFooterMenuItem) {
 			const that = this as unknown as Data;
 
 			if (that.selectedId !== menuItem.id) {
 				that.selectedId = menuItem.id;
-				eventBus.$emit('problemSolvingFooterMenuSelected', menuItem.id);
+				eventBus.$emit('sectionFooterMenuSelected', menuItem.id);
 			}
 		},
-		isSelected(menuItem: ProblemSolvingFooterMenuItem): boolean {
+		isSelected(menuItem: SectionFooterMenuItem): boolean {
 			const that = this as unknown as Data;
 			return that.selectedId === menuItem.id;
 		},
-		menuItemClasses(menuItem: ProblemSolvingFooterMenuItem): string[] {
+		menuItemClasses(menuItem: SectionFooterMenuItem): string[] {
 			if (this.isSelected(menuItem)) {
 				return ['bg-c-blue-dark']
 			} else {
 				return ['bg-c-blue-medium'];
 			}
 		},
-		displayIconClasses(menuItem: ProblemSolvingFooterMenuItem): string[] {
+		displayIconClasses(menuItem: SectionFooterMenuItem): string[] {
 			if (this.isSelected(menuItem)) {
 				return ['filter-white']
 			} else {
 				return ['filter-blue-dark', 'opacity-65'];
 			}
 		},
-		displayTextClasses(menuItem: ProblemSolvingFooterMenuItem): string[] {
+		displayTextClasses(menuItem: SectionFooterMenuItem): string[] {
 			if (this.isSelected(menuItem)) {
 				return ['c-white']
 			} else {

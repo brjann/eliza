@@ -62,3 +62,11 @@ export interface ModuleProgressData {
 export interface ModulesProgressData {
 	[moduleId: string]: ModuleProgressData
 }
+
+export type SectionFooterMenuItemId = string | number;
+
+export type SectionFooterMenuItem = {
+	id: SectionFooterMenuItemId,
+	displayText: string,
+	displayIcon: string,
+};
