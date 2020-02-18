@@ -2,3 +2,4 @@ node_modules
 src/**/*.d.ts
 src/**/*.d.ts.map
 src/**/*.js
+.vscode/
