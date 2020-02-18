@@ -499,7 +499,11 @@ button p {
 }
 
 .stretch-height {
-	min-height: 95vh;
+	min-height: calc(100vh - 22rem);
+
+	@media screen and (max-width: 992px) {
+		min-height: calc(100vh - 21rem);
+	}
 }
 
 .header {
@@ -1128,14 +1132,23 @@ div.bubble.collapsable:first-child {
 	}
 }
 
-.problemsolving-footer-menu {
+.section-footer-menu {
+	position: sticky;
+	bottom: 0;
+	height: 7.05rem;
+
+	background-color: $grey-bright;
 	font-size: 1.7rem;
-	width: 97vw;
-	max-width: 1040px;
-	margin-left: auto;
-	margin-right: auto;
+	margin-left: -2.5rem;
+	margin-right: -2.5rem;
+	margin-top: 3rem;
+	margin-bottom: -2.5rem;
 
 	z-index: 16;
+
+	.menu-items {
+		height: 5rem;
+	}
 }
 
 .delete-menu {

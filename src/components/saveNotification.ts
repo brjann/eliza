@@ -4,7 +4,7 @@ import eventBus from '../other/eventBus';
 const defaultNotificationDurationSec: number = 1;
 
 const template = /*html*/`
-<div class="position-relative order-2 order-sm-2 order-md-2 order-lg-3 order-xl-3">
+<div class="position-relative order-2 order-sm-2 order-md-2 order-lg-3 order-xl-3" style="z-index: 25;">
 	<div class="wrapper position-absolute" style="bottom: 0;">
 		<notifications
 			classes="vue-notification-save"
@@ -47,10 +47,12 @@ export default {
 	components: {
 		'b-alert': BAlert,
 	},
-	mounted() {
+	created() {
 		const that = this as any;
 
 		eventBus.$on(`saved`, that.onSaved);
+	},
+	mounted() {
 	},
 	destroyed() {
 		const that = this as any;

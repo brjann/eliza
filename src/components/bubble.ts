@@ -122,11 +122,15 @@ export default {
 	components: {
 		bubblePage,
 	},
+	created() {
+		const that = this as any;
+
+		eventBus.$on(`${that.id}-gotoBubblePage`, that.gotoPage);
+	},
 	mounted() {
 		const that = this as any;
 
 		that.currentPage = that.pages[0] || '';
-		eventBus.$on(`${that.id}-gotoBubblePage`, that.gotoPage);
 	},
 	destroyed() {
 		const that = this as any;

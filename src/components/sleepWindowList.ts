@@ -100,11 +100,11 @@ export default {
 	},
 	template,
 	async created() {
-	},
-	mounted() {
 		const thisAny = this as any;
 		eventBus.$on('action_sleep_window_list_focus', thisAny.focus);
 		eventBus.$on('action_save', thisAny.onSave);
+	},
+	mounted() {
 	},
 	destroyed() {
 		const thisAny = this as any;

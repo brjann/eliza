@@ -91,9 +91,11 @@ const instance = {
 			that.showPopup = '';
 		}
 	},
-	mounted() {
+	created() {
 		// @ts-ignore
 		eventBus.$on('hidepopups', this.onHidePopups);
+	},
+	mounted() {
 	},
 	destroyed() {
 		// @ts-ignore

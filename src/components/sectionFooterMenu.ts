@@ -2,8 +2,8 @@ import eventBus from '../other/eventBus';
 import { SectionFooterMenuItem, SectionFooterMenuItemId } from '../models';
 
 const template = `
-	<div v-if="menuItems.length" class="problemsolving-footer-menu order-3 order-sm-3 order-md-3 order-lg-3 order-xl-3 mb-5">
-		<div class="d-flex">
+	<div v-if="menuItems.length" class="section-footer-menu">
+		<div class="menu-items d-flex">
 			<div
 				v-for="menuItem in menuItems"
 				class="flex-grow-1 text-center p-4 font-weight-bold d-flex justify-content-center align-items-center"
@@ -27,31 +27,42 @@ const template = `
 `;
 
 type Data = {
+	sectionIndex: number,
 	selectedId: SectionFooterMenuItemId | null,
 	menuItems: SectionFooterMenuItem[],
 };
 
 export default {
     props: {
+		index: Number,
 	},
 	template,
 	data: (): Data => {
 		return {
+			sectionIndex: 0,
 			selectedId: null,
 			menuItems: [],
 		}
 	},
+	created() {
+		const that = this as unknown as Data;
+		const thatAny = this as any;
+		that.sectionIndex = thatAny.index;
+
+		eventBus.$on('sectionFooterMenuSet', thatAny.onSet);
+	},
 	mounted() {
-		const that = this as any;
-		eventBus.$on('sectionFooterMenuSet', that.onSet);
 	},
 	destroyed() {
 		const that = this as any;
 		eventBus.$off('sectionFooterMenuSet', that.onSet);
 	},
 	methods: {
-		onSet(menuItems: SectionFooterMenuItem[], selectedId: SectionFooterMenuItemId) {
+		onSet(sectionIndex: number, menuItems: SectionFooterMenuItem[], selectedId: SectionFooterMenuItemId) {
 			const that = this as unknown as Data;
+
+			if (String(sectionIndex) !== String(that.sectionIndex)) return;
+
 			that.menuItems = menuItems;
 			that.selectedId = selectedId;
 		},

@@ -24,10 +24,12 @@ export default {
 			active: false,
 		}
 	},
-	mounted() {
+	created() {
 		const that = this as any;
 		eventBus.$on('deleteMenuSetVisible', that.onSetVisible);
 		eventBus.$on('deleteMenuSetActive', that.onSetActive);
+	},
+	mounted() {
 	},
 	destroyed() {
 		const that = this as any;

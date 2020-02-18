@@ -33,10 +33,10 @@ export default {
 		const thatAny = this as any;
 		that.sectionIndex = thatAny.index;
 		that.showEdit = thatAny.editable;
+
+		eventBus.$on('sectionHeaderEditSetVisible', thatAny.onSetVisible);
 	},
 	mounted() {
-		const thatAny = this as any;
-		eventBus.$on('sectionHeaderEditSetVisible', thatAny.onSetVisible);
 	},
 	destroyed() {
 		const thatAny = this as any;

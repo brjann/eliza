@@ -64,6 +64,11 @@ export default {
 		popup,
 		popupPage,
 	},
+	created() {
+		const that = this as any;
+
+		eventBus.$on('hidepopups', that.onHidePopups);
+	},
 	mounted() {
 		const that = this as any;
 
@@ -74,8 +79,6 @@ export default {
 		} else {
 			that.colorClass = '';
 		}
-
-		eventBus.$on('hidepopups', that.onHidePopups);
 	},
 	destroyed() {
 		const that = this as any;

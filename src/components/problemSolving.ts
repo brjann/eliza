@@ -386,10 +386,6 @@ export default {
 	},
 
 	async mounted() {
-		const that = this as any;
-
-		eventBus.$on('hidepopups', that.onHidePopups);
-		eventBus.$on('action_save', that.onSave);
 	},
 
 	async created() {
@@ -405,6 +401,9 @@ export default {
 		}
 
 		that.templateRenderer = compiledTemplate.render;
+
+		eventBus.$on('hidepopups', that.onHidePopups);
+		eventBus.$on('action_save', that.onSave);
 	},
 
 	destroyed() {

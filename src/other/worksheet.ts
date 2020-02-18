@@ -205,12 +205,13 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				const editable = sectionEl.hasAttribute('editable') ? 'editable' : '';
 
 				returnStr += /*html*/`
-					<div id="section_${sectionIndex}" class="section d-flex flex-column flex-grow-1" v-if="isSectionVisible(${sectionIndex})" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}), 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
-					<section-header :index="${sectionIndex}" ${editable}>${sectionTitle}</section-header>
+					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-if="isSectionVisible(${sectionIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
+						<section-header :index="${sectionIndex}" ${editable}>${sectionTitle}</section-header>
 						<div class="card container">
-							<div class="card-content">
+							<div class="card-content" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}) }">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
 							</div>
+							<section-footer-menu :index="${sectionIndex}"></section-footer-menu>
 						</div>
 					</div>`;
 

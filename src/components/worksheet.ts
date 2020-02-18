@@ -9,6 +9,7 @@ import { DateTime } from 'luxon';
 import contentService from '../services/contentService';
 import progressDataService from '../services/progressDataService';
 import sectionHeader from './sectionHeader';
+import sectionFooterMenu from './sectionFooterMenu';
 import alert from './alert';
 import bubble from './bubble';
 import popup from './popup';
@@ -75,9 +76,7 @@ function getWorksheetComponent() {
 
 		template: '<p>Laddar...</p>',
 
-		async mounted() {
-			const that = this as unknown as WorksheetData;
-
+		created() {
 			// @ts-ignore
 			eventBus.$on('save', this.action_save);
 			// @ts-ignore
@@ -90,6 +89,10 @@ function getWorksheetComponent() {
 			eventBus.$on('scrollToSection', this.onScrollToSection);
 			// @ts-ignore
 			eventBus.$on('hidepopups', this.onHidePopups);
+		},
+
+		async mounted() {
+			const that = this as unknown as WorksheetData;
 
 			// Load form data from API
 			// and load store, store load should maybe be done in each component but there is a problem with scroll to when setting active section if we do that
@@ -427,6 +430,7 @@ function getWorksheetComponent() {
 
 		components: {
 			sectionHeader,
+			sectionFooterMenu,
 			alert,
 			bubble,
 			popup,

@@ -14,10 +14,10 @@ enum FooterMenuItem {
 };
 
 type Data = {
+	index: number,
 	selectedFooterMenuItemId: SectionFooterMenuItemId,
 	showPopup: string,
 	solutionToDelete: ProblemSolvingSolution | null,
-	footerMenuItems: SectionFooterMenuItem[],
 	visibilityRoot: Element | null,
 	isInEditMode: boolean,
 };
@@ -57,7 +57,7 @@ function createTemplate() : string {
 							<img src="icons/arrowBlack.svg" class="filter-white" style="width: 9rem; height: 9rem;"/>
 						</div>
 						<div class="d-flex flex-column">
-							<span class="mb-3">Lista lösning</span>
+							<span class="mb-3">Välj lösning</span>
 							<img src="icons/arrowBlack.svg" class="filter-white" style="width: 9rem; height: 9rem;"/>
 						</div>
 					</div>
@@ -205,10 +205,10 @@ export default {
 	},
 	data: () : Data => {
 		return {
+			index: 0,
 			selectedFooterMenuItemId: FooterMenuItem.List,
 			showPopup: '',
 			solutionToDelete: null,
-			footerMenuItems: [],
 			visibilityRoot: document.getElementById('app'),
 			isInEditMode: false,
 		};
@@ -284,7 +284,6 @@ export default {
 			const thatAny = this as any;
 
 			that.selectedFooterMenuItemId = FooterMenuItem.List;
-			eventBus.$emit('sectionFooterMenuSet', that.footerMenuItems, that.selectedFooterMenuItemId);
 
 			eventBus.$emit('scrollToSection', thatAny.sectionIndex);
 			setTimeout(() => thatAny.$refs.addSolutionInput.focus(), 1);
@@ -354,13 +353,11 @@ export default {
 			const that = this as unknown as Data;
 
 			if (isVisible) {
-				eventBus.$emit('sectionFooterMenuSet', that.footerMenuItems, that.selectedFooterMenuItemId);
 				if (that.isInEditMode) {
 					eventBus.$emit('deleteMenuSetVisible', true);
 					this.emitDeleteActiveStatus();
 				}
 			} else {
-				eventBus.$emit('sectionFooterMenuSet', []);
 				eventBus.$emit('deleteMenuSetVisible', false);
 			}
 		},
@@ -401,30 +398,33 @@ export default {
 		},
 	},
 	async mounted() {
-		const that = this as any;
+		const that = this as unknown as Data;
+		const thatAny = this as any;
 
-		eventBus.$on('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
-		eventBus.$on('sectionFooterMenuSelected', that.onFooterMenuSelected);
-		eventBus.$on('sectionHeaderEditClick', that.onSectionHeaderEditClick);
-		eventBus.$on('deleteMenuClicked', that.onDeleteMenuClicked);
-		eventBus.$on('hidepopups', that.onHidePopups);
+		const footerMenuItems = createFooterMenuItems(thatAny.labelMenuList, thatAny.labelMenuPick);
+		eventBus.$emit('sectionFooterMenuSet', that.index, footerMenuItems, that.selectedFooterMenuItemId);
 	},
 	async created() {
 		const that = this as unknown as Data;
+		const thatAny = this as any;
 
-		// @ts-ignore
-		that.footerMenuItems = createFooterMenuItems(this.labelMenuList, this.labelMenuPick);
+		that.index = thatAny.sectionIndex;
+
+		eventBus.$on('action_problemsolving_enter_new_solution', thatAny.onEnterNewSolution);
+		eventBus.$on('sectionFooterMenuSelected', thatAny.onFooterMenuSelected);
+		eventBus.$on('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
+		eventBus.$on('deleteMenuClicked', thatAny.onDeleteMenuClicked);
+		eventBus.$on('hidepopups', thatAny.onHidePopups);
 	},
 	destroyed() {
-		const that = this as any;
+		const thatAny = this as any;
 
-		eventBus.$emit('sectionFooterMenuSet', []);
 		eventBus.$emit('deleteMenuSetVisible', false);
 
-		eventBus.$off('action_problemsolving_enter_new_solution', that.onEnterNewSolution);
-		eventBus.$off('sectionFooterMenuSelected', that.onFooterMenuSelected);
-		eventBus.$off('sectionHeaderEditClick', that.onSectionHeaderEditClick);
-		eventBus.$off('deleteMenuClicked', that.onDeleteMenuClicked);
-		eventBus.$off('hidepopups', that.onHidePopups);
+		eventBus.$off('action_problemsolving_enter_new_solution', thatAny.onEnterNewSolution);
+		eventBus.$off('sectionFooterMenuSelected', thatAny.onFooterMenuSelected);
+		eventBus.$off('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
+		eventBus.$off('deleteMenuClicked', thatAny.onDeleteMenuClicked);
+		eventBus.$off('hidepopups', thatAny.onHidePopups);
 	}
 };

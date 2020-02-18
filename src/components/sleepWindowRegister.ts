@@ -146,12 +146,14 @@ export default {
 			mode: RegisterMode.New,
 		}
 	},
-	mounted() {
+	created() {
 		const that = this as any;
 		eventBus.$on('action_sleep_window_register_save', that.onEntrySave);
 		eventBus.$on('action_sleep_window_register_focus', that.focus);
 		eventBus.$on('sleepWindowRegisterEntry', that.registerEntry);
 		eventBus.$on('sleepWindowRegisterShowEntry', that.showEntry);
+	},
+	mounted() {
 	},
 	destroyed() {
 		const that = this as any;
