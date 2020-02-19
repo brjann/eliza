@@ -208,7 +208,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-if="isSectionVisible(${sectionIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
 						<section-header :index="${sectionIndex}" ${editable}>${sectionTitle}</section-header>
 						<div class="card container">
-							<div class="card-content" :class="{ 'stretch-height': isLastVisibleSection(${sectionIndex}) }">
+							<div class="card-content stretch-height">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
 							</div>
 							<section-footer-menu :index="${sectionIndex}"></section-footer-menu>
