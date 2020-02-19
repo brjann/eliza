@@ -21,6 +21,7 @@ type Data = {
 	visibilityRoot: Element | null,
 	isInEditMode: boolean,
 	showInstructions: boolean,
+	addSolutionInputText: string,
 };
 
 function createFooterMenuItems(labelList: string, labelPick: string): SectionFooterMenuItem[] {
@@ -70,7 +71,10 @@ function createTemplate() : string {
 					{{ labelListIntro }}
 				</p>
 
-				<input ref="addSolutionInput" class="mb-2" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+				<form class="add-solution-form">
+					<input v-model="addSolutionInputText" ref="addSolutionInput" class="add-solution-input" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
+					<button class="add-solution-button btn btn-primary" type="button" @click="addSolution">Spara</button>
+				</form>
 			</div>
 
 			<div v-else>
@@ -213,6 +217,7 @@ export default {
 			visibilityRoot: document.getElementById('app'),
 			isInEditMode: false,
 			showInstructions: false,
+			addSolutionInputText: '',
 		};
 	},
 	methods: {
@@ -222,14 +227,16 @@ export default {
 			return solutions.filter(solution => !solution.deletedFromList);
 		},
 		async addSolution(event: any) {
-			const summary = event.srcElement.value;
+			const that = this as unknown as Data;
+
+			const summary = that.addSolutionInputText;
 			if (!summary || !summary.trim()) return;
 
 			// @ts-ignore
 			this.$store.commit('problemSolving/addSolution', summary);
 			await this.saveState();
 
-			event.srcElement.value = '';
+			that.addSolutionInputText = '';
 		},
 		async deleteSolution(solution: any) {
 			const that = this as any;

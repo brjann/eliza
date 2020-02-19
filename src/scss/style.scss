@@ -1010,6 +1010,33 @@ div.bubble.collapsable:first-child {
 }
 
 .problemsolving {
+	.add-solution-form {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+
+		border: thin solid $blue-dark;
+		border-radius: 0;
+
+		padding: 0.5rem 0.7rem;
+
+		.add-solution-input {
+			border: none;
+			flex-grow: 1;
+			margin: 0;
+			height: 4rem;
+
+			&:focus {
+				outline: none;
+			}
+		}
+
+		.add-solution-button {
+			font-size: 1.2rem;
+			margin: 0;
+		}
+	}
+
 	.solution {
 		border: 0;
 		margin-top: 1rem;
