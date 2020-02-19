@@ -11,6 +11,8 @@ $theme-colors: (
 @import '../../node_modules/bootstrap-vue/src/index.scss';
 @import '../../node_modules/vue2-timepicker/dist/VueTimepicker';
 
+$content-max-width: 600px;
+
 html, body {
 	height: 100%;
 }
@@ -26,7 +28,10 @@ body {
 }
 
 @media screen {
-	html { font-size: calc( 8px + (11 - 8) * (100vw - 320px) / (1920 - 320) ); }
+	html {
+		/* Scaling base font size: font-size: calc( 8px + (11 - 8) * (100vw - 320px) / (1920 - 320) ); */
+		font-size: 8px;
+	}
 }
 
 h4 {
@@ -380,7 +385,8 @@ button p {
 	margin-right: auto;
 
 	@media screen and (min-width: 992px) {
-		max-width: 97vw;
+		max-width: $content-max-width;
+		padding: 30px;
 	}
 
 	h2 {
@@ -488,14 +494,9 @@ button p {
 	flex-direction: column;
 	align-self: center;
 
-	@media screen and (max-width: 992px) {
-		width: 100%;
-		padding: 0;
-	}
+	width: 100%;
+	padding: 0;
 
-	@media screen and (min-width: 992px) {
-		width: 56rem;
-	}
 }
 
 .stretch-height {
@@ -549,7 +550,7 @@ button p {
 	}
 
 	@media screen and (min-width: 992px) {
-		max-width: 97vw;
+		max-width: $content-max-width;
 	}
 }
 
@@ -865,6 +866,15 @@ div.bubble.collapsable:first-child {
 			max-height: 6rem;
 		}
 	}
+
+	.menu-items {
+		display: flex;
+		flex-direction: row;
+
+		@media screen and (min-width: 992px) {
+			width: 600px;
+		}
+	}
 }
 
 #footer a {
@@ -880,6 +890,10 @@ div.bubble.collapsable:first-child {
 	font-size: 1.2rem;
 	font-weight: 700;
 	padding-top: 0.5rem;
+
+	@media screen and (min-width: 992px) {
+		min-width: 200px;
+	}
 }
 
 #footer a:hover {
@@ -973,6 +987,7 @@ div.bubble.collapsable:first-child {
 .carousel-nav-arrow-wrapper {
 	width: 35px;
 	height: 60px;
+	margin-top: -6rem;
 
 	visibility: hidden;
 	position: absolute;
@@ -1169,9 +1184,15 @@ div.bubble.collapsable:first-child {
 	margin-left: -2.5rem;
 	margin-right: -2.5rem;
 	margin-top: 3rem;
-	margin-bottom: -2.5rem;
+	margin-bottom: -5rem;
 
 	z-index: 16;
+
+	@media screen and (min-width: 992px) {
+		margin-left: -30px;
+		margin-right: -30px;
+		margin-bottom: -6rem;
+	}
 
 	.menu-items {
 		height: 5rem;

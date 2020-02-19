@@ -372,6 +372,11 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 				const element = document.querySelector(`#section_${that.sectionIndex}`) as HTMLElement;
 
+				// Ignore in desktop mode
+				const sectionBoundingRect = element.getBoundingClientRect();
+				const sectionWidth = sectionBoundingRect ? sectionBoundingRect.width : 0;
+				if (sectionWidth >= 996) return;
+
 				// Reset when swipe is stopped
 				if (last) {
 					if (that.previewSectionIndex !== null) {

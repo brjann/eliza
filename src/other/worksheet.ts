@@ -140,6 +140,18 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			`;
 		}
 
+		// Desktop navigation (previous)
+		const navArrowPrevElement = document.createElement('div');
+		sectionsContainer.appendChild(navArrowPrevElement);
+		navArrowPrevElement.outerHTML = `
+			<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center" style="margin-left: 10rem;">
+				<div class="carousel-nav-arrow prev rotate-180 cursor-pointer"
+					:class="{ 'opacity-25': isAtFirstSection() }"
+					@click="action_previous({})">
+				</div>
+			</div>
+		`;
+
 		// Iterate over all sections
 		let sectionIndex = 0;
 		container.childNodes.forEach((htmlElement) => {
@@ -157,22 +169,6 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			sectionCardDiv.classList.add('card', 'container', 'eliza-carousel-item');
 			sectionDiv.appendChild(sectionCardDiv);
 
-			// Desktop navigation
-			const navArrowPrevWrapperDiv = document.createElement('div');
-			const navArrowNextWrapperDiv = document.createElement('div');
-			const navArrowPrevDiv = document.createElement('div');
-			const navArrowNextDiv = document.createElement('div');
-			navArrowPrevDiv.classList.add('carousel-nav-arrow', 'prev', 'rotate-180', 'cursor-pointer');
-			navArrowPrevDiv.setAttribute(':class', '{"opacity-25": isAtFirstSection()}');
-			navArrowPrevDiv.setAttribute('v-on:click', 'action_previous({})');
-			navArrowNextDiv.classList.add('carousel-nav-arrow', 'next', 'cursor-pointer');
-			navArrowNextDiv.setAttribute(':class', '{"opacity-25": isAtLastSection()}');
-			navArrowNextDiv.setAttribute('v-on:click', 'action_next({})');
-			navArrowPrevWrapperDiv.classList.add('carousel-nav-arrow-wrapper', 'd-flex', 'flex-column', 'align-self-center');
-			navArrowPrevWrapperDiv.appendChild(navArrowPrevDiv);
-			navArrowNextWrapperDiv.classList.add('carousel-nav-arrow-wrapper', 'd-flex', 'flex-column', 'align-self-center');
-			navArrowNextWrapperDiv.appendChild(navArrowNextDiv);
-
 			// Card content
 			const cardContentDiv = document.createElement('div');
 			cardContentDiv.classList.add('card-content');
@@ -180,13 +176,23 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 
 
 			// Append card content in correct order
-			sectionCardDiv.appendChild(navArrowPrevWrapperDiv);
 			sectionCardDiv.appendChild(cardContentDiv);
-			sectionCardDiv.appendChild(navArrowNextWrapperDiv);
 
 			sectionsContainer.appendChild(sectionDiv);
 			 ++sectionIndex;
 		});
+
+		// Desktop navigation (next)
+		const navArrowNextElement = document.createElement('div');
+		sectionsContainer.appendChild(navArrowNextElement);
+		navArrowNextElement.outerHTML = `
+			<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center" style="margin-right: 10rem;">
+				<div class="carousel-nav-arrow next cursor-pointer"
+					:class="{ 'opacity-25': isAtLastSection() }"
+					@click="action_next({})">
+				</div>
+			</div>
+		`;
 
 		returnStr += sectionsContainer.outerHTML;
 	} else { // key-exercise and progress-key-exercise
