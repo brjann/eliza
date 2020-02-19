@@ -1134,6 +1134,7 @@ div.bubble.collapsable:first-child {
 
 .section-footer-menu {
 	position: sticky;
+	position: -webkit-sticky;
 	bottom: 0;
 	height: 7.05rem;
 
