@@ -1,7 +1,7 @@
 import eventBus from '../other/eventBus';
 
 const template = `
-	<div v-if="isVisible" class="delete-menu order-3 order-sm-3 order-md-3 order-lg-3 order-xl-3" :class="{ active: active }" @click="onClicked()">
+	<div v-if="isVisible" class="delete-menu" :class="{ active: active }" @click="onClicked()">
 		<div class="d-flex align-items-center">
 			<img class="icon" src="icons/deleteBlack.svg"/>
 			<span class="text">Radera</span>
