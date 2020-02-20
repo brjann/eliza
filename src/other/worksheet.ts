@@ -476,9 +476,20 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			// Generate ID if not already specified
 			node.id = node.id || `id_${uuid.v4()}`;
 
-			// Find all bubbles and inject them as attributes to problemsolving
+			// Find all bubbles and inject them as attributes
 			for (const element of node.querySelectorAll('bubble')) {
 				node.setAttribute(element.id, element.outerHTML);
+				node.removeChild(element);
+			}
+
+			// Find all buttons and inject them as named slots
+			for (const element of node.querySelectorAll('button')) {
+				const template = document.createElement('template');
+				template.setAttribute(`v-slot:${element.id}`, '');
+
+				template.innerHTML = element.outerHTML;
+
+				node.appendChild(template);
 				node.removeChild(element);
 			}
 

@@ -116,8 +116,8 @@ function createTemplate() : string {
 				</div>
 			</div>
 
-			<div v-if="hasPickedSolutions()">
-				<button class="btn btn-block btn-primary mt-5 mb-3" @click="next">{{ labelContinueButton }}</button>
+			<div v-if="hasPickedSolutions()" class="mt-5 mb-3">
+				<slot name="problem_solving_list_button_continue"></slot>
 			</div>
 
 			<!-- Confirm delete popup -->
@@ -228,6 +228,7 @@ export default {
 		},
 		async addSolution(event: any) {
 			const that = this as unknown as Data;
+			const thatAny = this as any;
 
 			const summary = that.addSolutionInputText;
 			if (!summary || !summary.trim()) return;
@@ -237,6 +238,8 @@ export default {
 			await this.saveState();
 
 			that.addSolutionInputText = '';
+
+			setTimeout(() => thatAny.$refs.addSolutionInput.focus(), 1);
 		},
 		async deleteSolution(solution: any) {
 			const that = this as any;

@@ -82,8 +82,8 @@ function createTemplate(problemSolvingComponent: any) : string {
 			</div>
 
 			<!-- Review problem button -->
-			<div v-if="hasReviewed()">
-				<button class="btn btn-block btn-primary mt-5" @click="reviewProblem">{{ labelReviewProblemButton }}</button>
+			<div v-if="hasReviewed()" class="mt-5 mb-3">
+				<slot name="problem_solving_button_continue"></slot>
 			</div>
 
 			<popup id="confirmDelete" collapsable v-if="showPopup === 'confirmDelete'">
@@ -378,11 +378,7 @@ export default {
 		async saveState() {
 			// @ts-ignore
 			await this.$store.dispatch('problemSolving/save', { namespace: this.namespace, instanceId: this.instanceId });
-		},
-		reviewProblem() {
-			const that = this as any;
-			that.$emit('action_popup', { popupid: 'problemsolving_review_problem' });
-		},
+		}
 	},
 
 	async mounted() {
