@@ -117,7 +117,8 @@ function createTemplate() : string {
 			</div>
 
 			<div v-if="hasPickedSolutions()" class="mt-5 mb-3">
-				<slot name="problem_solving_list_button_continue"></slot>
+				<slot v-if="hasSlot('problem_solving_list_button_continue')" name="problem_solving_list_button_continue"></slot>
+				<button v-else class="btn btn-block btn-primary" @click="next">{{ labelContinueButton }}</button>
 			</div>
 
 			<!-- Confirm delete popup -->
@@ -407,6 +408,10 @@ export default {
 				solution.volatileData.editSelected = false;
 			}
 		},
+		hasSlot(slotName: string): boolean {
+			// @ts-ignore
+			return !!this.$slots[slotName];
+		}
 	},
 	watch: {
 		isInEditMode(newValue: boolean) {
