@@ -878,7 +878,7 @@ div.bubble.collapsable:first-child {
 }
 
 #footer a {
-	border-right: 1px solid $blue-dark;
+	border-left: 1px solid $blue-dark;
 	color: white;
 	display: flex;
 	width: 33.33vw;
@@ -900,21 +900,30 @@ div.bubble.collapsable:first-child {
 	text-decoration: none;
 }
 
-#footer a:first-child {
+#footer a:last-child {
 	@media screen and (min-width: 992px) {
-		border-left: 1px solid $blue-dark;
+		border-right: 1px solid $blue-dark;
 	}
 }
 
-#footer a:last-child {
+#footer a:first-child {
 	@media screen and (max-width: 992px) {
-		border-right: 0;
+		border-left: 0;
 	}
 }
 
 #footer a.router-link-exact-active {
 	background-color: $orange-medium;
 	color: $white;
+	border-left: 0;
+
+	+ a {
+		border-left: 0;
+	}
+
+	&:last-child {
+		border-right: 0;
+	}
 }
 
 #footer a span {
