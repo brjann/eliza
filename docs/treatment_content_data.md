@@ -351,17 +351,9 @@ med visst id samt en editerbar ```<section>``` där  ```<problem-solving-list>``
 
 - ```<problem-solving-list>``` - lista, skriva för- och nackdelar och välja lösninga
 - ```<problem-solving>``` - arbeta med valda lösningar (planera och utvärdera)
-- En popup med id ```problemsolving_review_problem``` som visas då användaren väljer att gå vidare till utvärdering av hela problemet
 
 Exempel:  
 ```html
-<popup id="problemsolving_review_problem">
-  Känner du att ditt problem är löst eller vill du fortsätta testa fler lösningar?
-  
-  <button data-action="hidepopups">Testa fler lösningar</button>
-  <button data-action="next,save,hidepopups">Utvärdera problem</button>
-</popup>
-
 <section title="Lista och välj" editable>
     <problem-solving-list></problem-solving-list>
 </section>
@@ -386,15 +378,33 @@ Exempel:
 <problem-solving solution-when-max-days="14"></problem-solving>
 ```
 
-### Actions
+### Knappar
 
-Följande actions är specifika för problemlösning och kan sättas som action på t.ex. en knapp:
+Vissa knappar (```<button>```-element) kan ändras genom att skapa ett element med matchande id inne i respektive problemlösnings-element.  
+Användningsbart om man vill t.ex. visa en popup istället för att bara spara och gå vidare till nästa sektion.
+Följande knappar går att ändra på:
 
-- ```problemsolving_enter_new_solution``` - Scrollar upp till början av sektionen och ställer markören i input-fältet för att mata in en ny lösning.
+| element | button-id | beskrivning |
+| ------- | ------------- | ----------- |
+| ```<problem-solving-list>``` | problem_solving_list_button_continue | Knapp som dyker upp när minst en lösning är vald. |
+| ```<problem-solving>``` | problem_solving_button_continue | Knapp som dyker upp när minst en lösning är utvärderad. |
 
 Exempel:  
 ```html
-<button data-action="problemsolving_enter_new_solution">Lägg till fler lösningar</button>
+<popup id="problemsolving_review_problem">
+  Känner du att ditt problem är löst eller vill du fortsätta testa fler lösningar?
+  
+  <button data-action="hidepopups">Testa fler lösningar</button>
+  <button data-action="next,save,hidepopups">Utvärdera problem</button>
+</popup>
+
+<problem-solving-list>
+    <button id="problem_solving_list_button_continue" data-action="next,save">Gå vidare till testa & utvärdera!</button>
+</problem-solving-list>
+
+<problem-solving>
+    <button id="problem_solving_button_continue" data-action="popup" data-popupid="problemsolving_review_problem">Utvärdera problem</button>
+</problem-solving>
 ```
 
 ### Texter / Labels
@@ -496,4 +506,15 @@ Nedan följer exempel där samtliga popups för problemlösning är konfigurerad
   <button data-action="hidepopups,problemsolving_enter_new_solution">Lägg till en ny lösning</button>
   <button data-action="hidepopups">Stäng</button>
 </popup>
+```
+
+### Actions
+
+Följande actions är specifika för problemlösning och kan sättas som action på t.ex. en knapp:
+
+- ```problemsolving_enter_new_solution``` - Scrollar upp till början av sektionen och ställer markören i input-fältet för att mata in en ny lösning.
+
+Exempel:  
+```html
+<button data-action="problemsolving_enter_new_solution">Lägg till fler lösningar</button>
 ```
