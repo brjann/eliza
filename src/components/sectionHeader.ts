@@ -4,8 +4,8 @@ const template = `
 	<div :id="sectionId" class="header">
 		<h1 class="px-1"><slot></slot></h1>
 		<div v-if="showEdit" class="edit ml-auto d-flex flex-column align-items-center justify-content-center" @click="onEditClick">
-			<img src="icons/editBlack.svg" class="filter-blue-medium"/>
-			<span class="text-uppercase">Ändra</span>
+			<img src="icons/editBlack.svg" :class="[...editIconClasses]" />
+			<span class="text-uppercase">{{ editLabel }}</span>
 		</div>
 	</div>
 `;
@@ -13,6 +13,7 @@ const template = `
 type Data = {
 	sectionIndex: number,
 	showEdit: boolean,
+	isClicked: boolean
 };
 
 export default {
@@ -26,6 +27,7 @@ export default {
 		return {
 			sectionIndex: 0,
 			showEdit: false,
+			isClicked: false,
 		}
 	},
 	created() {
@@ -35,12 +37,14 @@ export default {
 		that.showEdit = thatAny.editable;
 
 		eventBus.$on('sectionHeaderEditSetVisible', thatAny.onSetVisible);
+		eventBus.$on('sectionHeaderEditSetClicked', thatAny.onSetClicked);
 	},
 	mounted() {
 	},
 	destroyed() {
 		const thatAny = this as any;
 		eventBus.$off('sectionHeaderEditSetVisible', thatAny.onSetVisible);
+		eventBus.$off('sectionHeaderEditSetClicked', thatAny.onSetClicked);
 	},
 	methods: {
 		onSetVisible(isVisiable: boolean) {
@@ -49,14 +53,27 @@ export default {
 		},
 		onEditClick() {
 			const that = this as unknown as Data;
+			that.isClicked = !that.isClicked;
 			eventBus.$emit('sectionHeaderEditClick', that.sectionIndex);
+		},
+		onSetClicked(isClicked: boolean) {
+			const that = this as unknown as Data;
+			that.isClicked = isClicked;
 		}
 	},
 	computed: {
 		sectionId() {
 			const that = this as unknown as Data;
 			return `section_heading_${that.sectionIndex}`;
-		}
+		},
+		editLabel(): string {
+			const that = this as unknown as Data;
+			return that.isClicked ? 'Avbryt' : 'Ändra';
+		},
+		editIconClasses(): string[] {
+			const that = this as unknown as Data;
+			return that.isClicked ? ['filter-blue-medium'] : ['filter-white'];
+		},
 	},
 	components: {
 	},

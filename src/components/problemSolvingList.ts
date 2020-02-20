@@ -280,8 +280,6 @@ export default {
 		next() {
 			const that = this as any;
 
-			that.isInEditMode = false;
-
 			eventBus.$emit('next', {
 				sectionIndex: that.sectionIndex
 			});
@@ -308,11 +306,6 @@ export default {
 		onFooterMenuSelected(menuItemId: SectionFooterMenuItemId) {
 			const that = this as unknown as Data;
 			that.selectedFooterMenuItemId = menuItemId;
-
-			that.isInEditMode = false;
-
-			const isEditButtonVisible = menuItemId === FooterMenuItem.List;
-			eventBus.$emit('sectionHeaderEditSetVisible', isEditButtonVisible);
 
 			// @ts-ignore
 			eventBus.$emit('scrollToSection', this.sectionIndex);
@@ -416,6 +409,9 @@ export default {
 	watch: {
 		isInEditMode(newValue: boolean) {
 			const thatAny = this as any;
+
+			eventBus.$emit('sectionHeaderEditSetClicked', newValue);
+
 			eventBus.$emit('deleteMenuSetVisible', newValue);
 			thatAny.emitDeleteActiveStatus();
 		},
