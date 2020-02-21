@@ -88,7 +88,7 @@ function createTemplate() : string {
 				</div>
 			</div>
 
-			<div class="solution" :class="{ expanded: !isListSelected() }" v-for="solution in visibleSolutions()">
+			<div class="solution" :class="{ expanded: !isListSelected(), 'in-edit': isInEditMode }" v-for="solution in visibleSolutions()">
 				<div class="solution-inner-div justify-content-start" :class="[ ...solutionClasses(solution) ]" @click="onSolutionClick(solution)">
 					<img v-if="isInEditMode && solution.volatileData.editSelected" src="icons/checkBlack.svg" style="width: 2rem; height: 2rem;" class="filter-white flex-shrink-0"/>
 					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" style="width: 2rem; height: 2rem;" class="filter-white flex-shrink-0"/>
@@ -408,10 +408,11 @@ export default {
 	},
 	watch: {
 		isInEditMode(newValue: boolean) {
+			const that = this as unknown as Data;
 			const thatAny = this as any;
 
 			eventBus.$emit('sectionHeaderEditSetClicked', newValue);
-
+			eventBus.$emit('sectionEditOverlaySetVisible', that.index, newValue);
 			eventBus.$emit('deleteMenuSetVisible', newValue);
 			thatAny.emitDeleteActiveStatus();
 		},
@@ -437,15 +438,18 @@ export default {
 		eventBus.$on('activeSectionIndex', thatAny.onActiveSectionIndex);
 	},
 	destroyed() {
+		const that = this as unknown as Data;
 		const thatAny = this as any;
 
 		eventBus.$emit('deleteMenuSetVisible', false);
+		eventBus.$emit('sectionHeaderEditSetClicked', false);
+		eventBus.$emit('sectionEditOverlaySetVisible', that.index, false);
 
 		eventBus.$off('action_problemsolving_enter_new_solution', thatAny.onEnterNewSolution);
 		eventBus.$off('sectionFooterMenuSelected', thatAny.onFooterMenuSelected);
 		eventBus.$off('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
 		eventBus.$off('deleteMenuClicked', thatAny.onDeleteMenuClicked);
 		eventBus.$off('hidepopups', thatAny.onHidePopups);
-		eventBus.$on('activeSectionIndex', thatAny.onActiveSectionIndex);
+		eventBus.$off('activeSectionIndex', thatAny.onActiveSectionIndex);
 	}
 };

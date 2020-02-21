@@ -767,6 +767,13 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.section-edit-overlay {
+	background-color: rgba(white, 0.5);
+	z-index: 2;
+
+	position: absolute;
+}
+
 .popup-page {
 	display: block;
 	top: 0;
@@ -1062,9 +1069,14 @@ div.bubble.collapsable:first-child {
 	}
 
 	.solution {
+		position: relative;
 		border: 0;
 		margin-top: 1rem;
 		margin-bottom: 1rem;
+
+		&.in-edit {
+			z-index: 3;
+		}
 
 		&.expanded {
 			border: thin solid $bluegreen-bright;
@@ -1193,14 +1205,14 @@ div.bubble.collapsable:first-child {
 	margin-left: -2.5rem;
 	margin-right: -2.5rem;
 	margin-top: 3rem;
-	margin-bottom: -5rem;
+	margin-bottom: -4.5rem;
 
-	z-index: 16;
+	z-index: 3;
 
 	@media screen and (min-width: 992px) {
 		margin-left: -30px;
 		margin-right: -30px;
-		margin-bottom: -6rem;
+		margin-bottom: -5.8rem;
 	}
 
 	.menu-items {
@@ -1209,19 +1221,13 @@ div.bubble.collapsable:first-child {
 }
 
 .delete-menu {
-	position: fixed;
-	bottom: 0;
-
 	display: flex;
 	flex-direction: row;
 	justify-content: center;
 	align-items: center;
 	flex-shrink: 0;
-	z-index: 25;
 	cursor: pointer;
 
-	width: 100vw;
-	max-width: 1040px;
 	height: 6.5rem;
 	margin-left: auto;
 	margin-right: auto;
@@ -1231,6 +1237,10 @@ div.bubble.collapsable:first-child {
 	font-size: 1.5rem;
 	text-transform: uppercase;
 	font-weight: bold;
+
+	@include media-breakpoint-up(lg) {
+		max-width: $content-max-width;
+	}
 
 	.text {
 		color: white;
@@ -1247,7 +1257,18 @@ div.bubble.collapsable:first-child {
 
 	&.active {
 		background-color: $orange-dark;
+	}
+}
 
+.delete-menu-container {
+	position: fixed;
+	bottom: 0;
+	width: 100vw;
+
+	z-index: 25;
+
+	@include media-breakpoint-up(lg) {
+		position: relative;
 	}
 }
 

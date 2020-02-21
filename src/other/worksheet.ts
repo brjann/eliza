@@ -213,11 +213,12 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				returnStr += /*html*/`
 					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-if="isSectionVisible(${sectionIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
 						<section-header :index="${sectionIndex}" ${editable}>${sectionTitle}</section-header>
-						<div class="card container">
+						<div class="card container position-relative">
 							<div class="card-content stretch-height">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
 							</div>
 							<section-footer-menu :index="${sectionIndex}"></section-footer-menu>
+							<section-edit-overlay :index="${sectionIndex}"></section-edit-overlay>
 						</div>
 					</div>`;
 

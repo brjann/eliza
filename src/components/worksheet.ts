@@ -10,6 +10,7 @@ import contentService from '../services/contentService';
 import progressDataService from '../services/progressDataService';
 import sectionHeader from './sectionHeader';
 import sectionFooterMenu from './sectionFooterMenu';
+import sectionEditOverlay from './sectionEditOverlay';
 import alert from './alert';
 import bubble from './bubble';
 import popup from './popup';
@@ -452,6 +453,7 @@ function getWorksheetComponent() {
 		components: {
 			sectionHeader,
 			sectionFooterMenu,
+			sectionEditOverlay,
 			alert,
 			bubble,
 			popup,

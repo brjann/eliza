@@ -1,10 +1,12 @@
 import eventBus from '../other/eventBus';
 
 const template = `
-	<div v-if="isVisible" class="delete-menu" :class="{ active: active }" @click="onClicked()">
-		<div class="d-flex align-items-center">
-			<img class="icon" src="icons/deleteBlack.svg"/>
-			<span class="text">Radera</span>
+	<div class="delete-menu-container order-3">
+		<div v-if="isVisible" class="delete-menu" :class="{ active: active }" @click="onClicked()">
+			<div class="d-flex align-items-center">
+				<img class="icon" src="icons/deleteBlack.svg"/>
+				<span class="text">Radera</span>
+			</div>
 		</div>
 	</div>
 `;
