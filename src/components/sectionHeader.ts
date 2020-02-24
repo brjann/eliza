@@ -47,8 +47,11 @@ export default {
 		eventBus.$off('sectionHeaderEditSetClicked', thatAny.onSetClicked);
 	},
 	methods: {
-		onSetVisible(isVisiable: boolean) {
+		onSetVisible(sectionIndex: number, isVisiable: boolean) {
 			const that = this as unknown as Data;
+
+			if (String(sectionIndex) !== String(that.sectionIndex)) return;
+
 			that.showEdit = isVisiable;
 		},
 		onEditClick() {
@@ -56,8 +59,11 @@ export default {
 			that.isClicked = !that.isClicked;
 			eventBus.$emit('sectionHeaderEditClick', that.sectionIndex);
 		},
-		onSetClicked(isClicked: boolean) {
+		onSetClicked(sectionIndex: number, isClicked: boolean) {
 			const that = this as unknown as Data;
+
+			if (String(sectionIndex) !== String(that.sectionIndex)) return;
+
 			that.isClicked = isClicked;
 		}
 	},

@@ -28,7 +28,6 @@ function defaultVolatileData(): ProblemSolvingSolutionVolatileData {
         consHash: '',
         invalidPlan: false,
         invalidWhen: false,
-        editSelected: false,
     };
 }
 

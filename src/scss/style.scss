@@ -500,7 +500,7 @@ button p {
 }
 
 .stretch-height {
-	min-height: calc(100vh - 22rem);
+	min-height: calc(100vh - 25rem);
 
 	@media screen and (max-width: 992px) {
 		min-height: calc(100vh - 21rem);
@@ -1068,6 +1068,13 @@ div.bubble.collapsable:first-child {
 		}
 	}
 
+	.edit-select-icon {
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); // white
+	}
+
 	.solution {
 		position: relative;
 		border: 0;
@@ -1090,7 +1097,7 @@ div.bubble.collapsable:first-child {
 			display: flex;
 			flex-wrap: nowrap;
 			flex-direction: row;
-			justify-content: space-between;
+			justify-content: flex-start;
 			align-items: center;
 			align-content: flex-start;
 
@@ -1232,7 +1239,7 @@ div.bubble.collapsable:first-child {
 	margin-left: auto;
 	margin-right: auto;
 
-	background-color: #d7a780; /* orange-dark at 50% opacity */
+	background-color: #e8a87f; /* orange-dark at 50% opacity */
 
 	font-size: 1.5rem;
 	text-transform: uppercase;

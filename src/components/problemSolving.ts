@@ -11,19 +11,37 @@ import popupPage from './popupPage';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 import { ProblemSolvingSolution } from '../models/problemSolvingModels';
 
+type Data = {
+	index: number,
+	reviewOptions: string[],
+	templateRenderFns: any[],
+	showPopup: string,
+	solutionToDelete: ProblemSolvingSolution | null,
+	isInEditMode: boolean,
+	visibilityRoot: any,
+	selectedSolutions: ProblemSolvingSolution[],
+};
+
 function createTemplate(problemSolvingComponent: any) : string {
 	const problemSovlingTemplate = /*html*/`
-		<div :id="id" class="problemsolving">
-			<div class="solution" :class="{expanded: solution.volatileData.show}" v-for="solution in pickedSolutions">
-				<div @click="toggleSolution(solution)" class="solution-inner-div cursor-pointer" :class="{ showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }">
-					<span class="solution-summary-expand d-flex align-items-center mr-3"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
-					<span class="solution-summary w-75">{{ solution.summary }}</span>
+		<div :id="id" class="problemsolving" v-observe-visibility="{
+			callback: visibilityChanged,
+			intersection: {
+				root: visibilityRoot,
+				rootMargin: '-20% 0%',
+				threshold: 0,
+			}
+		}">
+			<div class="solution" :class="{ expanded: solution.volatileData.show, 'in-edit': isInEditMode }" v-for="solution in pickedSolutions">
+				<div @click="toggleSolution(solution)" class="solution-inner-div cursor-pointer" :class="[ ...solutionClasses(solution), { showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }]">
+					<img v-if="isInEditMode && selectedSolutions[solution]" src="icons/checkBlack.svg" class="edit-select-icon"/>
+					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" class="edit-select-icon"/>
+
+					<span v-if="!isInEditMode" class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
+					<span class="solution-summary py-2 px-4 w-75">{{ solution.summary }}</span>
 					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
 						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har utvärderat!"/></span>
 						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
-					</span>
-					<span v-else class="solution-summary-icons">
-						<span class="solution-summary-icon"><img class="icon-problemsolving" src="icons/delete.svg" alt="Radera lösning" @click.stop="deleteSolution(solution)"/></span>
 					</span>
 				</div>
 
@@ -86,19 +104,6 @@ function createTemplate(problemSolvingComponent: any) : string {
 				<slot v-if="hasSlot('problem_solving_button_continue')" name="problem_solving_button_continue"></slot>
 				<button v-else class="btn btn-block btn-primary" @click="next">{{ labelReviewProblemButton }}</button>
 			</div>
-
-			<popup id="confirmDelete" collapsable v-if="showPopup === 'confirmDelete'">
-				<popup-page id="popup-page-0" slot=popupPageSlot>
-					<p><strong>Ta bort lösning</strong></p>
-					<p>
-						Vill du verkligen ta bort din lösning?
-					</p>
-					<p>
-						<button class="btn btn-block btn-primary" @click="confirmDeleteSolution">Ja</button>
-						<button class="btn btn-block btn-primary" @click="onHidePopups">Nej</button>
-					</p>
-				</popup-page>
-			</popup>
 		</div>`;
 
 	return problemSovlingTemplate;
@@ -191,46 +196,32 @@ export default {
 
 		return that.templateRenderer();
 	},
-	data: () => {
+	data: (): Data => {
 		return {
+			index: 0,
 			reviewOptions: ['Glad', 'Ledsen', 'Hoppfull', 'Skeptisk', 'Lugn', 'Orolig', 'Fokuserad', 'Splittrad'],
 			templateRenderFns: [],
 			showPopup: '',
 			solutionToDelete: null,
+			isInEditMode: false,
+			visibilityRoot: document.getElementById('app'),
+			selectedSolutions: [],
 		};
 	},
 
 	methods: {
-		async deleteSolution(solution: any) {
-			const that = this as any;
-			const solutionIndex = that.solutions.indexOf(solution);
-			if (solutionIndex === -1) return;
+		visibilityChanged(isVisible: boolean, entry: any) {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
 
-			that.solutionToDelete = solution;
-			that.showPopup = 'confirmDelete';
-		},
-		async confirmDeleteSolution() {
-			const that = this as any;
+			if (!thatAny.isInEditMode) return;
 
-			if (!that.solutionToDelete) return;
-
-			that.solutionToDelete.plan = '';
-			that.solutionToDelete.when = '';
-			that.solutionToDelete.reviewText = '';
-			that.solutionToDelete.reviewOptions = [];
-			that.solutionToDelete.planned = false;
-			that.solutionToDelete.picked = false;
-			that.solutionToDelete.volatileData.show = false;
-			that.solutionToDelete.volatileData.showReview = false;
-			that.solutionToDelete.volatileData.whenInDays = '';
-
-			await this.saveState();
-			eventBus.$emit('saved');
-
-			that.solutionToDelete = null;
-
-			that.hideAllSolutions();
-			that.onHidePopups();
+			if (isVisible) {
+				eventBus.$emit('deleteMenuSetVisible', that.index, true);
+				this.emitDeleteActiveStatus();
+			} else {
+				eventBus.$emit('deleteMenuSetVisible', that.index, false);
+			}
 		},
 		async save(solution: any) {
 			const that = this as any;
@@ -271,11 +262,24 @@ export default {
 		review(solution: any) {
 			solution.volatileData.showReview = true;
 		},
-		toggleSolution(solutionToToggle: any) {
-			const that = this as any;
+		toggleSolution(solutionToToggle: ProblemSolvingSolution) {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			if (that.isInEditMode) {
+				const existingIndex = that.selectedSolutions.indexOf(solutionToToggle);
+				if (existingIndex !== -1) {
+					that.selectedSolutions.splice(existingIndex, 1);
+				} else {
+					that.selectedSolutions.push(solutionToToggle);
+				}
+
+				this.emitDeleteActiveStatus();
+				return;
+			}
 
 			// Toggle current solution and hide all other
-			for (const solution of that.solutions) {
+			for (const solution of thatAny.solutions) {
 				if (solution === solutionToToggle && solutionToToggle.volatileData.show) {
 					solutionToToggle.volatileData.show = false;
 				} else if (solution === solutionToToggle) {
@@ -392,33 +396,99 @@ export default {
 			});
 			eventBus.$emit('save');
 		},
+		emitDeleteActiveStatus() {
+			const that = this as unknown as Data;
+
+			const deleteActive = that.selectedSolutions.length;
+			eventBus.$emit('deleteMenuSetActive', that.index, deleteActive);
+		},
+		onSectionHeaderEditClick(sectionIndex: number) {
+			const thatAny = this as any;
+			if (String(thatAny.sectionIndex) !== String(sectionIndex)) return;
+
+			thatAny.isInEditMode = !thatAny.isInEditMode;
+		},
+		solutionClasses(solution: ProblemSolvingSolution): string[] {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			if (thatAny.isInEditMode && that.selectedSolutions.includes(solution)) {
+				return ['bg-c-blue-dark'];
+			} else {
+				return ['bg-c-blue-green-bright'];
+			}
+		},
+		onDeleteMenuClicked() {
+			const that = this as unknown as Data;
+
+			if (!that.isInEditMode) return;
+
+			this.deleteSelectedSolutions();
+		},
+		async deleteSelectedSolutions() {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			for (const solution of that.selectedSolutions) {
+				solution.picked = false;
+			}
+			that.selectedSolutions = [];
+
+			await this.saveState();
+
+			this.emitDeleteActiveStatus();
+			thatAny.$forceUpdate();
+		},
+	},
+	watch: {
+		isInEditMode(newValue: boolean) {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			eventBus.$emit('sectionHeaderEditSetClicked', thatAny.sectionIndex, newValue);
+			eventBus.$emit('sectionEditOverlaySetVisible', thatAny.sectionIndex, newValue);
+			eventBus.$emit('deleteMenuSetVisible', that.index, newValue);
+			thatAny.emitDeleteActiveStatus();
+		},
 	},
 
 	async mounted() {
 	},
 
 	async created() {
-		const that = this as any;
+		const that = this as unknown as Data;
+		const thatAny = this as any;
 
-		const compiledTemplate = Vue.compile(createTemplate(that));
+		that.index = thatAny.sectionIndex;
 
-		that.$options.staticRenderFns = [];
-		that._staticTrees = []
+		const compiledTemplate = Vue.compile(createTemplate(thatAny));
+
+		thatAny.$options.staticRenderFns = [];
+		thatAny._staticTrees = []
 
 		for (const staticRenderFn of compiledTemplate.staticRenderFns) {
-			that.$options.staticRenderFns.push(staticRenderFn);
+			thatAny.$options.staticRenderFns.push(staticRenderFn);
 		}
 
-		that.templateRenderer = compiledTemplate.render;
+		thatAny.templateRenderer = compiledTemplate.render;
 
-		eventBus.$on('hidepopups', that.onHidePopups);
-		eventBus.$on('action_save', that.onSave);
+		eventBus.$on('hidepopups', thatAny.onHidePopups);
+		eventBus.$on('action_save', thatAny.onSave);
+		eventBus.$on('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
+		eventBus.$on('deleteMenuClicked', thatAny.onDeleteMenuClicked);
 	},
 
 	destroyed() {
-		const that = this as any;
+		const that = this as unknown as Data;
+		const thatAny = this as any;
 
-		eventBus.$off('hidepopups', that.onHidePopups);
-		eventBus.$off('action_save', that.onSave);
+		eventBus.$emit('deleteMenuSetVisible', that.index, false);
+		eventBus.$emit('sectionHeaderEditSetClicked', false);
+		eventBus.$emit('sectionEditOverlaySetVisible', thatAny.sectionIndex, false);
+
+		eventBus.$off('hidepopups', thatAny.onHidePopups);
+		eventBus.$off('action_save', thatAny.onSave);
+		eventBus.$off('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
+		eventBus.$off('deleteMenuClicked', thatAny.onDeleteMenuClicked);
 	}
 };

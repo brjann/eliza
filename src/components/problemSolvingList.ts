@@ -22,6 +22,7 @@ type Data = {
 	isInEditMode: boolean,
 	showInstructions: boolean,
 	addSolutionInputText: string,
+	selectedSolutions: ProblemSolvingSolution[],
 };
 
 function createFooterMenuItems(labelList: string, labelPick: string): SectionFooterMenuItem[] {
@@ -90,8 +91,8 @@ function createTemplate() : string {
 
 			<div class="solution" :class="{ expanded: !isListSelected(), 'in-edit': isInEditMode }" v-for="solution in visibleSolutions()">
 				<div class="solution-inner-div justify-content-start" :class="[ ...solutionClasses(solution) ]" @click="onSolutionClick(solution)">
-					<img v-if="isInEditMode && solution.volatileData.editSelected" src="icons/checkBlack.svg" style="width: 2rem; height: 2rem;" class="filter-white flex-shrink-0"/>
-					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" style="width: 2rem; height: 2rem;" class="filter-white flex-shrink-0"/>
+					<img v-if="isInEditMode && selectedSolutions[solution]" src="icons/checkBlack.svg" class="edit-select-icon"/>
+					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" class="edit-select-icon"/>
 					<span class="solution-summary py-2 px-4">{{ solution.summary }}</span>
 				</div>
 
@@ -219,6 +220,7 @@ export default {
 			isInEditMode: false,
 			showInstructions: false,
 			addSolutionInputText: '',
+			selectedSolutions: [],
 		};
 	},
 	methods: {
@@ -322,12 +324,21 @@ export default {
 			const that = this as unknown as Data;
 
 			if (that.isInEditMode) {
-				solution.volatileData.editSelected = !solution.volatileData.editSelected;
+				const existingIndex = that.selectedSolutions.indexOf(solution);
+				if (existingIndex !== -1) {
+					that.selectedSolutions.splice(existingIndex, 1);
+				} else {
+					that.selectedSolutions.push(solution);
+				}
 
 				this.emitDeleteActiveStatus();
 			}
 		},
 		onDeleteMenuClicked() {
+			const that = this as unknown as Data;
+
+			if (!that.isInEditMode) return;
+
 			this.deleteSelectedSolutions();
 		},
 		onActiveSectionIndex(sectionIndex: number) {
@@ -337,10 +348,10 @@ export default {
 			}
 		},
 		emitDeleteActiveStatus() {
-			const thatAny = this as any;
-			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
-			const deleteActive = solutions.some(solution => solution.volatileData.editSelected && !solution.deletedFromList);
-			eventBus.$emit('deleteMenuSetActive', deleteActive);
+			const that = this as unknown as Data;
+
+			const deleteActive = that.selectedSolutions.length;
+			eventBus.$emit('deleteMenuSetActive', that.index, deleteActive);
 		},
 		async saveState() {
 			// @ts-ignore
@@ -365,19 +376,19 @@ export default {
 		visibilityChanged(isVisible: boolean, entry: any) {
 			const that = this as unknown as Data;
 
+			if (!that.isInEditMode) return;
+
 			if (isVisible) {
-				if (that.isInEditMode) {
-					eventBus.$emit('deleteMenuSetVisible', true);
-					this.emitDeleteActiveStatus();
-				}
+				eventBus.$emit('deleteMenuSetVisible', that.index, true);
+				this.emitDeleteActiveStatus();
 			} else {
-				eventBus.$emit('deleteMenuSetVisible', false);
+				eventBus.$emit('deleteMenuSetVisible', that.index, false);
 			}
 		},
 		solutionClasses(solution: ProblemSolvingSolution): string[] {
 			const that = this as unknown as Data;
 
-			if (that.isInEditMode && solution.volatileData.editSelected) {
+			if (that.isInEditMode && that.selectedSolutions.includes(solution)) {
 				return ['bg-c-blue-dark'];
 			} else {
 				return ['bg-c-blue-green-bright'];
@@ -385,22 +396,15 @@ export default {
 		},
 		async deleteSelectedSolutions() {
 			const thatAny = this as any;
-			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
-			for (const solution of solutions.filter(solution => solution.volatileData.editSelected)) {
+			for (const solution of thatAny.selectedSolutions) {
 				solution.deletedFromList = true;
 			}
+			thatAny.selectedSolutions = [];
 
 			await this.saveState();
 
 			this.emitDeleteActiveStatus();
 			thatAny.$forceUpdate();
-		},
-		clearSelectedSolutions() {
-			const thatAny = this as any;
-			const solutions = thatAny.solutions as unknown as ProblemSolvingSolution[];
-			for (const solution of solutions) {
-				solution.volatileData.editSelected = false;
-			}
 		},
 		hasSlot(slotName: string): boolean {
 			// @ts-ignore
@@ -412,9 +416,9 @@ export default {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
 
-			eventBus.$emit('sectionHeaderEditSetClicked', newValue);
+			eventBus.$emit('sectionHeaderEditSetClicked', that.index, newValue);
 			eventBus.$emit('sectionEditOverlaySetVisible', that.index, newValue);
-			eventBus.$emit('deleteMenuSetVisible', newValue);
+			eventBus.$emit('deleteMenuSetVisible', that.index, newValue);
 			thatAny.emitDeleteActiveStatus();
 		},
 	},
@@ -442,7 +446,7 @@ export default {
 		const that = this as unknown as Data;
 		const thatAny = this as any;
 
-		eventBus.$emit('deleteMenuSetVisible', false);
+		eventBus.$emit('deleteMenuSetVisible', that.index, false);
 		eventBus.$emit('sectionHeaderEditSetClicked', false);
 		eventBus.$emit('sectionEditOverlaySetVisible', that.index, false);
 

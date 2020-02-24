@@ -14,7 +14,6 @@ export type ProblemSolvingSolutionVolatileData = {
     consHash: string,
 	invalidPlan: boolean,
     invalidWhen: boolean,
-    editSelected: boolean,
 };
 
 export type ProblemSolvingSolution = {
