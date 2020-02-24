@@ -429,6 +429,8 @@ export default {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
 
+			if (!thatAny.selectedSolutions.length) return;
+
 			for (const solution of that.selectedSolutions) {
 				solution.picked = false;
 			}

@@ -123,15 +123,13 @@ function createTemplate() : string {
 			</div>
 
 			<!-- Confirm delete popup -->
-			<popup id="confirmDelete" collapsable v-if="showPopup === 'confirmDelete'">
+			<popup id="editNoSolutions" collapsable v-if="showPopup === 'editNoSolutions'">
 				<popup-page id="popup-page-0" slot=popupPageSlot>
-					<p><strong>Ta bort lösning</strong></p>
 					<p>
-						Vill du verkligen ta bort din lösning?
+						Du har inte skapat några förslag, och kan därför inte göra några ändringar
 					</p>
 					<p>
-						<button class="btn btn-block btn-primary" @click="confirmDeleteSolution">Ja</button>
-						<button class="btn btn-block btn-primary" @click="onHidePopups">Nej</button>
+						<button class="btn btn-block btn-primary" @click="onHidePopups">Stäng</button>
 					</p>
 				</popup-page>
 			</popup>
@@ -244,27 +242,6 @@ export default {
 
 			setTimeout(() => thatAny.$refs.addSolutionInput.focus(), 1);
 		},
-		async deleteSolution(solution: any) {
-			const that = this as any;
-			const solutionIndex = that.solutions.indexOf(solution);
-			if (solutionIndex === -1) return;
-
-			that.solutionToDelete = solution;
-			that.showPopup = 'confirmDelete';
-		},
-		async confirmDeleteSolution() {
-			const that = this as any;
-
-			if (!that.solutionToDelete) return;
-
-			// @ts-ignore
-			this.$store.commit('problemSolving/deleteSolution', that.solutionToDelete);
-			await this.saveState();
-			that.solutionToDelete = null;
-
-			that.hideAllSolutions();
-			that.onHidePopups();
-		},
 		async save(solution: ProblemSolvingSolution) {
 			solution.volatileData.prosHash = solution.pros;
 			solution.volatileData.consHash = solution.cons;
@@ -318,7 +295,12 @@ export default {
 			const thatAny = this as any;
 			if (String(thatAny.sectionIndex) !== String(sectionIndex)) return;
 
-			that.isInEditMode = !that.isInEditMode;
+			if (!this.visibleSolutions().length) {
+				that.showPopup = 'editNoSolutions';
+				eventBus.$emit('sectionHeaderEditSetClicked', that.index, false);
+			} else {
+				that.isInEditMode = !that.isInEditMode;
+			}
 		},
 		onSolutionClick(solution: ProblemSolvingSolution) {
 			const that = this as unknown as Data;
@@ -340,6 +322,11 @@ export default {
 			if (!that.isInEditMode) return;
 
 			this.deleteSelectedSolutions();
+
+			// Close edit mode if there are not more solutions
+			if (!this.visibleSolutions().length) {
+				that.isInEditMode = false;
+			}
 		},
 		onActiveSectionIndex(sectionIndex: number) {
 			const that = this as unknown as Data;
@@ -396,6 +383,8 @@ export default {
 		},
 		async deleteSelectedSolutions() {
 			const thatAny = this as any;
+			if (!thatAny.selectedSolutions.length) return;
+
 			for (const solution of thatAny.selectedSolutions) {
 				solution.deletedFromList = true;
 			}
@@ -447,7 +436,7 @@ export default {
 		const thatAny = this as any;
 
 		eventBus.$emit('deleteMenuSetVisible', that.index, false);
-		eventBus.$emit('sectionHeaderEditSetClicked', false);
+		eventBus.$emit('sectionHeaderEditSetClicked', that.index, false);
 		eventBus.$emit('sectionEditOverlaySetVisible', that.index, false);
 
 		eventBus.$off('action_problemsolving_enter_new_solution', thatAny.onEnterNewSolution);
