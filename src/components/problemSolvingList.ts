@@ -275,7 +275,8 @@ export default {
 			}
 
 			solution.picked = true;
-			await this.saveState();
+
+			await this.save(solution);
 		},
 		next() {
 			const that = this as any;
