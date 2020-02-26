@@ -225,14 +225,6 @@ button p {
 	}
 }
 
-.notification {
-	width: 90vw;
-
-	@media screen and (min-width: 1040px) {
-		max-width: calc(1040px - 3rem);
-	}
-}
-
 // Override bootstrap b-alert classes alert and alert-info
 .alert {
 	position: unset;
@@ -367,7 +359,7 @@ button p {
 .container {
 	width: 97vw;
 	padding: 0;
-	max-width: 1040px;
+	max-width: $content-max-width;
 	margin-top: 1rem;
 	margin-bottom: 2rem;
 
