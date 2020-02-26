@@ -34,7 +34,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 		}">
 			<div class="solution" :class="{ expanded: solution.volatileData.show, 'in-edit': isInEditMode }" v-for="solution in pickedSolutions">
 				<div @click="toggleSolution(solution)" class="solution-inner-div cursor-pointer" :class="[ ...solutionClasses(solution), { showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }]">
-					<img v-if="isInEditMode && selectedSolutions[solution]" src="icons/checkBlack.svg" class="edit-select-icon"/>
+					<img v-if="isInEditMode && selectedSolutions.includes(solution)" src="icons/checkBlack.svg" class="edit-select-icon"/>
 					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" class="edit-select-icon"/>
 
 					<span v-if="!isInEditMode" class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>

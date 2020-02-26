@@ -91,7 +91,7 @@ function createTemplate() : string {
 
 			<div class="solution" :class="{ expanded: !isListSelected(), 'in-edit': isInEditMode }" v-for="solution in visibleSolutions()">
 				<div class="solution-inner-div justify-content-start" :class="[ ...solutionClasses(solution) ]" @click="onSolutionClick(solution)">
-					<img v-if="isInEditMode && selectedSolutions[solution]" src="icons/checkBlack.svg" class="edit-select-icon"/>
+					<img v-if="isInEditMode && selectedSolutions.includes(solution)" src="icons/checkBlack.svg" class="edit-select-icon"/>
 					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" class="edit-select-icon"/>
 					<span class="solution-summary py-2 px-4">{{ solution.summary }}</span>
 				</div>

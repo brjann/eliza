@@ -845,6 +845,12 @@ div.bubble.collapsable:first-child {
 	overflow-x: hidden;
 	padding: 0;
 	margin: 0;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+	scrollbar-width: none;
+	-ms-overflow-style: none;
 }
 
 #footer {
