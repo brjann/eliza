@@ -72,10 +72,10 @@ function createTemplate() : string {
 					{{ labelListIntro }}
 				</p>
 
-				<form class="add-solution-form">
+				<div class="add-solution-form">
 					<input v-model="addSolutionInputText" ref="addSolutionInput" class="add-solution-input" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 					<button class="add-solution-button btn btn-primary" type="button" @click="addSolution">Spara</button>
-				</form>
+				</div>
 			</div>
 
 			<div v-else>
