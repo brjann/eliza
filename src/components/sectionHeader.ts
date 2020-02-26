@@ -3,7 +3,7 @@ import eventBus from '../other/eventBus';
 const template = `
 	<div :id="sectionId" class="header">
 		<h1 class="px-1"><slot></slot></h1>
-		<div v-if="showEdit" class="edit ml-auto d-flex flex-column align-items-center justify-content-center" @click="onEditClick">
+		<div v-if="showEdit" class="edit ml-auto d-flex flex-column align-items-center justify-content-center cursor-pointer" @click="onEditClick">
 			<img src="icons/editBlack.svg" :class="[...editIconClasses]" />
 			<span class="text-uppercase">{{ editLabel }}</span>
 		</div>
