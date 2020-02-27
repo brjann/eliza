@@ -3,7 +3,7 @@ import { SectionFooterMenuItem, SectionFooterMenuItemId } from '../models';
 
 const template = `
 	<div v-if="menuItems.length" class="section-footer-menu">
-		<div class="menu-items d-flex">
+		<div class="menu-items d-flex cursor-pointer">
 			<div
 				v-for="menuItem in menuItems"
 				class="flex-grow-1 text-center p-4 font-weight-bold d-flex justify-content-center align-items-center"
