@@ -6,7 +6,7 @@ const template = /*html*/`
         <offline @detected-condition="handleConnectivityChange">
         </offline>
 
-        <div v-if="!isOnline()" class="overlay bg-c-white" style="z-index: 25;">
+        <div v-if="!isOnline()" class="overlay bg-c-white opacity-75" style="z-index: 25;">
             <p class="text-center">Saknar internetanslutning, dina osparade ändringar kan gå förlorade.</p>
         </div>
     </div>`;
@@ -26,7 +26,7 @@ export default {
             //@ts-ignore
             return this.online;
         },
-        handleConnectivityChange(status: string) {
+        handleConnectivityChange(status: boolean) {
             //@ts-ignore
             this.online = status;
         },
