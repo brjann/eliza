@@ -321,10 +321,12 @@ export default {
 
 			if (!that.isInEditMode) return;
 
+			const selectedCount = that.selectedSolutions.length;
+
 			this.deleteSelectedSolutions();
 
-			// Close edit mode if there are not more solutions
-			if (!this.visibleSolutions().length) {
+			// Close edit mode after deletion
+			if (selectedCount) {
 				that.isInEditMode = false;
 			}
 		},
