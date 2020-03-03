@@ -1,0 +1,237 @@
+import axios from 'axios';
+import { AxiosResponse } from 'axios';
+
+import { delay } from '../other/utils';
+import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse } from './bassApiMessages'
+import { APIContent } from '../models';
+import eventBus from '../other/eventBus';
+
+// Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
+// re-auth is required (it will be resent without invoking re-auth)
+let lastReAuthTimestampMs: number = 0;
+export function handleReAuth() {
+	const nowTimestampMs = Date.now();
+	const limitMs = 10 * 1000;
+	if (!lastReAuthTimestampMs || (nowTimestampMs - lastReAuthTimestampMs) > limitMs) {
+		lastReAuthTimestampMs = nowTimestampMs;
+		eventBus.$emit('sessionTimeoutReAuth');
+	}
+}
+
+export function handleAuth(): void {
+	location.replace('/login');
+}
+
+let hasNetworkConnectivityIssues = false;
+export function handleNetworkConnectivityIssues() {
+	if (hasNetworkConnectivityIssues) return;
+
+	hasNetworkConnectivityIssues = true;
+	eventBus.$emit('networkConnectivityIssues');
+}
+
+export class BassApi {
+	csrfToken: string = '';
+	axiosConfig = {
+		transformResponse: [(data: any) => data], // To avoid automatically parsing JSON
+		validateStatus: (status: number) => status >= 200 && status < 500,
+	};
+
+	constructor() {}
+
+	async httpRequest(url: string, config: any): Promise<AxiosResponse | undefined> {
+		let response;
+
+		// Set headers
+		const staticHeaders = {
+			'Content-Type': 'application/json',
+		};
+		const configHeaders = config.headers || {};
+		const mergedHeaders = {
+			...staticHeaders,
+			...configHeaders,
+		};
+		config.headers = mergedHeaders;
+
+		try {
+			// @ts-ignore
+			response = await axios(url, {
+				...config,
+				...this.axiosConfig
+			});
+
+			// Special handling for BASS 440 and 403 responses (440 indicates re-auth needed and 403 hard timeout)
+			if (response.status === 440) {
+				handleReAuth(); // Resend req when reauthed
+				return undefined;
+			} else if (response.status === 403) {
+				handleAuth();
+				return undefined;
+			}
+		} catch (err) {
+			if (err.response) {
+				// The request was made and the server responded with an invalid status code
+				const response = err.response;
+				console.log(`Got error response from: ${response.config.url}, status: ${response.status}, data: ${response.data}`);
+				handleNetworkConnectivityIssues();
+			} else if (err.request) {
+				// The request was made but no response was received
+				console.log(`Got no response from: ${url}`);
+				handleNetworkConnectivityIssues(); // Resend req when back
+			} else {
+				// Something happened in setting up the request that triggered an Error
+				throw new Error(`Error when creating request for: ${url}, err: ${JSON.stringify(err)}`);
+			}
+		}
+
+		return response;
+	}
+
+	async httpRequestResendWrapper(url: string, config: any): Promise<AxiosResponse> {
+		let response = undefined;
+		while(!response) {
+			response = await this.httpRequest(url, config);
+
+			if (!response) {
+				const resendIntervalMs = 2000;
+				await delay(resendIntervalMs);
+			}
+		}
+
+		if (hasNetworkConnectivityIssues) {
+			hasNetworkConnectivityIssues = false;
+			eventBus.$emit('networkConnectivityRestored');
+		}
+		return response;
+	}
+
+	async get(url: string, config: any = {}): Promise<AxiosResponse> {
+		return this.httpRequestResendWrapper(url, {
+			method: 'get',
+			...config
+		});
+	}
+
+	async post(url: string, config: any = {}): Promise<AxiosResponse> {
+		return this.httpRequestResendWrapper(url, {
+			method: 'post',
+			...config
+		});
+	}
+
+	async put(url: string, config: any = {}): Promise<AxiosResponse> {
+		return this.httpRequestResendWrapper(url, {
+			method: 'put',
+			...config
+		});
+	}
+
+	async getCsrfToken(): Promise<string> {
+		if (!this.csrfToken) {
+			const url = '/api/user/csrf';
+			const response = await this.get(url);
+			const token = response.data || '';
+
+			this.csrfToken = token;
+		}
+
+		return this.csrfToken;
+	}
+
+	async getSessionStatus(): Promise<StatusResponse>{
+		const url = '/api/session/status';
+		let response = await this.get(url);
+
+		const body = response.data;
+
+		// Empty body is sent in case new login is needed (bug in BASS?)
+		if (body === '') {
+			return { hard: 0, 're-auth': 0 };
+		}
+
+		let status = {} as any;
+		try {
+			status = JSON.parse(body);
+		} catch (err) {
+			throw new Error(`Failed to parse JSON response from: ${url}, err: ${err.message}`);
+		}
+
+		return status;
+	}
+
+	async reAuth(password: string): Promise<ReAuthResponse> {
+		if (!password.trim()) {
+			return {
+				successful: false,
+				error: 'Fel lösenord'
+			};
+		}
+
+		const url = '/api/re-auth'
+		const data = { password	};
+
+		const response = await this.post(url, {
+			data,
+		});
+
+		if (response.status === 422) {
+			return {
+				successful: false,
+				error: 'Fel lösenord'
+			};
+		} else if (response.status === 429) {
+			return {
+				successful: false,
+				error: `För många inloggningsförsök, vänta ${response.data} sekunder`
+			};
+		}
+
+		return { successful: true };
+	}
+
+	async getContent(namespaces: string[]): Promise<APIContent> {
+		const url = `/api/user/tx/content-data?namespaces=${namespaces.join('&namespaces=')}`;
+		const response = await this.get(url);
+
+		try {
+			return JSON.parse(response.data);
+		} catch (err) {
+			throw new Error(`Failed to parse content data in response from url: ${url}, err: ${err.message}`);
+		}
+	}
+
+	async putContent(data: APIContent) {
+		const url = '/api/user/tx/content-data';
+		const headers = {
+			'X-CSRF-Token': await this.getCsrfToken()
+		}
+		await this.put(url, {
+			data: { data },
+			headers,
+		});
+	}
+
+	async getModules(): Promise<ModulesResponse[]> {
+		const url = '/api/user/tx/modules';
+		const response = await this.get(url);
+
+		try {
+			return JSON.parse(response.data);
+		} catch (err) {
+			throw new Error(`Failed to parse module data in response from url: ${url}, err: ${err.message}`);
+		}
+	}
+
+	async getWorksheet(moduleId: number, worksheetId: number): Promise<WorksheetResponse> {
+		const url = `/api/user/tx/module-worksheet/${moduleId}/${worksheetId}`;
+		const response = await this.get(url);
+
+		try {
+			return JSON.parse(response.data);
+		} catch (err) {
+			throw new Error(`Failed to parse worksheet data in response from url: ${url}, err: ${err.message}`);
+		}
+	}
+}
+
+export default new BassApi();

@@ -1,3 +1,7 @@
+export function delay(timeoutMs: number) {
+	return new Promise(resolve => setTimeout(resolve, timeoutMs));
+}
+
 /**
  * Detect what indentation is used.
  * Will use first whitespace character(s) on the first line

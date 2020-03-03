@@ -2,32 +2,12 @@
  * Get and set data to the API for modules
  */
 
+import bassApi from './bassApi';
 import { Module, WorksheetOverview } from '../models';
-import handleLoginTimeout from '../other/handleLoginTimeout';
-
-interface ModuleWorksheetFromAPI {
-	'content-id': number;
-	'content-name': string;
-	namespace: string;
-	tags: string[];
-}
-
-interface ModuleFromAPI {
-	'module-id': number;
-	'module-name': string;
-	'active?': boolean;
-	worksheets: ModuleWorksheetFromAPI[];
-}
 
 class ModulesService {
 	public async getAll(): Promise<Module[]> {
-		const response = await fetch('/api/user/tx/modules', { credentials: 'include' });
-
-		if (response.status !== 200) {
-			handleLoginTimeout(response);
-		}
-
-		const modulesFromAPI = await response.json() as ModuleFromAPI[];
+		const modulesFromAPI = await bassApi.getModules();
 		const returnData = [] as Module[];
 
 		modulesFromAPI.forEach(module => {

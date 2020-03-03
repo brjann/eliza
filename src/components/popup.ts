@@ -4,7 +4,7 @@ import eventBus from '../other/eventBus';
 const template = /*html*/`
 	<div class="popup" :id="id">
 		<div class="background"></div>
-		<img src="icons/close.svg" alt="Stäng" class="icon-popup-close" @click="close"/>
+		<img v-if="!noClose" src="icons/close.svg" alt="Stäng" class="icon-popup-close" @click="close"/>
 		<div class="content" v-for="page in pages">
 			<slot :name="page"></slot>
 		</div>
@@ -13,6 +13,7 @@ const template = /*html*/`
 export default {
 	props: {
 		id: String,
+		noClose: Boolean,
 	},
 	components: {
 		popupPage,

@@ -10,6 +10,7 @@ import VDragged from 'v-dragged';
 import VueObserveVisibility from 'vue-observe-visibility'
 
 import applicationMenu from './components/applicationMenu';
+import sessionTimeoutReAuth from './components/sessionTimeoutReAuth';
 import saveNotification from './components/saveNotification';
 import loadOverlay from './components/loadOverlay';
 import deleteMenu from './components/deleteMenu';
@@ -32,6 +33,7 @@ const app = new Vue({
 	store,
 	components: {
 		applicationMenu,
+		sessionTimeoutReAuth,
 		saveNotification,
 		loadOverlay,
 		offlineOverlay,

@@ -1,0 +1,35 @@
+export type StatusResponse = {
+	hard: number,
+	're-auth': number,
+}
+
+export type ReAuthResponse = {
+	successful: boolean,
+	error?: string,
+}
+
+export type ModulesResponseWorksheet = {
+	'content-id': number;
+	'content-name': string;
+	namespace: string;
+	tags: string[];
+}
+
+export type ModulesResponse = {
+	'module-id': number;
+	'module-name': string;
+	'active?': boolean;
+	worksheets: ModulesResponseWorksheet[];
+}
+
+export type WorksheetResponse = {
+	tags: string[],
+	'content-name': string,
+	accessed?: boolean,
+	'content-id': number,
+	'file-path': string,
+	'data-imports': string[],
+	markdown?: boolean,
+	namespace: string,
+	text: string,
+}

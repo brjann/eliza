@@ -3,7 +3,7 @@
  */
 
 import contentService from './contentService';
-import { APIContent, WorksheetDetails, InstanceProgressData, NamespaceProgressData, ModuleProgressData, ModulesProgressData, WorksheetOverview, Module } from '../models';
+import { APIContent, WorksheetDetails, InstanceProgressData, NamespaceProgressData, ModuleProgressData, ModulesProgressData } from '../models';
 
 class ProgressDataService {
 	public async getAll(): Promise<ModulesProgressData> {

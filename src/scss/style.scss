@@ -133,6 +133,7 @@ button p {
 .c-blue-bright { color: $blue-bright !important; }
 .c-orange-dark { color: $orange-dark !important; }
 .c-orange-medium { color: $orange-medium !important; }
+.c-yellow-medium { color: $yellow-medium !important; }
 
 .bg-c-grey-bright { background-color: $grey-bright !important; }
 .bg-c-blue-dark { background-color: $blue-dark !important; }
@@ -732,7 +733,17 @@ div.bubble.collapsable:first-child {
     left: calc(50% + 14.6rem);
 	width: 2.5rem;
 	opacity: 0.5;
-	z-index: 11;
+	z-index: 23;
+}
+
+.offline-overlay {
+	background-color: rgba(white, 0.85);
+
+	.content {
+		font-size: 3rem;
+		line-height: 3rem;
+		font-weight: bold;
+	}
 }
 
 .instructions-overlay {
@@ -776,7 +787,7 @@ div.bubble.collapsable:first-child {
 	}
 
 	.icon-first-place {
-		z-index: 10;
+		z-index: 22;
 		position: fixed;
 		top: calc(10% + 3rem);
     	left: calc(50% - 16rem);
@@ -784,7 +795,7 @@ div.bubble.collapsable:first-child {
 	}
 
 	div.content {
-		z-index: 10;
+		z-index: 22;
 		background-color: $blue-dark;
 		color: $white;
 		position: fixed;
@@ -797,15 +808,23 @@ div.bubble.collapsable:first-child {
 		overflow-y: auto;
 
 		button {
-			border-color: $white;
-			background-color: $white;
-			color: $blue-dark;
+			&.btn-primary {
+				border-color: $white;
+				background-color: $white;
+				color: $blue-dark;
+			}
+
+			&.btn-secondary {
+				border-color: $white;
+				background-color: $blue-dark;
+				color: $white;
+			}
 		}
 	}
 }
 
 .popup .background {
-	z-index: 9;
+	z-index: 21;
 	position: fixed;
 	top: 0;
 	left: 0;
@@ -1027,13 +1046,17 @@ div.bubble.collapsable:first-child {
 	margin: 0;
 	padding: 0;
 	border: none;
+
+	&:focus {
+		outline: none;
+	}
 }
 
 .card-chooser:not(:first-child) {
 	margin-left: 2rem !important;
 }
 
-.card-chooser.active, .card-chooser:hover {
+.card-chooser.active {
 	color: $bluegreen-dark;
 	text-decoration: none;
 }

@@ -122,7 +122,7 @@ function createTemplate() : string {
 				<button v-else class="btn btn-block btn-primary" @click="next">{{ labelContinueButton }}</button>
 			</div>
 
-			<!-- Confirm delete popup -->
+			<!-- No solutions selected popup -->
 			<popup id="editNoSolutions" collapsable v-if="showPopup === 'editNoSolutions'">
 				<popup-page id="popup-page-0" slot=popupPageSlot>
 					<p>
