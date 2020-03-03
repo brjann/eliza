@@ -45,7 +45,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 	// Append an overlay div for key exercises
 	if (flavour === 'key-exercise' || flavour === 'progress-key-exercise') {
 		const overlay = document.createElement('div');
-		overlay.classList.add('overlay', 'opacity-60', 'bg-c-grey-bright');
+		overlay.classList.add('overlay', 'position-absolute', 'opacity-60', 'bg-c-grey-bright');
 		overlay.style.zIndex = '-1';
 		container.appendChild(overlay);
 	}
