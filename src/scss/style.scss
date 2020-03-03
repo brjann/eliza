@@ -1090,8 +1090,13 @@ div.bubble.collapsable:first-child {
 		}
 
 		.add-solution-button {
-			font-size: 1.2rem;
 			margin: 0;
+			padding: 0.7rem 1.7rem;
+
+			img {
+				width: 2rem;
+				height: 2rem;
+			}
 		}
 	}
 

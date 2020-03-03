@@ -74,7 +74,7 @@ function createTemplate() : string {
 
 				<div class="add-solution-form">
 					<input v-model="addSolutionInputText" ref="addSolutionInput" class="add-solution-input" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
-					<button class="add-solution-button btn btn-primary" type="button" @click="addSolution">Spara</button>
+					<button class="add-solution-button btn btn-primary" type="button" @click="addSolution"><img class="filter-white" src="icons/enterBlack.svg" /></button>
 				</div>
 			</div>
 
