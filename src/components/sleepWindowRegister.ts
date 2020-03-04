@@ -214,7 +214,7 @@ export default {
 			eventBus.$emit('previous', {
 				sectionIndex: thisAny.sectionIndex
 			});
-			eventBus.$emit('save');
+			eventBus.$emit('action', 'save');
 		},
 		clearTimePickers() {
 			//@ts-ignore

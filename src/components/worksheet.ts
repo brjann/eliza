@@ -82,6 +82,8 @@ function getWorksheetComponent() {
 
 		created() {
 			// @ts-ignore
+			eventBus.$on('action', this.action);
+			// @ts-ignore
 			eventBus.$on('save', this.action_save);
 			// @ts-ignore
 			eventBus.$on('next', this.action_next);
@@ -149,6 +151,8 @@ function getWorksheetComponent() {
 		destroyed() {
 			const thatAny = this as any;
 
+			// @ts-ignore
+			eventBus.$off('action', this.action);
 			// @ts-ignore
 			eventBus.$off('save', this.action_save);
 			// @ts-ignore
@@ -269,7 +273,6 @@ function getWorksheetComponent() {
 				return that.formData[inputName] && that.formData[inputName].trim().length;
 			},
 			async action_save() {
-				const thisAny = this as any;
 				const that = this as unknown as WorksheetData;
 				const instanceData: any = {};
 
@@ -331,7 +334,7 @@ function getWorksheetComponent() {
 
 					this.setActiveSection(that.sectionIndex - 1);
 				} else if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
-					this.setActiveSection(Number(srcSectionId) + 1);
+					this.setActiveSection(Number(srcSectionId) - 1);
 				}
 			},
 			action_popup(data: any) {
