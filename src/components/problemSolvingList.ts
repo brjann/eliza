@@ -108,10 +108,10 @@ function createTemplate() : string {
 						</label>
 						<input :placeholder="labelSolutionConsInput" v-model="solution.cons"/>
 
-						<button v-if="hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save(solution)">Spara</button>
-						<button v-if="isPickable(solution)" class="btn btn-block btn-primary mt-4" @click="pick(solution)">Välj</button>
+						<button v-if="hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save(solution)">{{ labelSolutionSaveButton }}</button>
+						<button v-if="isPickable(solution)" class="btn btn-block btn-primary mt-4" @click="pick(solution)">{{ labelSolutionPickButton }}</button>
 						<div v-if="solution.picked" class="p-4 text-center bg-c-grey-bright">
-							<span class="text-uppercase c-blue-dark font-weight-bold" style="font-size: 1.7rem;">Lösning tillagd</span>
+							<span class="text-uppercase c-blue-dark font-weight-bold" style="font-size: 1.7rem;">{{ labelSolutionPicked }}</span>
 						</div>
 					</div>
 				</div>
