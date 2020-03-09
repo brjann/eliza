@@ -21,7 +21,7 @@ import offlineOverlay from './components/offlineOverlay';
 import { monitorSessionTimeout } from './other/handleLoginTimeout';
 
 Vue.use(Vue2TouchEvents, {
-	swipeTolerance: 150
+	swipeTolerance: 80
 });
 Vue.use(Notifications, { velocity });
 Vue.use(VDragged);

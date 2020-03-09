@@ -162,7 +162,8 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			const sectionDiv = document.createElement('div');
 			sectionDiv.id = `section_${sectionIndex}`;
 			sectionDiv.classList.add('section', 'd-flex', 'flex-column', 'flex-grow-1');
-			sectionDiv.setAttribute('v-if', `isSectionVisible(${sectionIndex})`);
+			sectionDiv.setAttribute('v-show', `isSectionVisible(${sectionIndex})`);
+			sectionDiv.setAttribute('v-bind:class', `{ hidden: !isSectionVisible(${sectionIndex}) }`);
 
 			// Section card
 			const sectionCardDiv = document.createElement('div');
@@ -178,7 +179,11 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			// Append card content in correct order
 			sectionCardDiv.appendChild(cardContentDiv);
 
-			sectionsContainer.appendChild(sectionDiv);
+			const transition = document.createElement('transition');
+			transition.setAttribute('name', 'fade');
+			transition.appendChild(sectionDiv);
+
+			sectionsContainer.appendChild(transition);
 			 ++sectionIndex;
 		});
 

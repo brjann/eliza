@@ -95,6 +95,10 @@ label {
     background-color: #ffe2e2;
 }
 
+.hidden {
+	display: none !important;
+}
+
 .h-0 {
 	height: 0;
 }
@@ -1454,4 +1458,12 @@ div.bubble.collapsable:first-child {
 }
 .vue__time-picker {
 	width: unset;
+}
+
+.fade-enter-active, .fade-leave-active {
+	transition: opacity .5s;
+}
+
+.fade-enter, .fade-leave-to {
+	opacity: 0;
 }

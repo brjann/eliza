@@ -53,7 +53,9 @@ type WorksheetData = {
 	metadata: Metadata;
 	instanceId: string;
 	instanceName: string;
-	dragging: boolean;
+	swipingSection: number;
+	scrollingXOffset: number;
+	scrollingY: boolean;
 };
 
 function scrollToSection(sectionIndex: number) {
@@ -369,12 +371,26 @@ function getWorksheetComponent() {
 				that.instanceName = instanceName;
 			},
 			// @ts-ignore
-			onDragged({ el, offsetX, first, last }) {
-				if (first) return;
-				if (Math.abs(offsetX) < 20) last = true;
-
+			onDragged({ el, offsetX, offsetY, first, last }) {
 				const that = this as unknown as WorksheetData;
-				const element = document.querySelector(`#section_${that.sectionIndex}`) as HTMLElement;
+				const scrollOffsetThreshold = 20;
+
+				if (first) return;
+				if (!that.scrollingY && !that.scrollingXOffset && Math.abs(offsetX) > scrollOffsetThreshold) {
+					that.scrollingXOffset = offsetX;
+					that.swipingSection = that.sectionIndex;
+				}
+
+				if (!that.scrollingXOffset && Math.abs(offsetY) > scrollOffsetThreshold) that.scrollingY = true;
+
+				if (that.scrollingY && last) {
+					that.scrollingY = false;
+					return;
+				}
+
+				if (that.swipingSection === -1) return;
+
+				const element = document.querySelector(`#section_${that.swipingSection}`) as HTMLElement;
 
 				// Ignore in desktop mode
 				const sectionBoundingRect = element.getBoundingClientRect();
@@ -390,60 +406,64 @@ function getWorksheetComponent() {
 						}
 					}
 
+					that.swipingSection = -1;
+					that.scrollingXOffset = 0;
+					that.scrollingY = false;
+
 					element.style.left = '';
 					that.previewSectionIndex = null;
 					return;
 				}
 
-				// Calc offset
-				const offsetMultiplier = 1.3;
+				// Prevent X and Y scrolling from interfereing
+				if (that.scrollingY || !that.scrollingXOffset) return;
 
-				const width = element.getBoundingClientRect().width;
-				const nextSign: number = (offsetX < 0 ? 1 : -1);
+				// Start counting offset from threashold offset that initiated the swipe
+				offsetX -= that.scrollingXOffset;
 
-				if (nextSign === -1) {
-					element.style.left = `${-width + offsetX * offsetMultiplier}px`;
-				} else {
-					element.style.left = `${offsetX * offsetMultiplier}px`;
-				}
+				const nextSign: number = (offsetX <= 0 ? 1 : -1);
 
 				// Check if there is a prev or next section card
-				const previewSectionIndex = that.sectionIndex + nextSign;
+				const previewSectionIndex = that.swipingSection + nextSign;
 
-				if (previewSectionIndex !== that.previewSectionIndex) {
-					const oldPreview = document.querySelector(`#section_${that.previewSectionIndex}`) as HTMLElement;
-					if (oldPreview) {
-						oldPreview.style.left = '';
-					}
-				}
+				// TODO: Preview is disabled for now (commented out below) since margin auto doesn't work
+				// for the previewed section and left position of the currently swiping section get messed up
+
+				// if (previewSectionIndex !== that.previewSectionIndex) {
+				// 	const oldPreview = document.querySelector(`#section_${that.previewSectionIndex}`) as HTMLElement;
+				// 	if (oldPreview) {
+				// 		oldPreview.style.left = '';
+				// 	}
+				// }
 
 				if (previewSectionIndex < 0 || previewSectionIndex >= that.sectionCount) {
 					that.previewSectionIndex = null;
 					return;
 				}
 
-				that.previewSectionIndex = previewSectionIndex;
+				// that.previewSectionIndex = previewSectionIndex;
+				//const width = element.getBoundingClientRect().width;
 
-				// Show and tranform prev or next section card
-				const previewEl = document.querySelector(`#section_${previewSectionIndex}`) as HTMLElement;
-				if (previewEl) {
-					const gap = width * 0.1;
-
-					if (nextSign === 1) {
-						previewEl.style.left = `${offsetX * offsetMultiplier + gap}px`;
-					} else {
-						previewEl.style.left = `${offsetX * offsetMultiplier - width - gap}px`;
-					}
+				// Calc offset
+				const offsetMultiplier = 1;
+				if (nextSign === -1) {
+					// element.style.left = `${-width + offsetX * offsetMultiplier}px`; - when preview is used
+					element.style.left = `${offsetX * offsetMultiplier}px`;
+				} else {
+					element.style.left = `${offsetX * offsetMultiplier}px`;
 				}
-			},
-			onTouchStart(event: Event) {
-				const that = this as unknown as WorksheetData;
-				that.dragging = true;
 
-			},
-			onTouchEnd(event: Event) {
-				const that = this as unknown as WorksheetData;
-				that.dragging = false;
+				// // Show and tranform prev or next section card
+				// const previewEl = document.querySelector(`#section_${previewSectionIndex}`) as HTMLElement;
+				// if (previewEl) {
+				// 	const gap = width * 0.1;
+
+				// 	if (nextSign === 1) {
+				// 		previewEl.style.left = `${offsetX * offsetMultiplier + gap}px`;
+				// 	} else {
+				// 		previewEl.style.left = `${offsetX * offsetMultiplier - width - gap}px`;
+				// 	}
+				// }
 			},
 			swipeLeftHandler() {
 				this.action_next({});
@@ -569,7 +589,9 @@ const wrapperComponent = {
 				metadata: this.metadata,
 				instanceId: this.instanceId,
 				instanceName: this.instanceName,
-				dragging: false,
+				swipingSection: -1,
+				scrollingXOffset: 0,
+				scrollingY: false,
 			};
 
 			worksheetComponent.template = this.wsTemplate;
