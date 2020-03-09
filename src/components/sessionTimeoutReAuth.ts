@@ -16,7 +16,7 @@ const template = `
 					att du fortfarande använder systemet. Var vänlig ange ditt lösenord nedan för att inte bli utloggad.
 				</p>
 				<p class="mt-4">
-					<hidden name="username" value="" />
+					<input type="hidden" name="username" value="" />
 					<input v-model="password" type="password" placeholder="Ange lösenord" v-on:keypress.enter="logIn" />
 					<span v-if="error" class="c-yellow-medium">{{ error }}</span>
 					<button class="btn btn-block btn-primary" @click="logIn">Logga in</button>
