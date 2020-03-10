@@ -373,7 +373,7 @@ function getWorksheetComponent() {
 			// @ts-ignore
 			onDragged({ el, offsetX, offsetY, first, last }) {
 				const that = this as unknown as WorksheetData;
-				const scrollOffsetThreshold = 20;
+				const scrollOffsetThreshold = 15;
 
 				if (first) return;
 				if (!that.scrollingY && !that.scrollingXOffset && Math.abs(offsetX) > scrollOffsetThreshold) {
