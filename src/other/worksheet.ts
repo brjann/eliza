@@ -323,6 +323,12 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		}
 	}
 
+	// Links
+	for (const link of container.querySelectorAll('a')) {
+		// Open in new tab/window
+		link.setAttribute('target', '_blank');
+	}
+
 	for (const element of container.querySelectorAll('div.bubble')) {
 		if (!element) continue;
 
