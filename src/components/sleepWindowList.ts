@@ -9,23 +9,24 @@ import { entriesAverage } from '../other/sleepWindowHelpers';
 
 const template = `
 	<div>
-		<alert v-if="timeForNewWindow" class="mb-5">
-			<div v-if="datesToRegister().length">
-				<h3>{{ labelNewWindowHeader }}</h3>
-				<p>{{ labelMissingDays }}</p>
+		<alert v-if="isBeforeFirstNight" :title="labelNewWindowSavedHeader">
+			<p>{{ labelNewWindowSavedText }}</p>
+		</alert>
+		<alert v-else-if="timeForNewWindow && datesToRegister().length" class="mb-5" :title="labelNewWindowHeader">
+			<p>{{ labelMissingDays }}</p>
 
-				<button class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelMissingDaysButton }}</button>
-			</div>
+			<button class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelMissingDaysButton }}</button>
+		</alert>
+		<alert v-else-if="timeForNewWindow" :title="labelNewWindowHeader">
+			<p>{{ labelNewWindowText }}</p>
 
-			<div v-else>
-				<h3>{{ labelNewWindowHeader }}</h3>
-				<p>{{ labelNewWindowText }}</p>
-
-				<button class="btn btn-block btn-primary" @click="onNewWindowClick">{{ labelNewWindowButton }}</button>
-			</div>
+			<button class="btn btn-block btn-primary" @click="onNewWindowClick">{{ labelNewWindowButton }}</button>
+		</alert>
+		<alert v-else-if="isFirstNightRegistered" :title="labelFirstNightRegisteredHeader">
+			<p>{{ labelFirstNightRegisteredText }}</p>
 		</alert>
 
-		<button v-if="!timeForNewWindow" class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
+		<button v-if="!timeForNewWindow && datesToRegister().length" class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
 
 		<div class="sleep-window sleep-window-list mb-5 mt-5">
 			<table v-for="(window, index) in sortedWindows" style="table-layout: fixed;">
@@ -43,7 +44,7 @@ const template = `
 					<tr>
 						<th colspan="3"><strong>Sömnfönster</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
 					</tr>
-					<tr v-for="entry in entriesWithMissingDates(window)" @click="onEntryClick(entry)" :class="{ 'bg-c-pink-bright': !entry.quality }">
+					<tr v-for="entry in entriesWithMissingDates(window)" @click="onEntryClick(entry)" class="cursor-pointer" :class="{ 'bg-c-pink-bright': !entry.quality }">
 						<td>{{ formatDate(entry.nightBefore) }}</td>
 						<td>
 							<div class="sleep-window-list-quality d-flex align-items-center">
@@ -80,8 +81,8 @@ const template = `
 			<div class="p-3 mt-5 mb-5" style="border: 2px solid red">
 				<strong>Fejka dagens datum:</strong>
 				<input :value="fakeNow"/>
-				<span style="color: red; font-size:5rem;" @click="decFakeNow">&#xab</span>
-				<span style="color: green; font-size:5rem; float: right" @click="incFakeNow">&#xbb</span>
+				<span class="cursor-pointer" style="color: red; font-size:5rem;" @click="decFakeNow">&#xab</span>
+				<span class="cursor-pointer" style="color: green; font-size:5rem; float: right" @click="incFakeNow">&#xbb</span>
 			</div>
 		</div>
 	</div>
@@ -112,25 +113,41 @@ export default {
 			type: String,
 			default: 'Genomsnitt:'
 		},
+		labelNewWindowSavedHeader: {
+			type: String,
+			default: 'Bra, nu är ditt sömnfönster bestämt!'
+		},
+		labelNewWindowSavedText: {
+			type: String,
+			default: 'Börja registrera din sömn så snart du vaknat imorgon. Om några dagar behöver du utvärdera om du ska ändra ditt sömnfönster.'
+		},
+		labelFirstNightRegisteredHeader: {
+			type: String,
+			default: 'Bra jobbat!'
+		},
+		labelFirstNightRegisteredText: {
+			type: String,
+			default: 'Nu har du registrerat din första natts sömn, välkommen tillbaka imorgon!'
+		},
 		labelNewWindowHeader: {
 			type: String,
-			default: "Dags att ändra sömnfönster!"
+			default: 'Dags att ändra sömnfönster!'
 		},
 		labelNewWindowText: {
 			type: String,
-			default: "Nu har du registrerat sömn i ett antal dagar och det är dags att modifiera ditt sömnfönster."
+			default: 'Nu har du registrerat sömn i ett antal dagar och det är dags att modifiera ditt sömnfönster.'
 		},
 		labelMissingDays: {
 			type: String,
-			default: "Men det finns oregistrerade dagar, så först behöver du estimera sömnen för de dagarna."
+			default: 'Men det finns oregistrerade dagar, så först behöver du estimera sömnen för de dagarna.'
 		},
 		labelMissingDaysButton: {
 			type: String,
-			default: "Registrera missade dagar"
+			default: 'Registrera missade dagar'
 		},
 		labelNewWindowButton: {
 			type: String,
-			default: "Ändra sömnfönster"
+			default: 'Ändra sömnfönster'
 		},
 	},
 	template,
@@ -147,6 +164,10 @@ export default {
 		eventBus.$off('action_save', thisAny.onSave);
 	},
 	methods: {
+		hasSlot(slotName: string): boolean {
+			// @ts-ignore
+			return !!this.$slots[slotName];
+		},
 		focus() {
 			const thisAny = this as any;
 			eventBus.$emit('scrollToSection', thisAny.sectionIndex);
@@ -256,6 +277,14 @@ export default {
 			// @ts-ignore
 			return this.$store.getters['sleepWindow/timeForNewWindow'];
 		},
+		isBeforeFirstNight(): boolean {
+			const thatAny = this as any;
+			return !thatAny.datesToRegister().length && !thatAny.activeWindow.entries.length;
+		},
+		isFirstNightRegistered(): boolean {
+			const thatAny = this as any;
+			return thatAny.activeWindow.entries.length === 1 && !thatAny.datesToRegister().length;
+		}
 	},
 	components: {
 		alert,

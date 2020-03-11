@@ -478,8 +478,14 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			} else {
 				returnStr += node.outerHTML;
 			}
-		} else if (node.nodeName === 'PROBLEM-SOLVING' || node.nodeName === 'PROBLEM-SOLVING-LIST') {
-			// Forward action_popup event
+		} else if ([
+			'PROBLEM-SOLVING',
+			'PROBLEM-SOLVING-LIST',
+			'SLEEP-WINDOW-ESTIMATE',
+			'SLEEP-WINDOW-CONFIGURATION',
+			'SLEEP-WINDOW-LIST',
+			'SLEEP-WINDOW-REGISTER',
+		].includes(node.nodeName)) {
 			node.setAttribute('v-on:action_popup', 'action_popup');
 			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);
@@ -494,8 +500,8 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 				node.removeChild(element);
 			}
 
-			// Find all buttons and inject them as named slots
-			for (const element of node.querySelectorAll('button')) {
+			// Find all buttons and info alert and inject them as named slots
+			for (const element of node.querySelectorAll('button, alert')) {
 				const template = document.createElement('template');
 				template.setAttribute(`v-slot:${element.id}`, '');
 
@@ -504,20 +510,6 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 				node.appendChild(template);
 				node.removeChild(element);
 			}
-
-			returnStr += node.outerHTML;
-		} else if ([
-			'SLEEP-WINDOW-ESTIMATE',
-			'SLEEP-WINDOW-CONFIGURATION',
-			'SLEEP-WINDOW-LIST',
-			'SLEEP-WINDOW-REGISTER',
-		].includes(node.nodeName)) {
-			node.setAttribute('namespace', worksheet.namespace);
-			node.setAttribute('instance-id', instanceId);
-			node.setAttribute('section-index', String(sectionIndex));
-
-			// Generate ID if not already specified
-			node.id = node.id || `id_${uuid.v4()}`;
 
 			returnStr += node.outerHTML;
 		} else {

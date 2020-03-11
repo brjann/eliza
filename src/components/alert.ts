@@ -1,5 +1,6 @@
 const template = /*html*/`
 	<div role="alert" aria-live="polite" aria-atomic="true" class="eliza-alert eliza-alert-info" v-if="show">
+		<h3 v-if="title">{{ title }}</h3>
 		<slot></slot>
 
 		<button v-if="closable" class="no-button close" @click="close">
@@ -13,7 +14,11 @@ export default {
 		closable: {
 			type: Boolean,
 			default: false
-		}
+		},
+		title: {
+			type: String,
+			default: ''
+		},
 	},
 	data(): any {
 		return {

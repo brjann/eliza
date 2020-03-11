@@ -1,7 +1,7 @@
 const template = /*html*/`
 <div class="yes-no-container d-flex">
-	<div class="yes-no-button yes w-100" :class="{ selected: answer === true }" @click="onClick(true)">Ja</div>
-	<div class="yes-no-button no w-100" :class="{ selected: answer === false }" @click="onClick(false)">Nej</div>
+	<div class="yes-no-button yes w-100 cursor-pointer" :class="{ selected: answer === true }" @click="onClick(true)">Ja</div>
+	<div class="yes-no-button no w-100 cursor-pointer" :class="{ selected: answer === false }" @click="onClick(false)">Nej</div>
 </div>`;
 
 type Data = {
