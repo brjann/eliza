@@ -1,17 +1,26 @@
+import Vue from 'vue';
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
 import { DateTime } from 'luxon';
 import uuid from 'uuid';
+import _ from 'lodash';
 
+import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { SleepWindow, SleepWindowEstimate, SleepWindowState, SleepWindowEntry, ProblemSolvingContentIdentifiers } from '../models/sleepWindowModels';
+import { SleepWindow, SleepWindowEstimate, SleepWindowState, SleepWindowEntry, SleepWindowContentIdentifiers, SleepWindowConfig } from '../models/sleepWindowModels';
 
 const sleepWindowContentKeyPrefix = 'sleep-window_';
 let loadedInstance = '';
 
 function defaultState(): SleepWindowState {
     return {
+        config: {
+            days: 6,
+            goodSleepPercentage: 85,
+            minutesIncrease: 30,
+            minutesDecrease: 30,
+        },
         estimate: {
             goesToBed: '',
             goesOutOfBed: '',
@@ -24,7 +33,6 @@ function defaultState(): SleepWindowState {
             inBed: '',
             outOfBed: '',
             startDate: '',
-            endDate: '',
             entries: [],
         },
         fakeNow: DateTime.local().toISODate(),
@@ -37,14 +45,61 @@ const sleepWindowStore = {
     getters: {
         getField,
 
+        isFirstWindow(state: SleepWindowState): boolean {
+            return state.windows.length === 1;
+        },
+        timeForNewWindow(state: SleepWindowState, getters: any): boolean {
+            if (!state.activeWindow || !state.activeWindow.startDate) return false;
+
+            const endDate = DateTime.fromISO(getters.endDate);
+            // TODO: Fake now enabled to ease testing, disable when ready
+            const now = state.fakeNow;
+            //const now = DateTime.local().toISODate();
+            const nowDate = DateTime.fromISO(now).startOf('day');
+
+            // Compare on DateTime object doesn't work when constructed as they are here, convert to ISO and compare instead
+            return nowDate >= endDate;
+        },
+        endDate(state: SleepWindowState): string {
+            if (!state.activeWindow || !state.activeWindow.startDate) return DateTime.local().toISODate();
+
+            const endDate = DateTime.fromISO(state.activeWindow.startDate)
+                .startOf('day')
+                .plus({ 'days': state.config.days })
+                .toISO();
+
+            return endDate;
+        },
+        activeWindowStr(state: SleepWindowState, getters: any): string {
+            if (!state.activeWindow || !state.activeWindow.startDate) return '';
+
+            function toStr(date: any): string{
+                return `${date.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short'})}`
+            }
+
+            const endDate = DateTime.fromISO(getters.endDate);
+            const startDate = DateTime.fromISO(state.activeWindow.startDate);
+            const resultStr = `${toStr(startDate)} - ${toStr(endDate)}`;
+
+            return resultStr;
+        },
         datesToRegister(state: SleepWindowState): string[] {
             if (!state.activeWindow || !state.activeWindow.startDate) return [];
 
             // TODO: Fake now enabled to ease testing, disable when ready
             const now = state.fakeNow;
             //const now = DateTime.local().toISODate();
-            const firstDate = DateTime.fromISO(DateTime.fromISO(state.activeWindow.startDate).toISODate()).plus({'days': 1});
-            const lastDate = DateTime.fromISO(now);
+            const firstDate = DateTime.fromISO(DateTime.fromISO(state.activeWindow.startDate)
+                .startOf('day')
+                .toISODate())
+                .plus({'days': 1});
+            let lastDate = DateTime.fromISO(now).startOf('day');
+
+            // Cap last date to max days in sleep window
+            const daysSinceStart = lastDate.diff(firstDate).as('days');
+            if (daysSinceStart > state.config.days - 1) {
+                lastDate = firstDate.plus({ 'days': state.config.days - 1 });
+            }
 
             if (lastDate < firstDate) return [];
 
@@ -69,6 +124,10 @@ const sleepWindowStore = {
 
         resetState(state: SleepWindowState) {
             Object.assign(state, defaultState());
+        },
+
+        setConfig(state: SleepWindowState, config: SleepWindowConfig) {
+            Object.assign(state.config, config);
         },
 
         // SleepWindowEstimate
@@ -96,12 +155,15 @@ const sleepWindowStore = {
             let activeWindow = state.windows.find((window: SleepWindow) => window.id === state.activeWindowId);
 
             if (!state.activeWindowId || !activeWindow) {
+                // TODO: Fake now enabled to ease testing, disable when ready
+                const now = state.fakeNow;
+                //const now = DateTime.local().toISODate();
+
                 activeWindow = {
                     id: uuid.v4(),
                     inBed: '',
                     outOfBed: '',
-                    startDate: DateTime.local().toISO(),
-                    endDate: '',
+                    startDate: now,
                     entries: [],
                 }
                 state.windows.push(activeWindow);
@@ -109,6 +171,24 @@ const sleepWindowStore = {
             }
 
             state.activeWindow = activeWindow;
+        },
+        newWindow(state: SleepWindowState, payload: any) {
+            // TODO: Fake now enabled to ease testing, disable when ready
+            const now = state.fakeNow;
+            //const now = DateTime.local().toISODate();
+
+            const { inBed, outOfBed } = payload;
+            const newWindow = {
+                id: uuid.v4(),
+                inBed,
+                outOfBed,
+                startDate: now,
+                entries: [],
+            }
+
+            state.windows.push(newWindow);
+            state.activeWindowId = newWindow.id;
+            state.activeWindow = newWindow;
         },
 
         // Entries
@@ -125,7 +205,7 @@ const sleepWindowStore = {
         }
     },
     actions: {
-        async load(context: any, contentIdentifiers: ProblemSolvingContentIdentifiers) {
+        async load(context: any, contentIdentifiers: SleepWindowContentIdentifiers) {
             const { namespace, instanceId } = contentIdentifiers;
 
             // Check if instance is already loaded (need to wait for loading in case multiple calls from different places should be allowed)
@@ -137,10 +217,11 @@ const sleepWindowStore = {
 
             console.log('Loaded sleep window state: ' + JSON.stringify(instanceData));
 
-			// No instance data to load
-			if (!instanceData || !instanceData.state) {
+            // No instance data to load
+            if (!instanceData || !instanceData.state) {
                 context.commit('resetState');
                 context.commit('setActiveWindow');
+                eventBus.$emit('sleepWindowStoreLoaded');
                 console.log(`No instance data found for instance: ${instanceId}`);
                 return;
             }
@@ -158,24 +239,27 @@ const sleepWindowStore = {
             } catch (err) {
                 console.log(`Failed to load sleep window data, err: ${err}`);
             }
+
+            eventBus.$emit('sleepWindowStoreLoaded');
         },
-        async save(context: any, contentIdentifiers: ProblemSolvingContentIdentifiers) {
+        save: _.debounce(async (context: any, contentIdentifiers: SleepWindowContentIdentifiers) => {
             const { namespace, instanceId } = contentIdentifiers;
 
             const apiContent: APIContent = {};
             const contentKey = `${sleepWindowContentKeyPrefix}_${namespace}_${instanceId}`;
 
-            const stateToStore = JSON.parse(JSON.stringify(context.state));
+            const stateToStore = JSON.parse(JSON.stringify(context.state)) as SleepWindowState;
             delete stateToStore.activeWindow;
             delete stateToStore.fakeNow;
+            delete stateToStore.config;
 
-			apiContent[contentKey] = {
-				state: JSON.stringify(stateToStore)
-			};
+            apiContent[contentKey] = {
+                state: JSON.stringify(stateToStore)
+            };
 
             console.log(`Storing sleep window state: ${JSON.stringify(apiContent)}`);
-			await contentService.putContent(apiContent);
-        }
+            await contentService.putContent(apiContent);
+        }, 500),
     }
 };
 

@@ -4,23 +4,38 @@ import { DateTime } from 'luxon';
 
 import eventBus from '../other/eventBus';
 import alert from './alert';
-import { EntriesAverage, SleepWindowEntry, SleepWindow } from '../models/sleepWindowModels';
+import { EntriesAverage, SleepWindowEntry, SleepWindow, SleepWindowConfig } from '../models/sleepWindowModels';
 import { entriesAverage } from '../other/sleepWindowHelpers';
 
 const template = `
 	<div>
-		<alert v-if="false">
-			<div>
-				<h3>Dags att ändra sömnfönster</h3>
-				<p>Men du har missat två dagar, så först behöver du estimera sömnen för de dagarna.</p>
+		<alert v-if="timeForNewWindow" class="mb-5">
+			<div v-if="datesToRegister().length">
+				<h3>{{ labelNewWindowHeader }}</h3>
+				<p>{{ labelMissingDays }}</p>
+
+				<button class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelMissingDaysButton }}</button>
+			</div>
+
+			<div v-else>
+				<h3>{{ labelNewWindowHeader }}</h3>
+				<p>{{ labelNewWindowText }}</p>
+
+				<button class="btn btn-block btn-primary" @click="onNewWindowClick">{{ labelNewWindowButton }}</button>
 			</div>
 		</alert>
 
-		<button class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
+		<button v-if="!timeForNewWindow" class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
+
 		<div class="sleep-window sleep-window-list mb-5 mt-5">
-			<table v-for="window in windows">
-				<thead>
-					<th class="w-50">{{ labelNightBefore }}</th>
+			<table v-for="(window, index) in sortedWindows" style="table-layout: fixed;">
+				<colgroup>
+					<col class="w-50">
+					<col>
+					<col>
+				</colgroup>
+				<thead v-if="index === 0">
+					<th>{{ labelNightBefore }}</th>
 					<th>{{ labelQuality }}</th>
 					<th>{{ labelEfficiency }}</th>
 				</thead>
@@ -28,7 +43,7 @@ const template = `
 					<tr>
 						<th colspan="3"><strong>Sömnfönster</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
 					</tr>
-					<tr v-for="entry in entriesWithMissingDates(window.entries)" @click="onEntryClick(entry)" :class="{ 'bg-c-pink-bright': !entry.quality }">
+					<tr v-for="entry in entriesWithMissingDates(window)" @click="onEntryClick(entry)" :class="{ 'bg-c-pink-bright': !entry.quality }">
 						<td>{{ formatDate(entry.nightBefore) }}</td>
 						<td>
 							<div class="sleep-window-list-quality d-flex align-items-center">
@@ -47,14 +62,14 @@ const template = `
 					</tr>
 				</tbody>
 				<tfoot>
-					<tr :class="{ 'bg-c-pink-bright': datesToRegister.length , 'c-orange-medium': datesToRegister.length}">
+					<tr :class="{ 'bg-c-pink-bright': datesToRegister(window).length , 'c-orange-medium': datesToRegister(window).length}">
 						<td>{{ labelAverage }}</td>
 						<td>
-							<span v-if="!datesToRegister.length">{{ average(window).quality }}</span>
+							<span v-if="!datesToRegister(window).length">{{ average(window).quality }}</span>
 							<img v-else :src="getQualityIcon(0)"/>
 						</td>
 						<td>
-							<span v-if="!datesToRegister.length">{{ average(window).effectivity }}%</span>
+							<span v-if="!datesToRegister(window).length">{{ average(window).effectivity }}%</span>
 							<img v-else :src="getQualityIcon(0)"/>
 						</td>
 					</tr>
@@ -97,6 +112,26 @@ export default {
 			type: String,
 			default: 'Genomsnitt:'
 		},
+		labelNewWindowHeader: {
+			type: String,
+			default: "Dags att ändra sömnfönster!"
+		},
+		labelNewWindowText: {
+			type: String,
+			default: "Nu har du registrerat sömn i ett antal dagar och det är dags att modifiera ditt sömnfönster."
+		},
+		labelMissingDays: {
+			type: String,
+			default: "Men det finns oregistrerade dagar, så först behöver du estimera sömnen för de dagarna."
+		},
+		labelMissingDaysButton: {
+			type: String,
+			default: "Registrera missade dagar"
+		},
+		labelNewWindowButton: {
+			type: String,
+			default: "Ändra sömnfönster"
+		},
 	},
 	template,
 	async created() {
@@ -132,9 +167,10 @@ export default {
 			return DateTime.fromISO(date)
 				.toLocaleString({locale: 'sv-SE', weekday: 'short', day: 'numeric', month: 'short'})
 		},
-		entriesWithMissingDates(entries: SleepWindowEntry[]): SleepWindowEntry[] {
+		entriesWithMissingDates(window: SleepWindow): SleepWindowEntry[] {
 			//@ts-ignore
-			const datesToRegister: string[] = this.datesToRegister;
+			const datesToRegister: string[] = this.datesToRegister(window);
+			const entries = window.entries || [];
 
 			const withMissingDates = [
 				...entries,
@@ -162,8 +198,10 @@ export default {
 			}
 		},
 		isEffectivityFirstPlace(effectivity: number): boolean {
-			// TODO: Config value for threshold
-			return (effectivity > 85);
+			const thatAny = this as any;
+			const config = thatAny.config as unknown as SleepWindowConfig;
+
+			return (effectivity >= config.goodSleepPercentage);
 		},
 		average(window: SleepWindow): EntriesAverage {
 			return entriesAverage(window.entries || []);
@@ -182,22 +220,41 @@ export default {
 				sectionIndex: thisAny.sectionIndex
 			});
 		},
+		onNewWindowClick() {
+			const thisAny = this as any;
+			eventBus.$emit('sleepWindowConfigurationNewWindow');
+			eventBus.$emit('previous', {
+				sectionIndex: thisAny.sectionIndex
+			});
+		},
 		onSave() {
 			// @ts-ignore
 			this.$store.dispatch('sleepWindow/save', { namespace: this.namespace, instanceId: this.instanceId }); // TODO: Not sure in which component to put this in
+		},
+		datesToRegister(window: SleepWindow): string[] {
+			const thatAny = this as any;
+
+			if (window && thatAny.activeWindow.id !== window.id) return [];
+
+			return thatAny.$store.getters['sleepWindow/datesToRegister'];
 		},
 	},
 	computed: {
 		...mapFields('sleepWindow', [
 			'fakeNow',
 			'activeWindow',
+			'config',
 		]),
 		...mapMultiRowFields('sleepWindow', [
 			'windows'
 		]),
-		datesToRegister(): string[] {
+		sortedWindows() {
+			const windows: SleepWindow[] = this.windows;
+			return windows.sort((a, b) => a.startDate < b.startDate ? -1 : (a.startDate === b.startDate ? 0 : 1)).reverse();
+		},
+		timeForNewWindow(): boolean {
 			// @ts-ignore
-			return this.$store.getters['sleepWindow/datesToRegister'];
+			return this.$store.getters['sleepWindow/timeForNewWindow'];
 		},
 	},
 	components: {

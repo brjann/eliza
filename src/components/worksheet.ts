@@ -513,9 +513,6 @@ const wrapperComponent = {
 		const progressData = await progressDataService.getInstance(this.worksheet, this.instanceId);
 		if (!progressData || !progressData.instanceName) {
 			this.instanceName = DateTime.local().toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short', year: 'numeric'});
-
-			// Save instance progress
-			await progressDataService.updateInstance(this.worksheet, this.instanceId, this.instanceName);
 		}
 
 		// Get metadata from worksheet tags

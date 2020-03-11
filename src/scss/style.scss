@@ -206,13 +206,27 @@ button p {
 	border-radius: 0;
 	padding: 1.5rem 2.5rem;
 
-	button.close {
-		position: absolute;
-		top: 1rem;
-		right: 1rem;
+	button {
+		&.btn-primary {
+			border-color: $blue-dark;
+			background-color: $blue-dark;
+			color: $white;
+		}
 
-		svg {
-			width: 2rem;
+		&.btn-secondary {
+			border-color: $white;
+			background-color: $white;
+			color: $blue-dark;
+		}
+
+		&.close {
+			position: absolute;
+			top: 1rem;
+			right: 1rem;
+
+			svg {
+				width: 2rem;
+			}
 		}
 	}
 }
@@ -1357,6 +1371,10 @@ div.bubble.collapsable:first-child {
 
 	&.sleep-window-list {
 		table {
+			&:not(:last-child) {
+				margin-bottom: 3rem;
+			}
+
 			tfoot {
 				tr td {
 					padding: 1.5rem 1rem;
@@ -1418,6 +1436,31 @@ div.bubble.collapsable:first-child {
 					white-space: nowrap;
 				}
 			}
+		}
+	}
+}
+
+.yes-no-container {
+	width: 12rem;
+
+	.yes-no-button {
+		font-size: 1.7rem;
+		line-height: 1.7rem;
+		text-align: center;
+		padding: 1.2rem 1rem;
+		border: 1px solid;
+		border-color: $blue-dark;
+		color: $blue-bright;
+		background-color: white;
+
+		&+.yes-no-button {
+			border-left: none;
+		}
+
+		&.selected {
+			color: white;
+			background-color: $blue-dark;
+			font-weight: bold;
 		}
 	}
 }

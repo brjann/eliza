@@ -1,6 +1,6 @@
 import { SleepWindowEstimate, SleepWindowDuration, SleepWindowEntry, EntriesAverage } from '../models/sleepWindowModels';
 
-import { DateTime } from 'luxon';
+import { DateTime, Duration } from 'luxon';
 
 export function getDuration(startTimeStr: string, endTimeStr: string, subtractTime: string = ''): SleepWindowDuration {
     if (!startTimeStr || !endTimeStr) {
@@ -42,6 +42,16 @@ export function getDuration(startTimeStr: string, endTimeStr: string, subtractTi
     };
 
     return totalDuration;
+}
+
+export function addMinuesToDuration(duration: SleepWindowDuration, minutes: number): SleepWindowDuration {
+    const durationAsMinutes = Duration.fromObject(duration).as('minutes');
+    const resultAsMinutes = durationAsMinutes + minutes;
+    const resultAsDuration = Duration.fromObject({
+        minutes: resultAsMinutes
+    }).shiftTo('hours', 'minutes');
+
+    return resultAsDuration.toObject();
 }
 
 export function timeInBed(estimate: SleepWindowEstimate): SleepWindowDuration {

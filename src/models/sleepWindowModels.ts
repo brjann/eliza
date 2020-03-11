@@ -1,6 +1,13 @@
-export type ProblemSolvingContentIdentifiers = {
+export type SleepWindowContentIdentifiers = {
     namespace: string,
     instanceId: string,
+};
+
+export type SleepWindowConfig = {
+    days: number,
+    goodSleepPercentage: number,
+    minutesIncrease: number,
+    minutesDecrease: number,
 };
 
 export type SleepWindow = {
@@ -8,7 +15,6 @@ export type SleepWindow = {
 	inBed: string;
 	outOfBed: string;
 	startDate: string;
-    endDate: string;
     entries?: SleepWindowEntry[];
 }
 
@@ -33,6 +39,7 @@ export type SleepWindowDuration = {
 };
 
 export type SleepWindowState = {
+    config: SleepWindowConfig,
     estimate: SleepWindowEstimate,
     windows: SleepWindow[],
     activeWindowId: string,
