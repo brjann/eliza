@@ -1470,9 +1470,14 @@ div.bubble.collapsable:first-child {
 	display: flex;
 	align-items: center;
 
-	color: $blue-dark;
+	color: $grey-medium;
 	font-size: 1.7rem;
 	font-weight: bold;
+
+	&.expandable {
+		color: $blue-dark;
+		cursor: pointer;
+	}
 
 	.icon {
 		width: 1rem;

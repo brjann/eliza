@@ -1,6 +1,6 @@
 const template = `
-	<div class="time-picker-view" @click="onClick">
-		<span class="mr-2" :class="{ 'c-grey-medium': !expandable }">{{ displayValue }}</span>
+	<div class="time-picker-view" :class="{ expandable: expandable }" @click="onClick">
+		<span class="mr-2">{{ displayValue }}</span>
 		<img v-if="expandable" src="icons/downArrowDarkBlue.svg" class="icon" :class="{ 'rotate-180': expanded }"/>
 	</div>
 `;
