@@ -2,10 +2,10 @@
 import { mapState } from 'vuex';
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
-// @ts-ignore
-import VueTimepicker from 'vue2-timepicker';
 import { DateTime, Duration } from 'luxon';
 
+import timePicker from './timePicker';
+import timePickerView from './timePickerView';
 import eventBus from '../other/eventBus';
 import yesNo from './yesNo';
 import { SleepWindowDuration, SleepWindowEstimate, SleepWindow, EntriesAverage, SleepWindowConfig } from '../models/sleepWindowModels';
@@ -71,30 +71,42 @@ const template = `
 
 
 			<div v-if="newWindow">
-				<div class="card-section d-flex align-items-center justify-content-between">
-					<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-					<vue-timepicker v-model="newOutOfBed" @change="calcInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" hide-clear-button/>
+				<div class="card-section d-flex flex-column">
+					<div class="d-flex align-items-center justify-content-between">
+						<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
+						<time-picker-view v-model="newOutOfBed" :expanded.sync="timePickerVisibility.outOfBed"></time-picker-view>
+					</div>
+
+					<time-picker :visible="timePickerVisibility.outOfBed" v-model="newOutOfBed" @input="calcInBed" :default="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 				</div>
 
 				<div class="card-section d-flex align-items-center justify-content-between">
 					<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
-					<vue-timepicker disabled v-model="newInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" hide-clear-button/>
+					<time-picker-view v-model="newInBed"></time-picker-view>
 				</div>
 			</div>
 			<div v-else>
-				<div class="card-section d-flex align-items-center justify-content-between">
-					<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-					<vue-timepicker v-model="outOfBed" @change="calcInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" hide-clear-button/>
+				<div class="card-section d-flex flex-column">
+					<div class="d-flex align-items-center justify-content-between">
+						<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
+						<time-picker-view v-model="outOfBed" :expanded.sync="timePickerVisibility.outOfBed"></time-picker-view>
+					</div>
+
+					<time-picker :visible="timePickerVisibility.outOfBed" v-model="outOfBed" @input="calcInBed" :default="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 				</div>
 
 				<div class="card-section d-flex align-items-center justify-content-between">
 					<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
-					<vue-timepicker disabled v-model="inBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" hide-clear-button/>
+					<time-picker-view v-model="inBed"></time-picker-view>
 				</div>
 			</div>
 		</div>
     </div>
 `;
+
+type VisibilityMap = {
+	outOfBed: boolean,
+};
 
 type Data = {
 	newWindow: boolean,
@@ -102,6 +114,7 @@ type Data = {
 	newInBed: string,
 	goodSleepAnswer: boolean | null,
 	sleepyAnswer: boolean | null,
+	timePickerVisibility: VisibilityMap,
 };
 
 export default {
@@ -153,6 +166,18 @@ export default {
 			type: String,
 			default: '15'
 		},
+		timePickerMinutesStep: {
+			type: String,
+			default: '15'
+		},
+		timePickerToBedDefault: {
+			type: String,
+			default: '22:00'
+		},
+		timePickerOutOfBedDefault: {
+			type: String,
+			default: '07:00'
+		}
 	},
 	template,
 	data: (): Data => {
@@ -162,6 +187,9 @@ export default {
 			newInBed: '',
 			goodSleepAnswer: null,
 			sleepyAnswer: null,
+			timePickerVisibility: {
+				outOfBed: false,
+			}
 		}
 	},
 	created() {
@@ -190,7 +218,10 @@ export default {
 				days: Number(thatAny.days),
 				goodSleepPercentage: Number(thatAny.goodSleepPercentage),
 				minutesIncrease: Number(thatAny.minutesIncrease),
-				minutesDecrease: Number(thatAny.minutesDecrease)
+				minutesDecrease: Number(thatAny.minutesDecrease),
+				timePickerMinutesStep: Number(thatAny.timePickerMinutesStep),
+				timePickerToBedDefault: thatAny.timePickerToBedDefault,
+				timePickerOutOfBedDefault: thatAny.timePickerOutOfBedDefault,
 			});
 		},
 		onSleepWindowConfigurationNewWindow() {
@@ -333,6 +364,7 @@ export default {
 	},
 	components: {
 		yesNo,
-		VueTimepicker,
+		timePicker,
+		timePickerView,
 	},
 };

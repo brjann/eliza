@@ -4,10 +4,16 @@ export type SleepWindowContentIdentifiers = {
 };
 
 export type SleepWindowConfig = {
+    // sleep window
     days: number,
     goodSleepPercentage: number,
     minutesIncrease: number,
     minutesDecrease: number,
+
+    // timepicker
+    timePickerMinutesStep: number,
+    timePickerToBedDefault: string,
+    timePickerOutOfBedDefault: string,
 };
 
 export type SleepWindow = {

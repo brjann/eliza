@@ -9,7 +9,6 @@ $theme-colors: (
 
 @import '../../node_modules/bootstrap/scss/bootstrap';
 @import '../../node_modules/bootstrap-vue/src/index.scss';
-@import '../../node_modules/vue2-timepicker/dist/VueTimepicker';
 
 $content-max-width: 600px;
 
@@ -138,6 +137,8 @@ button p {
 .c-orange-dark { color: $orange-dark !important; }
 .c-orange-medium { color: $orange-medium !important; }
 .c-yellow-medium { color: $yellow-medium !important; }
+.c-grey-dark { color: $grey-dark !important; }
+.c-grey-medium { color: $grey-medium !important; }
 
 .bg-c-grey-bright { background-color: $grey-bright !important; }
 .bg-c-blue-dark { background-color: $blue-dark !important; }
@@ -447,8 +448,8 @@ button p {
 		margin-right: -2.5rem;
 		padding-left: 2.5rem;
 		padding-right: 2.5rem;
-		padding-top: 1rem;
-		padding-bottom: 1rem;
+		padding-top: 1.3rem;
+		padding-bottom: 1.3rem;
 		border-top: 0.1rem solid $grey-bright;
 	}
 
@@ -1347,13 +1348,6 @@ div.bubble.collapsable:first-child {
 		font-size: 1.8rem;
 	}
 
-	.sleep-window-timepicker-input {
-		width: 8rem !important;
-		margin-bottom: 0;
-		font-size: 1.6rem !important;
-		border: none !important;
-	}
-
 	.sleep-window-list-quality {
 		font-size: 1.2rem;
 		color: $blue-dark;
@@ -1465,6 +1459,64 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.time-picker {
+	display: flex;
+	justify-content: space-between;
+
+	width: 130px;
+}
+
+.time-picker-view {
+	display: flex;
+	align-items: center;
+
+	color: $blue-dark;
+	font-size: 1.7rem;
+	font-weight: bold;
+
+	.icon {
+		width: 1rem;
+		height: 1rem;
+	}
+}
+
+.counter {
+	display: flex;
+	flex-direction: column;
+
+	width: 55px;
+
+	border: 2px solid $bluegreen-bright;
+	border-top: none;
+	border-bottom: none;
+
+	.counter-button {
+		height: 30px;
+
+		border: none;
+		outline: none;
+		background-color: $bluegreen-bright;
+		font-size: 2.6rem;
+		color: white;
+
+
+	}
+
+	.counter-input {
+		margin: 0;
+		text-align: center;
+		padding: 0.7rem 1rem;
+
+		border: none;
+
+		font-size: 1.6rem;
+		font-weight: bold;
+		color: black;
+
+		height: 30px;
+	}
+}
+
 .vue-notification-save {
 	text-transform: uppercase;
 	text-align: center !important;
@@ -1489,18 +1541,6 @@ div.bubble.collapsable:first-child {
 .vue-notification-group {
 	z-index: 5 !important;
 	position: unset !important;
-}
-
-// Hacks to get vue2-timepicker to work
-.vue__time-picker .time-picker-overlay {
-	position: absolute !important;
-}
-
-.vue__time-picker .dropdown {
-	left: -10rem;
-}
-.vue__time-picker {
-	width: unset;
 }
 
 .fade-enter-active, .fade-leave-active {

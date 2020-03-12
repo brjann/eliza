@@ -1,4 +1,3 @@
-import Vue from 'vue';
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
 import { DateTime } from 'luxon';
@@ -20,6 +19,9 @@ function defaultState(): SleepWindowState {
             goodSleepPercentage: 85,
             minutesIncrease: 30,
             minutesDecrease: 30,
+            timePickerMinutesStep: 15,
+            timePickerToBedDefault: '22:00',
+            timePickerOutOfBedDefault: '07:00',
         },
         estimate: {
             goesToBed: '',

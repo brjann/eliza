@@ -1,7 +1,8 @@
 // @ts-ignore
 import Vue from 'vue';
-//@ts-ignore
-import VueTimepicker from 'vue2-timepicker';
+
+import timePicker from './timePicker';
+import timePickerView from './timePickerView';
 import eventBus from '../other/eventBus';
 //@ts-ignore
 import { mapFields } from 'vuex-map-fields';
@@ -31,21 +32,33 @@ const template = `
 		</div>
 
 		<!-- To bed -->
-		<div class="card-section d-flex align-items-center justify-content-between">
-			<label class="flex-shrink-0 mb-0">{{ labelWhenInBed }}</label>
-			<vue-timepicker ref="toBedRef" v-model="entry.toBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 6], [18, 23]]" hide-disabled-hours hide-clear-button/>
+		<div class="card-section d-flex flex-column">
+			<div class="d-flex align-items-center justify-content-between">
+				<label class="flex-shrink-0 mb-0">{{ labelWhenInBed }}</label>
+				<time-picker-view v-model="entry.toBed" :expanded.sync="timePickerVisibility.toBed"></time-picker-view>
+			</div>
+
+			<time-picker :visible="timePickerVisibility.toBed" v-model="entry.toBed" :default="timePickerToBedDefault" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 		</div>
 
 		<!-- Out of bed -->
-		<div class="card-section d-flex align-items-center justify-content-between">
-			<label class="flex-shrink-0 mb-0">{{ labelWhenOutOfBed }}</label>
-			<vue-timepicker ref="outOfBedRef" v-model="entry.outOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
+		<div class="card-section d-flex flex-column">
+			<div class="d-flex align-items-center justify-content-between">
+				<label class="flex-shrink-0 mb-0">{{ labelWhenOutOfBed }}</label>
+				<time-picker-view v-model="entry.outOfBed" :expanded.sync="timePickerVisibility.outOfBed"></time-picker-view>
+			</div>
+
+			<time-picker :visible="timePickerVisibility.outOfBed" v-model="entry.outOfBed" :default="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 		</div>
 
 		<!-- Awake -->
-		<div class="card-section d-flex align-items-center justify-content-between">
-			<label class="flex-shrink-0 mb-0">{{ labelAwake }}</label>
-			<vue-timepicker ref="awakeRef" v-model="entry.awake" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
+		<div class="card-section d-flex flex-column">
+			<div class="d-flex align-items-center justify-content-between">
+				<label class="flex-shrink-0 mb-0">{{ labelAwake }}</label>
+				<time-picker-view v-model="entry.awake" :expanded.sync="timePickerVisibility.awake"></time-picker-view>
+			</div>
+
+			<time-picker :visible="timePickerVisibility.awake" v-model="entry.awake" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 		</div>
 
 		<!-- Quality -->
@@ -97,9 +110,16 @@ enum RegisterMode {
 	Edit,
 }
 
+type VisibilityMap = {
+	toBed: boolean,
+	outOfBed: boolean,
+	awake: boolean,
+};
+
 type SleepWindowRegisterData = {
 	entry: SleepWindowEntry,
 	mode: RegisterMode,
+	timePickerVisibility: VisibilityMap,
 };
 
 export default {
@@ -144,6 +164,11 @@ export default {
 		return {
 			entry: createDefaultEntry(),
 			mode: RegisterMode.New,
+			timePickerVisibility: {
+				toBed: false,
+				outOfBed: false,
+				awake: false,
+			},
 		}
 	},
 	created() {
@@ -170,7 +195,7 @@ export default {
 		registerEntry(entry: SleepWindowEntry) {
 			const that = this as unknown as SleepWindowRegisterData;
 
-			this.clearTimePickers();
+			this.closeTimePickers()
 
 			that.mode = RegisterMode.New;
 		},
@@ -205,10 +230,9 @@ export default {
 			const copyToStore = JSON.parse(JSON.stringify(that.entry));
 			thisAny.$store.commit('sleepWindow/addSleepWindowEntry', copyToStore);
 
-			// Reset local entry, does not reset vue2-timepicker for some reason
+			// Reset local entry
 			Object.assign(that.entry, createDefaultEntry());
-			// Clear time pickers
-			this.clearTimePickers();
+			this.closeTimePickers()
 
 			// TODO: Check if there are more days to register and stay in this view in that case?
 			eventBus.$emit('previous', {
@@ -216,18 +240,21 @@ export default {
 			});
 			eventBus.$emit('action', 'save');
 		},
-		clearTimePickers() {
-			//@ts-ignore
-			this.$refs.toBedRef.clearTime();
-			//@ts-ignore
-			this.$refs.outOfBedRef.clearTime();
-			//@ts-ignore
-			this.$refs.awakeRef.clearTime();
-		}
+		closeTimePickers() {
+			const that = this as unknown as SleepWindowRegisterData;
+
+			for (const picker in that.timePickerVisibility) {
+				// @ts-ignore
+				that.timePickerVisibility[picker] = false;
+			}
+		},
 	},
 	computed: {
 		...mapFields('sleepWindow', [
 			'fakeNow',
+			'config.timePickerMinutesStep',
+			'config.timePickerToBedDefault',
+			'config.timePickerOutOfBedDefault',
 		]),
 		datesToRegister() {
 			const that = this as unknown as SleepWindowRegisterData;
@@ -291,6 +318,7 @@ export default {
 		}
 	},
 	components: {
-		VueTimepicker,
+		timePicker,
+		timePickerView,
 	},
 };

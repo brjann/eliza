@@ -1,21 +1,29 @@
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
-// @ts-ignore
-import VueTimepicker from 'vue2-timepicker';
 
+import timePicker from './timePicker';
+import timePickerView from './timePickerView';
 import { SleepWindowDuration, SleepWindowEstimate } from '../models/sleepWindowModels';
 import { timeInBed } from '../other/sleepWindowHelpers';
 
 const template = `
     <div class="sleep-window sleep-window-estimate mb-5 mt-5">
-		<div class="card-section d-flex align-items-center justify-content-between">
-			<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
-			<vue-timepicker v-model="goesToBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 6], [18, 23]]" hide-disabled-hours hide-clear-button/>
+		<div class="card-section d-flex flex-column">
+			<div class="d-flex align-items-center justify-content-between">
+				<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
+				<time-picker-view v-model="goesToBed" :expanded.sync="timePickerVisibility.goesToBed"></time-picker-view>
+			</div>
+
+			<time-picker :visible="timePickerVisibility.goesToBed" v-model="goesToBed" :default="timePickerToBedDefault" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 		</div>
 
-		<div class="card-section d-flex align-items-center justify-content-between">
-			<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-			<vue-timepicker v-model="goesOutOfBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
+		<div class="card-section d-flex flex-column">
+			<div class="d-flex align-items-center justify-content-between">
+				<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
+				<time-picker-view v-model="goesOutOfBed" :expanded.sync="timePickerVisibility.goesOutOfBed"></time-picker-view>
+			</div>
+
+			<time-picker :visible="timePickerVisibility.goesOutOfBed" v-model="goesOutOfBed" :default="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 		</div>
 
 		<div class="card-section d-flex align-items-center">
@@ -24,12 +32,26 @@ const template = `
 			</div>
 		</div>
 
-		<div class="card-section d-flex align-items-center justify-content-between">
-			<label class="flex-shrink-0 w-75 mb-0">{{ labelAwakeInBed }}</label>
-			<vue-timepicker v-model="awakeInBed" input-class="sleep-window-timepicker-input" placeholder="välj tid" format="HH:mm" hour-label="Tim" minute-label="Min" minute-interval="15" :hour-range="[[0, 12]]" hide-disabled-hours hide-clear-button/>
+		<div class="card-section d-flex flex-column">
+			<div class="d-flex align-items-center justify-content-between">
+				<label class="flex-shrink-0 w-75 mb-0">{{ labelAwakeInBed }}</label>
+				<time-picker-view v-model="awakeInBed" :expanded.sync="timePickerVisibility.awakeInBed"></time-picker-view>
+			</div>
+
+			<time-picker :visible="timePickerVisibility.awakeInBed" v-model="awakeInBed" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
 		</div>
     </div>
 `;
+
+type VisibilityMap = {
+	goesToBed: boolean,
+	goesOutOfBed: boolean,
+	awakeInBed: boolean,
+};
+
+type Data = {
+	timePickerVisibility: VisibilityMap,
+};
 
 export default {
     props: {
@@ -53,17 +75,34 @@ export default {
 		},
 	},
 	template,
+	data: () :Data => {
+		return {
+			timePickerVisibility: {
+				goesToBed: false,
+				goesOutOfBed: false,
+				awakeInBed: false,
+			},
+		}
+	},
 	async mounted() {
 	},
 	destroyed() {
 	},
 	methods: {
+		toggleTimePicker(name: string) {
+			const that = this as unknown as Data;
+			// @ts-ignore
+			that.timePickerVisibility[name] = !that.timePickerVisibility[name];
+		},
 	},
 	computed: {
 		...mapFields('sleepWindow', [
 			'estimate.goesToBed',
 			'estimate.goesOutOfBed',
 			'estimate.awakeInBed',
+			'config.timePickerMinutesStep',
+			'config.timePickerToBedDefault',
+			'config.timePickerOutOfBedDefault',
 		]),
 		timeInBed(): SleepWindowDuration {
 			const estimate: SleepWindowEstimate = {
@@ -76,6 +115,7 @@ export default {
 		}
 	},
 	components: {
-		VueTimepicker,
+		timePicker,
+		timePickerView,
 	},
 };
