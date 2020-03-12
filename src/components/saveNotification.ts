@@ -1,4 +1,3 @@
-import { BAlert } from 'bootstrap-vue';
 import eventBus from '../other/eventBus';
 
 const defaultNotificationDurationSec: number = 1;
@@ -45,7 +44,6 @@ export default {
 		}
 	},
 	components: {
-		'b-alert': BAlert,
 	},
 	created() {
 		const that = this as any;
