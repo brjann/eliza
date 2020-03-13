@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="61px" height="61px" viewBox="0 0 61 61" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 58 (84663) - https://sketch.com -->
+    <title>arbetsblad_gron</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Artboard" transform="translate(-481.000000, -433.000000)">
+            <g id="arbetsblad_gron" transform="translate(481.852500, 433.878600)">
+                <path d="M60,30.015 C60,46.591 46.564,60.027 30,60.027 C13.436,60.027 0,46.591 0,30.015 C0,13.436 13.436,2.84217094e-14 30,2.84217094e-14 C46.564,2.84217094e-14 60,13.436 60,30.015" id="Fill-3" fill="#159AA3"></path>
+                <polygon id="Fill-57" fill="#FDE27F" points="19.5879 33.7112 33.8419 19.4572 36.3579 21.9732 22.1039 36.2272"></polygon>
+                <polygon id="Fill-59" fill="#FDE27F" points="23.7657 37.8978 38.0177 23.6428 40.5337 26.1588 26.2797 40.4128"></polygon>
+                <path d="M42.2637,24.4876 L43.9357,22.8036 C45.3227,21.4146 45.3227,19.1646 43.9357,17.7756 L42.2637,16.1036 C40.8747,14.7166 38.6247,14.7166 37.2367,16.1036 L35.5057,17.7756 L42.2637,24.4876 Z" id="Fill-61" fill="#FDE27F"></path>
+                <path d="M18.2403,35.7161 L15.1213,43.3181 C14.8673,43.9211 15.1503,44.6161 15.7543,44.8701 C16.0493,44.9941 16.3813,44.9941 16.6763,44.8701 L24.2753,41.7521 L18.2403,35.7161 Z" id="Fill-63" fill="#FDE27F"></path>
+            </g>
+        </g>
+    </g>
+</svg>

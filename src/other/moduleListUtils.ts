@@ -79,11 +79,7 @@ export function getIcon(ws: WorksheetOverview): string {
 			const tag = ws.tags[i];
 			if (tag.startsWith('icon=')) {
 				const iconName = tag.substring(5);
-				if (ws.unlocked) {
-					return 'icons/' + iconName + 'Color.svg';
-				} else {
-					return 'icons/' + iconName + 'Grey.svg';
-				}
+				return `icons/${iconName}.svg`;
 			}
 		}
 	}

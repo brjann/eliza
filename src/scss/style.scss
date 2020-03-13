@@ -621,6 +621,10 @@ button p {
 .ws-icon {
 	width: 7.5rem;
 	height: 7.5rem;
+
+	&.locked {
+		filter: grayscale(1) opacity(0.75);
+	}
 }
 
 .ws-instance-edit-icon {
