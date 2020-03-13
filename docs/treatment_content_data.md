@@ -12,21 +12,20 @@ Används endast för att gruppera ikoner i vyn huvudspåret, grupper med samma n
 
 ### icon
 
-Används för att bestämma vilken ikon som övningen skall ha i listan. Lista på ikonvalen:
+Används för att bestämma vilken ikon som övningen skall ha i listan. Följande ikoner finns att välja på (kombinera vänsterkolumen med färg-raden, t.ex. "intro-orange":
 
-    paperclip
-    sun
-    pen
-    scissor
-    tape
-    party
-    globe
-    keyboard
-    key
+|           | -yellow | -orange | -green |
+|---------- | ----- | ------ | ------ |
+| intro     | ![](../static/icons/intro-yellow.svg) | ![](../static/icons/intro-orange.svg) | ![](../static/icons/intro-green.svg) |
+| education | ![](../static/icons/education-yellow.svg) | ![](../static/icons/education-orange.svg) | ![](../static/icons/education-green.svg) |
+| faq       | ![](../static/icons/faq-yellow.svg) | ![](../static/icons/faq-orange.svg) | ![](../static/icons/faq-green.svg) |
+| worksheet | ![](../static/icons/worksheet-yellow.svg) | ![](../static/icons/worksheet-orange.svg) | ![](../static/icons/worksheet-green.svg) |
+| key       | ![](../static/icons/key-yellow.svg) | ![](../static/icons/key-orange.svg) | ![](../static/icons/key-green.svg) |
+| help      | ![](../static/icons/help-yellow.svg) | ![](../static/icons/help-orange.svg) | ![](../static/icons/help-green.svg) |
 
 Används på samma sätt som group typ, exempel:
 
-    icon=pencil
+    icon=intro-orange
 
 ### type
 
