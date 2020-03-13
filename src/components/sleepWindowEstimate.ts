@@ -28,7 +28,7 @@ const template = `
 
 		<div class="card-section d-flex align-items-center">
 			<div class="sleep-window-result-box p-4 text-center w-100">
-				<span class="font-weight-bold">{{ labelTimeInBed }}</span><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }}<small>tim</small>&nbsp;{{ timeInBed.minutes }}<small>min</small></span>
+				<span class="font-weight-bold">{{ labelTimeInBed }}</span><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} timmar {{ timeInBed.minutes }} minuter</span>
 			</div>
 		</div>
 

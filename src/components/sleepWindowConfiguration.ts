@@ -65,7 +65,7 @@ const template = `
 			</div>
 			<p>
 				<div class="sleep-window-result-box p-4 mb-5 text-center w-100">
-					<h2><span class="font-weight-bold">{{ suggestedWindowDuration.hours }}<small class="mr-3">tim</small>{{ suggestedWindowDuration.minutes }}<small>min</small></span></h2>
+					<h2><span class="font-weight-bold">{{ suggestedWindowDuration.hours }} timmar {{ suggestedWindowDuration.minutes }} minuter</span></h2>
 				</div>
 			</p>
 
