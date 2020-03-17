@@ -539,6 +539,11 @@ button p {
 	margin-left: auto;
 	margin-right: auto;
 
+	&.sticky {
+		position: sticky;
+		top: 0;
+	}
+
 	h1 {
 		grid-column-start: 2;
 
@@ -1027,6 +1032,10 @@ div.bubble.collapsable:first-child {
  * Carousel stuff
  */
 
+#carousel-container {
+	flex-shrink: 0;
+}
+
 .eliza-carousel-container {
 	display: flex;
 	flex-direction: column;
@@ -1038,7 +1047,6 @@ div.bubble.collapsable:first-child {
 	flex-direction: row;
 	justify-content: space-between;
 	flex-grow: 1;
-	overflow-y: auto;
 	margin-bottom: 0;
 
 	.card-content {
@@ -1053,10 +1061,19 @@ div.bubble.collapsable:first-child {
 
 	visibility: hidden;
 	position: absolute;
+	top: calc(50vh + 30px);
+	z-index: 2;
+
+	&.prev {
+		left: 0;
+	}
+
+	&.next {
+		right: 0;
+	}
 
 	@media screen and (min-width: 992px) {
 		visibility: visible;
-		position: relative;
 	}
 }
 
@@ -1081,7 +1098,7 @@ div.bubble.collapsable:first-child {
 	}
 }
 
-.card-chooser:not(:first-child) {
+.card-chooser-div:not(:first-child) {
 	margin-left: 2rem !important;
 }
 

@@ -105,7 +105,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 	if (flavour === 'carousel') {
 		// Sections container div
 		const sectionsContainer = document.createElement('div');
-		sectionsContainer.classList.add('sections-container', 'd-flex', 'flex-row', 'flex-grow-1', 'h-0');
+		sectionsContainer.classList.add('sections-container', 'd-flex', 'flex-column', 'flex-grow-1');
 
 		if (isMobile()) {
 			sectionsContainer.setAttribute('v-touch:swipe.left', 'swipeLeftHandler');
@@ -126,7 +126,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				carouselTitle = sectionTitle || '';
 			}
 		});
-		returnStr += `<section-header :index="0">${carouselTitle}</section-header>`;
+		returnStr += `<section-header :index="0" sticky>${carouselTitle}</section-header>`;
 
 		// Swipe instructions overlay
 		if (isMobile()) {
@@ -144,7 +144,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 		const navArrowPrevElement = document.createElement('div');
 		sectionsContainer.appendChild(navArrowPrevElement);
 		navArrowPrevElement.outerHTML = `
-			<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center" style="margin-left: 10rem;">
+			<div class="carousel-nav-arrow-wrapper prev d-flex flex-column align-self-center" style="margin-left: 10rem;">
 				<div class="carousel-nav-arrow prev rotate-180 cursor-pointer"
 					:class="{ 'opacity-25': isAtFirstSection() }"
 					@click="action_previous({})">
@@ -191,7 +191,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 		const navArrowNextElement = document.createElement('div');
 		sectionsContainer.appendChild(navArrowNextElement);
 		navArrowNextElement.outerHTML = `
-			<div class="carousel-nav-arrow-wrapper d-flex flex-column align-self-center" style="margin-right: 10rem;">
+			<div class="carousel-nav-arrow-wrapper next d-flex flex-column align-self-center" style="margin-right: 10rem;">
 				<div class="carousel-nav-arrow next cursor-pointer"
 					:class="{ 'opacity-25': isAtLastSection() }"
 					@click="action_next({})">

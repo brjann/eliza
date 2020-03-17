@@ -229,7 +229,7 @@ function getWorksheetComponent() {
 				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
 				} else if (that.metadata.type === 'carousel') {
-					Promise.resolve().then(() => scrollToSection(0));
+					Promise.resolve().then(() => VueScrollTo.scrollTo('#carousel-container', 500, { container: '#content' }));
 				}
 			},
 
@@ -549,7 +549,7 @@ const wrapperComponent = {
 				<div class="d-flex flex-column flex-grow-1" id="carousel-container">
 					${this.wsTemplate}
 					<div class="eliza-carousel-selectors p-3 d-flex justify-content-center">
-						<button class="mx-1 card-chooser" v-for="index in sectionCount" @click="setActiveSection(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button>
+						<div class="card-chooser-div" v-for="index in sectionCount" ><button class="mx-1 card-chooser" @click="setActiveSection(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button></div>
 					</div>
 				</div>`;
 		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise') {
