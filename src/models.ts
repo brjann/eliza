@@ -70,3 +70,13 @@ export type SectionFooterMenuItem = {
 	displayText: string,
 	displayIcon: string,
 };
+
+export type SpecialContent = {
+	myPage: WorksheetOverview | null,
+};
+
+export type AppState = {
+	loaded: boolean,
+	activeExerciseType: string,
+	specialContent: SpecialContent,
+};

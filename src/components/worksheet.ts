@@ -1,11 +1,15 @@
 /**
  * Root component for Worksheet (not in the main menu though...)
  */
+import Vue from 'vue';
+import VueScrollTo from 'vue-scrollto';
+
+import { DateTime } from 'luxon';
+import uuid from 'uuid'
 
 import { WorksheetDetails } from '../models';
 import worksheetsService from '../services/worksheetsService';
 import { formatWorksheetText } from '../other/worksheet';
-import { DateTime } from 'luxon';
 import contentService from '../services/contentService';
 import progressDataService from '../services/progressDataService';
 import sectionHeader from './sectionHeader';
@@ -26,9 +30,8 @@ import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
 import eventBus from '../other/eventBus';
-import VueScrollTo from 'vue-scrollto';
-import Vue from 'vue';
-import uuid from 'uuid'
+import { logout } from '../other/utils';
+
 
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
@@ -56,6 +59,7 @@ type WorksheetData = {
 	swipingSection: number;
 	scrollingXOffset: number;
 	scrollingY: boolean;
+	isSpecialContent: boolean;
 };
 
 function scrollToSection(sectionIndex: number) {
@@ -104,7 +108,9 @@ function getWorksheetComponent() {
 			const thatAny = this as any;
 
 			// Update store with active exercise type
-			thatAny.activeExerciseType = that.metadata.type;
+			if (!thatAny.isSpecialContent) {
+				thatAny.activeExerciseType = that.metadata.type;
+			}
 
 			// Load form data from API
 			// and load store, store load should maybe be done in each component but there is a problem with scroll to when setting active section if we do that
@@ -172,7 +178,10 @@ function getWorksheetComponent() {
 			thatAny.activeExerciseType = '';
 		},
 		computed: {
-			...mapFields(['activeExerciseType']),
+			...mapFields([
+				'activeExerciseType',
+				'specialContent.myPage'
+			]),
 		},
 		methods: {
 			isSectionEnabled(sectionId: number): boolean {
@@ -351,6 +360,9 @@ function getWorksheetComponent() {
 				// @ts-ignore
 				this.showPopup = '';
 			},
+			async action_logout() {
+				await logout();
+			},
 			onScrollTo(destination: string) {
 				VueScrollTo.scrollTo(destination, 500, { container: '#content', force: true });
 			},
@@ -502,13 +514,31 @@ function getWorksheetComponent() {
  * initializes and loads the worksheet component
  */
 const wrapperComponent = {
+	props: {
+		moduleId: {
+			type: String,
+			default: '',
+		},
+		worksheetId: {
+			type: String,
+			default: '',
+		},
+		instanceId: {
+			type: String,
+			default: '',
+		}
+	},
 	async created() {
-		const { moduleId, worksheetId, instanceId } = this.$route.params;
+		const moduleId = this.$route.params.moduleId || this.moduleId;
+		const worksheetId = this.$route.params.worksheetId || this.worksheetId;
+		const instanceId = this.$route.params.instanceId || this.instanceId;
 
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
 
+		this.isSpecialContent = this.$store.getters.isSpecialContent(this.worksheet);
+
 		// Create new instance if not specified
-		this.instanceId = instanceId || uuid.v4();
+		this.newInstanceId = instanceId || uuid.v4();
 
 		const progressData = await progressDataService.getInstance(this.worksheet, this.instanceId);
 		if (!progressData || !progressData.instanceName) {
@@ -521,6 +551,11 @@ const wrapperComponent = {
 			acc[t[0]] = t[1];
 			return acc;
 		}, {});
+
+		// If type is unknown set it
+		if (!['carousel', 'key-exercise', 'progress-key-exercise'].includes(this.metadata.type)) {
+			this.metadata.type = 'key-exercise';
+		}
 
 		this.wsTemplate = await formatWorksheetText(this.worksheet, this.metadata.type, this.instanceId);
 
@@ -552,13 +587,13 @@ const wrapperComponent = {
 						<div class="card-chooser-div" v-for="index in sectionCount" ><button class="mx-1 card-chooser" @click="setActiveSection(index - 1)" :class="{active: sectionIndex === index - 1}">&bullet;</button></div>
 					</div>
 				</div>`;
-		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise') {
+		} else if (this.metadata.type === 'key-exercise' || this.metadata.type === 'progress-key-exercise' || this.metadata.type === 'page') {
 			this.wsTemplate = /*html*/`
 				<div class="key-exercise-content">
 					${this.wsTemplate}
 				</div>`;
 		} else {
-			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel" or "key-exercise".</div>`;
+			this.wsTemplate = /*html*/`<div>Type "${this.metadata.type}" is not supported, please use "carousel", "key-exercise" or "progress-key-exercise".</div>`;
 		}
 
 		this.wsDataLoaded = true;
@@ -584,11 +619,12 @@ const wrapperComponent = {
 				popupFromSectionId: '',
 				worksheet: this.worksheet,
 				metadata: this.metadata,
-				instanceId: this.instanceId,
+				instanceId: this.newInstanceId,
 				instanceName: this.instanceName,
 				swipingSection: -1,
 				scrollingXOffset: 0,
 				scrollingY: false,
+				isSpecialContent: this.isSpecialContent,
 			};
 
 			worksheetComponent.template = this.wsTemplate;

@@ -69,3 +69,8 @@ export function isMobile(): boolean {
 		return false
 	}
 }
+
+export async function logout() {
+	await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+	window.location.href = '/';
+}

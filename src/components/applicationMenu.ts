@@ -15,8 +15,8 @@ const template = `
 			</router-link>
 
 			<router-link to="/profile">
-				<img src="icons/minprofil.svg" alt="Min Profil" class="menu-icon">
-				<span>Min profil</span>
+				<img src="icons/minprofil.svg" alt="Min sida" class="menu-icon">
+				<span>Min sida</span>
 			</router-link>
 		</div>
 	</div>
@@ -35,16 +35,10 @@ export default {
 		}
 	},
 	created() {
-		// const that = this as unknown as Data;
-		// const thatAny = this as any;
-
-		// eventBus.$on('sectionFooterMenuSet', thatAny.onSet);
 	},
 	mounted() {
 	},
 	destroyed() {
-		// const that = this as any;
-		// eventBus.$off('sectionFooterMenuSet', that.onSet);
 	},
 	methods: {
 		routerLinkActiveClass(exerciseType: string | string[]) {
@@ -59,10 +53,12 @@ export default {
 			} else {
 				return '';
 			}
-		}
+		},
 	},
 	computed: {
-		...mapFields(['activeExerciseType']),
+		...mapFields([
+			'activeExerciseType',
+		]),
 	},
 	components: {
 	},

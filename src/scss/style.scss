@@ -444,16 +444,20 @@ button p {
 	}
 
 	.card-section {
-		margin-left: -2.5rem;
-		margin-right: -2.5rem;
-		padding-left: 2.5rem;
-		padding-right: 2.5rem;
+		margin-left: -30px;
+		margin-right: -30px;
+		padding-left: 30px;
+		padding-right: 30px;
 		padding-top: 1.3rem;
 		padding-bottom: 1.3rem;
 		border-top: 0.1rem solid $grey-bright;
+
+		p:last-of-type {
+			margin-bottom: 0;
+		}
 	}
 
-	.card-section:last-child {
+	.card-section:last-of-type {
 		border-bottom: 0.1rem solid $grey-bright;
 	}
 

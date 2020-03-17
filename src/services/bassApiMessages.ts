@@ -19,6 +19,7 @@ export type ModulesResponse = {
 	'module-id': number;
 	'module-name': string;
 	'active?': boolean;
+	'tags': string[];
 	worksheets: ModulesResponseWorksheet[];
 }
 
