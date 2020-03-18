@@ -2,9 +2,10 @@ import axios from 'axios';
 import { AxiosResponse } from 'axios';
 
 import { delay } from '../other/utils';
-import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse } from './bassApiMessages'
-import { APIContent } from '../models';
+import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, TreatmentInfoResponse } from './bassApiMessages'
+import { APIContent, TreatmentInfo } from '../models';
 import eventBus from '../other/eventBus';
+import { parse } from 'marked';
 
 // Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
 // re-auth is required (it will be resent without invoking re-auth)
@@ -232,6 +233,27 @@ export class BassApi {
 			throw new Error(`Failed to parse worksheet data in response from url: ${url}, err: ${err.message}`);
 		}
 	}
+
+	async getTreatmentInfo(): Promise<TreatmentInfo> {
+		const url = '/api/user/tx/treatment-info';
+		const response = await this.get(url);
+
+		try {
+			const parsedResponse: TreatmentInfoResponse = JSON.parse(response.data);
+			const treatmentInfo: TreatmentInfo = {
+				startDate: parsedResponse['start-date'],
+				endDate: parsedResponse['end-date'],
+				lastLoginDate: parsedResponse['last-login-time'],
+				messaging: parsedResponse.messaging,
+				newMessage: parsedResponse['new-message'],
+				sendMessages: parsedResponse['send-messages'],
+			}
+
+			return treatmentInfo;
+		} catch (err) {
+			throw new Error(`Failed to parse treatment info data in response from url: ${url}, err: ${err.message}`);
+		}
+    }
 }
 
 export default new BassApi();

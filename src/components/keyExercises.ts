@@ -31,7 +31,7 @@ const template = /*html*/`
 
 			<div class="card container key-exercises" v-for="(ws, index) in worksheets">
 				<div class="card-content" :class="{ 'opacity-25': !ws.unlocked }">
-					<h2>{{ ws.name }}</h2>
+					<h2 class="module-header">{{ ws.name }}</h2>
 
 					<worksheet-instances :worksheet="ws"/>
 

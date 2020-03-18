@@ -8,7 +8,7 @@ import worksheetInstances from './worksheetInstances'
 const template = /*html*/`
 	<div>
 		<div class="card container" v-for="mod in getFormattedModules(modules, progressData)" :key="mod.id">
-			<h2>{{ mod.name }}</h2>
+			<h2 class="module-header">{{ mod.name }}</h2>
 
 			<ul class="icon-list">
 				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group" class="icon-list-text">

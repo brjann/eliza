@@ -75,8 +75,18 @@ export type SpecialContent = {
 	myPage: WorksheetOverview | null,
 };
 
+export type TreatmentInfo = {
+	startDate: string,
+	endDate: string,
+	lastLoginDate: string,
+	newMessage?: boolean,
+	messaging?: boolean,
+	sendMessages?: boolean,
+};
+
 export type AppState = {
 	loaded: boolean,
 	activeExerciseType: string,
 	specialContent: SpecialContent,
+	treatmentInfo: TreatmentInfo,
 };

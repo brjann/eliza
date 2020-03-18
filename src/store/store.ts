@@ -5,9 +5,10 @@ import Vuex from 'vuex';
 import { getField, updateField } from 'vuex-map-fields';
 
 import modulesService from '../services/modulesService';
+import bassApi from '../services/bassApi';
 import sleepWindowStore from './sleepWindowStore';
 import problemSolvingStore from './problemSolvingStore';
-import { AppState, WorksheetOverview, WorksheetDetails } from '../models';
+import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo } from '../models';
 
 Vue.use(Vuex);
 
@@ -17,6 +18,11 @@ function getDefaultState(): AppState {
         activeExerciseType: '',
         specialContent: {
             myPage: null,
+        },
+        treatmentInfo: {
+            startDate: '',
+            endDate: '',
+            lastLoginDate: '',
         }
     }
 }
@@ -48,27 +54,31 @@ const store = new Vuex.Store({
         },
         updateMyPage(state: AppState, ws: WorksheetOverview) {
             state.specialContent.myPage = ws;
-        }
+        },
+        updateTreatmentInfo(state: AppState, info: TreatmentInfo) {
+            Object.assign(state.treatmentInfo, info);
+        },
     },
     actions: {
         async load(context: any) {
             if (context.state.loaded) return;
 
-            const specialModules = await modulesService.getAll(['eliza-special-content']);
+            const [specialModules, treatmentInfo] = await Promise.all([
+                await modulesService.getAll(['eliza-special-content']),
+                await bassApi.getTreatmentInfo(),
+            ]);
 
-            // Only look for one special module
-            if (specialModules.length < 1) {
-                console.log('No special content module found');
-                return;
+            // Special module content
+            if (specialModules.length > 0) {
+                const specialModule = specialModules[0];
+
+                // Set My Page content
+                const myPageWs = specialModule.worksheets.find(ws => ws.tags.includes('my-page'));
+                context.commit('updateMyPage', myPageWs || null);
             }
 
-            const specialModule = specialModules[0];
-
-            console.log('Loaded special content module: ' + JSON.stringify(specialModule, undefined, 4));
-
-            // Set My Page content
-            const myPageWs = specialModule.worksheets.find(ws => ws.tags.includes('my-page'));
-            context.commit('updateMyPage', myPageWs || null);
+            // Treatment info
+            context.commit('updateTreatmentInfo', treatmentInfo);
 
             context.commit('updateLoaded', true);
         }

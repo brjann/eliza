@@ -34,3 +34,12 @@ export type WorksheetResponse = {
 	namespace: string,
 	text: string,
 }
+
+export type TreatmentInfoResponse = {
+	'last-login-time': string,
+    'start-date': string,
+	'end-date': string,
+	'new-message'?: boolean,
+    'messaging'?: boolean,
+    'send-messages'?: boolean,
+}
