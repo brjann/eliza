@@ -1,3 +1,5 @@
+import eventBus from '../other/eventBus';
+
 const template = /*html*/`
 <div class="sub-section" :class="{ 'card-section': !noSplit }">
 	<div v-if="title" class="sub-section-header" @click="onClick">
@@ -42,12 +44,24 @@ export default {
 		const thatAny = this as any;
 
 		that.expanded = thatAny.collapsable ? thatAny.startExpanded : true;
+
+		eventBus.$on('subSectionCollapse', thatAny.onSubSectionCollapse);
+	},
+	destroyed() {
+		const thatAny = this as any;
+
+		eventBus.$off('subSectionCollapse', thatAny.onSubSectionCollapse);
 	},
 	methods: {
 		onClick() {
 			const that = this as unknown as Data;
 
 			that.expanded = !that.expanded;
+		},
+		onSubSectionCollapse() {
+			const that = this as unknown as Data;
+
+			that.expanded = false;
 		}
 	},
 };

@@ -261,6 +261,22 @@ export class BassApi {
 
 		return response.data;
 	}
+
+	async postErrorReport(message: string) {
+		const url = '/api/user/error-report';
+		const data = {
+			description: message
+		};
+
+		const headers = {
+			'X-CSRF-Token': await this.getCsrfToken()
+		}
+
+		await this.post(url, {
+			data,
+			headers
+		});
+	}
 }
 
 export default new BassApi();

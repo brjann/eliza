@@ -7,6 +7,7 @@ import VueScrollTo from 'vue-scrollto';
 import { DateTime } from 'luxon';
 import uuid from 'uuid'
 
+import bassApi from '../services/bassApi';
 import { WorksheetDetails } from '../models';
 import worksheetsService from '../services/worksheetsService';
 import { formatWorksheetText } from '../other/worksheet';
@@ -365,6 +366,13 @@ function getWorksheetComponent() {
 			},
 			async action_logout() {
 				await logout();
+			},
+			action_collapse_sub_sections() {
+				eventBus.$emit('subSectionCollapse');
+			},
+			async action_send_support_request(data: any) {
+				const message = data.supportMessage || 'Användaren har begärt att få kontakt med handläggare';
+				await bassApi.postErrorReport(message);
 			},
 			onScrollTo(destination: string) {
 				VueScrollTo.scrollTo(destination, 500, { container: '#content', force: true });
