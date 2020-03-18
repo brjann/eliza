@@ -29,6 +29,9 @@ import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
 import range from './range';
+import subSection from './subSection';
+import treatmentInfo from './treatmentInfo';
+import privacyNotice from './privacyNotice';
 import eventBus from '../other/eventBus';
 import { logout } from '../other/utils';
 
@@ -503,6 +506,9 @@ function getWorksheetComponent() {
 			popupPage,
 			bubblePage,
 			bubblePageLink,
+			subSection,
+			treatmentInfo,
+			privacyNotice,
 		},
 	};
 }
