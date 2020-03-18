@@ -232,6 +232,8 @@ h1 {
 		.icon {
 			width: 1.5rem;
 			height: 1.5rem;
+
+			filter: invert(50%) sepia(61%) saturate(4415%) hue-rotate(154deg) brightness(94%) contrast(85%); /* black -> bluegreen-medium */
 		}
 
 		&:not(:last-child) {

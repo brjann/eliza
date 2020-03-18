@@ -253,7 +253,14 @@ export class BassApi {
 		} catch (err) {
 			throw new Error(`Failed to parse treatment info data in response from url: ${url}, err: ${err.message}`);
 		}
-    }
+	}
+
+	async getPrivacyNoticeHtml(): Promise<string> {
+		const url = '/api/user/privacy-notice-html';
+		const response = await this.get(url);
+
+		return response.data;
+	}
 }
 
 export default new BassApi();

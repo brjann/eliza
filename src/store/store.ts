@@ -23,7 +23,8 @@ function getDefaultState(): AppState {
             startDate: '',
             endDate: '',
             lastLoginDate: '',
-        }
+        },
+        privacyNoticeHtml: '',
     }
 }
 
@@ -58,14 +59,18 @@ const store = new Vuex.Store({
         updateTreatmentInfo(state: AppState, info: TreatmentInfo) {
             Object.assign(state.treatmentInfo, info);
         },
+        updatePrivacyNoticeHtml(state: AppState, notice: string) {
+            state.privacyNoticeHtml = notice;
+        },
     },
     actions: {
         async load(context: any) {
             if (context.state.loaded) return;
 
-            const [specialModules, treatmentInfo] = await Promise.all([
+            const [specialModules, treatmentInfo, privacyNotice] = await Promise.all([
                 await modulesService.getAll(['eliza-special-content']),
                 await bassApi.getTreatmentInfo(),
+                await bassApi.getPrivacyNoticeHtml(),
             ]);
 
             // Special module content
@@ -79,6 +84,9 @@ const store = new Vuex.Store({
 
             // Treatment info
             context.commit('updateTreatmentInfo', treatmentInfo);
+
+            // Privacy notice
+            context.commit('updatePrivacyNoticeHtml', privacyNotice);
 
             context.commit('updateLoaded', true);
         }

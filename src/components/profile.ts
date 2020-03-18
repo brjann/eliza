@@ -7,6 +7,7 @@ import { logout } from '../other/utils';
 
 import subSection from './subSection';
 import treatmentInfo from './treatmentInfo';
+import privacyNotice from './privacyNotice';
 
 const template = /*html*/`
 <div>
@@ -59,6 +60,10 @@ const template = /*html*/`
 					</p>
 				</sub-section>
 
+				<sub-section title="Om sekretess" collapsable>
+					<privacy-notice></privacy-notice>
+				</sub-section>
+
 				<button class="btn btn-primary mt-5" @click="onLogout">Logga ut</button>
 				<button class="btn btn-secondary" @click="clearAllProgress()">Nollställ konto</button>
 			</div>
@@ -101,5 +106,6 @@ export default {
 		worksheet,
 		subSection,
 		treatmentInfo,
+		privacyNotice,
 	},
 };

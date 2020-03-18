@@ -89,4 +89,5 @@ export type AppState = {
 	activeExerciseType: string,
 	specialContent: SpecialContent,
 	treatmentInfo: TreatmentInfo,
+	privacyNoticeHtml: string,
 };
