@@ -28,18 +28,39 @@ const template = /*html*/`
 					<br/>
 				</center>
 
-				<sub-section>
-					Här finns lite kontaktinformation etc.
+				<sub-section title="Support" collapsable>
+					<p>
+						Vill du få hjälp med verktyget? Väljer du att bli kontaktad kommer vi ringa upp dig inom 1-3 arbetsdagar.
+					</p>
+
+					<button class="btn btn-primary">Kontakta mig</button> egetelemtn
+
+					<p>Eller så kan du kontakta projektets koordinator per telefon: 08-888 88 88</p>
 				</sub-section>
 
-				<sub-section>
-					Och annar gott
+				<sub-section title="Akut försämrat mående" collapsable>
+					<p>
+						Om du börjar må akut psykiskt dåligt kan du vända dig till:
+					</p>
 
-					Jodå
+					<p>
+						<strong>Jourmottagningen på Psykiatri Sydväst</strong><br>
+						Alla dagar kl 08.00 - 22.00 <br>
+						Telefon: 08-585 849 20
+					</p>
+
+					<p>
+						Övriga tider kan du vända dig till:
+					</p>
+
+					<p>
+						<strong>Akutmottagningen vid Sankt Görans sjukhus</strong><br>
+						Telefon: 08-123 492 00
+					</p>
 				</sub-section>
 
-				<button class="btn btn-primary m-3" @click="onLogout">Logga ut</button>
-				<button class="btn btn-secondary m-3" @click="clearAllProgress()">Nollställ konto</button>
+				<button class="btn btn-primary mt-5" @click="onLogout">Logga ut</button>
+				<button class="btn btn-secondary" @click="clearAllProgress()">Nollställ konto</button>
 			</div>
 		</div>
 	</div>

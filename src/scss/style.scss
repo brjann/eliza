@@ -216,6 +216,30 @@ h1 {
 	position: relative;
 }
 
+.sub-section {
+	display: flex;
+	flex-direction: column;
+
+	.sub-section-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+
+		font-weight: bold;
+		color: $bluegreen-medium;
+		cursor: pointer;
+
+		.icon {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+
+		&:not(:last-child) {
+			margin-bottom: 1.5rem;
+		}
+	}
+}
+
 .eliza-alert {
 	position: relative;
 	border: 0;
@@ -291,6 +315,10 @@ h1 {
 
 	.card .btn:first-of-type {
 		margin-top: 1.3rem;
+	}
+
+	.card .btn:not(:last-child) {
+		margin-bottom: 1.3rem;
 	}
 
 	.btn-primary {
