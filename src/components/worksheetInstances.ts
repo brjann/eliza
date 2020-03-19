@@ -51,7 +51,19 @@ export default {
 	},
 	methods: {
 		getIcon(ws: WorksheetOverview): string {
-			return getIcon(ws);
+			const that = this as any;
+
+			const iconPath = getIcon(ws);
+
+			if (that.color === 'white') {
+				return iconPath
+					.replace('-green', '-white')
+					.replace('-yellow', '-white')
+					.replace('-orange', '-white');
+
+			} else {
+				return iconPath;
+			}
 		},
 		getNewInstanceRouterLink(ws: WorksheetOverview): string {
 			return `/worksheet/${ws.moduleId}/${ws.id}/${uuid.v4()}`
