@@ -15,7 +15,7 @@ Används endast för att gruppera ikoner i vyn huvudspåret, grupper med samma n
 Används för att bestämma vilken ikon som övningen skall ha i listan. Följande ikoner finns att välja på (kombinera vänsterkolumen med färg-raden, t.ex. "intro-orange":
 
 |           | -yellow | -orange | -green |
-|---------- | ----- | ------ | ------ |
+| --------- | ----- | ------ | ------ |
 | intro     | ![](../static/icons/intro-yellow.svg) | ![](../static/icons/intro-orange.svg) | ![](../static/icons/intro-green.svg) |
 | education | ![](../static/icons/education-yellow.svg) | ![](../static/icons/education-orange.svg) | ![](../static/icons/education-green.svg) |
 | faq       | ![](../static/icons/faq-yellow.svg) | ![](../static/icons/faq-orange.svg) | ![](../static/icons/faq-green.svg) |
@@ -43,11 +43,11 @@ Används för nyckelövningar, då använder den olika komponenter i innehållet
 
 Samma som key-exercise men sektioner låses upp genom att göra en next-action. Ej upplåsta sektioner är utgråade.
 
-## Content
+# Content
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.
 
-### Generellt - alla typer
+## Generellt - alla typer
 
 För att sätta rubrik för en sektion (h1:an på sidan), skriv din titel i title-attributet i section-taggen.
 ```html
@@ -64,7 +64,32 @@ Content inuti section-taggar konverteras från [markdown (showdown style)](https
 
 **OBS! Se till att din kod i din section-tagg är konsekvent indenterad (alltså samma indrag, en tab, två blanksteg t ex), annars kommer inte markdown-till-HTML-konverteringen fungera som tänkt**
 
-#### Knappar
+## Sektionsdelar (sub sections)
+
+En sektion (```<section>```) kan delas in i mindre delar med hjälp av elementet ```<sub-section>```.
+Man kan bl.a. välja om sub-sektionen skall gå att expandera, avgränsas med horisontella linjer, ha en rubrik etc.
+
+Föjande attribut finns tillgängliga:
+
+| attribut       | beskrivning |
+| -------------- | ----------- |
+| no-split       | Finns detta attribut så kommer inte horizontella linjerna att synas. |
+| title          | Sätter en rubrik som visas högst upp, t.ex. ```title="En rubrik"```. |
+| collapsable    | Finns detta attribut så kommer sub-sektionen gå att expandera. |
+| start-expanded | Finns detta attribut och ```collapsable``` så kommer sub-sektionen att vara expanderad från start. |
+
+Här följer ett par exempel:
+```html
+<sub-section title="Exempel" collapsable>
+    Här är ett exempel där denna text ej syns från början.
+</sub-section>
+
+<sub-section title="Exempel">
+    Här är ett exempel där denna text och rubriken syns från början.
+</sub-section>
+```
+
+## Knappar
 
 Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, previous, complete, popup. Det kan även finnas specifika actions för vissa special-element, t.ex. problemsolving.
 
@@ -74,13 +99,17 @@ Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, pre
 **complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
 **popup** Visar en popup (se popup-sektionen för mer detaljer)  
 **hidepopups** Döljer alla popupups  
+**collapse_sub_sections** Fäll ihop alla expanderade ```<sub-section>```
+
+Speciella actions (som inte direkt används i vanliga övningar):  
+**send_support_request** Skickar en "kontakta mig"-förfrågan till BASS där användaren kommer flaggas. Meddelandet i BASS går att styra genom att sätta attributet ```data-support-message```
 
 Flera actions kan kombineras. Exempel:
 
     <button data-action="save">Spara</button>
     <button data-action="save,next">Färdig, visa nästa</button>
 
-##### Validering av inputs
+### Validering av inputs
 
 För att validera input-fält vid knapptryckning så kan ett attribut sättas. För att t.ex. validera att flera fält har text i sig:
 
@@ -90,7 +119,7 @@ För att validera input-fält vid knapptryckning så kan ett attribut sättas. F
     <button data-action="save" data-validate="namn,efternamn">Spara</button>
 ```
 
-#### Användar-genererad data, inputs
+## Användar-genererad data, inputs
 
 Det finns några olika inputs, dessa är:
 
@@ -119,7 +148,7 @@ För att begränsa hur många tecken som skan skrivas in i ett input-fält så k
     <input type="text" name="ettNamn" maxlength="10">
 ```
 
-#### Högerställd toppbild i en sektion
+## Högerställd toppbild i en sektion
 
 En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
 
@@ -129,7 +158,7 @@ En högerställd toppbild fungerar endast ihop med en klump av text. Det är vik
 </section>
 ```
 
-#### Bild högst upp
+## Bild högst upp
 
 För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
 
@@ -141,7 +170,7 @@ För att visa en bild högst upp i en modul, se bara till att bilden bor högst 
 </section>
 ```
 
-#### Bild i en section
+## Bild i en section
 
 För att visa en bild vart som helst i en section gör man på samma sätt som för att visa en bild högst upp i en section, t.ex:
 
@@ -170,13 +199,13 @@ storleken på en bild så måste HTML-elementet ```<img>``` användas istället 
 </section>
 ```
 
-#### Ladda upp bilder
+## Ladda upp bilder
 
 Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
 
-#### Tillgängliga bilder och ikoner
+## Tillgängliga bilder och ikoner
 
-##### Exempelpersoner
+### Exempelpersoner
 
 För att lägga in en bild på en exempelperson så kan man göra följande:
 
@@ -192,7 +221,7 @@ Sökvägen till bilden skall alltså vara ```icons/personXX.svg``` där ```XX```
 
 ![Karta över alla exempelpersoner](docs/all_persons.jpg)
 
-#### Extra vertikalt utrymme
+## Extra vertikalt utrymme
 
 För att lägga till extra vertikalt utrymme, lägg till en `&nbsp;` mellan de två prylarna du vill ha utrymmet mellan. T ex så här:
 
@@ -204,7 +233,7 @@ För att lägga till extra vertikalt utrymme, lägg till en `&nbsp;` mellan de t
     	Text som nu är rätt långt ifårn "Lite text" ovanför
     </section>
 
-#### Pratbubblor
+## Pratbubblor
 
 Visa pratbubbla:
 ```html
@@ -256,8 +285,7 @@ Gör en pratbubbla med flera sidor, bild och med "topp-bild":
 </div>
 ```
 
-
-#### Visa innehåll från en input
+## Visa innehåll från en input
 
 För att vissa innehållet i t ex ett input-fält eller textarea på en annan plats, gör så här:
 
@@ -265,7 +293,7 @@ För att vissa innehållet i t ex ett input-fält eller textarea på en annan pl
 
 Hela div:en i sin helhet kommer bli ersatt av värdet på namnetPåInputen, i kursiv stil.
 
-#### Popup
+## Popup
 
 Popups är dolda tills de aktiveras med en action från t.ex. knapp eller input. De beskrivs i content som så här:
 
@@ -281,7 +309,7 @@ För att göra en input som visar just den här popupen vid ENTER:
 
     <input type="text" name="input-namn" data-enter-action="popup" data-popupid="uniktPopupId1">
 
-##### Popup med medalj eller klarmarkering
+### Popup med medalj eller klarmarkering
 
 En popup kan också ha en något annorlunda design, med en förstaprismedalj eller klarmarkering som bild. Denna används t ex i designskisserna som "slutruta" för carousel-typen.
 
@@ -290,11 +318,42 @@ En popup kan också ha en något annorlunda design, med en förstaprismedalj ell
     <popup done id="uniktPopupId2">Innehåll i popupen</popup>
 ```
 
-### carousel
+## Speciella element
+
+Det finns ett par speciella element som inte används i övningar, utan istället på sidor som t.ex. "Min sida".
+
+### Behandlingstid
+
+Behandlingstiden för den inloggade användaren kan skrivas ut genom att använda elementet ```<treatment-info>```.
+
+Följande attribut finns tillgängliga:
+
+| attribut | beskrivning |
+| -------- | ----------- |
+| start-date-label | Text som skrivs ut innan behandlingens startdatum. Defaultvärde: "Startdatum:". |
+| end-date-label | Text som skrivs ut innan behandlingens slutdatum. Defaultvärde: "Slutdatum:". |
+
+Exempel:
+```html
+<treatment-info start-date-label="Behandlingens start:" end-date-label="Behandlingens slut:"></treatment-info>
+```
+
+### Sekretessinformation
+
+Information om sekretess kan skrivas ut genom att använda elementet ```<privacy-notice>```. Informationen hämtas från BASS.
+
+Exempel:
+```html
+**Sekretessinformation:**
+
+<privacy-notice></privacy-notice>
+```
+
+## carousel
 
 Det finns inga specialare för content i carousel som inte också finns i key-exercise.
 
-### Specifik funktionalitet för type=key-exercise och type=progress-key-exercise
+## Specifik funktionalitet för type=key-exercise och type=progress-key-exercise
 
 **OBS! Alla popups måste ligga högst upp, ovanför allt annat content, i key-exercises**
 
@@ -327,7 +386,7 @@ Exempel nedan:
 </section>
 ```
 
-#### Instanser
+### Instanser
 
 Nyckelövningar kan startas i flera olika instanser. För att sätta namn på en
 instans (vilket kommer synas i menyerna) så kan attributet ```data-instance-name```
@@ -339,7 +398,7 @@ För att t.ex. gör en input som styr namnet på en instans:
     <input type="text" name="aName" data-enter-action="save" data-instance-name>
 ```
 
-# Problemlösning
+### Problemlösning
 
 Denna fungerar bäst i progress-key-exercise eller key-exercise eftersom den
 tenderar att bli lång och att man ofta vill kunna gå tillbaka och titta på
@@ -362,9 +421,9 @@ Exempel:
 </section>
 ```
 
-## Konfiguration
+#### Konfiguration
 
-### Parametrar
+##### Parametrar
 
 Följade parametrar går att ändra på genom att sätta attribut i respektive problemlösnings-element:
 
@@ -377,7 +436,7 @@ Exempel:
 <problem-solving solution-when-max-days="14"></problem-solving>
 ```
 
-### Knappar
+##### Knappar
 
 Vissa knappar (```<button>```-element) kan ändras genom att skapa ett element med matchande id inne i respektive problemlösnings-element.  
 Användningsbart om man vill t.ex. visa en popup istället för att bara spara och gå vidare till nästa sektion.
@@ -406,7 +465,7 @@ Exempel:
 </problem-solving>
 ```
 
-### Texter / Labels
+##### Texter / Labels
 
 Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
 ```<problem-solving-list>``` och ```<problem-solving>```, exempel för samtliga attribut:
@@ -468,7 +527,7 @@ tillängliga:
 </problem-solving>
 ```
 
-### Popups
+##### Popups
 
 Popups i problemlösning kan konfigureras genom att sätta korrekt id på en popup-tag.  
 Följande id finns tillgängliga:  
@@ -507,7 +566,7 @@ Nedan följer exempel där samtliga popups för problemlösning är konfigurerad
 </popup>
 ```
 
-### Actions
+#### Actions
 
 Följande actions är specifika för problemlösning och kan sättas som action på t.ex. en knapp:
 
@@ -516,4 +575,69 @@ Följande actions är specifika för problemlösning och kan sättas som action 
 Exempel:  
 ```html
 <button data-action="problemsolving_enter_new_solution">Lägg till fler lösningar</button>
+```
+
+# Dynamiskt applikationsinnehåll
+Visst innehåll som t.ex. "Min sida" går att styra genom att i BASS skapa en modul med taggen "eliza-special-content" och sedan arbetsblad i den modulen med specifika taggar.
+
+Innehållet i arbetsbladen specifieras precis på samma sätt som för vanliga övningar.
+
+## Min sida
+Sidan "Min sida" går att styra genom att skapa ett arbetsblad med taggen "my-page" och lägga det i specialmodulen med taggen "eliza-special-content".
+
+Exempel på hur "Min sida" kan se ut med information kring behandlingstid och användandet av en action för att få "kontakta-mig-support":
+```html
+<popup id="popup_support_confirm">
+    Vill du att vi ringer upp dig om 1-2 arbetsdagar?
+    
+    <button data-action="hidepopups,collapse_sub_sections,send_support_request,popup" data-popupid="popup_support_done" data-support-message="Användaren har begärt att få kontakt med handläggare">Ja - kontakta mig</button>
+    <button data-action="hidepopups">Avbryt</button>
+</popup>
+
+<popup id="popup_support_done">
+    **Tack!**
+    
+    Nu kommer en handläggare hos oss höra av sig till dig inom 1-2 arbetsdagar, tänk på att samtalet ka komma från ett dolt eller okänt nummer.
+    
+    <button data-action="hidepopups">Stäng</button>
+</popup>
+
+<section title="MIN SIDA">
+    <center>
+    	# Min behandlingstid
+    
+    	<treatment-info></treatment-info>
+    </center>
+    
+    <br>
+
+    <sub-section title="Support" collapsable>
+        Vill du få hjälp med verktyget? Väljer du att bli kontaktad kommer vi ringa upp dig inom 1-3 arbetsdagar.
+        
+        <button data-action="popup" data-popupid="popup_support_confirm">Kontakta mig</button>
+        
+        Eller så kan du kontakta projektets koordinator per telefon: [08-888 88 88](tel:088888888)
+    </sub-section>
+
+    <sub-section title="Akut försämrat mående" collapsable>
+        Om du börjar må akut psykiskt dåligt kan du vända dig till:
+        
+        **Jourmottagningen på Psykiatri Sydväst**  
+        Alla dagar kl 08.00 - 22.00  
+        Telefon: [08-585 849 20](tel:0858584920)
+        
+        Övriga tider kan du vända dig till:
+        
+        **Akutmottagningen vid Sankt Görans sjukhus**  
+        Telefon: [08-123 492 00](tel:0812349200)
+    </sub-section>
+
+    <sub-section title="Om sekretess" collapsable>
+    	<privacy-notice></privacy-notice>
+    </sub-section>
+
+    <br>
+    
+    <button data-action="logout">Logga ut</button>
+</section>
 ```
