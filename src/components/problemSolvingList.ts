@@ -112,7 +112,7 @@ function createTemplate() : string {
 						<button class="btn btn-block btn-primary mt-4" @click="save(solution)">{{ labelSolutionSaveButton }}</button>
 						<button v-if="!solution.picked" class="btn btn-block btn-primary mt-4" @click="pick(solution)">{{ labelSolutionPickButton }}</button>
 						<div v-if="solution.picked" class="p-4 text-center bg-c-grey-bright">
-							<span class="text-uppercase c-blue-dark font-weight-bold" style="font-size: 1.7rem;">{{ labelSolutionPicked }}</span>
+							<span class="c-blue-dark button-text">{{ labelSolutionPicked }}</span>
 						</div>
 					</div>
 				</div>
