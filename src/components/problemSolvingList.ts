@@ -23,6 +23,7 @@ type Data = {
 	showInstructions: boolean,
 	addSolutionInputText: string,
 	selectedSolutions: ProblemSolvingSolution[],
+	solutionsTryPickValidation: Set<ProblemSolvingSolution>,
 };
 
 function createFooterMenuItems(labelList: string, labelPick: string): SectionFooterMenuItem[] {
@@ -101,15 +102,15 @@ function createTemplate() : string {
 						<label>
 							<p>{{ labelSolutionPros }}</p>
 						</label>
-						<input :placeholder="labelSolutionProsInput" v-model="solution.pros"/>
+						<input :placeholder="labelSolutionProsInput" v-model="solution.pros" :class="{ 'invalid-input': invalidPickInput(solution, 'pros') }"/>
 
 						<label class="mt-3">
 							<p>{{ labelSolutionCons }}</p>
 						</label>
-						<input :placeholder="labelSolutionConsInput" v-model="solution.cons"/>
+						<input :placeholder="labelSolutionConsInput" v-model="solution.cons" :class="{'invalid-input': invalidPickInput(solution, 'cons')}"/>
 
-						<button v-if="hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save(solution)">{{ labelSolutionSaveButton }}</button>
-						<button v-if="isPickable(solution)" class="btn btn-block btn-primary mt-4" @click="pick(solution)">{{ labelSolutionPickButton }}</button>
+						<button class="btn btn-block btn-primary mt-4" @click="save(solution)">{{ labelSolutionSaveButton }}</button>
+						<button v-if="!solution.picked" class="btn btn-block btn-primary mt-4" @click="pick(solution)">{{ labelSolutionPickButton }}</button>
 						<div v-if="solution.picked" class="p-4 text-center bg-c-grey-bright">
 							<span class="text-uppercase c-blue-dark font-weight-bold" style="font-size: 1.7rem;">{{ labelSolutionPicked }}</span>
 						</div>
@@ -126,7 +127,7 @@ function createTemplate() : string {
 			<popup id="editNoSolutions" collapsable v-if="showPopup === 'editNoSolutions'">
 				<popup-page id="popup-page-0" slot=popupPageSlot>
 					<p>
-						Du har inte skapat några förslag, och kan därför inte göra några ändringar
+						{{ labelPopupEditNoSolutions }}
 					</p>
 					<p>
 						<button class="btn btn-block btn-primary" @click="onHidePopups">Stäng</button>
@@ -197,6 +198,10 @@ export default {
 			type: String,
 			default: 'Gå vidare till testa & utvärdera!'
 		},
+		labelPopupEditNoSolutions: {
+			type: String,
+			default: 'När du har skrivit lösningar kan du ändra dem här.',
+		}
 	},
 	components: {
 		popup,
@@ -219,6 +224,7 @@ export default {
 			showInstructions: false,
 			addSolutionInputText: '',
 			selectedSolutions: [],
+			solutionsTryPickValidation: new Set(),
 		};
 	},
 	methods: {
@@ -248,12 +254,25 @@ export default {
 			await this.saveState();
 		},
 		async pick(solution: ProblemSolvingSolution) {
-			if (!this.hasPickedSolutions()) {
-				const that = this as any;
-				that.$emit('action_popup', { popupid: 'problemsolving_first' });
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			that.solutionsTryPickValidation.add(solution);
+
+			// Validation
+			if (!solution.pros.trim() || !solution.cons.trim()) {
+				thatAny.$forceUpdate();
+				return;
 			}
 
+			// Check if this is the first solution to be picked
+			if (!this.hasPickedSolutions()) {
+				thatAny.$emit('action_popup', { popupid: 'problemsolving_first' });
+			}
+
+			// Pick the solution
 			solution.picked = true;
+			that.solutionsTryPickValidation.delete(solution);
 
 			await this.save(solution);
 		},
@@ -400,6 +419,12 @@ export default {
 		hasSlot(slotName: string): boolean {
 			// @ts-ignore
 			return !!this.$slots[slotName];
+		},
+		invalidPickInput(solution: ProblemSolvingSolution, input: string): boolean {
+			const that = this as unknown as Data;
+
+			// @ts-ignore
+			return that.solutionsTryPickValidation.has(solution) && !solution[input].trim();
 		}
 	},
 	watch: {
