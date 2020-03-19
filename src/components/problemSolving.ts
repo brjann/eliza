@@ -40,7 +40,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 					<span v-if="!isInEditMode" class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary py-2 px-4 w-75">{{ solution.summary }}</span>
 					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
-						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/doneActive.svg" alt="Har utvärderat!"/></span>
+						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/checkActive.svg" alt="Har utvärderat!"/></span>
 						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
 					</span>
 				</div>
