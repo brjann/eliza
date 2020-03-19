@@ -1112,6 +1112,11 @@ div.bubble.collapsable:first-child {
 	color: $bluegreen-dark;
 	font-weight: bold;
 
+	visibility: hidden;
+	@media screen and (max-width: 992px) {
+		visibility: visible;
+	}
+
 	.carousel-card-navigation-link {
 		display: flex;
 		align-items: center;
