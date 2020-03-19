@@ -174,10 +174,23 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			const cardContentDiv = document.createElement('div');
 			cardContentDiv.classList.add('card-content');
 			cardContentDiv.innerHTML = formatSectionContent(section.innerHTML, sectionIndex, worksheet, instanceId);
-
-
-			// Append card content in correct order
 			sectionCardDiv.appendChild(cardContentDiv);
+
+			// Card navigation
+			const cardNavigationDiv = document.createElement('div');
+			sectionCardDiv.appendChild(cardNavigationDiv);
+			cardNavigationDiv.outerHTML = `
+				<div class="carousel-card-navigation">
+					<div v-if="!isAtFirstSection()" class="carousel-card-navigation-link prev" @click="action_previous({})">
+						<img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" />
+						<span>Tillbaka</span>
+					</div>
+					<div v-if="!isAtLastSection()" class="carousel-card-navigation-link next" @click="action_next({})">
+						<span>Nästa</span>
+						<img src="icons/arrowRightBlack.svg" class="icon filter-bluegreen-dark ml-2" />
+					</div>
+				</div>
+			`;
 
 			const transition = document.createElement('transition');
 			transition.setAttribute('name', 'fade');

@@ -154,6 +154,7 @@ button p {
 .filter-white { filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); }
 .filter-blue-medium { filter: invert(90%) sepia(12%) saturate(645%) hue-rotate(160deg) brightness(89%) contrast(90%); }
 .filter-blue-dark { filter: invert(60%) sepia(59%) saturate(326%) hue-rotate(149deg) brightness(79%) contrast(88%); }
+.filter-bluegreen-dark { filter: invert(17%) sepia(69%) saturate(3714%) hue-rotate(176deg) brightness(106%) contrast(101%); }
 .filter-grey-bright { filter: invert(98%) sepia(3%) saturate(1202%) hue-rotate(212deg) brightness(113%) contrast(76%); }
 
 .center {
@@ -706,6 +707,7 @@ div.bubble {
 	background-color: $blue-bright;
 	color: $blue-dark;
 	margin-top: 2rem;
+	margin-bottom: 2rem;
 
 	.bubble-top p {
 		margin-bottom: 0;
@@ -1086,13 +1088,47 @@ div.bubble.collapsable:first-child {
 
 .eliza-carousel-item {
 	display: flex;
-	flex-direction: row;
+	flex-direction: column;
 	justify-content: space-between;
 	flex-grow: 1;
 	margin-bottom: 0;
 
 	.card-content {
 		align-self: start;
+	}
+}
+
+.carousel-card-navigation {
+	display: flex;
+	justify-content: space-between;
+
+	margin-top: 2rem;
+	padding-top: 2rem;
+    padding-bottom: 1.3rem;
+    border-top: 0.1rem solid #e1e1e1;
+
+	font-family: 'Lato Bold';
+	font-size: 1.6rem;
+	color: $bluegreen-dark;
+	font-weight: bold;
+
+	.carousel-card-navigation-link {
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+
+		&.prev {
+			margin-right: auto;
+		}
+
+		&.next {
+			margin-left: auto;
+		}
+
+		.icon {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
 	}
 }
 
