@@ -484,7 +484,8 @@ Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
     label-solution-save-button="Spara"
     label-solution-pick-button="Välj"
     label-solution-picked="Lösning tillagd"
-    label-continue-button="Gå vidare till testa & utvärdera!">
+    label-continue-button="Gå vidare till testa & utvärdera!"
+    label-popup-edit-no-solutions="När du har skrivit lösningar kan du ändra dem här.">
 </problem-solving-list>
 ```
 
