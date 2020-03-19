@@ -552,7 +552,7 @@ const wrapperComponent = {
 		this.isSpecialContent = this.$store.getters.isSpecialContent(this.worksheet);
 
 		// Create new instance if not specified
-		this.newInstanceId = instanceId || uuid.v4();
+		this.currentInstanceId = instanceId || uuid.v4();
 
 		const progressData = await progressDataService.getInstance(this.worksheet, this.instanceId);
 		if (!progressData || !progressData.instanceName) {
@@ -571,7 +571,7 @@ const wrapperComponent = {
 			this.metadata.type = 'key-exercise';
 		}
 
-		this.wsTemplate = await formatWorksheetText(this.worksheet, this.metadata.type, this.instanceId);
+		this.wsTemplate = await formatWorksheetText(this.worksheet, this.metadata.type, this.currentInstanceId);
 
 		// Get the amount of "cards"/sections
 		const templateDOM = document.createElement('div');
@@ -633,7 +633,7 @@ const wrapperComponent = {
 				popupFromSectionId: '',
 				worksheet: this.worksheet,
 				metadata: this.metadata,
-				instanceId: this.newInstanceId,
+				instanceId: this.currentInstanceId,
 				instanceName: this.instanceName,
 				swipingSection: -1,
 				scrollingXOffset: 0,
