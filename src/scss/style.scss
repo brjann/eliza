@@ -1253,8 +1253,8 @@ div.bubble.collapsable:first-child {
 
 		img.icon-problemsolving-review-close {
 			position: absolute;
-    		right: 1rem;
-    		top: 1rem;
+			right: 1rem;
+			top: 1rem;
 		}
 
 		.problemsolving-plan-div {
@@ -1314,6 +1314,10 @@ div.bubble.collapsable:first-child {
 			background-color: rgba(64, 193, 197, 0.75);
 		}
 	}
+}
+
+.problemsolving:last-child {
+	margin-top: 3rem;
 }
 
 .section-footer-menu {
