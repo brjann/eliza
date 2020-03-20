@@ -12,8 +12,8 @@ import { getFormattedModules } from '../other/moduleListUtils';
 
 const template = /*html*/`
 <div>
-	<div v-if="loaded && worksheet && worksheet.instances.length === 1">
-		<worksheet :module-id="String(worksheet.moduleId)" :worksheet-id="String(worksheet.id)" instance-id="00000000-0000-0000-0000-000000000000"></worksheet>
+	<div v-if="loaded && worksheet && worksheet.instances.length === 1 && !isKeyExercise(worksheet)">
+		<worksheet :module-id="String(worksheet.moduleId)" :worksheet-id="String(worksheet.id)" :instance-id="worksheet.instances[0].instanceId"></worksheet>
 	</div>
 
 	<div v-else-if="loaded && worksheet" class="d-flex flex-column align-items-center">
@@ -86,6 +86,10 @@ export default {
 		that.loaded = true;
 	},
 	methods: {
+		isKeyExercise(ws: WorksheetOverview): boolean {
+			return ws.tags.some(tag => tag.startsWith('type=') &&
+					(tag.split('=')[1] == 'key-exercise' || tag.split('=')[1] == 'progress-key-exercise'));
+		}
 	},
 	computed: {
 		...mapFields([
