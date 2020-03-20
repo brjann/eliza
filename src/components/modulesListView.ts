@@ -49,7 +49,7 @@ const instance = {
 	components: {
 		popup,
 		popupPage,
-		'worksheet-instances': worksheetInstances,
+		worksheetInstances,
 	},
 	props: ['modules', 'progressData'],
 	data() {

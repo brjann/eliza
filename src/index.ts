@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import router from './router';
+import { createDefaultRouter, createReviewRouter } from './router';
 import store from './store/store';
 import Vue2TouchEvents from 'vue2-touch-events';
 import Notifications from 'vue-notification';
@@ -20,12 +20,18 @@ import offlineOverlay from './components/offlineOverlay';
 
 import { monitorSessionTimeout } from './other/handleLoginTimeout';
 
+function isInReviewMode() {
+	return window.location.pathname === '/embedded/pluggable-ui/render';
+}
+
 Vue.use(Vue2TouchEvents, {
 	swipeTolerance: 50
 });
 Vue.use(Notifications, { velocity });
 Vue.use(VDragged);
 Vue.use(VueObserveVisibility);
+
+const router = isInReviewMode() ? createReviewRouter() : createDefaultRouter();
 
 const app = new Vue({
 	// @ts-ignore
@@ -45,4 +51,7 @@ const app = new Vue({
 
 app.$mount('#app');
 
-monitorSessionTimeout();
+
+if (!isInReviewMode()) {
+	monitorSessionTimeout();
+}

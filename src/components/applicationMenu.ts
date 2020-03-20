@@ -1,9 +1,10 @@
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
+import { AppMode } from '../models';
 
 const template = `
 	<div id="footer" class="on-top-of-overlay order-3 order-sm-3 order-md-3 order-lg-1 order-xl-1">
-		<div class="menu-items">
+		<div v-if="!isInReviewMode" class="menu-items">
 			<router-link to="/" :class="routerLinkActiveClass('carousel')">
 				<img src="icons/huvudspar.svg" alt="Huvudmeny" class="menu-icon">
 				<span>Huvudmeny</span>
@@ -18,6 +19,8 @@ const template = `
 				<img src="icons/minprofil.svg" alt="Min sida" class="menu-icon">
 				<span>Min sida</span>
 			</router-link>
+		</div>
+		<div v-else class="mb-5">
 		</div>
 	</div>
 `;
@@ -58,7 +61,11 @@ export default {
 	computed: {
 		...mapFields([
 			'activeExerciseType',
+			'mode',
 		]),
+		isInReviewMode(): boolean {
+			return this.mode === AppMode.Review;
+		},
 	},
 	components: {
 	},

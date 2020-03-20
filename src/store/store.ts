@@ -8,13 +8,14 @@ import modulesService from '../services/modulesService';
 import bassApi from '../services/bassApi';
 import sleepWindowStore from './sleepWindowStore';
 import problemSolvingStore from './problemSolvingStore';
-import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo } from '../models';
+import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode } from '../models';
 
 Vue.use(Vuex);
 
 function getDefaultState(): AppState {
     return {
         loaded: false,
+        mode: AppMode.Normal,
         activeExerciseType: '',
         specialContent: {
             myPage: null,

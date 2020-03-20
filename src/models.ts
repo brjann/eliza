@@ -71,6 +71,11 @@ export type SectionFooterMenuItem = {
 	displayIcon: string,
 };
 
+export type ReviewInfo = {
+	treatmentAccessId: string,
+	userId: string,
+};
+
 export type SpecialContent = {
 	myPage: WorksheetOverview | null,
 };
@@ -84,8 +89,14 @@ export type TreatmentInfo = {
 	sendMessages?: boolean,
 };
 
+export enum AppMode {
+	Normal,
+	Review,
+};
+
 export type AppState = {
 	loaded: boolean,
+	mode: AppMode,
 	activeExerciseType: string,
 	specialContent: SpecialContent,
 	treatmentInfo: TreatmentInfo,

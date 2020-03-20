@@ -1,11 +1,13 @@
+// @ts-ignore
+import { mapFields } from 'vuex-map-fields';
 import axios from 'axios';
 import { AxiosResponse } from 'axios';
+import Url from 'url-parse';
 
 import { delay } from '../other/utils';
 import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, TreatmentInfoResponse } from './bassApiMessages'
-import { APIContent, TreatmentInfo } from '../models';
+import { APIContent, TreatmentInfo, ReviewInfo } from '../models';
 import eventBus from '../other/eventBus';
-import { parse } from 'marked';
 
 // Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
 // re-auth is required (it will be resent without invoking re-auth)
@@ -37,8 +39,25 @@ export class BassApi {
 		transformResponse: [(data: any) => data], // To avoid automatically parsing JSON
 		validateStatus: (status: number) => status >= 200 && status < 500,
 	};
+	reviewInfo: ReviewInfo | null = null;
 
 	constructor() {}
+
+	enableReviewMode(reviewInfo: ReviewInfo) {
+		this.reviewInfo = reviewInfo;
+	}
+
+	modifyUrl(url: string) {
+		let newUrlStr = this.reviewInfo ? `/embedded${url.replace('user/tx', 'user-tx')}` : url;
+		const newUrl = new Url(newUrlStr, '', true);
+
+		if (this.reviewInfo) {
+			newUrl.query['user-id'] = this.reviewInfo.userId;
+			newUrl.query['treatment-access-id'] = this.reviewInfo.treatmentAccessId;
+		}
+
+		return newUrl.toString();
+	}
 
 	async httpRequest(url: string, config: any): Promise<AxiosResponse | undefined> {
 		let response;
@@ -54,9 +73,11 @@ export class BassApi {
 		};
 		config.headers = mergedHeaders;
 
+		const modifiedUrl = this.modifyUrl(url);
+
 		try {
 			// @ts-ignore
-			response = await axios(url, {
+			response = await axios(modifiedUrl, {
 				...config,
 				...this.axiosConfig
 			});
