@@ -9,7 +9,7 @@ import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import { SleepWindow, SleepWindowEstimate, SleepWindowState, SleepWindowEntry, SleepWindowContentIdentifiers, SleepWindowConfig } from '../models/sleepWindowModels';
 
-const sleepWindowContentKeyPrefix = 'sleep-window_';
+const sleepWindowContentKeyPrefix = '__sleep-window_';
 let loadedInstance = '';
 
 function defaultState(): SleepWindowState {
@@ -213,14 +213,12 @@ const sleepWindowStore = {
             // Check if instance is already loaded (need to wait for loading in case multiple calls from different places should be allowed)
             if (loadedInstance === instanceId) return;
 
-            const contentKey = `${sleepWindowContentKeyPrefix}_${namespace}_${instanceId}`;
-            const apiContent = await contentService.getContent([contentKey]) || {} as APIContent;
-            const instanceData = apiContent[contentKey];
-
-            console.log('Loaded sleep window state: ' + JSON.stringify(instanceData));
+            const apiContent = await contentService.getContent([namespace]) || {} as APIContent;
+            const instanceData = apiContent[namespace];
 
             // No instance data to load
-            if (!instanceData || !instanceData.state) {
+            const contentKey = `${sleepWindowContentKeyPrefix}${instanceId}`;
+            if (!instanceData || !instanceData[contentKey]) {
                 context.commit('resetState');
                 context.commit('setActiveWindow');
                 eventBus.$emit('sleepWindowStoreLoaded');
@@ -229,7 +227,7 @@ const sleepWindowStore = {
             }
 
             try {
-                const state = JSON.parse(instanceData.state) as unknown as SleepWindowState;
+                const state = JSON.parse(instanceData[contentKey]) as unknown as SleepWindowState;
                 context.commit('updateEstimate', state.estimate || {
                     goesToBed: '',
                     goesOutOfBed: '',
@@ -237,6 +235,8 @@ const sleepWindowStore = {
                 context.commit('updateWindows', state.windows || []);
                 context.commit('updateActiveWindowId', state.activeWindowId || '');
                 context.commit('setActiveWindow');
+
+                console.log('Loaded sleep window state: ' + JSON.stringify(state));
 
             } catch (err) {
                 console.log(`Failed to load sleep window data, err: ${err}`);
@@ -248,16 +248,15 @@ const sleepWindowStore = {
             const { namespace, instanceId } = contentIdentifiers;
 
             const apiContent: APIContent = {};
-            const contentKey = `${sleepWindowContentKeyPrefix}_${namespace}_${instanceId}`;
 
             const stateToStore = JSON.parse(JSON.stringify(context.state)) as SleepWindowState;
             delete stateToStore.activeWindow;
             delete stateToStore.fakeNow;
             delete stateToStore.config;
 
-            apiContent[contentKey] = {
-                state: JSON.stringify(stateToStore)
-            };
+            const contentKey = `${sleepWindowContentKeyPrefix}${instanceId}`;
+            apiContent[namespace] = {};
+            apiContent[namespace][contentKey] = JSON.stringify(stateToStore);
 
             console.log(`Storing sleep window state: ${JSON.stringify(apiContent)}`);
             await contentService.putContent(apiContent);

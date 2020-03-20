@@ -71,8 +71,8 @@ function scrollToSection(sectionIndex: number) {
 	VueScrollTo.scrollTo('#section_heading_' + Number(sectionIndex), 500, { container: '#content' })
 }
 
-function createContentKey(namespace: string, instanceId: string) {
-	return `${namespace}_${instanceId}`;
+function createContentKey(instanceId: string) {
+	return `instanceData_${instanceId}`;
 }
 
 /**
@@ -118,23 +118,23 @@ function getWorksheetComponent() {
 
 			// Load form data from API
 			// and load store, store load should maybe be done in each component but there is a problem with scroll to when setting active section if we do that
-			const contentKey = createContentKey(that.worksheet.namespace, that.instanceId);
 			const [apiData] = await Promise.all([
-				contentService.getContent([contentKey]),
+				contentService.getContent([that.worksheet.namespace]),
 				// @ts-ignore
 				this.$store.dispatch('problemSolving/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 				//@ts-ignore
 				this.$store.dispatch('sleepWindow/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 			]);
 
-			const contentData = apiData ? apiData[contentKey] || {} : {};
+			const contentData = apiData ? apiData[that.worksheet.namespace] || {} : {};
 
-			if (contentData.instanceData) {
+			const contentKey = createContentKey(that.instanceId);
+			if (contentData[contentKey]) {
 				let instanceData: any = {};
 				try {
-					instanceData = JSON.parse(contentData.instanceData);
+					instanceData = JSON.parse(contentData[contentKey]);
 				} catch (err) {
-					console.log('Badly formated instance content data: ' + contentData.instanceData + ', err: ' + err.message);
+					console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
 				}
 
 				Object.keys(instanceData).forEach(formFieldName => {
@@ -304,9 +304,9 @@ function getWorksheetComponent() {
 
 				// Save new instance data
 				const contentData = {} as any;
-				const contentKey = createContentKey(that.worksheet.namespace, that.instanceId);
-				contentData[contentKey] = {};
-				contentData[contentKey].instanceData = JSON.stringify(instanceData);
+				const contentKey = createContentKey(that.instanceId);
+				contentData[that.worksheet.namespace] = {};
+				contentData[that.worksheet.namespace][contentKey] = JSON.stringify(instanceData);
 
 				await Promise.all([
 					contentService.putContent(contentData),

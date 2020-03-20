@@ -7,7 +7,7 @@ import { APIContent } from '../models';
 import { ProblemSolvingState, ProblemSolvingContentIdentifiers, ProblemSolvingSolutionVolatileData, ProblemSolvingSolution } from '../models/problemSolvingModels';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 
-const problemSolvingContentKeyPrefix = 'problemsolving_';
+const problemSolvingContentKeyPrefix = '__problemsolving_';
 let loadedInstance = '';
 
 function defaultState(): ProblemSolvingState {
@@ -79,21 +79,19 @@ const problemSolvingStore = {
             // Check if instance is already loaded (need to wait for loading in case multiple calls from different places should be allowed)
             if (loadedInstance === instanceId) return;
 
-            const contentKey = `${problemSolvingContentKeyPrefix}_${namespace}_${instanceId}`;
-            const apiContent = await contentService.getContent([contentKey]) || {} as APIContent;
-            const instanceData = apiContent[contentKey];
-
-            console.log('Loaded problem solving state: ' + JSON.stringify(instanceData));
+            const contentKey = `${problemSolvingContentKeyPrefix}${instanceId}`;
+            const apiContent = await contentService.getContent([namespace]) || {} as APIContent;
+            const instanceData = apiContent[namespace];
 
 			// No instance data to load
-			if (!instanceData || !instanceData.state) {
+			if (!instanceData || !instanceData[contentKey]) {
                 context.commit('resetState');
                 console.log(`No instance data found for instance: ${instanceId}`);
                 return;
             }
 
             try {
-                const state = JSON.parse(instanceData.state) as unknown as ProblemSolvingState;
+                const state = JSON.parse(instanceData[contentKey]) as unknown as ProblemSolvingState;
 
                 for (const solution of state.solutions) {
                     solution.volatileData = {
@@ -107,6 +105,8 @@ const problemSolvingStore = {
                 }
 
                 context.commit('updateSolutions', state.solutions || []);
+
+                console.log('Loaded problem solving state: ' + JSON.stringify(state));
             } catch (err) {
                 console.log(`Failed to load problem solving data, err: ${err}`);
             }
@@ -115,16 +115,15 @@ const problemSolvingStore = {
             const { namespace, instanceId } = contentIdentifiers;
 
             const apiContent: APIContent = {};
-            const contentKey = `${problemSolvingContentKeyPrefix}_${namespace}_${instanceId}`;
+            const contentKey = `${problemSolvingContentKeyPrefix}${instanceId}`;
 
             const stateToStore = JSON.parse(JSON.stringify(context.state)) as unknown as ProblemSolvingState;
             for (const solution of stateToStore.solutions) {
                 delete solution.volatileData;
             }
 
-			apiContent[contentKey] = {
-				state: JSON.stringify(stateToStore)
-			};
+            apiContent[namespace] = {};
+            apiContent[namespace][contentKey] = JSON.stringify(stateToStore);
 
             console.log(`Storing problem solving state: ${JSON.stringify(apiContent)}`);
 			await contentService.putContent(apiContent);
