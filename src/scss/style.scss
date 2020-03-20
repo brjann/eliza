@@ -59,8 +59,8 @@ input, textarea {
 /* select elements and padding are nasty business https://stackoverflow.com/questions/20477823/select-html-element-with-height */
 @media screen and (-webkit-min-device-pixel-ratio:0) {  /*safari and chrome*/
     select {
-        height: 5.5rem;
-        line-height: 5.5rem;
+        height: 3rem;
+        line-height: 3rem;
         background: white;
     }
 }
@@ -1499,7 +1499,7 @@ div.bubble.collapsable:first-child {
 
 			select {
 				font-size: 1.6rem;
-				width: 12rem;
+				width: 15rem;
 			}
 		}
 	}
@@ -1603,7 +1603,6 @@ div.bubble.collapsable:first-child {
 
 	width: 55px;
 
-	border: 2px solid $bluegreen-bright;
 	border-top: none;
 	border-bottom: none;
 
@@ -1616,7 +1615,17 @@ div.bubble.collapsable:first-child {
 		font-size: 2.6rem;
 		color: white;
 
+		&:focus {
+			background-color: $bluegreen-bright;
+		}
 
+		&:hover {
+			background-color: $bluegreen-medium;
+		}
+
+		&:active {
+			background-color: $bluegreen-dark;
+		}
 	}
 
 	.counter-input {
@@ -1624,7 +1633,8 @@ div.bubble.collapsable:first-child {
 		text-align: center;
 		padding: 0.7rem 1rem;
 
-		border: none;
+		border-left: 2px solid $bluegreen-bright;
+		border-right: 2px solid $bluegreen-bright;
 
 		font-size: 1.6rem;
 		font-weight: bold;
