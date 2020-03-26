@@ -148,31 +148,13 @@ För att begränsa hur många tecken som skan skrivas in i ett input-fält så k
     <input type="text" name="ettNamn" maxlength="10">
 ```
 
-## Högerställd toppbild i en sektion
+## Bilder
 
-En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
+### Bild i en section
 
-```html
-<section>
-	![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
-</section>
-```
+#### Visa bild
 
-## Bild högst upp
-
-För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
-
-```html
-<section>
-	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
-
-	Text eller annat längre ned i sektionen
-</section>
-```
-
-## Bild i en section
-
-För att visa en bild vart som helst i en section gör man på samma sätt som för att visa en bild högst upp i en section, t.ex:
+För att visa en bild vart som helst i en section:
 
 ```html
 <section>
@@ -185,7 +167,8 @@ För att visa en bild vart som helst i en section gör man på samma sätt som f
 ```
 
 I ovanstående exempel så får dock bilden alltid maxbredd satt (skalar upp för att fylla upp hela sidan). Vill man justera
-storleken på en bild så måste HTML-elementet ```<img>``` användas istället med tillhörande width/height attribut. T.ex:
+storleken på en bild så måste HTML-elementet ```<img>``` användas istället med tillhörande width/height attribut.
+Denna metod måste också användas om bilden är bredare än 320px (minsta mobilen) och då måste bredd sättas för att bilden skall skalas korrekt, t.ex:
 
 ```html
 <section>
@@ -199,13 +182,56 @@ storleken på en bild så måste HTML-elementet ```<img>``` användas istället 
 </section>
 ```
 
-## Ladda upp bilder
+#### Olika justeringar och formateringar för bilder
+
+Bilder kan justeras och formateras genom att använda sig av HTML elementet ```<img>``` för att visa en bild. 
+Attributet ```class``` kan då sättas till olika värden för att ge önskad effekt. Då flera värden används så
+skall dom separeras med mellanslag.
+
+Följande olia värden finns:
+
+| class-värde | Beskrivning |
+| ----------- | ----------- |
+| center      | centrerar bilden |
+| shadow      | bilden får en skugga |
+
+Exempel:
+
+```html
+    Centrerad bild med skugga:
+    
+    <img src="icons/person01.svg" width="30%" class="center shadow"/>
+````
+
+#### Högerställd toppbild i en sektion
+
+En högerställd toppbild fungerar endast ihop med en klump av text. Det är viktigt att bilden alltid deklareras först:
+
+```html
+<section>
+	![Beskrivning av bilden, hamar i alt-attributet](bildlänk) Lite text som ska ligga till vänster om bilden
+</section>
+```
+
+#### Bild högst upp
+
+För att visa en bild högst upp i en modul, se bara till att bilden bor högst upp, själv, i en sektion:
+
+```html
+<section>
+	![Beskrivning av bilden, hamar i alt-attributet](bildlänk)
+
+	Text eller annat längre ned i sektionen
+</section>
+```
+
+### Ladda upp bilder
 
 Det går att ladda upp bilder i adminet där treatment containers (alltså content i det här dokumentet) editeras. URL:en till bilderna kan listas ut genom att titta på URL:en till bildlänken i uppladdningsgränssnittet.
 
-## Tillgängliga bilder och ikoner
+### Tillgängliga bilder och ikoner
 
-### Exempelpersoner
+#### Exempelpersoner
 
 För att lägga in en bild på en exempelperson så kan man göra följande:
 
