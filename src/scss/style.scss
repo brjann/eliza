@@ -1246,6 +1246,10 @@ div.bubble.collapsable:first-child {
 		margin-top: 1rem;
 		margin-bottom: 1rem;
 
+		&:first-child {
+			margin-top: 0;
+		}
+
 		&.in-edit {
 			z-index: 3;
 		}
@@ -1365,10 +1369,6 @@ div.bubble.collapsable:first-child {
 			background-color: rgba(64, 193, 197, 0.75);
 		}
 	}
-}
-
-.problemsolving:last-child {
-	margin-top: 3rem;
 }
 
 .section-footer-menu {

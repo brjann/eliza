@@ -73,6 +73,8 @@ function createTemplate() : string {
 					{{ labelListIntro }}
 				</p>
 
+				<div class="mb-3"><strong>{{ labelSolutionInputHeader }}</strong></div>
+
 				<div class="add-solution-form">
 					<input v-model="addSolutionInputText" ref="addSolutionInput" class="add-solution-input" type="text" :placeholder="labelSolutionInput" v-on:keypress.enter="addSolution"/>
 					<button class="add-solution-button btn btn-primary" type="button" @click="addSolution"><img class="filter-white" src="icons/enterBlack.svg" /></button>
@@ -80,9 +82,13 @@ function createTemplate() : string {
 			</div>
 
 			<div v-else>
-				<p v-if="visibleSolutions().length" class="mb-5">
-					{{ labelPickIntro }}
-				</p>
+				<div v-if="visibleSolutions().length">
+					<p class="mb-5">
+						{{ labelPickIntro }}
+					</p>
+
+					<div class="mb-3"><strong>{{ labelSolutionPickHeader }}</strong></div>
+				</div>
 
 				<div v-else class="pinapple-circle d-flex flex-row justify-content-center align-items-center mx-auto">
 					<img class="float-left filter-grey-bright mr-2" src="icons/pinappleBlack.svg" />
@@ -154,9 +160,17 @@ export default {
 			type: String,
 			default: 'Lista fördelar och nackdelar med de lösningar du har föreslagit, välj sen vilka du vill jobba vidare med!'
 		},
+		labelSolutionInputHeader: {
+			type: String,
+			default: 'Skriv förslag på lösningar här:'
+		},
 		labelSolutionInput: {
 			type: String,
 			default: 'Skriv en lösning här'
+		},
+		labelSolutionPickHeader: {
+			type: String,
+			default: 'Skriv för- och nackdelar med dina lösningar här och välj sedan en lösning du vill prova:'
 		},
 		labelSolutionPros: {
 			type: String,
