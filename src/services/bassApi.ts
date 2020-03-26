@@ -48,7 +48,7 @@ export class BassApi {
 	}
 
 	modifyUrl(url: string) {
-		let newUrlStr = this.reviewInfo ? `/embedded${url.replace('user/tx', 'user-tx')}` : url;
+		let newUrlStr = this.reviewInfo ? `/embedded${url}` : url;
 		const newUrl = new Url(newUrlStr, '', true);
 
 		if (this.reviewInfo) {
