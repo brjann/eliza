@@ -502,7 +502,9 @@ Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
 <problem-solving-list
     label-list-intro="Skriv ned så många förslag du bara kan på lösningar till ditt problem."
     label-pick-intro="Lista fördelar och nackdelar med de lösningar du har föreslagit, välj sen vilka du vill jobba vidare med!"
+    label-solution-input-header="Skriv förslag på lösningar här:"
     label-solution-input="Skriv en lösning här"
+    label-solution-pick-header="Skriv för- och nackdelar med dina lösningar här och välj sedan en lösning du vill prova:"
     label-solution-pros="Fördelar"
     label-solution-cons="Nackdelar"
     label-solution-pros-input="Skriv fördelar här"
