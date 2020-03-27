@@ -608,6 +608,119 @@ Exempel:
 <button data-action="problemsolving_enter_new_solution">Lägg till fler lösningar</button>
 ```
 
+### Sömnfönster
+
+Denna nyckelövning passar bäst med typen progress-key-exercise då vissa steg måste göras innan kommande steg kan påbörjas. Vissa sektioner (t.ex. att registrera sömn) bör även
+vara en setion som ligger utanför flödet och visas på separat skärm, vilket åstakommes genom att sätt attributet ```solo``` på sektionen.
+
+En sömnfönsterövning är uppdelad i fyra olika element vilket bör fördelas i olika sektioner:
+- ```<sleep-window-estimate>``` - Första steget i övningen där användaren uppskattar sin sömn, görs en gång.
+- ```<sleep-window-configuration>``` - Andra steget i övningen. Här ställer användaren in sitt sömnfönster. Görs varje gång det är dags för nytt sömnfönster.
+- ```<sleep-window-list>``` - Tredje steget i övningen. Det är här användaren kan se sin registrerade sömn och välja att registrera ny sömn. Aktiv under pågående sömnfönster.
+- ```<sleep-window-register>``` - Del av tredje steget i övningen, aktiv när användaren väljer att registrera ny sömn.
+
+Exempel:
+```html
+<section title="Uppskatta din sömn">
+    För att beräkna ditt sömnfönster behöver du först uppskatta din sömn som den ser ut idag. Om du sover väldigt olika från dag till dag, ange då ett veckogenomsnitt.
+
+    <sleep-window-estimate></sleep-window-estimate>
+
+    <button data-action="next,save">Spara</button>
+</section>
+
+<section title="Ditt sömnfönster">
+    <sleep-window-configuration></sleep-window-configuration>
+    
+    <button data-action="next,save">Spara</button>
+</section>
+
+<section title="Min sömn">
+    <sleep-window-list></sleep-window-list>
+</section>
+
+<section title="Registrera sömn">
+    <sleep-window-register></sleep-window-register>
+</section>
+```
+
+#### Konfiguration
+
+##### Parametrar
+
+Följande parametrar går att ändra på genom att sätta följande attribut i respektive sömnfönster-element:
+
+| element | attribut-namn | beskrivning |
+| ------- | ------------- | ----------- |
+| ```<sleep-window-configuration>``` | days | Antal dagar i ett sömnfönster, default är 3. |
+| ```<sleep-window-configuration>``` | good-sleep-percentage | Gräns som anses som god sömn i procent (tid som man sover av den totala tiden i sängen), default är 85. |
+| ```<sleep-window-configuration>``` | minutes-increase | Antal minuter som ett sömnfönster ökar med när ett nytt större sömnfönster skapas, default är 15. |
+| ```<sleep-window-configuration>``` | minutes-decrease | Antal minuter som ett sömnfönster minskar med när ett nytt mindre sömnfönster skapas, default är 15. |
+| ```<sleep-window-configuration>``` | time-picker-minutes-step | Antal minuter som minuter stegas med när man väljer klockslag, default är 15. |
+| ```<sleep-window-configuration>``` | time-picker-to-bed-default | Den tid som är förvald när man skall välja klockslag då man gick till sängs, default är 22:00. |
+| ```<sleep-window-configuration>``` | time-picker-out-of-bed-default | Den tid som är förvald när man skall välja klockslag då man gick upp ur sängen, default är 07:00. |
+
+Exempel:
+```html
+<sleep-window-configuration
+    days=3
+    good-sleep-percentage=85
+    minutes-increase=15
+    minutes-decrease=15
+    time-picker-minutes-step=15
+    time-picker-to-bed-default="22:00"
+    time-picker-out-of-bed-default="07:00"
+></sleep-window-configuration>
+```
+
+##### Texter / Labels
+
+Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att sätta attribut för respektive element, exempel med alla konfigurerbara attribut:
+
+```html
+<sleep-window-list
+    label-register="Registrera sömn"
+    label-night-before="Natten till"
+    label-quality="Kvalitet"
+    label-efficiency="Effektivitet"
+    label-average="Genomsnitt:"
+    label-new-window-saved-header="Bra, nu är ditt sömnfönster bestämt!"
+    label-new-window-saved-text="Börja registrera din sömn så snart du vaknat imorgon. Om x dagar behöver du utvärdera om du ska ändra ditt sömnfönster."
+    label-first-night-registered-header="Bra jobbat!"
+    label-first-night-registered-text="Nu har du registrerat din första natts sömn, välkommen tillbaka imorgon!"
+    label-new-window-header="Dags att ändra sömnfönster!"
+    label-new-window-text="Nu har du registrerat sömn i ett antal dagar och det är dags att modifiera ditt sömnfönster."
+    label-missing-days="Men det finns oregistrerade dagar, så först behöver du estimera sömnen för de dagarna."
+    label-missing-days-button="Registrera missade dagar"
+    label-new-window-button="Ändra sömnfönster">
+</sleep-window-list>
+```
+
+```html
+<sleep-window-configuration
+    label-first-window-intro="Ditt sömnfönster bestämmer mellan vilka tider du får ligga i sängen. Genom att bara vara i sängen inom ditt sömnfönster kommer du att kunna somna snabbare, sova djupare och stärka associationen mellan säng och sömn."
+    label-suggested-window="Du bör börja med ett sömnfönster:"
+    label-active-window="Ditt nuvarande sömnfönster:"
+    label-out-of-bed="När behöver du gå upp?"
+    label-goes-to-bed="Gå och lägg dig tidigast"
+    label-sleep-quality-question="Tycker du att du SOVIT bra?"
+    label-sleepy-question="Har du lidit av sömnighet på dagarna?"
+></sleep-window-configuration>
+```
+
+```html
+<sleep-window-register
+    label-night-before="Natten till?"
+    label-when-in-bed="När gick du till sängs?"
+    label-when-out-of-bed="När steg du upp?"
+    label-awake="Hur länge var du vaken (inom ditt sömnfönster)?"
+    label-quality="Sömnkvalitet (Hur bra sov du?)"
+    label-time-in-bed="Tid i sängen"
+    label-asleep="Sömn"
+    label-efficiency="Sömneffektivitet"
+></sleep-window-register>
+```
+
 # Dynamiskt applikationsinnehåll
 Visst innehåll som t.ex. "Min sida" går att styra genom att i BASS skapa en modul med taggen "eliza-special-content" och sedan arbetsblad i den modulen med specifika taggar.
 
