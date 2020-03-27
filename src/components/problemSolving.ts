@@ -226,6 +226,7 @@ export default {
 		async save(solution: any) {
 			const that = this as any;
 
+			// Check that input is valid
 			if (solution.volatileData.whenInDays !== '') {
 				const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
 				solution.volatileData.invalidWhen = (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays)));
@@ -236,6 +237,12 @@ export default {
 				}
 			}
 
+			// Show popup
+			if (!solution.planned) {
+				that.$emit('action_popup', { popupid: 'problemsolving_planned' });
+			}
+
+			// Update solution
 			solution.planned = true;
 			solution.volatileData.solutionHash = solutionHash(solution);
 			solution.volatileData.showWhen = false;
