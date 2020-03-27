@@ -563,6 +563,7 @@ tillängliga:
 Popups i problemlösning kan konfigureras genom att sätta korrekt id på en popup-tag.  
 Följande id finns tillgängliga:  
 - ```problemsolving_first``` (när första lösningen är vald)
+- ```problemsolving_planned``` (när en lösning är planerad)
 - ```problemsolving_reviewed``` (när en lösning har utvärderats)
 - ```problemsolving_review_problem``` (när användaren klickar på knappen för att gå vidare till utvärdering av hela problemet )
 
@@ -570,30 +571,39 @@ Nedan följer exempel där samtliga popups för problemlösning är konfigurerad
 
 ```html
 <popup firstPlace id="problemsolving_first">
-  **Toppen**
+    **Toppen**
   
-  Toppen! Du har nu planerat din första lösning. Nu kan du testa den på en gång - eller göra den en annan gång.
+    Toppen! Du har nu valt din första lösning. Nu kan du planera hur och när din lösning skall utföras.
   
-  <button data-action="hidepopups">Stäng</button>
+    <button data-action="hidepopups">Fortsätt här</button>
+    <button data-action="next,save,hidepopups">Gå till testa och utvärdera!</button>
+</popup>
+
+<popup firstPlace id="problemsolving_planned">
+    **Toppen**
+  
+    Toppen! Du har nu planerat din första lösning. Nu kan du testa och utvärdera din lösning.
+  
+    <button data-action="hidepopups">Stäng</button>
 </popup>
 
 <popup firstPlace id="problemsolving_tried">
-  **Toppen**
+    **Toppen**
   
-  Nu har du prövat din lösning, bra jobbat! Nu kan du utvärdera den, eller testa den igen!
+    Nu har du prövat din lösning, bra jobbat! Nu kan du utvärdera den, eller testa den igen!
   
-  <button data-action="hidepopups">Stäng</button>
+    <button data-action="hidepopups">Stäng</button>
 </popup>
 
 <popup firstPlace id="problemsolving_reviewed">
-  **Bra jobbat! Din utvärdering är nu sparad!**
+    **Bra jobbat! Din utvärdering är nu sparad!**
   
-  Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!
+    Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!
   
-  <button data-action="hidepopups,complete">Jag är nöjd med min lösning på problemet!</button>
-  <button data-action="hidepopups">Gör den här lösningen en gång till</button>
-  <button data-action="hidepopups,problemsolving_enter_new_solution">Lägg till en ny lösning</button>
-  <button data-action="hidepopups">Stäng</button>
+    <button data-action="hidepopups,complete">Jag är nöjd med min lösning på problemet!</button>
+    <button data-action="hidepopups">Gör den här lösningen en gång till</button>
+    <button data-action="hidepopups,problemsolving_enter_new_solution">Lägg till en ny lösning</button>
+    <button data-action="hidepopups">Stäng</button>
 </popup>
 ```
 
