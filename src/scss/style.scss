@@ -567,7 +567,7 @@ h1 {
 }
 
 .stretch-height {
-	min-height: calc(100vh - 25rem);
+	min-height: calc(100vh - 22rem);
 
 	@media screen and (max-width: 992px) {
 		min-height: calc(100vh - 21rem);
