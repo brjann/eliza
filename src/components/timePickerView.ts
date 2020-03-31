@@ -1,7 +1,6 @@
 const template = `
-	<div class="time-picker-view" :class="{ expandable: expandable }" @click="onClick">
+	<div class="time-picker-view" :class="{ enabled: !disabled }">
 		<span class="mr-2">{{ displayValue }}</span>
-		<img v-if="expandable" src="icons/downArrowDarkBlue.svg" class="icon" :class="{ 'rotate-180': expanded }"/>
 	</div>
 `;
 
@@ -16,11 +15,11 @@ export default {
 		},
 		pickStr: {
 			type: String,
-			default: 'välj tid',
+			default: 'välj',
 		},
-		expanded: {
+		disabled: {
 			type: Boolean,
-			default: undefined,
+			default: false,
 		},
 	},
 	template,
@@ -35,21 +34,15 @@ export default {
 	destroyed() {
 	},
 	methods: {
-		onClick() {
-			const thatAny = this as any;
-			thatAny.$emit('update:expanded', !thatAny.expanded);
-		}
 	},
 	computed: {
 		displayValue(): string {
 			const thatAny = this as any;
-			const displayValue = thatAny.value || (this.expandable ? thatAny.pickStr : '-- : --');
+
+			const displayValue = thatAny.value || (thatAny.disabled ? '-- : --' : thatAny.pickStr || '-- : --');
+
 			return displayValue;
 		},
-		expandable(): boolean {
-			const thatAny = this as any;
-			return thatAny.expanded !== undefined;
-		}
 	},
 	components: {
 	},

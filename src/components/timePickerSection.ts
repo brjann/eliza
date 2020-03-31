@@ -1,0 +1,67 @@
+import subSection from './subSection';
+import timePicker from './timePicker';
+import timePickerView from './timePickerView';
+
+const template = /*html*/`
+<sub-section collapsable :header-only="readOnly">
+	<template v-slot:headerSlot>
+		<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+			<div class="title flex-shrink-0 w-75 mb-0">{{ label }}</div>
+			<time-picker-view :value="value" :disabled="readOnly"></time-picker-view>
+		</div>
+	</template>
+
+	<template v-if="!readOnly">
+		<time-picker :value="value" @input="onInput" :default="defaultTime" :minutesStep="minutesStep" class="mx-auto my-4"></time-picker>
+	</template>
+</sub-section>
+`;
+
+type Data = {
+}
+
+export default {
+	props: {
+		value: {
+			type: String,
+			default: ''
+		},
+		label: {
+			type: String,
+			default: ''
+		},
+		defaultTime: {
+			type: String,
+			default: '',
+		},
+		minutesStep: {
+			type: Number,
+			default: 1,
+		},
+		readOnly: {
+			type: Boolean,
+			default: false,
+		}
+	},
+	template,
+	data(): Data {
+		return {
+		};
+	},
+	created() {
+	},
+	destroyed() {
+	},
+	methods: {
+		onInput(value: string) {
+			const thatAny = this as any;
+
+			thatAny.$emit('input', value);
+		}
+	},
+	components: {
+		subSection,
+		timePicker,
+		timePickerView,
+	}
+};

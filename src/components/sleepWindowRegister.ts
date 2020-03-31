@@ -1,8 +1,7 @@
 // @ts-ignore
 import Vue from 'vue';
 
-import timePicker from './timePicker';
-import timePickerView from './timePickerView';
+import timePickerSection from './timePickerSection';
 import eventBus from '../other/eventBus';
 //@ts-ignore
 import { mapFields } from 'vuex-map-fields';
@@ -24,7 +23,7 @@ function createDefaultEntry(): SleepWindowEntry {
 const template = `
 	<div class="sleep-window sleep-window-register mb-5">
 		<!-- Night before -->
-		<div class="card-section d-flex align-items-center justify-content-between">
+		<div class="card-section d-flex align-items-center justify-content-between py-4">
 			<label class="flex-shrink-0 mb-0">{{ labelNightBefore }}</label>
 			<select class="border-0" v-model="entry.nightBefore">
 				<option v-for="toRegister in datesToRegister" :value="toRegister.date">{{ toRegister.display }}</option>
@@ -32,41 +31,20 @@ const template = `
 		</div>
 
 		<!-- To bed -->
-		<div class="card-section d-flex flex-column">
-			<div class="d-flex align-items-center justify-content-between">
-				<label class="flex-shrink-0 mb-0">{{ labelWhenInBed }}</label>
-				<time-picker-view v-model="entry.toBed" :expanded.sync="timePickerVisibility.toBed"></time-picker-view>
-			</div>
-
-			<time-picker :visible="timePickerVisibility.toBed" v-model="entry.toBed" :default="timePickerToBedDefault" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
-		</div>
+		<time-picker-section v-model="entry.toBed" :label="labelWhenInBed" :defaultTime="timePickerToBedDefault" :minutesStep="timePickerMinutesStep" />
 
 		<!-- Out of bed -->
-		<div class="card-section d-flex flex-column">
-			<div class="d-flex align-items-center justify-content-between">
-				<label class="flex-shrink-0 mb-0">{{ labelWhenOutOfBed }}</label>
-				<time-picker-view v-model="entry.outOfBed" :expanded.sync="timePickerVisibility.outOfBed"></time-picker-view>
-			</div>
-
-			<time-picker :visible="timePickerVisibility.outOfBed" v-model="entry.outOfBed" :default="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
-		</div>
+		<time-picker-section v-model="entry.outOfBed" :label="labelWhenOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" />
 
 		<!-- Awake -->
-		<div class="card-section d-flex flex-column">
-			<div class="d-flex align-items-center justify-content-between">
-				<label class="flex-shrink-0 mb-0">{{ labelAwake }}</label>
-				<time-picker-view v-model="entry.awake" :expanded.sync="timePickerVisibility.awake"></time-picker-view>
-			</div>
-
-			<time-picker :visible="timePickerVisibility.awake" v-model="entry.awake" :minutesStep="timePickerMinutesStep" class="mx-auto my-4"></time-picker>
-		</div>
+		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="timePickerMinutesStep" />
 
 		<!-- Quality -->
 		<div class="card-section d-flex align-items-center">
-			<div class="w-100">
+			<div class="w-100 py-4">
 				<label class="flex-shrink-0 mb-0">{{ labelQuality }}</label>
 				<div class="sleep-window-register-quality d-flex justify-content-between mt-4 mb-4">
-					<div class="d-flex align-items-center" :class="{inactive: !isQualityActive(quality)}" v-for="quality in 5" @click="entry.quality = quality">
+					<div class="d-flex align-items-center cursor-pointer" :class="{inactive: !isQualityActive(quality)}" v-for="quality in 5" @click="entry.quality = quality">
 						<img :src="getQualityIcon(quality)" class="mr-2"/>
 						<span>{{ quality }}</span>
 					</div>
@@ -76,7 +54,7 @@ const template = `
 
 		<!-- Result -->
 		<div class="card-section d-flex align-items-center">
-			<div class="sleep-window-register-result w-100">
+			<div class="sleep-window-register-result w-100 py-4">
 				<table class="w-100">
 					<thead>
 						<th>Tid i sängen</th>
@@ -110,16 +88,9 @@ enum RegisterMode {
 	Edit,
 }
 
-type VisibilityMap = {
-	toBed: boolean,
-	outOfBed: boolean,
-	awake: boolean,
-};
-
 type SleepWindowRegisterData = {
 	entry: SleepWindowEntry,
 	mode: RegisterMode,
-	timePickerVisibility: VisibilityMap,
 };
 
 export default {
@@ -164,11 +135,6 @@ export default {
 		return {
 			entry: createDefaultEntry(),
 			mode: RegisterMode.New,
-			timePickerVisibility: {
-				toBed: false,
-				outOfBed: false,
-				awake: false,
-			},
 		}
 	},
 	created() {
@@ -241,12 +207,7 @@ export default {
 			eventBus.$emit('action', 'save');
 		},
 		closeTimePickers() {
-			const that = this as unknown as SleepWindowRegisterData;
-
-			for (const picker in that.timePickerVisibility) {
-				// @ts-ignore
-				that.timePickerVisibility[picker] = false;
-			}
+			eventBus.$emit('subSectionCollapse');
 		},
 	},
 	computed: {
@@ -318,7 +279,6 @@ export default {
 		}
 	},
 	components: {
-		timePicker,
-		timePickerView,
+		timePickerSection,
 	},
 };

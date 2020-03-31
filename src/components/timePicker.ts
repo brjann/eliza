@@ -39,12 +39,22 @@ export default {
 		}
 	},
 	created() {
+		const thatAny = this as any;
+
+		thatAny.update();
 	},
 	mounted() {
 	},
 	destroyed() {
 	},
 	methods: {
+		update() {
+			const thatAny = this as any;
+
+			if (thatAny.visible) {
+				this.setTime(thatAny.value || thatAny.default || '00:00');
+			}
+		},
 		setTime(time: string) {
 			const that = this as unknown as Data;
 			const [hours, minutes] = time.split(':');
@@ -72,10 +82,8 @@ export default {
 	},
 	watch: {
 		visible(isVisible: boolean) {
-			if (isVisible) {
-				const thatAny = this as any;
-				thatAny.setTime(thatAny.value || thatAny.default || '00:00');
-			}
+			const thatAny = this as any;
+			thatAny.update();
 		},
 	}
 };

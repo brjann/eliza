@@ -2,12 +2,19 @@ import eventBus from '../other/eventBus';
 
 const template = /*html*/`
 <div class="sub-section" :class="{ 'card-section': !noSplit }">
-	<div v-if="title" class="sub-section-header" @click="onClick">
-		<div>{{ title }}</div>
-		<img v-if="collapsable" src="icons/downArrowDarkBlue.svg" class="icon" :class="{ 'rotate-180': expanded }"/>
-	</div>
+	<button class="no-button">
+		<div v-if="hasHeader()" class="sub-section-header" :class="{ collapsable: isCollapsable() }" @click="onClick">
+			<div class="wrapper d-flex justify-content-between align-items-center">
+				<slot v-if="hasSlot('headerSlot')" name="headerSlot"></slot>
+				<div v-else>{{ title }}</div>
+				<img v-if="isCollapsable()" src="icons/downArrowDarkBlue.svg" class="icon" :class="{ 'rotate-180': expanded }"/>
+			</div>
+		</div>
+	</button>
 
-	<slot v-if="expanded"></slot>
+	<div class="sub-section-body wrapper" v-if="expanded && !headerOnly">
+		<slot></slot>
+	</div>
 </div>`;
 
 type Data = {
@@ -32,6 +39,10 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		headerOnly: {
+			type: Boolean,
+			default: false,
+		}
 	},
 	template,
 	data(): Data {
@@ -53,6 +64,10 @@ export default {
 		eventBus.$off('subSectionCollapse', thatAny.onSubSectionCollapse);
 	},
 	methods: {
+		hasSlot(slotName: string): boolean {
+			// @ts-ignore
+			return !!this.$slots[slotName];
+		},
 		onClick() {
 			const that = this as unknown as Data;
 
@@ -62,6 +77,16 @@ export default {
 			const that = this as unknown as Data;
 
 			that.expanded = false;
+		},
+		isCollapsable(): boolean {
+			const thatAny = this as any;
+
+			return thatAny.collapsable && !thatAny.headerOnly;
+		},
+		hasHeader(): boolean {
+			const thatAny = this as any;
+
+			return thatAny.title || this.hasSlot('headerSlot');
 		}
 	},
 };

@@ -4,8 +4,7 @@ import { mapState } from 'vuex';
 import { mapFields } from 'vuex-map-fields';
 import { DateTime, Duration } from 'luxon';
 
-import timePicker from './timePicker';
-import timePickerView from './timePickerView';
+import timePickerSection from './timePickerSection'
 import eventBus from '../other/eventBus';
 import yesNo from './yesNo';
 import { SleepWindowDuration, SleepWindowEstimate, SleepWindow, EntriesAverage, SleepWindowConfig } from '../models/sleepWindowModels';
@@ -19,12 +18,12 @@ const template = `
 				om du tänker på perioden {{ activeWindowStr }}:
 			</p>
 
-			<div class="card-section d-flex align-items-center justify-content-between">
+			<div class="card-section d-flex align-items-center justify-content-between py-4">
 				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepQualityQuestion }}</label>
 				<yes-no v-model="goodSleepAnswer" @input="calcInBed"></yes-no>
 			</div>
 
-			<div class="card-section d-flex align-items-center justify-content-between">
+			<div class="card-section d-flex align-items-center justify-content-between py-4">
 				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepyQuestion }}</label>
 				<yes-no v-model="sleepyAnswer" @input="calcInBed"></yes-no>
 			</div>
@@ -71,42 +70,16 @@ const template = `
 
 
 			<div v-if="newWindow">
-				<div class="card-section d-flex flex-column">
-					<div class="d-flex align-items-center justify-content-between">
-						<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-						<time-picker-view v-model="newOutOfBed" :expanded.sync="timePickerVisibility.outOfBed"></time-picker-view>
-					</div>
-
-					<time-picker :visible="timePickerVisibility.outOfBed" v-model="newOutOfBed" @input="calcInBed" :default="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" class="mx-auto my-4"></time-picker>
-				</div>
-
-				<div class="card-section d-flex align-items-center justify-content-between">
-					<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
-					<time-picker-view v-model="newInBed"></time-picker-view>
-				</div>
+				<time-picker-section v-model="newOutOfBed" @input="calcInBed" :label="labelOutOfBed" :defaultTime="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
+				<time-picker-section v-model="newInBed" :label="labelGoesToBed" read-only />
 			</div>
 			<div v-else>
-				<div class="card-section d-flex flex-column">
-					<div class="d-flex align-items-center justify-content-between">
-						<label class="flex-shrink-0 w-75 mb-0">{{ labelOutOfBed }}</label>
-						<time-picker-view v-model="outOfBed" :expanded.sync="timePickerVisibility.outOfBed"></time-picker-view>
-					</div>
-
-					<time-picker :visible="timePickerVisibility.outOfBed" v-model="outOfBed" @input="calcInBed" :default="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" class="mx-auto my-4"></time-picker>
-				</div>
-
-				<div class="card-section d-flex align-items-center justify-content-between">
-					<label class="flex-shrink-0 w-75 mb-0">{{ labelGoesToBed }}</label>
-					<time-picker-view v-model="inBed"></time-picker-view>
-				</div>
+				<time-picker-section v-model="outOfBed" @input="calcInBed" :label="labelOutOfBed" :defaultTime="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
+				<time-picker-section v-model="inBed" :label="labelGoesToBed" read-only />
 			</div>
 		</div>
     </div>
 `;
-
-type VisibilityMap = {
-	outOfBed: boolean,
-};
 
 type Data = {
 	newWindow: boolean,
@@ -114,7 +87,6 @@ type Data = {
 	newInBed: string,
 	goodSleepAnswer: boolean | null,
 	sleepyAnswer: boolean | null,
-	timePickerVisibility: VisibilityMap,
 };
 
 export default {
@@ -187,9 +159,6 @@ export default {
 			newInBed: '',
 			goodSleepAnswer: null,
 			sleepyAnswer: null,
-			timePickerVisibility: {
-				outOfBed: false,
-			}
 		}
 	},
 	created() {
@@ -364,7 +333,6 @@ export default {
 	},
 	components: {
 		yesNo,
-		timePicker,
-		timePickerView,
+		timePickerSection,
 	},
 };
