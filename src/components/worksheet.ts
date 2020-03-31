@@ -317,12 +317,21 @@ function getWorksheetComponent() {
 
 				eventBus.$emit('saved');
 			},
-			async action_complete() {
+			async action_complete(data: any) {
 				const that = this as unknown as WorksheetData;
 
 				await progressDataService.completeInstance(that.worksheet, that.instanceId, that.instanceName);
+
+				const dataNextPage = data.nextPage;
+				let routeTarget = (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') ? '/key-exercises' : '/';
+				if (dataNextPage === 'main_menu') {
+					routeTarget = '/';
+				} else if (dataNextPage === 'key_exercises') {
+					routeTarget = '/key-exercises';
+				}
+
 				// @ts-ignore
-				this.$router.push((that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') ? '/key-exercises' : '/');
+				this.$router.push(routeTarget);
 			},
 			action_next(data: any) {
 				const that = this as unknown as WorksheetData;
