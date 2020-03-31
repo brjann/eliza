@@ -96,7 +96,7 @@ Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, pre
 **save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet  
 **next** Flyttar användaren till nästa <section>  
 **previous** Flyttar användaren till föregående <section>  
-**complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan, samt redirectar användaren till huvudspåret  
+**complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan. Attributet ```data-next-page``` kan sättas till ```main_menu``` eller ```key_exercises``` för att styra vilken sida som visas efter complete.
 **popup** Visar en popup (se popup-sektionen för mer detaljer)  
 **hidepopups** Döljer alla popupups  
 **collapse_sub_sections** Fäll ihop alla expanderade ```<sub-section>```
@@ -106,8 +106,16 @@ Speciella actions (som inte direkt används i vanliga övningar):
 
 Flera actions kan kombineras. Exempel:
 
+```html
     <button data-action="save">Spara</button>
     <button data-action="save,next">Färdig, visa nästa</button>
+```
+
+Exempel med complete som går till huvudmenyn:
+
+```html
+    <button data-action="save,complete" data-next-page="main_menu">Färdig, gå till huvudmeny</button>
+```
 
 ### Validering av inputs
 
