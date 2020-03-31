@@ -43,10 +43,10 @@ const template = `
 		<div class="card-section d-flex align-items-center">
 			<div class="w-100 py-4">
 				<label class="flex-shrink-0 mb-0">{{ labelQuality }}</label>
-				<div class="sleep-window-register-quality d-flex justify-content-between mt-4 mb-4">
-					<div class="d-flex align-items-center cursor-pointer" :class="{inactive: !isQualityActive(quality)}" v-for="quality in 5" @click="entry.quality = quality">
+				<div class="sleep-window-register-quality d-flex justify-content-between mt-5 mb-4">
+					<div class="d-flex align-items-center cursor-pointer" v-for="quality in 5" @click="entry.quality = quality">
 						<img :src="getQualityIcon(quality)" class="mr-2"/>
-						<span>{{ quality }}</span>
+						<span :class="{inactive: !isQualityActive(quality)}">{{ quality }}</span>
 					</div>
 				</div>
 			</div>

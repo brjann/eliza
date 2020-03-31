@@ -1498,11 +1498,12 @@ div.bubble.collapsable:first-child {
 	}
 
 	.sleep-window-list-quality {
-		font-size: 1.2rem;
+		font-size: 1.75rem;
+		font-weight: bold;
 		color: $blue-dark;
 
 		img {
-			width: 2.5rem;
+			width: 2.8rem;
 		}
 	}
 
@@ -1527,8 +1528,6 @@ div.bubble.collapsable:first-child {
 	}
 
 	&.sleep-window-register {
-		margin-top: -2.5rem;
-
 		.card-section{
 			label {
 				width: 60%;
@@ -1542,12 +1541,13 @@ div.bubble.collapsable:first-child {
 	}
 
 	.sleep-window-register-quality {
-		font-size: 1.5rem;
+		font-size: 1.75rem;
 		color: $blue-dark;
 		opacity: 1;
 
 		img {
-			width: 3rem;
+			width: 4rem;
+			height: 4rem;
 		}
 
 		.inactive {

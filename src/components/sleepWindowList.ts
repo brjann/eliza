@@ -54,7 +54,7 @@ const template = `
 						</td>
 						<td class="d-flex align-items-center">
 							<div v-if="entry.effectivity">
-								<span class="c-blue-dark mr-3">{{ entry.effectivity }}%</span>
+								<span class="c-blue-dark mr-3 font-weight-bold">{{ entry.effectivity }}%</span>
 								<img class="sleep-window-list-first-place" v-if="isEffectivityFirstPlace(entry.effectivity)" src="icons/1st_place_black.svg">
 							</div>
 
@@ -66,11 +66,11 @@ const template = `
 					<tr :class="{ 'bg-c-pink-bright': datesToRegister(window).length , 'c-orange-medium': datesToRegister(window).length}">
 						<td>{{ labelAverage }}</td>
 						<td>
-							<span v-if="!datesToRegister(window).length">{{ average(window).quality }}</span>
+							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ average(window).quality }}</span>
 							<img v-else :src="getQualityIcon(0)"/>
 						</td>
 						<td>
-							<span v-if="!datesToRegister(window).length">{{ average(window).effectivity }}%</span>
+							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ average(window).effectivity }}%</span>
 							<img v-else :src="getQualityIcon(0)"/>
 						</td>
 					</tr>
