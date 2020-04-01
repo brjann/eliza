@@ -216,6 +216,8 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 	} else { // key-exercise and progress-key-exercise
 		// Set h1:s and sections
 		let sectionIndex = 0;
+		const defaultSectionViewIndex = 0;
+		let currentSectionViewIndex = 1;
 		let sectionTitle = '';
 		container.childNodes.forEach(el => {
 			if (el.nodeName === 'H1') {
@@ -223,14 +225,14 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			} else if (el.nodeName === 'SECTION') {
 				const sectionEl = el as HTMLDivElement;
 
-				// Output title as a H1
 				sectionTitle = sectionEl.getAttribute('title') || sectionTitle || '';
 
-				const editable = sectionEl.hasAttribute('editable') ? 'editable' : '';
+				// Section view index
+				const sectionViewIndex = sectionEl.hasAttribute('separate-view') ? currentSectionViewIndex++ : defaultSectionViewIndex;
 
 				returnStr += /*html*/`
-					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-if="isSectionVisible(${sectionIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}) }">
-						<section-header :index="${sectionIndex}" ${editable}>${sectionTitle}</section-header>
+					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-show="isSectionVisible(${sectionIndex}, ${sectionViewIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}), hidden: !isSectionVisible(${sectionIndex}, ${sectionViewIndex}) }" data-view-index="${sectionViewIndex}">
+						<section-header :index="${sectionIndex}" :editable="${sectionEl.hasAttribute('editable')}">${sectionTitle}</section-header>
 						<div class="card container position-relative">
 							<div class="card-content stretch-height">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}

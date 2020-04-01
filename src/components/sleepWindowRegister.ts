@@ -80,6 +80,13 @@ const template = `
 				</table>
 			</div>
 		</div>
+
+		<!-- Dynamic buttons -->
+		<!-- <slot v-if="hasSlot('sleep_window_register_button_save')" name="sleep_window_register_button_save"></slot>
+		<button v-else class="btn btn-block btn-primary" @click="onDefaultSaveButtonClick">{{ labelSaveButton }}</button>
+
+		<slot v-if="hasSlot('sleep_window_register_button_cancel')" name="sleep_window_register_button_cancel"></slot>
+		<button v-else class="btn btn-block btn-secondary" @click="onCancel">{{ labelCancelButton }}</button> -->
     </div>
 `;
 
@@ -96,6 +103,7 @@ type SleepWindowRegisterData = {
 export default {
     props: {
 		instanceId: String,
+		namespace: String,
 		sectionIndex: String,
 		labelNightBefore: {
 			type: String,
@@ -139,8 +147,7 @@ export default {
 	},
 	created() {
 		const that = this as any;
-		eventBus.$on('action_sleep_window_register_save', that.onEntrySave);
-		eventBus.$on('action_sleep_window_register_focus', that.focus);
+		eventBus.$on('action_save', that.onSave);
 		eventBus.$on('sleepWindowRegisterEntry', that.registerEntry);
 		eventBus.$on('sleepWindowRegisterShowEntry', that.showEntry);
 	},
@@ -148,12 +155,15 @@ export default {
 	},
 	destroyed() {
 		const that = this as any;
-		eventBus.$off('action_sleep_window_register_save', that.onEntrySave);
-		eventBus.$off('action_sleep_window_register_focus', that.focus);
+		eventBus.$off('action_save', that.onSave);
 		eventBus.$off('sleepWindowRegisterEntry', that.registerEntry);
 		eventBus.$off('sleepWindowRegisterShowEntry', that.showEntry);
 	},
 	methods: {
+		hasSlot(slotName: string): boolean {
+			// @ts-ignore
+			return !!this.$slots[slotName];
+		},
 		focus() {
 			const thisAny = this as any;
 			eventBus.$emit('scrollToSection', thisAny.sectionIndex);
@@ -161,6 +171,8 @@ export default {
 		registerEntry(entry: SleepWindowEntry) {
 			const that = this as unknown as SleepWindowRegisterData;
 
+			// Reset local entry
+			Object.assign(that.entry, createDefaultEntry());
 			this.closeTimePickers()
 
 			that.mode = RegisterMode.New;
@@ -181,9 +193,11 @@ export default {
 			const activeStr = thisAny.isQualityActive(quality) ? 'active' : 'inactive';
 			return `icons/sleepwindow/quality_${quality}_${activeStr}.svg`;
 		},
-		onEntrySave() {
+		async onSave(data: any) {
 			const thisAny = this as any;
 			const that = this as unknown as SleepWindowRegisterData;
+
+			if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thisAny.sectionIndex)) return;
 
 			// Validate input
 			// TODO: Should mark invalid fields
@@ -200,11 +214,12 @@ export default {
 			Object.assign(that.entry, createDefaultEntry());
 			this.closeTimePickers()
 
-			// TODO: Check if there are more days to register and stay in this view in that case?
-			eventBus.$emit('previous', {
-				sectionIndex: thisAny.sectionIndex
-			});
-			eventBus.$emit('action', 'save');
+			await thisAny.$store.dispatch('sleepWindow/save', { namespace: thisAny.namespace, instanceId: thisAny.instanceId });
+		},
+		onCancel() {
+			const thatAny = this as any;
+
+			eventBus.$emit('previous', { sectionIndex: thatAny.sectionIndex });
 		},
 		closeTimePickers() {
 			eventBus.$emit('subSectionCollapse');

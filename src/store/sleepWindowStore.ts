@@ -198,6 +198,8 @@ const sleepWindowStore = {
             if (!state.activeWindow) return;
             if (!state.activeWindow.entries) state.activeWindow.entries = [];
 
+            if (entry.nightBefore <= state.activeWindow.startDate) return;
+
             const existingEntry = state.activeWindow.entries.find(e => e.nightBefore === entry.nightBefore);
             if (existingEntry) {
                 Object.assign(existingEntry, entry);

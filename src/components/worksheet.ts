@@ -53,6 +53,7 @@ type WorksheetData = {
 	formDataInvalid: any;
 	sectionCount: number;
 	sectionIndex: number;
+	sectionViewIndex: number;
 	previewSectionIndex: number | null;
 	showPopup: string;
 	popupFromSectionId: string;
@@ -197,13 +198,13 @@ function getWorksheetComponent() {
 					return true;
 				}
 			},
-			isSectionVisible(sectionId: number): boolean {
+			isSectionVisible(sectionId: number, viewIndex: number): boolean {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'carousel') {
 					return sectionId === that.sectionIndex || sectionId === that.previewSectionIndex;
 				} else {
-					return true;
+					return viewIndex === that.sectionViewIndex;
 				}
 			},
 			isLastVisibleSection(sectionId: number): boolean {
@@ -235,7 +236,10 @@ function getWorksheetComponent() {
 			},
 			setActiveSection(activeCardIndex: number) {
 				const that = this as unknown as WorksheetData;
+				const sectionEl = document.querySelector(`div[id=section_${activeCardIndex}]`) as HTMLDivElement;
+
 				that.sectionIndex = activeCardIndex;
+				that.sectionViewIndex = sectionEl ? Number(sectionEl.dataset.viewIndex) : 0;
 
 				eventBus.$emit('activeSectionIndex', that.sectionIndex);
 
@@ -637,6 +641,7 @@ const wrapperComponent = {
 				formDataInvalid: this.emptyFormDataInvalid,
 				sectionCount: this.sectionCount,
 				sectionIndex: 0,
+				sectionViewIndex: 0,
 				previewSectionIndex: null,
 				showPopup: '',
 				popupFromSectionId: '',
