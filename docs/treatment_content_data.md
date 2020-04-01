@@ -117,6 +117,21 @@ Exempel med complete som går till huvudmenyn:
     <button data-action="save,complete" data-next-page="main_menu">Färdig, gå till huvudmeny</button>
 ```
 
+### Olika utseende på knappar
+
+Genom att sätta olika klasser (i attributet ```class```) på knappen så kontrolleras knappens utseende.
+Primära utseended är standard och behöver ej väljas.
+
+| Utseende | klass |
+| -------- | ----- |
+| Sekundär | btn-secondary |
+
+Exempel:
+
+```html
+<button class="btn-secondary" data-action="previous">Avbryt</button>
+```
+
 ### Validering av inputs
 
 För att validera input-fält vid knapptryckning så kan ett attribut sättas. För att t.ex. validera att flera fält har text i sig:
@@ -434,6 +449,38 @@ För att t.ex. gör en input som styr namnet på en instans:
     <input type="text" name="aName" data-enter-action="save" data-instance-name>
 ```
 
+### Sektion i separat vy
+
+Nyckelövningar kan visa en sektion i egen vy, där övriga sektioner inte syns.
+Ett exempel på när detta används är t.ex. när tid registreras i Sömnfönster-övningen.
+
+För att en sektion skall visas i separat vy så skall attributet ```separate-view```
+sätta i ```<section>```.
+
+Actions så som ```previous``` och ```next``` kommer fungera på samma sätt som vanligt
+enligt den ordning sektionerna ligger i.
+
+Exempel:
+
+```html
+<section title="Steg 1">
+    Denna sektion syns i vanliga vyn
+    
+    <button data-action="next">Gå till separat sektion</button>
+</section>
+
+<section title="Separat sektion" separate-view>
+    När denna sektion visas kommer inte övriga sektioner att synas
+    
+    <button data-action="next">Gå vidare</button>
+    <button data-action="previous">Gå tillbaka</button>
+</section>
+
+<section title="Steg 2">
+    Denna sektion syns i vanliga vyn
+</section>
+```
+
 ### Problemlösning
 
 Denna fungerar bäst i progress-key-exercise eller key-exercise eftersom den
@@ -629,7 +676,7 @@ Exempel:
 ### Sömnfönster
 
 Denna nyckelövning passar bäst med typen progress-key-exercise då vissa steg måste göras innan kommande steg kan påbörjas. Vissa sektioner (t.ex. att registrera sömn) bör även
-vara en setion som ligger utanför flödet och visas på separat skärm, vilket åstakommes genom att sätt attributet ```solo``` på sektionen.
+vara en setion som ligger utanför flödet och visas på separat skärm, vilket åstakommes genom att sätt attributet ```separate-view``` på sektionen.
 
 En sömnfönsterövning är uppdelad i fyra olika element vilket bör fördelas i olika sektioner:
 - ```<sleep-window-estimate>``` - Första steget i övningen där användaren uppskattar sin sömn, görs en gång.
@@ -657,8 +704,10 @@ Exempel:
     <sleep-window-list></sleep-window-list>
 </section>
 
-<section title="Registrera sömn">
+<section title="Registrera sömn" separate-view>
     <sleep-window-register></sleep-window-register>
+    
+    <button data-action="previous,save">Spara</button>
 </section>
 ```
 
