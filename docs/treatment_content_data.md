@@ -171,6 +171,14 @@ För att begränsa hur många tecken som skan skrivas in i ett input-fält så k
     <input type="text" name="ettNamn" maxlength="10">
 ```
 
+### Input från annan övning
+
+Man kan visa ett inputfält från en annan övning, för att göra detta så sätter man samma ```name``` och väljer från vilket namespace man vill hämta värdet ifrån med attributet ```data-from-namespace```, t.ex:
+
+```html
+<textarea rows="5" name="problemlista" data-from-namespace="safungerardet"></textarea>
+```
+
 ## Bilder
 
 ### Bild i en section
