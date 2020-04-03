@@ -322,6 +322,17 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		const data = inputElement.dataset || {};
 		data.sectionIndex = String(sectionIndex);
 
+		// Check if input is linked
+		if (data.fromNamespace && (inputElement.nodeName === 'TEXTAREA' || inputElement.nodeName === 'INPUT')) {
+			let specificAttributesStr = inputElement.nodeName === 'TEXTAREA' ? `textarea-rows=${inputElement.getAttribute('rows')}` : '';
+
+			const linked = document.createElement('linked-input');
+			inputElement.replaceWith(linked);
+			linked.outerHTML = `
+				<linked-input node-name="${inputElement.nodeName}" name="${inputElement.name}" namespace="${data.fromNamespace}" ${specificAttributesStr}></linked-input>
+			`;
+		}
+
 		// Bind actions on input elements
 		if (data.enterAction) {
 			inputElement.setAttribute('v-on:keypress.enter', `action('${data.enterAction}','${JSON.stringify(data)}')`);

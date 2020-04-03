@@ -3,7 +3,7 @@ import { mapFields } from 'vuex-map-fields';
 
 import worksheet from './worksheet';
 import progressDataService from '../services/progressDataService';
-import { logout } from '../other/utils';
+import { logout, defaultInstanceId } from '../other/utils';
 
 import subSection from './subSection';
 import treatmentInfo from './treatmentInfo';
@@ -12,7 +12,7 @@ import privacyNotice from './privacyNotice';
 const template = /*html*/`
 <div>
 	<div v-if="loaded && myPage">
-		<worksheet :module-id="String(myPage.moduleId)" :worksheet-id="String(myPage.id)" instance-id="00000000-0000-0000-0000-000000000000"></worksheet>
+		<worksheet :module-id="String(myPage.moduleId)" :worksheet-id="String(myPage.id)" instance-id="${defaultInstanceId}"></worksheet>
 	</div>
 
 	<div v-else-if="loaded">

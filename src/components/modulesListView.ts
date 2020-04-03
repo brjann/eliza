@@ -4,6 +4,7 @@ import eventBus from '../other/eventBus';
 import popup from './popup';
 import popupPage from './popupPage';
 import worksheetInstances from './worksheetInstances'
+import { defaultInstanceId } from '../other/utils';
 
 const template = /*html*/`
 	<div>
@@ -13,7 +14,7 @@ const template = /*html*/`
 			<ul class="icon-list">
 				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group" class="icon-list-text">
 					<div v-for="ws in worksheets" v-if="!isKeyExercise(ws)">
-						<router-link :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id + '/00000000-0000-0000-0000-000000000000'" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
+						<router-link :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id + '/${defaultInstanceId}'" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
 							<img :src="getIcon(ws)" alt="Icon" class="ws-icon" :class="{ locked: !ws.unlocked }"/>
 							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
 							<p>{{ ws.name }}</p>

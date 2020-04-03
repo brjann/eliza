@@ -50,6 +50,13 @@ input, textarea, select {
 	border-radius: 0;
 	width: 100%;
 	background: $white;
+
+	&:disabled {
+		background-color: $blue-bright;
+		color: $bluegreen-dark;
+		-webkit-text-fill-color: $bluegreen-dark;
+		opacity: 1; /* iOS */
+	}
 }
 
 input, textarea {
@@ -231,6 +238,8 @@ h1 {
 	display: flex;
 	flex-direction: column;
 
+	margin-left: -30px;
+	margin-right: -30px;
 	padding-left: 0 !important;
 	padding-right: 0 !important;
 
@@ -535,10 +544,11 @@ h1 {
 		padding-left: 30px;
 		padding-right: 30px;
 		border-top: 0.1rem solid $grey-bright;
-	}
-
-	.card-section:last-of-type {
 		border-bottom: 0.1rem solid $grey-bright;
+
+		&+.card-section {
+			border-top: none;
+		}
 	}
 
 	table {

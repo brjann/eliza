@@ -54,7 +54,7 @@ export default {
 		const that = this as unknown as Data;
 		const thatAny = this as any;
 
-		that.expanded = thatAny.collapsable ? thatAny.startExpanded : true;
+		that.expanded = thatAny.isCollapsable() ? thatAny.startExpanded : true;
 
 		eventBus.$on('subSectionCollapse', thatAny.onSubSectionCollapse);
 	},
@@ -70,11 +70,13 @@ export default {
 		},
 		onClick() {
 			const that = this as unknown as Data;
+			if (!this.isCollapsable()) return;
 
 			that.expanded = !that.expanded;
 		},
 		onSubSectionCollapse() {
 			const that = this as unknown as Data;
+			if (!this.isCollapsable()) return;
 
 			that.expanded = false;
 		},

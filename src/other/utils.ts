@@ -1,3 +1,5 @@
+export const defaultInstanceId = '00000000-0000-0000-0000-000000000000';
+
 export function delay(timeoutMs: number) {
 	return new Promise(resolve => setTimeout(resolve, timeoutMs));
 }
@@ -73,4 +75,8 @@ export function isMobile(): boolean {
 export async function logout() {
 	await fetch('/api/logout', { method: 'POST', credentials: 'include' });
 	window.location.href = '/';
+}
+
+export function createWorksheetContentKey(instanceId: string) {
+	return `instanceData_${instanceId}`;
 }

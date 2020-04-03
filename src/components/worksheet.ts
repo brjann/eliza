@@ -33,8 +33,9 @@ import range from './range';
 import subSection from './subSection';
 import treatmentInfo from './treatmentInfo';
 import privacyNotice from './privacyNotice';
+import linkedInput from './linkedInput';
 import eventBus from '../other/eventBus';
-import { logout } from '../other/utils';
+import { logout, createWorksheetContentKey } from '../other/utils';
 
 
 // @ts-ignore
@@ -70,10 +71,6 @@ type WorksheetData = {
 function scrollToSection(sectionIndex: number) {
 	// @ts-ignore
 	VueScrollTo.scrollTo('#section_heading_' + Number(sectionIndex), 500, { container: '#content' })
-}
-
-function createContentKey(instanceId: string) {
-	return `instanceData_${instanceId}`;
 }
 
 /**
@@ -129,7 +126,7 @@ function getWorksheetComponent() {
 
 			const contentData = apiData ? apiData[that.worksheet.namespace] || {} : {};
 
-			const contentKey = createContentKey(that.instanceId);
+			const contentKey = createWorksheetContentKey(that.instanceId);
 			if (contentData[contentKey]) {
 				let instanceData: any = {};
 				try {
@@ -308,7 +305,7 @@ function getWorksheetComponent() {
 
 				// Save new instance data
 				const contentData = {} as any;
-				const contentKey = createContentKey(that.instanceId);
+				const contentKey = createWorksheetContentKey(that.instanceId);
 				contentData[that.worksheet.namespace] = {};
 				contentData[that.worksheet.namespace][contentKey] = JSON.stringify(instanceData);
 
@@ -530,6 +527,7 @@ function getWorksheetComponent() {
 			subSection,
 			treatmentInfo,
 			privacyNotice,
+			linkedInput,
 		},
 	};
 }
