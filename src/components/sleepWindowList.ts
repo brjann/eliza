@@ -80,7 +80,7 @@ const template = `
 			<!-- NOW FEJKERI -->
 			<div class="p-3 mt-5 mb-5" style="border: 2px solid red">
 				<strong>Fejka dagens datum:</strong>
-				<input :value="fakeNow"/>
+				<input :value="now"/>
 				<span class="cursor-pointer" style="color: red; font-size:5rem;" @click="decFakeNow">&#xab</span>
 				<span class="cursor-pointer" style="color: green; font-size:5rem; float: right" @click="incFakeNow">&#xbb</span>
 			</div>
@@ -250,7 +250,7 @@ export default {
 		},
 		onSave() {
 			// @ts-ignore
-			this.$store.dispatch('sleepWindow/save', { namespace: this.namespace, instanceId: this.instanceId }); // TODO: Not sure in which component to put this in
+			this.$store.dispatch('sleepWindow/save', { namespace: this.namespace, instanceId: this.instanceId });
 		},
 		datesToRegister(window: SleepWindow): string[] {
 			const thatAny = this as any;
@@ -269,6 +269,10 @@ export default {
 		...mapMultiRowFields('sleepWindow', [
 			'windows'
 		]),
+		now(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters['sleepWindow/now'];
+		},
 		sortedWindows() {
 			const windows: SleepWindow[] = this.windows;
 			return windows.sort((a, b) => a.startDate < b.startDate ? -1 : (a.startDate === b.startDate ? 0 : 1)).reverse();

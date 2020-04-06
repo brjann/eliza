@@ -47,6 +47,10 @@ const sleepWindowStore = {
     getters: {
         getField,
 
+        now(state: SleepWindowState): string {
+            // TODO: return DateTime.local().toISODate();
+            return state.fakeNow;
+        },
         isFirstWindow(state: SleepWindowState): boolean {
             return state.windows.length === 1;
         },
@@ -54,9 +58,7 @@ const sleepWindowStore = {
             if (!state.activeWindow || !state.activeWindow.startDate) return false;
 
             const endDate = DateTime.fromISO(getters.endDate);
-            // TODO: Fake now enabled to ease testing, disable when ready
-            const now = state.fakeNow;
-            //const now = DateTime.local().toISODate();
+            const now = getters.now;
             const nowDate = DateTime.fromISO(now).startOf('day');
 
             // Compare on DateTime object doesn't work when constructed as they are here, convert to ISO and compare instead
@@ -85,12 +87,10 @@ const sleepWindowStore = {
 
             return resultStr;
         },
-        datesToRegister(state: SleepWindowState): string[] {
+        datesToRegister(state: SleepWindowState, getters: any): string[] {
             if (!state.activeWindow || !state.activeWindow.startDate) return [];
 
-            // TODO: Fake now enabled to ease testing, disable when ready
-            const now = state.fakeNow;
-            //const now = DateTime.local().toISODate();
+            const now = getters.now;
             const firstDate = DateTime.fromISO(DateTime.fromISO(state.activeWindow.startDate)
                 .startOf('day')
                 .toISODate())
@@ -157,9 +157,7 @@ const sleepWindowStore = {
             let activeWindow = state.windows.find((window: SleepWindow) => window.id === state.activeWindowId);
 
             if (!state.activeWindowId || !activeWindow) {
-                // TODO: Fake now enabled to ease testing, disable when ready
-                const now = state.fakeNow;
-                //const now = DateTime.local().toISODate();
+                const now = state.fakeNow || DateTime.local().toISODate();
 
                 activeWindow = {
                     id: uuid.v4(),
@@ -175,9 +173,7 @@ const sleepWindowStore = {
             state.activeWindow = activeWindow;
         },
         newWindow(state: SleepWindowState, payload: any) {
-            // TODO: Fake now enabled to ease testing, disable when ready
-            const now = state.fakeNow;
-            //const now = DateTime.local().toISODate();
+            const now = state.fakeNow || DateTime.local().toISODate();
 
             const { inBed, outOfBed } = payload;
             const newWindow = {

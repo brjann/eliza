@@ -1594,6 +1594,10 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.sleep-window:first-child .card-section:first-child {
+	border-top: none;
+}
+
 .yes-no-container {
 	width: 12rem;
 
@@ -1645,57 +1649,81 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.date-picker {
+	display: flex;
+
+	max-width: 300px;
+}
+
 .counter {
 	display: flex;
 	flex-direction: column;
 
 	width: 55px;
+	height: 90px;
 
 	border-top: none;
 	border-bottom: none;
+}
 
-	.counter-button {
-		height: 30px;
+.counter-button {
+	height: 33.333%;
 
-		border: none;
-		outline: none;
-		background-color: $bluegreen-bright;
-		font-size: 2.6rem;
-		color: white;
+	border: none;
+	outline: none;
+	background-color: $bluegreen-bright;
+	font-size: 2.6rem;
+	color: white;
 
-		&:focus {
-			background-color: $bluegreen-bright;
-		}
-
-		&:hover {
-			background-color: $bluegreen-medium;
-		}
-
-		&:active {
-			background-color: $bluegreen-dark;
-		}
+	&.horizontal {
+		height: auto;
+		width: 35px;
 	}
 
-	.counter-input {
-		margin: 0;
-		text-align: center;
-		padding: 0.7rem 1rem;
+	&:focus {
+		background-color: $bluegreen-bright;
+		outline: none;
+	}
 
-		border-left: 2px solid $bluegreen-bright;
-		border-right: 2px solid $bluegreen-bright;
-		border-top: none;
-		border-bottom: none;
+	&:hover {
+		background-color: $bluegreen-medium;
+		outline: none;
+	}
 
-		font-size: 1.6rem;
-		font-weight: bold;
-		color: black;
+	&:active {
+		background-color: $bluegreen-dark;
+		outline: none;
+	}
+}
+
+.counter-input {
+	margin: 0 !important;
+	text-align: center;
+	padding: 0.7rem 1rem;
+
+	border-left: 2px solid $bluegreen-bright;
+	border-right: 2px solid $bluegreen-bright;
+	border-top: none;
+	border-bottom: none;
+
+	font-size: 1.6rem;
+	font-weight: bold;
+	color: black;
+	background-color: $white;
+
+	height: 33.333%;
+
+	&.horizontal {
+		height: auto;
+
+		border-top: 2px solid $bluegreen-bright;
+		border-bottom: 2px solid $bluegreen-bright;
+		border-left: none;
+		border-right: none;
+	}
+
+	&:disabled {
 		background-color: $white;
-
-		height: 30px;
-
-		&:disabled {
-			background-color: $white;
-		}
 	}
 }
 

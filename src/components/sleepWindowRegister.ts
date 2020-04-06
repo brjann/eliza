@@ -1,13 +1,15 @@
 // @ts-ignore
 import Vue from 'vue';
-
-import timePickerSection from './timePickerSection';
-import eventBus from '../other/eventBus';
 //@ts-ignore
 import { mapFields } from 'vuex-map-fields';
 
+import timePickerSection from './timePickerSection';
+import datePicker from './datePicker';
+import subSection from './subSection';
 import { SleepWindowEntry, SleepWindowDuration } from '../models/sleepWindowModels';
 import { isSleepWindowEntryValid, getDuration } from '../other/sleepWindowHelpers';
+import eventBus from '../other/eventBus';
+import { DateTime } from 'luxon';
 
 function createDefaultEntry(): SleepWindowEntry {
 	return {
@@ -23,12 +25,16 @@ function createDefaultEntry(): SleepWindowEntry {
 const template = `
 	<div class="sleep-window sleep-window-register mb-5">
 		<!-- Night before -->
-		<div class="card-section d-flex align-items-center justify-content-between py-4">
-			<label class="flex-shrink-0 mb-0">{{ labelNightBefore }}</label>
-			<select class="border-0" v-model="entry.nightBefore">
-				<option v-for="toRegister in datesToRegister" :value="toRegister.date">{{ toRegister.display }}</option>
-			</select>
-		</div>
+		<sub-section collapsable>
+			<template v-slot:headerSlot>
+				<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+					<div class="title flex-shrink-0 w-75 mb-0">{{ labelNightBefore }}</div>
+					<div class="mr-2">{{ nightBeforeDisplay }}</div>
+				</div>
+			</template>
+
+			<date-picker class="mx-auto my-5" v-model="entry.nightBefore" :dates="datesToRegister" print-out-today />
+		</sub-section>
 
 		<!-- To bed -->
 		<time-picker-section v-model="entry.toBed" :label="labelWhenInBed" :defaultTime="timePickerToBedDefault" :minutesStep="timePickerMinutesStep" />
@@ -95,7 +101,7 @@ enum RegisterMode {
 	Edit,
 }
 
-type SleepWindowRegisterData = {
+type Data = {
 	entry: SleepWindowEntry,
 	mode: RegisterMode,
 };
@@ -139,7 +145,7 @@ export default {
 		},
 	},
 	template,
-	data: (): SleepWindowRegisterData => {
+	data: (): Data => {
 		return {
 			entry: createDefaultEntry(),
 			mode: RegisterMode.New,
@@ -169,7 +175,7 @@ export default {
 			eventBus.$emit('scrollToSection', thisAny.sectionIndex);
 		},
 		registerEntry(entry: SleepWindowEntry) {
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 
 			// Reset local entry
 			Object.assign(that.entry, createDefaultEntry());
@@ -178,14 +184,14 @@ export default {
 			that.mode = RegisterMode.New;
 		},
 		showEntry(entry: SleepWindowEntry) {
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 
 			const copyToShow = JSON.parse(JSON.stringify(entry));
 			that.entry = copyToShow;
 			that.mode = RegisterMode.Edit;
 		},
 		isQualityActive(quality: number) {
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 			return that.entry.quality === quality;
 		},
 		getQualityIcon(quality: number) {
@@ -195,7 +201,7 @@ export default {
 		},
 		async onSave(data: any) {
 			const thisAny = this as any;
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 
 			if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thisAny.sectionIndex)) return;
 
@@ -233,34 +239,23 @@ export default {
 			'config.timePickerOutOfBedDefault',
 		]),
 		datesToRegister() {
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 			let formattedDates = [];
 
 			// Edit existing entry, only return that date
 			if (that.mode === RegisterMode.Edit && that.entry) {
-				formattedDates = [{
-					date: that.entry.nightBefore,
-					display: that.entry.nightBefore
-				}];
+				formattedDates = [that.entry.nightBefore];
 			} else {
 				// New entry, get all unregistered dates
 
 				// @ts-ignore
-				const dates: string[] = this.$store.getters['sleepWindow/datesToRegister'];
-
-				formattedDates = dates.map(date => {
-					return {
-						date: date,
-						display: (this.fakeNow == date ? 'idag' : date)
-						// TODO: WITHOUT FAKE DATE: display: (DateTime.local().toISODate() == date ? 'idag' : date)
-					};
-				});
+				formattedDates = this.$store.getters['sleepWindow/datesToRegister'];
 			}
 
 			return formattedDates;
 		},
 		durationInBed(): SleepWindowDuration | undefined {
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 			if (!that.entry || !that.entry.toBed || !that.entry.outOfBed) {
 				return undefined;
 			}
@@ -268,7 +263,7 @@ export default {
 			return getDuration(that.entry.toBed, that.entry.outOfBed);
 		},
 		asleep(): SleepWindowDuration | undefined {
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 			if (!that.entry || !that.entry.toBed || !that.entry.outOfBed || !that.entry.awake) {
 				return undefined;
 			}
@@ -279,7 +274,7 @@ export default {
 		},
 		sleepEffectivity(): number {
 			const thisAny = this as any;
-			const that = this as unknown as SleepWindowRegisterData;
+			const that = this as unknown as Data;
 
 			if (!thisAny.durationInBed || !thisAny.asleep) return 0;
 
@@ -291,9 +286,25 @@ export default {
 			const effectivityPercentageRounded = Math.round(100 * (asleepTotalMinutes / inBedTotalMinutes));
 
 			return effectivityPercentageRounded;
+		},
+		nightBeforeDisplay() {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			const now = thatAny.$store.getters['sleepWindow/now'];
+
+			if (!that.entry.nightBefore) {
+				return 'välj';
+			} else if (that.entry.nightBefore === now) {
+				return 'idag';
+			} else {
+				return DateTime.fromISO(that.entry.nightBefore).toLocaleString({ locale: 'sv-SE', day: 'numeric', month: 'short' });
+			}
 		}
 	},
 	components: {
 		timePickerSection,
+		datePicker,
+		subSection,
 	},
 };
