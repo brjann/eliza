@@ -1530,6 +1530,12 @@ div.bubble.collapsable:first-child {
 				margin-bottom: 3rem;
 			}
 
+			tbody {
+				td {
+					min-height: 5.2rem;
+				}
+			}
+
 			tfoot {
 				tr td {
 					padding: 1.5rem 1rem;

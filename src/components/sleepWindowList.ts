@@ -44,21 +44,21 @@ const template = `
 					<tr>
 						<th colspan="3"><strong>Sömnfönster</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
 					</tr>
-					<tr v-for="entry in entriesWithMissingDates(window)" @click="onEntryClick(entry)" class="cursor-pointer" :class="{ 'bg-c-pink-bright': !entry.quality }">
-						<td>{{ formatDate(entry.nightBefore) }}</td>
+					<tr v-for="entry in entriesWithMissingDates(window)" @click="onEntryClick(entry)" class="cursor-pointer" :class="{ 'bg-c-pink-bright': entry && !entry.quality }">
+						<td>{{ formatDate(entry) }}</td>
 						<td>
 							<div class="sleep-window-list-quality d-flex align-items-center">
-								<img :src="getQualityIcon(entry.quality)" class="mr-2"/>
-								<span v-if="entry.quality">{{ entry.quality }}</span>
+								<img v-if="entry" :src="getQualityIcon(entry.quality)" class="mr-2"/>
+								<span v-if="entry && entry.quality">{{ entry.quality }}</span>
 							</div>
 						</td>
 						<td class="d-flex align-items-center">
-							<div v-if="entry.effectivity">
+							<div v-if="entry && entry.effectivity">
 								<span class="c-blue-dark mr-3 font-weight-bold">{{ entry.effectivity }}%</span>
 								<img class="sleep-window-list-first-place" v-if="isEffectivityFirstPlace(entry.effectivity)" src="icons/1st_place_black.svg">
 							</div>
 
-							<img v-else :src="getQualityIcon(0)"/>
+							<img v-else-if="entry" :src="getQualityIcon(0)"/>
 						</td>
 					</tr>
 				</tbody>
@@ -66,11 +66,11 @@ const template = `
 					<tr :class="{ 'bg-c-pink-bright': datesToRegister(window).length , 'c-orange-medium': datesToRegister(window).length}">
 						<td>{{ labelAverage }}</td>
 						<td>
-							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ average(window).quality }}</span>
+							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageQualityDisplay(window) }}</span>
 							<img v-else :src="getQualityIcon(0)"/>
 						</td>
 						<td>
-							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ average(window).effectivity }}%</span>
+							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageEffectivityDisplay(window) }}</span>
 							<img v-else :src="getQualityIcon(0)"/>
 						</td>
 					</tr>
@@ -184,14 +184,21 @@ export default {
 
 			thisAny.fakeNow = fakeNow.plus({'days': 1}).toISODate();
 		},
-		formatDate(date: string): string {
+		formatDate(entry: SleepWindowEntry): string {
+			if (!entry || !entry.nightBefore) return '';
+
+			const date = entry.nightBefore;
+
 			return DateTime.fromISO(date)
 				.toLocaleString({locale: 'sv-SE', weekday: 'short', day: 'numeric', month: 'short'})
 		},
 		entriesWithMissingDates(window: SleepWindow): SleepWindowEntry[] {
-			//@ts-ignore
-			const datesToRegister: string[] = this.datesToRegister(window);
+			const thatAny = this as any;
+
+			const datesToRegister: string[] = thatAny.datesToRegister(window);
 			const entries = window.entries || [];
+			const daysLeft = (window.id === thatAny.activeWindow.id && !entries.length && !datesToRegister.length) ? thatAny.$store.getters['sleepWindow/daysLeft'] : 0;
+			const daysLeftRows = new Array(daysLeft);
 
 			const withMissingDates = [
 				...entries,
@@ -206,7 +213,8 @@ export default {
 					}
 
 					return entry;
-				})
+				}),
+				...daysLeftRows
 			];
 
 			return withMissingDates.sort((first, second) => first.nightBefore < second.nightBefore ? -1 : (first.nightBefore === second.nightBefore ? 0 : 1));
@@ -224,10 +232,9 @@ export default {
 
 			return (effectivity >= config.goodSleepPercentage);
 		},
-		average(window: SleepWindow): EntriesAverage {
-			return entriesAverage(window.entries || []);
-		},
 		onEntryClick(entry: SleepWindowEntry) {
+			if (!entry) return;
+
 			const thisAny = this as any;
 			eventBus.$emit('sleepWindowRegisterShowEntry', entry);
 			eventBus.$emit('next', {
@@ -259,6 +266,16 @@ export default {
 
 			return thatAny.$store.getters['sleepWindow/datesToRegister'];
 		},
+		averageQualityDisplay(window: SleepWindow) {
+			const average = entriesAverage(window.entries || []).quality;
+
+			return average ? String(average) : '';
+		},
+		averageEffectivityDisplay(window: SleepWindow) {
+			const average = entriesAverage(window.entries || []).effectivity;
+
+			return average ? String(average) + '%' : '';
+		},
 	},
 	computed: {
 		...mapFields('sleepWindow', [
@@ -288,7 +305,7 @@ export default {
 		isFirstNightRegistered(): boolean {
 			const thatAny = this as any;
 			return thatAny.activeWindow.entries.length === 1 && !thatAny.datesToRegister().length;
-		}
+		},
 	},
 	components: {
 		alert,

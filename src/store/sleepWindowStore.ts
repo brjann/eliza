@@ -74,6 +74,15 @@ const sleepWindowStore = {
 
             return endDate;
         },
+        daysLeft(state: SleepWindowState, getters: any): number {
+            if (!state.activeWindow || !state.activeWindow.startDate) return 0;
+
+            const daysLeft = DateTime.fromISO(getters.endDate)
+                .diff(DateTime.fromISO(getters.now), 'days')
+                .days;
+
+            return Math.min(daysLeft, state.config.days);
+        },
         activeWindowStr(state: SleepWindowState, getters: any): string {
             if (!state.activeWindow || !state.activeWindow.startDate) return '';
 
