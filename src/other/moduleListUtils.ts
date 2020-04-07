@@ -41,6 +41,11 @@ export function getFormattedModules(modules: Module[], progressData: ModulesProg
 				worksheet.unlocked = true;
 			}
 
+			// Check for the unlocked tag
+			if (worksheet.tags.includes('unlocked')) {
+				worksheet.unlocked = true;
+			}
+
 			// If it haven't been unlocked or completed by now, it should not be
 			if (worksheet.unlocked === undefined) {
 				worksheet.unlocked = false;
