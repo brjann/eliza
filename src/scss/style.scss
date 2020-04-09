@@ -1733,6 +1733,48 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.eliza-progress-bar {
+	.bar-background {
+		height: 7px;
+		background-color: $grey-bright;
+	}
+
+	.bar-foreground {
+		height: inherit;
+		background-color: $bluegreen-medium;
+	}
+
+	.count {
+		font-size: 1.5rem;
+		text-align: center;
+	}
+}
+
+.exposure-pick-situations {
+	.questions {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid $blue-medium;
+		padding: 1.5rem;
+		min-height: 250px;
+	}
+
+	.buttons {
+		button {
+			max-width: 250px;
+		}
+	}
+
+	.description {
+		font-size: 2.5rem;
+		max-width: 250px;
+		text-align: center;
+		margin-top: 3rem;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
 .vue-notification-save {
 	text-transform: uppercase;
 	text-align: center !important;

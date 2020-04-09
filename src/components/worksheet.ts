@@ -26,6 +26,8 @@ import sleepWindowEstimate from './sleepWindowEstimate';
 import sleepWindowConfiguration from './sleepWindowConfiguration';
 import sleepWindowList from './sleepWindowList';
 import sleepWindowRegister from './sleepWindowRegister';
+import exposurePickSituations from './exposurePickSituations';
+import exposureList from './exposureList';
 import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
@@ -124,6 +126,8 @@ function getWorksheetComponent() {
 				this.$store.dispatch('problemSolving/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 				//@ts-ignore
 				this.$store.dispatch('sleepWindow/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
+				//@ts-ignore
+				this.$store.dispatch('exposure/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 			]);
 
 			const contentData = apiData ? apiData[that.worksheet.namespace] || {} : {};
@@ -521,6 +525,8 @@ function getWorksheetComponent() {
 			sleepWindowConfiguration,
 			sleepWindowList,
 			sleepWindowRegister,
+			exposurePickSituations,
+			exposureList,
 			instructionsOverlay,
 			range,
 			popupPage,

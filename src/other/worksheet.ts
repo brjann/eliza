@@ -1,6 +1,8 @@
-import { removeIndentation, isMobile } from './utils';
 import marked from 'marked';
 import uuid from 'uuid';
+
+import { removeIndentation, isMobile } from './utils';
+import { parseSituations } from '../other/exposureHelpers';
 import { WorksheetDetails } from '../models';
 
 function parseMarkdown(root: HTMLElement): string {
@@ -511,6 +513,8 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'SLEEP-WINDOW-CONFIGURATION',
 			'SLEEP-WINDOW-LIST',
 			'SLEEP-WINDOW-REGISTER',
+			'EXPOSURE-PICK-SITUATIONS',
+			'EXPOSURE',
 		].includes(node.nodeName)) {
 			node.setAttribute('v-on:action_popup', 'action_popup');
 			node.setAttribute('namespace', worksheet.namespace);
@@ -535,6 +539,12 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 
 				node.appendChild(template);
 				node.removeChild(element);
+			}
+
+			// Special parsing for Exposure
+			if (node.nodeName === 'EXPOSURE-PICK-SITUATIONS') {
+				const situations = parseSituations(node);
+				node.setAttribute('situations', JSON.stringify(situations));
 			}
 
 			returnStr += node.outerHTML;

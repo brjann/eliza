@@ -8,6 +8,7 @@ import modulesService from '../services/modulesService';
 import bassApi from '../services/bassApi';
 import sleepWindowStore from './sleepWindowStore';
 import problemSolvingStore from './problemSolvingStore';
+import exposureStore from './exposureStore';
 import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode } from '../models';
 
 Vue.use(Vuex);
@@ -33,6 +34,7 @@ const store = new Vuex.Store({
     modules: {
         sleepWindow: sleepWindowStore,
         problemSolving: problemSolvingStore,
+        exposure: exposureStore,
     },
     state: getDefaultState(),
     getters: {
