@@ -128,7 +128,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				carouselTitle = sectionTitle || '';
 			}
 		});
-		returnStr += `<section-header :index="0" sticky>${carouselTitle}</section-header>`;
+		returnStr += `<section-header :index="0">${carouselTitle}</section-header>`;
 
 		// Swipe instructions overlay
 		if (isMobile()) {

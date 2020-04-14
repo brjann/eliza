@@ -74,7 +74,7 @@ function scrollToSection(sectionIndex: number) {
 	console.log(`Scroll to section: ${sectionIndex}`)
 
 	// @ts-ignore
-	VueScrollTo.scrollTo('#section_heading_' + Number(sectionIndex), 500, { container: '#content' })
+	VueScrollTo.scrollTo('#section_' + Number(sectionIndex), 500, { container: '#content' })
 }
 
 /**

@@ -11,7 +11,7 @@ import worksheetInstances from './worksheetInstances';
 import worksheetInstancesEdit from './worksheetInstancesEdit';
 
 const template = /*html*/`
-	<div>
+	<div class="modules">
 		<div class="header"><h1 class="text-uppercase">Verktyg</h1></div>
 
 		<div>
