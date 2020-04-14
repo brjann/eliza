@@ -106,6 +106,8 @@ function getWorksheetComponent() {
 			// @ts-ignore
 			eventBus.$on('scrollToSection', this.onScrollToSection);
 			// @ts-ignore
+			eventBus.$on('setActiveSection', this.onSetActiveSection);
+			// @ts-ignore
 			eventBus.$on('hidepopups', this.onHidePopups);
 		},
 
@@ -179,6 +181,8 @@ function getWorksheetComponent() {
 			eventBus.$off('scrollTo', this.onScrollTo);
 			// @ts-ignore
 			eventBus.$off('scrollToSection', this.onScrollToSection);
+			// @ts-ignore
+			eventBus.$off('setActiveSection', this.onSetActiveSection);
 			// @ts-ignore
 			eventBus.$off('hidepopups', this.onHidePopups);
 
@@ -395,6 +399,9 @@ function getWorksheetComponent() {
 			},
 			onScrollToSection(sectionIndex: string) {
 				scrollToSection(Number(sectionIndex));
+			},
+			onSetActiveSection(sectionIndex: number) {
+				this.setActiveSection(Number(sectionIndex));
 			},
 			onHidePopups() {
 				this.action_hidepopups();

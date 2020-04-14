@@ -210,6 +210,7 @@ export default {
 			that.entry.effectivity = thisAny.sleepEffectivity;
 			if (!isSleepWindowEntryValid(that.entry)) {
 				console.log(`Tried to save but sleep window entry is not valid: ${JSON.stringify(that.entry)}`);
+				eventBus.$emit('setActiveSection', thisAny.sectionIndex);
 				return;
 			}
 

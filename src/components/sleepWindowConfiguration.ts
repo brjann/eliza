@@ -13,10 +13,7 @@ import { asleepInBed, entriesAverage, getDuration, addMinuesToDuration } from '.
 const template = `
     <div class="sleep-window sleep-window-estimate mb-5">
 		<div class="mb-3" v-if="newWindow && hadGoodSleep">
-			<p class="mb-4">
-				Du har nu en <span class="c-blue-dark font-weight-bold">god sömneffektivitet</span> (över {{config.goodSleepPercentage}}%),
-				om du tänker på perioden {{ activeWindowStr }}:
-			</p>
+			<p class="mb-4" v-html="newWindowGoodSleepQuestion"></p>
 
 			<div class="card-section d-flex align-items-center justify-content-between py-4">
 				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepQualityQuestion }}</label>
@@ -31,14 +28,8 @@ const template = `
 
 		<div v-if="showEstimate()" class="mb-4 mt-4">
 			<div v-if="newWindow">
-				<p v-if="hadGoodSleep && goodSleepAnswer && sleepyAnswer">
-					Eftersom <span class="c-blue-dark font-weight-bold">din sömneffektivitet är god</span>, men du upplever
-					<span class="c-blue-dark font-weight-bold">sömnighet på dagarna</span> bör du öka ditt sömnfönster till:
-				</p>
-				<p v-else-if="hadGoodSleep && !goodSleepAnswer && !sleepyAnswer">
-					Eftersom <span class="c-blue-dark font-weight-bold">din sömneffektivitet inte är god</span>, men du inte upplever
-					<span class="c-blue-dark font-weight-bold">sömnighet på dagarna</span> bör du minska ditt sömnfönster till:
-				</p>
+				<p v-if="hadGoodSleep && goodSleepAnswer && sleepyAnswer" v-html="newWindowGoodSleepButSleepy"></p>
+				<p v-else-if="hadGoodSleep && !goodSleepAnswer && !sleepyAnswer" v-html="newWindowBadSleepButNotSleepy"></p>
 				<p v-else-if="hadGoodSleep">
 					Du bör behålla ditt sömnfönster:
 				</p>
@@ -121,6 +112,34 @@ export default {
 		labelSleepyQuestion: {
 			type: String,
 			default: 'Har du lidit av sömnighet på dagarna?'
+		},
+		labelNewWindowGoodSleepQuestion: {
+			type: String,
+			default: 'Du har nu en {} (över {}%), om du tänker på perioden {}:'
+		},
+		labelGoodSleepEffectivity: {
+			type: String,
+			default: 'god sömneffektivitet'
+		},
+		labelNewWindowGoodSleepButSleepy: {
+			type: String,
+			default: 'Eftersom {}, men du upplever {} bör du öka ditt sömnfönster till:'
+		},
+		labelNewWindowGoodSleep: {
+			type: String,
+			default: 'du sovit bra'
+		},
+		labelNewWindowSleepy: {
+			type: String,
+			default: 'sömnighet på dagarna'
+		},
+		labelNewWindowBadSleepButNotSleepy: {
+			type: String,
+			default: 'Eftersom {}, men du inte upplever {} bör du minska ditt sömnfönster till:'
+		},
+		labelNewWindowBadSleep: {
+			type: String,
+			default: 'du inte sovit bra'
 		},
 		days: {
 			type: String,
@@ -329,7 +348,35 @@ export default {
 		activeWindowStr(): string {
 			const thatAny = this as any;
 			return thatAny.$store.getters['sleepWindow/activeWindowStr'];
-		}
+		},
+		newWindowGoodSleepQuestion(): string {
+			const thatAny = this as any;
+
+			let question: string = thatAny.labelNewWindowGoodSleepQuestion
+			question = question.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelGoodSleepEffectivity}</span>`);
+			question = question.replace('{}', thatAny.config.goodSleepPercentage);
+			question = question.replace('{}', thatAny.activeWindowStr);
+
+			return question;
+		},
+		newWindowGoodSleepButSleepy(): string {
+			const thatAny = this as any;
+
+			let result: string = thatAny.labelNewWindowGoodSleepButSleepy
+			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowGoodSleep}</span>`);
+			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowSleepy}</span>`);
+
+			return result;
+		},
+		newWindowBadSleepButNotSleepy(): string {
+			const thatAny = this as any;
+
+			let result: string = thatAny.labelNewWindowBadSleepButNotSleepy
+			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowBadSleep}</span>`);
+			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowSleepy}</span>`);
+
+			return result;
+		},
 	},
 	components: {
 		yesNo,
