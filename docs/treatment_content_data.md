@@ -780,6 +780,13 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
     label-goes-to-bed="Gå och lägg dig tidigast"
     label-sleep-quality-question="Tycker du att du SOVIT bra?"
     label-sleepy-question="Har du lidit av sömnighet på dagarna?"
+    label-new-window-good-sleep-question="Du har nu en {} (över {}%), om du tänker på perioden {}:"
+    label-good-sleep-effectivity="god sömneffektivitet"
+    label-new-window-good-sleep-but-sleepy="Eftersom {}, men du upplever {} bör du öka ditt sömnfönster till:"
+    label-new-window-good-sleep="du sovit bra"
+    label-new-window-sleepy="sömnighet på dagarna"
+    label-new-window-bad-sleep-but-not-sleepy="Eftersom {}, men du inte upplever {} bör du minska ditt sömnfönster till:"
+    label-new-window-bad-sleep="du inte sovit bra"
 ></sleep-window-configuration>
 ```
 
