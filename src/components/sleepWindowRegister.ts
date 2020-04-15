@@ -29,7 +29,7 @@ const template = `
 			<template v-slot:headerSlot>
 				<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
 					<div class="title flex-shrink-0 w-75 mb-0">{{ labelNightBefore }}</div>
-					<div class="mr-2">{{ nightBeforeDisplay }}</div>
+					<div class="">{{ nightBeforeDisplay }}</div>
 				</div>
 			</template>
 
@@ -43,7 +43,7 @@ const template = `
 		<time-picker-section v-model="entry.outOfBed" :label="labelWhenOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" />
 
 		<!-- Awake -->
-		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="timePickerMinutesStep" />
+		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="timePickerMinutesStep" is-duration />
 
 		<!-- Quality -->
 		<div class="card-section d-flex align-items-center">

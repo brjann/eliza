@@ -14,13 +14,13 @@ const template = `
 			<table class="results-table">
 				<tr>
 					<td class="p-3">{{ labelTimeInBed }}</td>
-					<td class="p-3"><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} timmar {{ timeInBed.minutes }} minuter</span></td>
+					<td class="p-3"><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} timmar <span v-if="timeInBed.minutes">{{ timeInBed.minutes }} minuter</span></span></td>
 				</tr>
 			</table>
 
 		</div>
 
-		<time-picker-section v-model="awakeInBed" :label="labelAwakeInBed" :minutesStep="timePickerMinutesStep" />
+		<time-picker-section v-model="awakeInBed" :label="labelAwakeInBed" :minutesStep="timePickerMinutesStep" is-duration/>
     </div>
 `;
 

@@ -7,12 +7,12 @@ const template = /*html*/`
 	<template v-slot:headerSlot>
 		<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
 			<div class="title flex-shrink-0 w-75 mb-0">{{ label }}</div>
-			<time-picker-view :value="value" :disabled="readOnly"></time-picker-view>
+			<time-picker-view :value="value" :disabled="readOnly" :prefix="prefix" :is-duration="isDuration" :hours-suffix="hoursSuffix" :minutes-suffix="minutesSuffix"></time-picker-view>
 		</div>
 	</template>
 
 	<template v-if="!readOnly">
-		<time-picker :value="value" @input="onInput" :default="defaultTime" :minutesStep="minutesStep" class="mx-auto my-4"></time-picker>
+		<time-picker :value="value" @input="onInput" :default="defaultTime" :minutesStep="minutesStep" :hours-suffix="hoursSuffix" :minutes-suffix="minutesSuffix" :is-duration="isDuration" class="mx-auto my-4"></time-picker>
 	</template>
 </sub-section>
 `;
@@ -41,7 +41,23 @@ export default {
 		readOnly: {
 			type: Boolean,
 			default: false,
-		}
+		},
+		prefix: {
+			type: String,
+			default: 'kl. '
+		},
+		isDuration: {
+			type: Boolean,
+			default: false,
+		},
+		hoursSuffix: {
+			type: String,
+			default: ' tim'
+		},
+		minutesSuffix: {
+			type: String,
+			default: ' min'
+		},
 	},
 	template,
 	data(): Data {

@@ -38,7 +38,11 @@ export default {
 		minDigits: {
 			type: Number,
 			default: 1,
-		}
+		},
+		suffix: {
+			type: String,
+			default: ''
+		},
 	},
 	template,
 	data: (): Data => {
@@ -74,7 +78,7 @@ export default {
 	computed: {
 		displayValue(): string {
 			const thatAny = this as any;
-			return String(thatAny.value).padStart(thatAny.minDigits, '0');
+			return String(thatAny.value).padStart(thatAny.minDigits, '0') + thatAny.suffix;
 		},
 	},
 	components: {

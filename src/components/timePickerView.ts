@@ -1,6 +1,8 @@
 const template = `
 	<div class="time-picker-view" :class="{ enabled: !disabled }">
-		<span class="mr-2">{{ displayValue }}</span>
+		<span v-if="!hasValue">{{ pickStr }}</span>
+		<span v-else-if="isDuration" class="mr-2">{{ displayDuration }}</span>
+		<span v-else class="mr-2">{{ displayTime }}</span>
 	</div>
 `;
 
@@ -21,6 +23,22 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		isDuration: {
+			type: Boolean,
+			default: false
+		},
+		prefix: {
+			type: String,
+			default: ''
+		},
+		hoursSuffix: {
+			type: String,
+			default: ' tim'
+		},
+		minutesSuffix: {
+			type: String,
+			default: ' min'
+		},
 	},
 	template,
 	data: (): Data => {
@@ -36,13 +54,32 @@ export default {
 	methods: {
 	},
 	computed: {
-		displayValue(): string {
+		timeStr(): string {
+			const thatAny = this as any;
+
+			return thatAny.value || '';
+		},
+		displayTime(): string {
 			const thatAny = this as any;
 
 			const displayValue = thatAny.value || (thatAny.disabled ? '-- : --' : thatAny.pickStr || '-- : --');
 
-			return displayValue;
+			return thatAny.prefix + displayValue;
 		},
+		displayDuration(): string {
+			const thatAny = this as any;
+			const timeStr = thatAny.timeStr;
+			let [hours, minutes] = timeStr.split(':');
+			hours = (hours && !thatAny.disabled) ? Number(hours) : '--';
+			minutes = (minutes && !thatAny.disabled) ? Number(minutes) : '--';
+
+			return `${hours}${thatAny.hoursSuffix} ${minutes}${thatAny.minutesSuffix}`;
+		},
+		hasValue(): boolean {
+			const thatAny = this as any;
+
+			return !!thatAny.value;
+		}
 	},
 	components: {
 	},

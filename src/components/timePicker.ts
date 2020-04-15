@@ -2,8 +2,8 @@ import counter from './counter';
 
 const template = `
 	<div v-if="visible" class="time-picker">
-		<counter v-model="hours" @input="onChange" :min=0 :max=23 :step=1 :min-digits=2 wrap></counter>
-		<counter v-model="minutes" @input="onChange" :min=0 :max=59 :step=minutesStep :min-digits=2 wrap></counter>
+		<counter v-model="hours" @input="onChange" :min=0 :max=23 :step=1 :min-digits="isDuration ? 1 : 2" :suffix="isDuration ? hoursSuffix : ''" wrap></counter>
+		<counter v-model="minutes" @input="onChange" :min=0 :max=59 :step=minutesStep :min-digits="isDuration ? 1 : 2" :suffix="isDuration ? minutesSuffix : ''" wrap></counter>
 	</div>
 `;
 
@@ -29,7 +29,19 @@ export default {
 		visible: {
 			type: Boolean,
 			default: true,
-		}
+		},
+		hoursSuffix: {
+			type: String,
+			default: ' tim'
+		},
+		minutesSuffix: {
+			type: String,
+			default: ' min'
+		},
+		isDuration: {
+			type: Boolean,
+			default: false
+		},
 	},
 	template,
 	data: (): Data => {
