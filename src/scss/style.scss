@@ -109,6 +109,10 @@ label {
 	height: 0;
 }
 
+.w-20 {
+	width: 20%;
+}
+
 .w-33 {
 	width: 33%;
 }
@@ -209,6 +213,30 @@ h1 {
 	font-size: 2.3rem;
 }
 
+.results-table {
+	width: 100%;
+	border: 1px solid $blue-dark;
+	border-top: 7px solid $blue-dark;
+	color: $blue-dark;
+
+	tr {
+		border: 1px solid $blue-dark;
+
+		td {
+			padding: 0.7rem;
+
+			&:nth-child(1) {
+				font-weight: bold;
+			}
+
+			&:nth-child(2) {
+				text-align: right;
+			}
+		}
+
+	}
+}
+
 .module-header {
 	margin: 0;
 	padding: 0;
@@ -267,8 +295,7 @@ h1 {
 
 	margin-left: -20px;
 	margin-right: -20px;
-	padding-left: 0 !important;
-	padding-right: 0 !important;
+	padding: 0 !important;
 
 	.wrapper {
 		padding-left: 20px;
@@ -567,58 +594,12 @@ h1 {
 	.card-section {
 		margin-left: -20px;
 		margin-right: -20px;
-		padding-left: 20px;
-		padding-right: 20px;
+		padding: 20px;
 		border-top: 0.1rem solid $grey-bright;
 		border-bottom: 0.1rem solid $grey-bright;
 
 		&+.card-section {
 			border-top: none;
-		}
-	}
-
-	table {
-		width: 100%;
-		border: 1px;
-
-		thead {
-			font-size: 1.5rem;
-			color: $blue-dark;
-			font-weight: normal;
-
-			th {
-				padding: 0.5rem 1rem;
-			}
-		}
-
-		tbody {
-			th {
-				background-color: $blue-dark;
-				color: $white;
-				font-size: 1.5rem;
-				padding: 0.5rem 1rem;
-				font-weight: normal;
-			}
-
-			tr {
-				border-bottom-style: solid;
-				border-bottom-width: 0.2rem;
-				border-bottom-color: $grey-bright;
-			}
-
-			td {
-				padding: 1.3rem 1rem;
-				font-size: 2rem;
-			}
-		}
-
-		tfoot {
-			background-color: $blue-dark;
-			color: $white;
-
-			tr td {
-				padding: 0.5rem 1rem;
-			}
 		}
 	}
 }
@@ -634,7 +615,7 @@ h1 {
 }
 
 .stretch-height {
-	min-height: calc(100vh - 25.5rem);
+	min-height: calc(100vh - 23rem);
 
 	@media screen and (max-width: 992px) {
 		min-height: calc(100vh - 22.5rem);
@@ -1529,14 +1510,6 @@ div.bubble.collapsable:first-child {
     	padding-left: 0.2rem;
 	}
 
-	.sleep-window-result-box {
-		background-color: $blue-bright;
-		color: $blue-dark;
-		font-size: 1.8rem;
-		margin-top: 1.5rem;
-		margin-bottom: 1.5rem;
-	}
-
 	.sleep-window-list-quality {
 		font-size: 1.75rem;
 		font-weight: bold;
@@ -1544,6 +1517,51 @@ div.bubble.collapsable:first-child {
 
 		img {
 			width: 2.8rem;
+		}
+	}
+
+	table.registered-dates {
+		width: 100%;
+		border: 1px;
+
+		thead {
+			font-size: 1.5rem;
+			color: $blue-dark;
+			font-weight: normal;
+
+			th {
+				padding: 0.5rem 1rem;
+			}
+		}
+
+		tbody {
+			th {
+				background-color: $blue-dark;
+				color: $white;
+				font-size: 1.5rem;
+				padding: 0.5rem 1rem;
+				font-weight: normal;
+			}
+
+			tr {
+				border-bottom-style: solid;
+				border-bottom-width: 0.2rem;
+				border-bottom-color: $grey-bright;
+			}
+
+			td {
+				padding: 1.3rem 1rem;
+				font-size: 2rem;
+			}
+		}
+
+		tfoot {
+			background-color: $blue-dark;
+			color: $white;
+
+			tr td {
+				padding: 0.5rem 1rem;
+			}
 		}
 	}
 
@@ -1599,32 +1617,6 @@ div.bubble.collapsable:first-child {
 		.inactive {
 			color: #000000;
 			opacity: 0.15;
-		}
-	}
-
-	.sleep-window-register-result {
-		table {
-			table-layout: fixed;
-			text-align: center;
-
-			thead th {
-				white-space: nowrap;
-				font-weight: normal;
-				padding: 0;
-			}
-
-			tbody {
-				tr {
-					border: 0;
-				}
-
-				td {
-					padding: 0;
-					color: $blue-dark;
-					font-weight: 700;
-					white-space: nowrap;
-				}
-			}
 		}
 	}
 }

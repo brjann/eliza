@@ -26,23 +26,20 @@ const template = `
 			</div>
 		</div>
 
-		<div v-if="showEstimate()" class="mb-4 mt-4">
+		<div v-if="showEstimate()" class="mb-5 mt-5">
 			<div v-if="newWindow">
 				<p v-if="hadGoodSleep && goodSleepAnswer && sleepyAnswer" v-html="newWindowGoodSleepButSleepy"></p>
 				<p v-else-if="hadGoodSleep && !goodSleepAnswer && !sleepyAnswer" v-html="newWindowBadSleepButNotSleepy"></p>
 				<p v-else-if="hadGoodSleep">
-					Du bör behålla ditt sömnfönster:
+					{{ labelNewWindowKeep }}
 				</p>
-				<p v-else>
-					Din sömneffektivitet är <span class="c-blue-dark font-weight-bold">under {{ config.goodSleepPercentage }}%</span> så du bör minska ditt sömnfönster till:
-				</p>
+				<p v-else v-html="newWindowBadSleepPercentage"></p>
 			</div>
+
 			<p v-else>
 				{{ labelFirstWindowIntro }}
 			</p>
-		</div>
 
-		<div v-if="showEstimate()">
 			<div v-if="!newWindow && isFirstWindow">
 				<p>
 					<h2 class="c-blue-dark">{{ labelSuggestedWindow }}</h2>
@@ -53,13 +50,18 @@ const template = `
 					<h2 class="c-blue-dark">{{ labelActiveWindow }}</h2>
 				</p>
 			</div>
-			<p>
-				<div class="sleep-window-result-box p-4 mb-5 text-center w-100">
-					<h2><span class="font-weight-bold">{{ suggestedWindowDuration.hours }} timmar {{ suggestedWindowDuration.minutes }} minuter</span></h2>
-				</div>
-			</p>
 
+			<table class="results-table mt-4">
+				<tr>
+					<!--<td class="p-3">{{ labelActiveWindowTable }}</td>
+					<td class="p-3">{{ suggestedWindowDuration.hours }} timmar <span v-if="suggestedWindowDuration.minutes">{{ suggestedWindowDuration.minutes }} minuter</span></td>-->
 
+					<td class="p-3 text-center">{{ suggestedWindowDuration.hours }} timmar <span v-if="suggestedWindowDuration.minutes">{{ suggestedWindowDuration.minutes }} minuter</span></td>
+				</tr>
+			</table>
+		</div>
+
+		<div v-if="showEstimate()">
 			<div v-if="newWindow">
 				<time-picker-section v-model="newOutOfBed" @input="calcInBed" :label="labelOutOfBed" :defaultTime="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
 				<time-picker-section v-model="newInBed" :label="labelGoesToBed" read-only />
@@ -96,6 +98,10 @@ export default {
 		labelActiveWindow: {
 			type: String,
 			default: 'Ditt nuvarande sömnfönster:'
+		},
+		labelActiveWindowTable: {
+			type: String,
+			default: 'Sömnfönster'
 		},
 		labelOutOfBed: {
 			type: String,
@@ -140,6 +146,14 @@ export default {
 		labelNewWindowBadSleep: {
 			type: String,
 			default: 'du inte sovit bra'
+		},
+		labelNewWindowBadSleepPercentage: {
+			type: String,
+			default: 'Din sömneffektivitet är {} så du bör minska ditt sömnfönster till:'
+		},
+		labelNewWindowKeep: {
+			type: String,
+			default: 'Du bör behålla ditt sömnfönster:'
 		},
 		days: {
 			type: String,
@@ -374,6 +388,14 @@ export default {
 			let result: string = thatAny.labelNewWindowBadSleepButNotSleepy
 			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowBadSleep}</span>`);
 			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowSleepy}</span>`);
+
+			return result;
+		},
+		newWindowBadSleepPercentage(): string {
+			const thatAny = this as any;
+
+			let result: string = thatAny.labelNewWindowBadSleepPercentage
+			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">under ${thatAny.config.goodSleepPercentage}%</span>`);
 
 			return result;
 		},

@@ -29,10 +29,10 @@ const template = `
 		<button v-if="!timeForNewWindow && datesToRegister().length" class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
 
 		<div class="sleep-window sleep-window-list mb-5 mt-5">
-			<table v-for="(window, index) in sortedWindows" style="table-layout: fixed;">
+			<table v-for="(window, index) in sortedWindows" class="registered-dates" style="table-layout: fixed;">
 				<colgroup>
 					<col class="w-50">
-					<col>
+					<col class="w-20">
 					<col>
 				</colgroup>
 				<thead v-if="index === 0">

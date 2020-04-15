@@ -47,8 +47,8 @@ const template = `
 
 		<!-- Quality -->
 		<div class="card-section d-flex align-items-center">
-			<div class="w-100 py-4">
-				<label class="flex-shrink-0 mb-0">{{ labelQuality }}</label>
+			<div class="w-100">
+				<label class="flex-shrink-0 mb-0 w-100">{{ labelQuality }}</label>
 				<div class="sleep-window-register-quality d-flex justify-content-between mt-5 mb-4">
 					<div class="d-flex align-items-center cursor-pointer" v-for="quality in 5" @click="entry.quality = quality">
 						<img :src="getQualityIcon(quality)" class="mr-2"/>
@@ -60,31 +60,31 @@ const template = `
 
 		<!-- Result -->
 		<div class="card-section d-flex align-items-center">
-			<div class="sleep-window-register-result w-100 py-4">
-				<table class="w-100">
-					<thead>
-						<th>Tid i sängen</th>
-						<th>Sömn</th>
-						<th>Sömneffektivitet</th>
-					</thead>
-					<tbody>
-						<tr>
-							<td>
-								<span v-if="durationInBed">{{ durationInBed.hours }}<small>tim</small> {{ durationInBed.minutes }}<small>min</small></span>
-								<span v-else>-</span>
-							</td>
-							<td>
-								<span v-if="asleep">{{ asleep.hours }}<small>tim</small> {{ asleep.minutes }}<small>min</small></span>
-								<span v-else>-</span>
-							</td>
-							<td>
-								<span v-if="sleepEffectivity">{{ sleepEffectivity }}%</span>
-								<span v-else>-</span>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
+			<table class="results-table">
+				<tbody>
+					<tr>
+						<td>Tid i sängen</td>
+						<td>
+							<span v-if="durationInBed">{{ durationInBed.hours }} tim <span v-if="durationInBed.minutes">{{ durationInBed.minutes }} min</span></span>
+							<span v-else>-</span>
+						</td>
+					</tr>
+					<tr>
+						<td>Sömn</td>
+						<td>
+							<span v-if="asleep">{{ asleep.hours }} tim <span v-if="asleep.minutes">{{ asleep.minutes }} min</span></span>
+							<span v-else>-</span>
+						</td>
+					</tr>
+					<tr>
+						<td>Sömneffektivitet</td>
+						<td>
+							<span v-if="sleepEffectivity">{{ sleepEffectivity }}%</span>
+							<span v-else>-</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
 		</div>
 
 		<!-- Dynamic buttons -->
@@ -179,15 +179,16 @@ export default {
 
 			// Reset local entry
 			Object.assign(that.entry, createDefaultEntry());
-			this.closeTimePickers()
+			this.closeTimePickers();
 
 			that.mode = RegisterMode.New;
 		},
 		showEntry(entry: SleepWindowEntry) {
 			const that = this as unknown as Data;
 
-			const copyToShow = JSON.parse(JSON.stringify(entry));
-			that.entry = copyToShow;
+			Object.assign(that.entry, entry);
+			this.closeTimePickers();
+
 			that.mode = RegisterMode.Edit;
 		},
 		isQualityActive(quality: number) {

@@ -11,9 +11,13 @@ const template = `
 		<time-picker-section v-model="goesOutOfBed" :label="labelOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" />
 
 		<div class="card-section d-flex align-items-center">
-			<div class="sleep-window-result-box p-4 text-center w-100">
-				<span class="font-weight-bold">{{ labelTimeInBed }}</span><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} timmar {{ timeInBed.minutes }} minuter</span>
-			</div>
+			<table class="results-table">
+				<tr>
+					<td class="p-3">{{ labelTimeInBed }}</td>
+					<td class="p-3"><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} timmar {{ timeInBed.minutes }} minuter</span></td>
+				</tr>
+			</table>
+
 		</div>
 
 		<time-picker-section v-model="awakeInBed" :label="labelAwakeInBed" :minutesStep="timePickerMinutesStep" />
@@ -37,7 +41,7 @@ export default {
 		},
 		labelTimeInBed: {
 			type: String,
-			default: 'Tid i sängen:'
+			default: 'Tid i sängen'
 		},
 		labelAwakeInBed: {
 			type: String,
