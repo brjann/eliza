@@ -787,6 +787,8 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
     label-new-window-sleepy="sömnighet på dagarna"
     label-new-window-bad-sleep-but-not-sleepy="Eftersom {}, men du inte upplever {} bör du minska ditt sömnfönster till:"
     label-new-window-bad-sleep="du inte sovit bra"
+    label-new-window-bad-sleep-percentage="Din sömneffektivitet är {} så du bör minska ditt sömnfönster till:"
+    label-new-window-keep="Du bör behålla ditt sömnfönster:"
 ></sleep-window-configuration>
 ```
 
