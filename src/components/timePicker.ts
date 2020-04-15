@@ -2,8 +2,8 @@ import counter from './counter';
 
 const template = `
 	<div v-if="visible" class="time-picker">
-		<counter v-model="hours" @input="onChange" :min=0 :max=23 :step=1 :min-digits="isDuration ? 1 : 2" :suffix="isDuration ? hoursSuffix : ''" wrap></counter>
-		<counter v-model="minutes" @input="onChange" :min=0 :max=59 :step=minutesStep :min-digits="isDuration ? 1 : 2" :suffix="isDuration ? minutesSuffix : ''" wrap></counter>
+		<counter ref="hoursCounter" v-model="hours" @input="onChange" :min=0 :max=23 :step=1 :min-digits="isDuration ? 1 : 2" :suffix="isDuration ? hoursSuffix : ''" wrap></counter>
+		<counter v-model="minutes" @input="onChange" @minWrap="decHours" @maxWrap="incHours" :min=0 :max=59 :step=minutesStep :min-digits="isDuration ? 1 : 2" :suffix="isDuration ? minutesSuffix : ''" wrap></counter>
 	</div>
 `;
 
@@ -39,6 +39,10 @@ export default {
 			default: ' min'
 		},
 		isDuration: {
+			type: Boolean,
+			default: false
+		},
+		hoursConnectedToMinutes: {
 			type: Boolean,
 			default: false
 		},
@@ -85,6 +89,20 @@ export default {
 			const timeStr = `${hoursStr}:${minutesStr}`;
 
 			thatAny.$emit('input', timeStr);
+		},
+		incHours() {
+			const thatAny = this as any;
+
+			if (!thatAny.hoursConnectedToMinutes) return;
+
+			thatAny.$refs.hoursCounter.change(1);
+		},
+		decHours() {
+			const thatAny = this as any;
+
+			if (!thatAny.hoursConnectedToMinutes) return;
+
+			thatAny.$refs.hoursCounter.change(-1);
 		},
 	},
 	computed: {

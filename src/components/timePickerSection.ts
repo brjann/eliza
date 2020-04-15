@@ -12,7 +12,17 @@ const template = /*html*/`
 	</template>
 
 	<template v-if="!readOnly">
-		<time-picker :value="value" @input="onInput" :default="defaultTime" :minutesStep="minutesStep" :hours-suffix="hoursSuffix" :minutes-suffix="minutesSuffix" :is-duration="isDuration" class="mx-auto my-4"></time-picker>
+		<time-picker
+			@input="onInput"
+			:value="value"
+			:default="defaultTime"
+			:minutesStep="minutesStep"
+			:hours-suffix="hoursSuffix"
+			:minutes-suffix="minutesSuffix"
+			:is-duration="isDuration"
+			hours-connected-to-minutes
+			class="mx-auto my-4">
+		</time-picker>
 	</template>
 </sub-section>
 `;

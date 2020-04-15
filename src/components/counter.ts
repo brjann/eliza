@@ -65,10 +65,20 @@ export default {
 
 			let newValue = thatAny.value + step;
 			if (min !== undefined && newValue < min) {
-				newValue = thatAny.wrap ? (maxWrapValue - (Math.abs(min - newValue) - 1)) : thatAny.min;
+				if (thatAny.wrap) {
+					newValue = maxWrapValue - (Math.abs(min - newValue) - 1);
+					thatAny.$emit('minWrap');
+				} else {
+					newValue = thatAny.min;
+				}
 			}
 			if (max !== undefined && newValue > max) {
-				newValue = thatAny.wrap ? (minWrapValue + (Math.abs(max - newValue) - 1)) : thatAny.max;
+				if (thatAny.wrap) {
+					newValue = minWrapValue + (Math.abs(max - newValue) - 1);
+					thatAny.$emit('maxWrap');
+				} else {
+					newValue = thatAny.max;
+				}
 			}
 
 			// @ts-ignore
