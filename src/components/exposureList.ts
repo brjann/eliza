@@ -4,7 +4,7 @@ import { mapMultiRowFields } from 'vuex-map-fields';
 import subSection from './subSection';
 
 const template = `
-    <div class="exposure-list">
+    <div class="exposure exposure-list">
         <sub-section v-for="(situation, index) in pickedSituations" :key="index" start-expanded>
             <div>{{ situation.description }}</div>
         </sub-section>

@@ -6,7 +6,7 @@ import { ExposureSituation } from '../models/exposureModels';
 import progressBar from './progressBar';
 
 const template = `
-    <div class="exposure-pick-situations">
+    <div class="exposure exposure-pick-situations">
         <div class="questions">
             <progress-bar v-model="decidedCount" :count="availableSituations.length" />
 
