@@ -9,8 +9,7 @@ import { Module, WorksheetOverview, ModulesProgressData } from '../models';
  * @param progressData Progress data to determine unlocked status
  */
 export function getFormattedModules(modules: Module[], progressData: ModulesProgressData): Module[] {
-	// Set unlocked status on worksheets
-	let previousWorksheet: WorksheetOverview;
+	let previousCarouselWs: WorksheetOverview;
 	modules.forEach((module, moduleIdx) => {
 		module.worksheets.forEach((worksheet, wsIdx) => {
 			// Check if progress data exists
@@ -31,8 +30,8 @@ export function getFormattedModules(modules: Module[], progressData: ModulesProg
 				worksheet.instances = worksheetData.instances;
 			}
 
-			// If previous worksheet is completed, unlock this one
-			if (previousWorksheet && previousWorksheet.completed) {
+			// If previous carousel worksheet is completed, unlock this one
+			if (previousCarouselWs && previousCarouselWs.completed) {
 				worksheet.unlocked = true;
 			}
 
@@ -55,7 +54,13 @@ export function getFormattedModules(modules: Module[], progressData: ModulesProg
 				worksheet.completed = false;
 			}
 
-			previousWorksheet = worksheet;
+			const isCarousel = worksheet.tags.some(tag =>
+				tag.startsWith('type=') &&
+				(tag.split('=')[1] === 'carousel'));
+
+			if (isCarousel) {
+				previousCarouselWs = worksheet;
+			}
 		});
 	});
 
