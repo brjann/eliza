@@ -28,6 +28,7 @@ import sleepWindowList from './sleepWindowList';
 import sleepWindowRegister from './sleepWindowRegister';
 import exposurePickSituations from './exposurePickSituations';
 import exposureList from './exposureList';
+import addExposure from './addExposure';
 import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
@@ -77,6 +78,27 @@ function scrollToSection(sectionIndex: number) {
 	VueScrollTo.scrollTo('#section_' + Number(sectionIndex), 500, { container: '#content' })
 }
 
+function findSectionIndex(target: string): number | null {
+	const targetElement = document.querySelector(`.${target.replace('<', '').replace('>', '')}`);
+	if (!targetElement) {
+		console.log(`findSectionIndex(), could not find target: ${target}`);
+		return null;
+	}
+
+	let parent = targetElement.parentElement;
+	let sectionIndex = null;
+	while (parent) {
+		if (parent.classList.contains('section')) {
+			sectionIndex = Number(parent.id.replace('section_', ''));
+			break;
+		}
+
+		parent = parent.parentElement;
+	}
+
+	return sectionIndex;
+}
+
 /**
  * Worksheet component
  *
@@ -109,6 +131,8 @@ function getWorksheetComponent() {
 			eventBus.$on('setActiveSection', this.onSetActiveSection);
 			// @ts-ignore
 			eventBus.$on('hidepopups', this.onHidePopups);
+			// @ts-ignore
+			eventBus.$on('goto', this.action_goto);
 		},
 
 		async mounted() {
@@ -185,6 +209,8 @@ function getWorksheetComponent() {
 			eventBus.$off('setActiveSection', this.onSetActiveSection);
 			// @ts-ignore
 			eventBus.$off('hidepopups', this.onHidePopups);
+			// @ts-ignore
+			eventBus.$off('goto', this.action_goto);
 
 			// Reset store with active exercise type
 			thatAny.activeExerciseType = '';
@@ -394,6 +420,21 @@ function getWorksheetComponent() {
 				const message = data.supportMessage || 'Användaren har begärt att få kontakt med handläggare';
 				await bassApi.postErrorReport(message);
 			},
+			action_goto(data: any) {
+				const target = data.target;
+				if (!target) {
+					console.log('action_goto(), target not specified');
+					return;
+				};
+
+				const sectionIndex = findSectionIndex(target);
+				if (!sectionIndex) {
+					console.log(`action_goto(), could not find section parent to target: ${target}`);
+					return;
+				}
+
+				this.setActiveSection(sectionIndex);
+			},
 			onScrollTo(destination: string) {
 				VueScrollTo.scrollTo(destination, 500, { container: '#content', force: true });
 			},
@@ -534,6 +575,7 @@ function getWorksheetComponent() {
 			sleepWindowRegister,
 			exposurePickSituations,
 			exposureList,
+			addExposure,
 			instructionsOverlay,
 			range,
 			popupPage,

@@ -1,12 +1,13 @@
 //@ts-ignore
-import { mapMultiRowFields } from 'vuex-map-fields';
+import { mapMultiRowFields, mapFields } from 'vuex-map-fields';
 
 import subSection from './subSection';
+import exposureSituation from './exposureSituation';
 
 const template = `
     <div class="exposure exposure-list">
         <sub-section v-for="(situation, index) in pickedSituations" :key="index" start-expanded>
-            <div>{{ situation.description }}</div>
+            <exposure-situation class="py-3" :situation="situation" />
         </sub-section>
     </div>
 `;
@@ -40,5 +41,6 @@ export default {
     },
     components: {
         subSection,
+        exposureSituation,
     },
 };

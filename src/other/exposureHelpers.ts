@@ -24,7 +24,7 @@ export function parseSituations(htmlParentElement: HTMLElement): ExposureSituati
 
         result.push({
             description: situationDescription,
-            exposures
+            availableExposures: exposures,
         })
     }
 

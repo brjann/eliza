@@ -9,9 +9,10 @@ export type Exposure = {
 
 export type ExposureSituation = {
     description: string,
-    exposures: Exposure[],
+    availableExposures: Exposure[],
 }
 
 export type ExposureState = {
     pickedSituations: ExposureSituation[],
+    situationAddingExposure?: ExposureSituation,
 }

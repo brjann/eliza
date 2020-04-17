@@ -97,6 +97,10 @@ label {
 	margin-bottom: 0.6rem;
 }
 
+.small-text {
+	font-size: 1.75rem;
+}
+
 .invalid-input {
 	border-color: #9b101c;
     background-color: #ffe2e2;
@@ -121,6 +125,19 @@ label {
 /* Override default from bootstrap */
 .shadow {
 	box-shadow: 0 0 15px 0 rgba(0, 0, 0, 0.30) !important;
+}
+
+.no-select {
+	-webkit-touch-callout: none; /* iOS Safari */
+	-webkit-user-select: none; /* Safari */
+	-khtml-user-select: none; /* Konqueror HTML */
+	-moz-user-select: none; /* Old versions of Firefox */
+	-ms-user-select: none; /* Internet Explorer/Edge */
+	user-select: none; /* Non-prefixed version, currently supported by Chrome, Opera and Firefox */
+}
+
+.cursor-pointer {
+	cursor: pointer;
 }
 
 button.no-button {
@@ -173,11 +190,19 @@ button p {
 
 .bg-c-white { background-color: white; }
 
-.filter-white { filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); }
-.filter-blue-medium { filter: invert(90%) sepia(12%) saturate(645%) hue-rotate(160deg) brightness(89%) contrast(90%); }
-.filter-blue-dark { filter: invert(60%) sepia(59%) saturate(326%) hue-rotate(149deg) brightness(79%) contrast(88%); }
-.filter-bluegreen-dark { filter: invert(17%) sepia(69%) saturate(3714%) hue-rotate(176deg) brightness(106%) contrast(101%); }
-.filter-grey-bright { filter: invert(98%) sepia(3%) saturate(1202%) hue-rotate(212deg) brightness(113%) contrast(76%); }
+@mixin filter-white { filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); }
+@mixin filter-blue-medium { filter: invert(90%) sepia(12%) saturate(645%) hue-rotate(160deg) brightness(89%) contrast(90%); }
+@mixin filter-blue-dark { filter: invert(60%) sepia(59%) saturate(326%) hue-rotate(149deg) brightness(79%) contrast(88%); }
+@mixin filter-bluegreen-dark { filter: invert(17%) sepia(69%) saturate(3714%) hue-rotate(176deg) brightness(106%) contrast(101%); }
+@mixin filter-bluegreen-medium { filter: invert(45%) sepia(57%) saturate(4905%) hue-rotate(158deg) brightness(99%) contrast(85%); }
+@mixin filter-grey-bright { filter: invert(98%) sepia(3%) saturate(1202%) hue-rotate(212deg) brightness(113%) contrast(76%); }
+
+.filter-white { @include filter-white; }
+.filter-blue-medium { @include filter-blue-medium; }
+.filter-blue-dark { @include filter-blue-dark; }
+.filter-bluegreen-dark { @include filter-bluegreen-dark; }
+.filter-bluegreen-medium { @include filter-bluegreen-medium; }
+.filter-grey-bright { @include filter-grey-bright; }
 
 .center {
 	margin-left: auto;
@@ -200,10 +225,6 @@ button p {
 
 .covered-by-overlay {
 	z-index: -2;
-}
-
-.cursor-pointer {
-	cursor: pointer;
 }
 
 h1, h2, h3 {
@@ -1284,14 +1305,10 @@ div.bubble.collapsable:first-child {
 			}
 		}
 	}
+}
 
-	.edit-select-icon {
-		width: 2rem;
-		height: 2rem;
-		flex-shrink: 0;
-		filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); // white
-	}
-
+.problemsolving,
+.exposure {
 	.solution {
 		position: relative;
 		border: 0;
@@ -1339,6 +1356,13 @@ div.bubble.collapsable:first-child {
 
 			span.solution-summary-icon:not(:first-child) {
 				margin-left: 0.5rem;
+			}
+
+			.edit-select-icon {
+				width: 2rem;
+				height: 2rem;
+				flex-shrink: 0;
+				filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); // white
 			}
 		}
 
@@ -1798,6 +1822,33 @@ div.bubble.collapsable:first-child {
 
 .exposure-list {
 	margin-top: -$card-padding;
+}
+
+.exposure-situation {
+	display: flex;
+	justify-content: space-between;
+}
+
+.add-exposure {
+	.solution {
+		.solution-inner-div {
+			background-color: rgba($bluegreen-bright, 0.25);
+			color: $bluegreen-medium;
+
+			.edit-select-icon {
+				@include filter-bluegreen-medium;
+			}
+
+			&.picked {
+				background-color: $bluegreen-bright;
+				color: $white;
+
+				.edit-select-icon {
+					filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); // white
+				}
+			}
+		}
+	}
 }
 
 .vue-notification-save {
