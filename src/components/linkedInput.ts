@@ -40,7 +40,11 @@ export default {
 		const content = await contentService.getContent([thatAny.namespace]) || {};
 		const contentData = content[thatAny.namespace] || {};
 
+		const names: string[] = thatAny.name.split(',').map((n: string) => n.trim());
+		const expectedNames = names.map(name => `formData-${name}`);
+
 		const contentKey = createWorksheetContentKey(thatAny.instanceId);
+		console.log('--- contentdata: ' + JSON.stringify(contentData));
 		if (contentData[contentKey]) {
 			let instanceData: any = {};
 			try {
@@ -49,13 +53,17 @@ export default {
 				console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
 			}
 
-			for (const formFieldName of Object.keys(instanceData)) {
-				const expectedName = `formData-${thatAny.name}`;
+			console.log('Instancedata: ' + JSON.stringify(Object.keys(instanceData)));
 
-				if (formFieldName === expectedName) {
-					that.value = instanceData[expectedName];
+			const values = [];
+			const instanceDataKeys = Object.keys(instanceData);
+			for (const expectedName of expectedNames) {
+				if (instanceDataKeys.includes(expectedName)) {
+					values.push(instanceData[expectedName]);
 				}
 			}
+
+			that.value = values.join('\n');
 		}
 	}
 };
