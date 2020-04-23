@@ -270,7 +270,11 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 	const buttons = container.querySelectorAll('button');
 	for (let i = 0; buttons.length !== i; i++) {
 		const btn = buttons[i];
-		btn.classList.add('btn', 'btn-block', 'btn-primary');
+		btn.classList.add('btn', 'btn-block');
+
+		if (!btn.classList.contains('btn-secondary')) {
+			btn.classList.add('btn-primary');
+		}
 
 		const data = btn.dataset || {};
 		data.sectionIndex = String(sectionIndex);
@@ -514,7 +518,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'SLEEP-WINDOW-LIST',
 			'SLEEP-WINDOW-REGISTER',
 			'EXPOSURE-PICK-SITUATIONS',
-			'EXPOSURE',
+			'EXPOSURE-LIST',
 			'ADD-EXPOSURE',
 		].includes(node.nodeName)) {
 			node.setAttribute('v-on:action_popup', 'action_popup');

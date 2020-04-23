@@ -289,11 +289,16 @@ function getWorksheetComponent() {
 
 				// Parse action data
 				let actionData: any = {};
-				try {
-					actionData = actionDataJsonStr ? JSON.parse(actionDataJsonStr) : {};
-				} catch (err) {
-					console.log('Badly formated action data: ' + actionDataJsonStr + ', err: ' + err);
-					return;
+				if (typeof actionDataJsonStr === 'string') {
+					try {
+						actionData = actionDataJsonStr ? JSON.parse(actionDataJsonStr) : {};
+					} catch (err) {
+						console.log('Badly formated action data: ' + actionDataJsonStr + ', err: ' + err);
+						return;
+					}
+				} else {
+					// actionDataJsonStr is actually an object already
+					actionData = actionDataJsonStr;
 				}
 
 				// Input validation

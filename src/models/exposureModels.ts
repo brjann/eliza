@@ -5,11 +5,19 @@ export type ExposureContentIdentifiers = {
 
 export type Exposure = {
     description: string,
+    isPicked: boolean,
+    plan?: string,
+    planResistance?: number,
+    isPlanned: boolean,
+    count: number,
+    isReviewed: boolean,
+    reviewSummary?: string,
+    reviewResistance?: number,
 }
 
 export type ExposureSituation = {
     description: string,
-    availableExposures: Exposure[],
+    exposures: Exposure[],
 }
 
 export type ExposureState = {

@@ -1,8 +1,8 @@
 const template = `
 	<div class="counter" :class="{ horizontal: horizontal }">
-		<button class="counter-button" @click="change(step)">&#x2B;</button>
-		<input class="counter-input" :value="displayValue" disabled/>
-		<button class="counter-button" @click="change(-step)">&#x2212;</button>
+		<button class="counter-button" :class="{ horizontal: horizontal }" @click="change(step)">&#x2B;</button>
+		<input class="counter-input" :class="{ horizontal: horizontal }" :value="displayValue" disabled/>
+		<button class="counter-button" :class="{ horizontal: horizontal }" @click="change(-step)">&#x2212;</button>
 	</div>
 `;
 

@@ -19,12 +19,16 @@ export function parseSituations(htmlParentElement: HTMLElement): ExposureSituati
 
             exposures.push({
                 description: exposureDescription,
+                isPicked: false,
+                isPlanned: false,
+                count: 0,
+                isReviewed: false,
             })
         }
 
         result.push({
             description: situationDescription,
-            availableExposures: exposures,
+            exposures,
         })
     }
 

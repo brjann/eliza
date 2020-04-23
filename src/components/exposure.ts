@@ -1,0 +1,251 @@
+import { Exposure } from "../models/exposureModels";
+import rate from './rate';
+import counter from './counter';
+
+const template = `
+    <div class="exposure-exposure solution" :class="{ expanded: isExpanded }">
+        <div class="solution-inner-div justify-content-start no-select cursor-pointer" :class="{ done: exposure.isReviewed }" @click="onSummaryClick">
+            <div class="d-flex align-items-center">
+                <img class="icon-expand" :class="{ 'rotate-180': isExpanded }" src="icons/downArrowActive.svg" alt="Expandera"/>
+            </div>
+
+            <span class="solution-summary py-2 px-4">{{ exposure.description }}</span>
+
+            <div class="solution-summary-icons ml-auto">
+                <div v-if="exposure.isReviewed" class="solution-summary-icon">
+                    <img class="icon-solution" src="icons/checkWhite.svg" alt="Har utvärderat!"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="solution-content mt-3" v-if="isExpanded">
+            <div class="plan-div">
+                <!-- Plan -->
+                <label>
+                    <p>{{ labelPlan }}</p>
+                </label>
+                <textarea rows="3" :placeholder="labelPlanInput" v-model="exposure.plan"></textarea>
+
+                <!-- Resistance -->
+                <label>
+                    <p>{{ labelPlanResistance }}</p>
+                </label>
+                <rate class="mt-2"
+                    v-model="exposure.planResistance"
+                    :min="Number(resistanceMin)"
+                    :max="Number(resistanceMax)"
+                    :labelLow="labelResistanceLow"
+                    :labelHigh="labelResistanceHigh"
+                />
+
+                <!-- Count -->
+                <div v-if="exposure.isPlanned">
+                    <label class="mt-3">
+                        <p>{{ labelCount }}</p>
+                    </label>
+                    <counter v-model="exposure.count" :min="0" horizontal/>
+                </div>
+
+                <div v-if="hasPlanChanged || showReviewButton" class="mt-5">
+                    <!-- Save button -->
+                    <button v-if="hasPlanChanged" class="btn btn-block btn-primary" @click="onSaveButtonClick">{{ labelSaveButton }}</button>
+
+                    <!-- Review button -->
+                    <button v-if="showReviewButton" class="btn btn-block btn-primary" @click="onReviewButtonClick">{{ labelReviewButton }}</button>
+                </div>
+            </div>
+
+            <!-- Review -->
+            <div v-if="showReview || exposure.isReviewed" class="review-div">
+                <div class="position-relative" v-if="showReview && !exposure.isReviewed">
+                    <img class="icon-solution icon-review-close" src="icons/close-thin.svg" @click="showReview = false"/>
+                </div>
+
+                <div class="inner-review-div">
+                    <label class="pr-5">
+                        <p>{{ labelReviewSummary }}</p>
+                    </label>
+                    <textarea rows="3" :placeholder="labelReviewSummaryInput" v-model="exposure.reviewSummary"></textarea>
+
+                    <label>
+                        <p>{{ labelReviewResistance }}</p>
+                    </label>
+                    <rate class="mt-2"
+                        v-model="exposure.reviewResistance"
+                        :min="Number(resistanceMin)"
+                        :max="Number(resistanceMax)"
+                        :labelLow="labelResistanceLow"
+                        :labelHigh="labelResistanceHigh"
+                    />
+
+                    <button v-if="hasReviewChanged" class="btn btn-block btn-primary mt-5" @click="onSaveReviewButtonClick">{{ labelSaveButton }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+`;
+
+function hashPlan(exposure: Exposure): string {
+    const plan = exposure.plan || '';
+    const planResistance = exposure.planResistance === undefined ? '' : String(exposure.planResistance);
+    const count = exposure.count;
+
+    return `${plan}${planResistance}${count}`;
+}
+
+function hashReview(exposure: Exposure): string {
+    const summary = exposure.reviewSummary || '';
+    const resistance = exposure.reviewResistance === undefined ? '' : String(exposure.reviewResistance);
+
+    return `${summary}${resistance}`;
+}
+
+type Data = {
+    isExpanded: boolean,
+    showReview: boolean,
+    planHash: string,
+    reviewHash: string,
+};
+
+export default {
+    props: {
+        exposure: {
+            type: Object as () => Exposure,
+        },
+        labelPlan: {
+            type: String,
+            default: 'Välj när och hur du ska göra:'
+        },
+        labelPlanInput: {
+            type: String,
+            default: 'Skriv här'
+        },
+        labelPlanResistance: {
+            type: String,
+            default: 'Hur mycket motstånd känner du?'
+        },
+        labelResistanceLow: {
+            type: String,
+            default: 'Lite'
+        },
+        labelResistanceHigh: {
+            type: String,
+            default: 'Mycket'
+        },
+        labelCount: {
+            type: String,
+            default: 'Hur många gånger har du gjort det?'
+        },
+        labelSaveButton: {
+            type: String,
+            default: 'Spara'
+        },
+        labelReviewButton: {
+            type: String,
+            default: 'Utvärdera'
+        },
+        labelReviewSummary: {
+            type: String,
+            default: 'Hur jobbigt var det?'
+        },
+        labelReviewSummaryInput: {
+            type: String,
+            default: 'Skriv här'
+        },
+        labelReviewResistance: {
+            type: String,
+            default: 'Hur mycket motstånd kände du?'
+        },
+        resistanceMin: {
+            type: String,
+            default: '0'
+        },
+        resistanceMax: {
+            type: String,
+            default: '5'
+        },
+    },
+    template,
+    data: (): Data => {
+        return {
+            isExpanded: false,
+            showReview: false,
+            planHash: '',
+            reviewHash: '',
+        }
+    },
+    created() {
+    },
+    mounted() {
+    },
+    destroyed() {
+    },
+    methods: {
+        onSummaryClick() {
+            const that = this as unknown as Data;
+
+            that.isExpanded = !that.isExpanded;
+
+            this.updateHashes();
+        },
+        onSaveButtonClick() {
+            const thatAny = this as any;
+
+            const exposure: Exposure = thatAny.exposure;
+            exposure.isPlanned = !!exposure.plan && !!exposure.plan.trim() && exposure.planResistance !== undefined;
+
+            this.updateHashes();
+
+            thatAny.$emit('save');
+        },
+        onReviewButtonClick() {
+            const that = this as unknown as Data;
+
+            that.showReview = true;
+        },
+        onSaveReviewButtonClick() {
+            const thatAny = this as any;
+
+            const exposure: Exposure = thatAny.exposure;
+            exposure.isReviewed = !!exposure.reviewSummary && !!exposure.reviewSummary.trim() && exposure.reviewResistance !== undefined;
+
+            this.updateHashes();
+
+            thatAny.$emit('save');
+        },
+        updateHashes() {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+
+            that.planHash = hashPlan(thatAny.exposure)
+            that.reviewHash = hashReview(thatAny.exposure)
+        }
+    },
+    computed: {
+        hasPlanChanged(): boolean {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+            const currentHash = hashPlan(thatAny.exposure);
+
+            return currentHash !== that.planHash;
+        },
+        hasReviewChanged(): boolean {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+            const currentHash = hashReview(thatAny.exposure);
+
+            return currentHash !== that.reviewHash;
+        },
+        showReviewButton(): boolean {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+            const exposure: Exposure = thatAny.exposure;
+
+            return exposure.isPlanned && !exposure.isReviewed && !that.showReview;
+        }
+    },
+    components: {
+        rate,
+        counter,
+    },
+};

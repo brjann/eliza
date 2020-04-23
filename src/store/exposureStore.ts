@@ -31,6 +31,15 @@ const exposureStore = {
                 ...situations
             ];
         },
+        updateSituation(state: ExposureState, situation: ExposureSituation) {
+            const situationInStore = state.pickedSituations.find(s => s.description === situation.description);
+            if (situationInStore) {
+                situationInStore.exposures = situation.exposures;
+            }
+        },
+        clear(state: ExposureState) {
+            state.pickedSituations = [];
+        }
     },
     actions: {
         load: _.debounce(async (context: any, contentIdentifiers: ExposureContentIdentifiers) => {
@@ -45,6 +54,10 @@ const exposureStore = {
             // No instance data to load
             const contentKey = `${contentKeyPrefix}${instanceId}`;
             if (!instanceData || !instanceData[contentKey]) {
+                console.log('New Exposure instance');
+
+                context.commit('setPickedSituations', []);
+
                 eventBus.$emit('exposureStoreLoaded');
                 return;
             }

@@ -349,12 +349,10 @@ h1 {
 				background-color: $white;
 			}
 
-			&:hover {
-				background-color: $blue-bright;
-			}
-
-			&:active {
-				background-color: $blue-bright;
+			@media (hover: hover) {
+				&:hover, &:active {
+					background-color: $blue-bright;
+				}
 			}
 		}
 	}
@@ -378,15 +376,15 @@ h1 {
 
 	button {
 		&.btn-primary {
-			border-color: $blue-dark;
-			background-color: $blue-dark;
-			color: $white;
+			border-color: $blue-dark !important;
+			background-color: $blue-dark !important;
+			color: $white !important;
 		}
 
 		&.btn-secondary {
-			border-color: $white;
-			background-color: $white;
-			color: $blue-dark;
+			border-color: $white !important;
+			background-color: $white !important;
+			color: $blue-dark !important;
 		}
 
 		&.close {
@@ -457,104 +455,158 @@ h1 {
 	}
 
 	.btn-primary {
-		color: $white;
-		background-color: $orange-bright;
-		border-color: $orange-bright;
-	}
+		color: $white !important;
+		background-color: $orange-bright !important;
+		border-color: $orange-bright !important;
 
-		.btn-primary:hover, .btn-primary:active {
-			background-color: $orange-medium;
-			border-color: $orange-medium;
+		&:hover, &:active {
+			@extend .btn-primary;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $orange-medium !important;
+				border-color: $orange-medium !important;
+			}
+		}
+	}
 
 	.btn-secondary {
-		color: $orange-bright;
-		background-color: white;
-		border-color: $orange-bright;
-	}
+		color: $orange-bright !important;
+		background-color: white !important;
+		border-color: $orange-bright !important;
 
-		.btn-secondary:hover, .btn-secondary:active {
-			color: $white;
-			background-color: $orange-bright;
-			border-color: $orange-bright;
+		&:hover, &:active {
+			@extend .btn-secondary;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				color: $white !important;
+				background-color: $orange-bright !important;
+				border-color: $orange-bright !important;
+			}
+		}
+	}
 
 	.btn-success {
-		color: white;
-		background-color: $bluegreen-medium;
-		border-color: $bluegreen-medium;
-	}
+		color: white !important;
+		background-color: $bluegreen-medium !important;
+		border-color: $bluegreen-medium !important;
 
-		.btn-success:hover, .btn-success:active {
-			background-color: $bluegreen-dark;
-			border-color: $bluegreen-dark;
+		&:hover, &:active {
+			@extend .btn-success;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $bluegreen-dark !important;
+				border-color: $bluegreen-dark !important;
+			}
+		}
+	}
 
 	.btn-danger {
-		color: white;
-		background-color: $orange-dark;
-		border-color: $orange-dark;
-	}
+		color: white !important;
+		background-color: $orange-dark !important;
+		border-color: $orange-dark !important;
 
-		.btn-danger:hover, .btn-danger:active {
-			background-color: $orange-medium;
-			border-color: $orange-medium;
+		&:hover, &:active {
+			@extend .btn-danger;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $orange-medium !important;
+				border-color: $orange-medium !important;
+			}
+		}
+	}
 
 	.btn-warning {
-		color: black;
-		background-color: $yellow-medium;
-		border-color: $yellow-medium;
-	}
+		color: black !important;
+		background-color: $yellow-medium !important;
+		border-color: $yellow-medium !important;
 
-		.btn-warning:hover, .btn-warning:active {
-			background-color: $yellow-dark;
-			border-color: $yellow-dark;
+		&:hover, &:active {
+			@extend .btn-warning;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $yellow-dark !important;
+				border-color: $yellow-dark !important;
+			}
+		}
+	}
 
 	.btn-info {
-		color: white;
-		background-color: $blue-dark;
-		border-color: $blue-dark;
-	}
+		color: white !important;
+		background-color: $blue-dark !important;
+		border-color: $blue-dark !important;
 
-		.btn-info:hover, .btn-info:active {
-			background-color: $bluegreen-dark;
-			border-color: $bluegreen-dark;
+		&:hover, &:active {
+			@extend .btn-info;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $bluegreen-dark !important;
+				border-color: $bluegreen-dark !important;
+			}
+		}
+	}
 
 	.btn-light {
-		color: $bluegreen-dark;
-		background-color: $blue-bright;
-		border-color: $blue-bright;
-	}
+		color: $bluegreen-dark !important;
+		background-color: $blue-bright !important;
+		border-color: $blue-bright !important;
 
-		.btn-light:hover, .btn-light:active {
-			background-color: $blue-medium;
-			border-color: $blue-medium;
+		&:hover, &:active {
+			@extend .btn-light;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $blue-medium !important;
+				border-color: $blue-medium !important;
+			}
+		}
+	}
 
 	.btn-dark {
-		color: white;
-		background-color: $grey-dark;
-		border-color: $grey-dark;
-	}
+		color: white !important;
+		background-color: $grey-dark !important;
+		border-color: $grey-dark !important;
 
-		.btn-dark:hover, .btn-dark:active {
-			background-color: $grey-medium;
-			border-color: $grey-medium;
+		&:hover, &:active {
+			@extend .btn-dark;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				background-color: $grey-medium !important;
+				border-color: $grey-medium !important;
+			}
+		}
+	}
 
 	.btn-link {
-		color: $bluegreen-dark;
-		background-color: white;
-		border-color: white;
-	}
+		color: $bluegreen-dark !important;
+		background-color: white !important;
+		border-color: white !important;
 
-		.btn-link:hover, .btn-link:active {
-			color: $bluegreen-dark;
-			text-decoration: underline;
+		&:hover, &:active {
+			@extend .btn-link;
 		}
+
+		@media (hover: hover) {
+			&:hover, &:active {
+				color: $bluegreen-dark !important;
+				text-decoration: underline !important;
+			}
+		}
+	}
 
 .container {
 	width: 97vw;
@@ -968,15 +1020,15 @@ div.bubble.collapsable:first-child {
 
 		button {
 			&.btn-primary {
-				border-color: $white;
-				background-color: $white;
-				color: $blue-dark;
+				border-color: $white !important;
+				background-color: $white !important;
+				color: $blue-dark !important;
 			}
 
 			&.btn-secondary {
-				border-color: $white;
-				background-color: $blue-dark;
-				color: $white;
+				border-color: $white !important;
+				background-color: $blue-dark !important;
+				color: $white !important;
 			}
 		}
 	}
@@ -1328,7 +1380,7 @@ div.bubble.collapsable:first-child {
 		}
 
 		.solution-inner-div {
-			background: $bluegreen-bright;
+			background-color: $bluegreen-bright;
 			color: $white;
 			padding: 0.8rem 1rem;
 
@@ -1338,6 +1390,10 @@ div.bubble.collapsable:first-child {
 			justify-content: flex-start;
 			align-items: center;
 			align-content: flex-start;
+
+			&.done {
+				background-color: rgba($bluegreen-bright, 0.75);
+			}
 
 			span.solution-summary {
 				font-size: 1.7rem;
@@ -1374,30 +1430,31 @@ div.bubble.collapsable:first-child {
 			}
 		}
 
-		img.icon-problemsolving {
+		img.icon-solution {
 			width: 2.3rem;
 		}
 
-		img.icon-problemsolving-expand {
+		img.icon-expand {
 			width: 1.3rem;
 		}
 
-		img.icon-problemsolving-review-close {
+		img.icon-review-close {
 			position: absolute;
+			cursor: pointer;
 			right: 1rem;
 			top: 1rem;
 		}
 
-		.problemsolving-plan-div {
+		.plan-div {
 			padding: 0 2.5rem;
 			padding-bottom: 2rem;
 		}
 
-		.problemsolving-review-div {
+		.review-div {
 			background-color: #f4f4f4ff;
 		}
 
-		.problemsolving-inner-review-div {
+		.inner-review-div {
 			padding-top: 1rem;
 			padding-bottom: 2.5rem;
 			padding-left: 2.5rem;
@@ -1439,10 +1496,6 @@ div.bubble.collapsable:first-child {
 				margin-right: 0.5rem;
 				width: 1.8rem;
 			}
-		}
-
-		.solution-done {
-			background-color: rgba(64, 193, 197, 0.75);
 		}
 	}
 }
@@ -1715,6 +1768,12 @@ div.bubble.collapsable:first-child {
 
 	border-top: none;
 	border-bottom: none;
+
+	&.horizontal {
+		flex-direction: row-reverse;
+		width: auto;
+		height: auto;
+	}
 }
 
 .counter-button {
@@ -1736,9 +1795,11 @@ div.bubble.collapsable:first-child {
 		outline: none;
 	}
 
-	&:hover {
-		background-color: $bluegreen-medium;
-		outline: none;
+	@media (hover: hover) {
+		&:hover {
+			background-color: $bluegreen-medium;
+			outline: none;
+		}
 	}
 
 	&:active {
@@ -1824,11 +1885,6 @@ div.bubble.collapsable:first-child {
 	margin-top: -$card-padding;
 }
 
-.exposure-situation {
-	display: flex;
-	justify-content: space-between;
-}
-
 .add-exposure {
 	.solution {
 		.solution-inner-div {
@@ -1848,6 +1904,31 @@ div.bubble.collapsable:first-child {
 				}
 			}
 		}
+	}
+}
+
+.rate {
+	.rate-button {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		outline: none;
+		border: none;
+
+		background-color: rgba($bluegreen-bright, 0.25);
+		color: $bluegreen-medium;
+		font-weight: bold;
+		font-size: 1.75rem;
+
+		&.selected {
+			background-color: $blue-dark;
+			color: $white;
+		}
+	}
+
+	.rate-label {
+		font-size: 1.5rem;
+		color: $grey-medium;
 	}
 }
 

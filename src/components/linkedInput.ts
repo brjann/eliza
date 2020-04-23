@@ -44,7 +44,6 @@ export default {
 		const expectedNames = names.map(name => `formData-${name}`);
 
 		const contentKey = createWorksheetContentKey(thatAny.instanceId);
-		console.log('--- contentdata: ' + JSON.stringify(contentData));
 		if (contentData[contentKey]) {
 			let instanceData: any = {};
 			try {
@@ -52,8 +51,6 @@ export default {
 			} catch (err) {
 				console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
 			}
-
-			console.log('Instancedata: ' + JSON.stringify(Object.keys(instanceData)));
 
 			const values = [];
 			const instanceDataKeys = Object.keys(instanceData);

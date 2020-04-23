@@ -33,20 +33,20 @@ function createTemplate(problemSolvingComponent: any) : string {
 			}
 		}">
 			<div class="solution" :class="{ expanded: solution.volatileData.show, 'in-edit': isInEditMode }" v-for="solution in pickedSolutions">
-				<div @click="toggleSolution(solution)" class="solution-inner-div cursor-pointer" :class="[ ...solutionClasses(solution), { showing: solution.volatileData.show, 'solution-done': isReviewed(solution) }]">
+				<div @click="toggleSolution(solution)" class="solution-inner-div cursor-pointer" :class="[ ...solutionClasses(solution), { showing: solution.volatileData.show, 'done': isReviewed(solution) }]">
 					<img v-if="isInEditMode && selectedSolutions.includes(solution)" src="icons/checkBlack.svg" class="edit-select-icon"/>
 					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" class="edit-select-icon"/>
 
-					<span v-if="!isInEditMode" class="solution-summary-expand d-flex align-items-center"><img class="icon-problemsolving-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
+					<span v-if="!isInEditMode" class="solution-summary-expand d-flex align-items-center"><img class="icon-expand" :class="{ 'rotate-180': solution.volatileData.show }" src="icons/downArrowActive.svg" alt="Expandera"/></span>
 					<span class="solution-summary py-2 px-4 w-75">{{ solution.summary }}</span>
 					<span v-if="!solution.volatileData.show" class="solution-summary-icons">
-						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/checkActive.svg" alt="Har utvärderat!"/></span>
-						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-problemsolving" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
+						<span v-if="isReviewed(solution)" class="solution-summary-icon"><img class="icon-solution" src="icons/checkWhite.svg" alt="Har utvärderat!"/></span>
+						<span v-if="!isReviewed(solution) && solution.planned" class="solution-summary-icon"><img class="icon-solution" src="icons/problemsolving/clockActive.svg" alt="Planerad!"/></span>
 					</span>
 				</div>
 
 				<div class="solution-content mt-3" v-if="solution.volatileData.show">
-					<div class="problemsolving-plan-div">
+					<div class="plan-div">
 						<label>
 							<p>{{ labelSolutionPlan }}</p>
 						</label>
@@ -59,7 +59,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 						<input v-if="!solution.planned || solution.volatileData.showWhen" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput" :class="{'invalid-input': solution.volatileData.invalidWhen}"/>
 						<label v-if="solution.volatileData.whenInDays || solution.planned" @click="toggleShowWhen(solution)">
 							<p class="d-flex">
-								<img class="icon-problemsolving" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
+								<img class="icon-solution" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
 								<span v-if="solution.volatileData.whenInDays !== '' && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></span>
 								<span v-else>{{ labelSolutionPlannedWhen }} &nbsp;<span>{{ formatWhenDate(solution.when) }}</span></span>
 							</p>
@@ -72,16 +72,16 @@ function createTemplate(problemSolvingComponent: any) : string {
 						<div v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">${problemSolvingComponent.bubbleSolutionPlanned}</div>
 					</div>
 
-					<div v-if="solution.volatileData.showReview || isReviewed(solution)" class="problemsolving-review-div">
-						<div class="position-relative" v-if="solution.volatileData.showReview && !isReviewed(solution)"><img class="icon-problemsolving icon-problemsolving-review-close" src="icons/problemsolving/close.svg" @click="solution.volatileData.showReview = false;"/></div>
-						<div class="problemsolving-inner-review-div">
+					<div v-if="solution.volatileData.showReview || isReviewed(solution)" class="review-div">
+						<div class="position-relative" v-if="solution.volatileData.showReview && !isReviewed(solution)"><img class="icon-solution icon-review-close" src="icons/close-thin.svg" @click="solution.volatileData.showReview = false;"/></div>
+						<div class="inner-review-div">
 							<label class="pr-5">
 								<p>{{ labelSolutionReviewEmotions }}</p>
 							</label>
 							<div class="review-group">
 								<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
 									<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
-									<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkActive.svg"/>
+									<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/checkWhite.svg"/>
 									<span class="align-middle">{{ reviewOption }}</span>
 								</div>
 							</div>
@@ -422,7 +422,7 @@ export default {
 			if (thatAny.isInEditMode && that.selectedSolutions.includes(solution)) {
 				return ['bg-c-blue-dark'];
 			} else {
-				return ['bg-c-blue-green-bright'];
+				return [];
 			}
 		},
 		onDeleteMenuClicked() {

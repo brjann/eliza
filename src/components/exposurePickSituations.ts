@@ -16,8 +16,8 @@ const template = `
 
             <div class="buttons mt-auto">
                 <div v-if="!isDone" class="d-flex justify-content-around mt-5">
-                    <button class="btn btn-block btn-primary mb-0 mr-4" @click="answer(false)">{{ labelIncorrectButton }}</button>
-                    <button class="btn btn-block btn-primary" @click="answer(true)">{{ labelCorrectButton }}</button>
+                    <button class="btn btn-block btn-primary mb-0 mr-4" @click="answer(false)">{{ labelDisagreeButton }}</button>
+                    <button class="btn btn-block btn-primary" @click="answer(true)">{{ labelAgreeButton }}</button>
                 </div>
                 <div v-else class="d-flex justify-content-around mt-5">
                     <button class="btn btn-block btn-primary" @click="reset()">{{ labelResetButton }}</button>
@@ -27,14 +27,14 @@ const template = `
 
         <div v-if="isDone" class="mt-5">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
-            <button v-else class="btn btn-block btn-primary" @click="next,save">{{ labelContinueButton }}</button>
+            <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
         </div>
     </div>
 `;
 
 type Data = {
     availableSituations: ExposureSituation[],
-    pickedSituations: ExposureSituation[],
+    localPickedSituations: ExposureSituation[],
     decidedCount: number,
 };
 
@@ -44,11 +44,11 @@ export default {
         namespace: String,
         sectionIndex: String,
         situations: String,
-        labelCorrectButton: {
+        labelAgreeButton: {
             type: String,
             default: 'Stämmer',
         },
-        labelIncorrectButton: {
+        labelDisagreeButton: {
             type: String,
             default: 'Stämmer ej',
         },
@@ -69,7 +69,7 @@ export default {
     data: (): Data => {
         return {
             availableSituations: [],
-            pickedSituations: [],
+            localPickedSituations: [],
             decidedCount: 0,
         }
     },
@@ -77,6 +77,7 @@ export default {
         const that = this as unknown as Data;
         const thatAny = this as any;
         eventBus.$on('action_save', thatAny.onSave);
+        eventBus.$on('exposureStoreLoaded', thatAny.onExposureStoreLoaded);
 
         that.availableSituations = [];
         try {
@@ -90,13 +91,14 @@ export default {
     destroyed() {
         const thatAny = this as any;
         eventBus.$off('action_save', thatAny.onSave);
+        eventBus.$off('exposureStoreLoaded', thatAny.onExposureStoreLoaded);
     },
     methods: {
         answer(isCorrect: boolean) {
             const that = this as unknown as Data;
 
             if (isCorrect) {
-                that.pickedSituations.push(that.availableSituations[that.decidedCount]);
+                that.localPickedSituations.push(that.availableSituations[that.decidedCount]);
             }
 
             that.decidedCount = Math.min(that.decidedCount + 1, that.availableSituations.length);
@@ -104,7 +106,7 @@ export default {
         reset() {
             const that = this as unknown as Data;
 
-            that.pickedSituations = [];
+            that.localPickedSituations = [];
             that.decidedCount = 0;
         },
         hasSlot(slotName: string): boolean {
@@ -115,12 +117,30 @@ export default {
             const thatAny = this as any;
             const that = this as unknown as Data;
 
-            thatAny.$store.commit('exposure/setPickedSituations', that.pickedSituations);
+            if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
+
+            thatAny.$store.commit('exposure/setPickedSituations', that.localPickedSituations);
             await thatAny.$store.dispatch('exposure/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
         },
+        onDefaultContinueButton() {
+            const thatAny = this as any;
+
+            eventBus.$emit('next', { sectionIndex: thatAny.sectionIndex });
+            eventBus.$emit('action', 'save', { sectionIndex: thatAny.sectionIndex });
+        },
+        onExposureStoreLoaded() {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+
+            if (thatAny.pickedSituations.length) {
+                that.localPickedSituations = JSON.parse(JSON.stringify(thatAny.pickedSituations));
+                that.decidedCount = that.availableSituations.length;
+            }
+        }
     },
     computed: {
         ...mapFields('exposure', [
+            'pickedSituations'
         ]),
         isDone(): boolean {
             const that = this as unknown as Data;

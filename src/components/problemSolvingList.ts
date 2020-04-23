@@ -104,7 +104,7 @@ function createTemplate() : string {
 				</div>
 
 				<div v-if="!isListSelected()" class="solution-content mt-3">
-					<div class="problemsolving-plan-div">
+					<div class="plan-div">
 						<label>
 							<p>{{ labelSolutionPros }}</p>
 						</label>
