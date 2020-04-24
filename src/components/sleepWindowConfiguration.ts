@@ -53,9 +53,6 @@ const template = `
 
 			<table class="results-table mt-4">
 				<tr>
-					<!--<td class="p-3">{{ labelActiveWindowTable }}</td>
-					<td class="p-3">{{ suggestedWindowDuration.hours }} timmar <span v-if="suggestedWindowDuration.minutes">{{ suggestedWindowDuration.minutes }} minuter</span></td>-->
-
 					<td class="p-3 text-center">{{ suggestedWindowDuration.hours }} timmar <span v-if="suggestedWindowDuration.minutes">{{ suggestedWindowDuration.minutes }} minuter</span></td>
 				</tr>
 			</table>

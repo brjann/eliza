@@ -93,15 +93,15 @@ Här följer ett par exempel:
 
 Knappar skapas med taggen `<button>` och kan ha olika "actions": save, next, previous, complete, popup. Det kan även finnas specifika actions för vissa special-element, t.ex. problemsolving.
 
-**save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet  
-**next** Flyttar användaren till nästa <section>  
-**previous** Flyttar användaren till föregående <section>  
+**save** Sparar innehållet i samtliga inputs eller textareas i hela worksheetet
+**next** Flyttar användaren till nästa <section>
+**previous** Flyttar användaren till föregående <section>
 **complete** Markerar worksheetet som "complete", vilket låser upp nästa worksheet i listan. Attributet ```data-next-page``` kan sättas till ```main_menu``` eller ```key_exercises``` för att styra vilken sida som visas efter complete.
-**popup** Visar en popup (se popup-sektionen för mer detaljer)  
-**hidepopups** Döljer alla popupups  
+**popup** Visar en popup (se popup-sektionen för mer detaljer)
+**hidepopups** Döljer alla popupups
 **collapse_sub_sections** Fäll ihop alla expanderade ```<sub-section>```
 
-Speciella actions (som inte direkt används i vanliga övningar):  
+Speciella actions (som inte direkt används i vanliga övningar):
 **send_support_request** Skickar en "kontakta mig"-förfrågan till BASS där användaren kommer flaggas. Meddelandet i BASS går att styra genom att sätta attributet ```data-support-message```
 
 Flera actions kan kombineras. Exempel:
@@ -190,7 +190,7 @@ För att visa en bild vart som helst i en section:
 ```html
 <section>
 	Text innan bilden
-	
+
 	![En bild](bildlänk)
 
 	Text efter bilden
@@ -204,18 +204,18 @@ Denna metod måste också användas om bilden är bredare än 320px (minsta mobi
 ```html
 <section>
     Här kommer det en bild som har en procentuell bredd av sektionens bredd:
-    
+
     <img src="icons/person01.svg" width="20%"/>
-    
+
     Här kommer det en bild som är centrerad:
-    
+
     <img src="icons/person01.svg" width="10%" class="center"/>
 </section>
 ```
 
 #### Olika justeringar och formateringar för bilder
 
-Bilder kan justeras och formateras genom att använda sig av HTML elementet ```<img>``` för att visa en bild. 
+Bilder kan justeras och formateras genom att använda sig av HTML elementet ```<img>``` för att visa en bild.
 Attributet ```class``` kan då sättas till olika värden för att ge önskad effekt. Då flera värden används så
 skall dom separeras med mellanslag.
 
@@ -230,7 +230,7 @@ Exempel:
 
 ```html
     Centrerad bild med skugga:
-    
+
     <img src="icons/person01.svg" width="30%" class="center shadow"/>
 ````
 
@@ -269,7 +269,7 @@ För att lägga in en bild på en exempelperson så kan man göra följande:
 ```html
 <section>
     Exempelperson:
-    
+
     ![En person](icons/person02.svg)
     ![En glad person](icons/person02g.svg)
 </section>
@@ -317,8 +317,8 @@ Gör en pratbubbla möjlig att dölja:
 </section>
 ```
 En pratbubbla kan ha flera sidor, för att lägga till en sida skapa ett
-div-element med class ```bubble-page```.  
-En sida kan ha en "topp-bild" vilket sätts genom attributet ```data-top-image```.  
+div-element med class ```bubble-page```.
+En sida kan ha en "topp-bild" vilket sätts genom attributet ```data-top-image```.
 När pratbubblan har flera sidor
 dyker automatiskt en navigeringspanel upp längst ner men man kan också skapa
 länkar till sidor genom att skapa ett div-element med class ```bubble-page-link```
@@ -328,17 +328,17 @@ Gör en pratbubbla med flera sidor, bild och med "topp-bild":
 ```html
 <div class="bubble collapsable">
     **Tips!**
-    
+
     <div class="bubble-page">
         Detta är sida ett.
-        
+
         ![En bildbeskrivning](länk-till-bild.png)
-        
+
         <div class="bubble-page-link" data-page="2">Gå till sida 2</div>
     </div>
-    
+
     <div class="bubble-page" data-top-image="länk-till-bild.svg">
-        **En rubrik**  
+        **En rubrik**
         Detta är sida två.
     </div>
 </div>
@@ -363,7 +363,7 @@ Popups är dolda tills de aktiveras med en action från t.ex. knapp eller input.
 För att göra en knapp som visar just den här popupen:
 
     <button data-action="popup" data-popupid="uniktPopupId1">Visa popup</button>
-    
+
 För att göra en input som visar just den här popupen vid ENTER:
 
     <input type="text" name="input-namn" data-enter-action="popup" data-popupid="uniktPopupId1">
@@ -440,7 +440,7 @@ Exempel nedan:
 
 <section title="Ytterliggare en rubrik">
 	vanlig text
-	
+
 	<button data-action="complete">Slutför övningen</button>
 </section>
 ```
@@ -473,13 +473,13 @@ Exempel:
 ```html
 <section title="Steg 1">
     Denna sektion syns i vanliga vyn
-    
+
     <button data-action="next">Gå till separat sektion</button>
 </section>
 
 <section title="Separat sektion" separate-view>
     När denna sektion visas kommer inte övriga sektioner att synas
-    
+
     <button data-action="next">Gå vidare</button>
     <button data-action="previous">Gå tillbaka</button>
 </section>
@@ -501,7 +501,7 @@ med visst id samt en editerbar ```<section>``` där  ```<problem-solving-list>``
 - ```<problem-solving-list>``` - lista, skriva för- och nackdelar och välja lösninga
 - ```<problem-solving>``` - arbeta med valda lösningar (planera och utvärdera)
 
-Exempel:  
+Exempel:
 ```html
 <section title="Lista och välj" editable>
     <problem-solving-list></problem-solving-list>
@@ -522,14 +522,14 @@ Följade parametrar går att ändra på genom att sätta attribut i respektive p
 | ------- | ------------- | ----------- |
 | ```<problem-solving>``` | solution-when-max-days | Anger max antal dagar som kan matas in vid plannering av en lösning. |
 
-Exempel:  
+Exempel:
 ```html
 <problem-solving solution-when-max-days="14"></problem-solving>
 ```
 
 ##### Knappar
 
-Vissa knappar (```<button>```-element) kan ändras genom att skapa ett element med matchande id inne i respektive problemlösnings-element.  
+Vissa knappar (```<button>```-element) kan ändras genom att skapa ett element med matchande id inne i respektive problemlösnings-element.
 Användningsbart om man vill t.ex. visa en popup istället för att bara spara och gå vidare till nästa sektion.
 Följande knappar går att ändra på:
 
@@ -538,11 +538,11 @@ Följande knappar går att ändra på:
 | ```<problem-solving-list>``` | problem_solving_list_button_continue | Knapp som dyker upp när minst en lösning är vald. |
 | ```<problem-solving>``` | problem_solving_button_continue | Knapp som dyker upp när minst en lösning är utvärderad. |
 
-Exempel:  
+Exempel:
 ```html
 <popup id="problemsolving_review_problem">
   Känner du att ditt problem är löst eller vill du fortsätta testa fler lösningar?
-  
+
   <button data-action="hidepopups">Testa fler lösningar</button>
   <button data-action="next,save,hidepopups">Utvärdera problem</button>
 </popup>
@@ -583,7 +583,7 @@ Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
 ```
 
 ```html
-<problem-solving 
+<problem-solving
     label-solution-plan="Planera när, var och hur det ska göras:"
     label-solution-plan-input="Skriv din plan här"
     label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
@@ -603,19 +603,19 @@ tillängliga:
 <problem-solving>
     <div class="bubble collapsable" id="bubble-solution-plan">
       **Tips!**
-    
+
       Tips för att skapa en lösning...
     </div>
-    
+
     <div class="bubble collapsable" id="bubble-solution-planned">
       **Tips!**
-    
+
       Tips när lösningen är planerad...
     </div>
-    
+
     <div class="bubble collapsable" id="bubble-solution-review">
       **Tips!**
-    
+
       Tips när lösningen skall utvärderas...
     </div>
 </problem-solving>
@@ -623,8 +623,8 @@ tillängliga:
 
 ##### Popups
 
-Popups i problemlösning kan konfigureras genom att sätta korrekt id på en popup-tag.  
-Följande id finns tillgängliga:  
+Popups i problemlösning kan konfigureras genom att sätta korrekt id på en popup-tag.
+Följande id finns tillgängliga:
 - ```problemsolving_first``` (när första lösningen är vald)
 - ```problemsolving_planned``` (när en lösning är planerad)
 - ```problemsolving_reviewed``` (när en lösning har utvärderats)
@@ -635,34 +635,34 @@ Nedan följer exempel där samtliga popups för problemlösning är konfigurerad
 ```html
 <popup firstPlace id="problemsolving_first">
     **Toppen**
-  
+
     Toppen! Du har nu valt din första lösning. Nu kan du planera hur och när din lösning skall utföras.
-  
+
     <button data-action="hidepopups">Fortsätt här</button>
     <button data-action="next,save,hidepopups">Gå till testa och utvärdera!</button>
 </popup>
 
 <popup firstPlace id="problemsolving_planned">
     **Toppen**
-  
+
     Toppen! Du har nu planerat din första lösning. Nu kan du testa och utvärdera din lösning.
-  
+
     <button data-action="hidepopups">Stäng</button>
 </popup>
 
 <popup firstPlace id="problemsolving_tried">
     **Toppen**
-  
+
     Nu har du prövat din lösning, bra jobbat! Nu kan du utvärdera den, eller testa den igen!
-  
+
     <button data-action="hidepopups">Stäng</button>
 </popup>
 
 <popup firstPlace id="problemsolving_reviewed">
     **Bra jobbat! Din utvärdering är nu sparad!**
-  
+
     Du vet väl att ju fler gånger du gör ett nytt beteende, desto lättare blir det en god vana!
-  
+
     <button data-action="hidepopups,complete">Jag är nöjd med min lösning på problemet!</button>
     <button data-action="hidepopups">Gör den här lösningen en gång till</button>
     <button data-action="hidepopups,problemsolving_enter_new_solution">Lägg till en ny lösning</button>
@@ -676,7 +676,7 @@ Följande actions är specifika för problemlösning och kan sättas som action 
 
 - ```problemsolving_enter_new_solution``` - Scrollar upp till början av sektionen och ställer markören i input-fältet för att mata in en ny lösning.
 
-Exempel:  
+Exempel:
 ```html
 <button data-action="problemsolving_enter_new_solution">Lägg till fler lösningar</button>
 ```
@@ -704,7 +704,7 @@ Exempel:
 
 <section title="Ditt sömnfönster">
     <sleep-window-configuration></sleep-window-configuration>
-    
+
     <button data-action="next,save">Spara</button>
 </section>
 
@@ -714,7 +714,7 @@ Exempel:
 
 <section title="Registrera sömn" separate-view>
     <sleep-window-register></sleep-window-register>
-    
+
     <button data-action="previous,save">Spara</button>
 </section>
 ```
@@ -797,7 +797,7 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
     label-night-before="Natten till?"
     label-when-in-bed="När gick du till sängs?"
     label-when-out-of-bed="När steg du upp?"
-    label-awake="Hur länge var du vaken (inom ditt sömnfönster)?"
+    label-awake="Hur länge var du vaken däremellan?"
     label-quality="Sömnkvalitet (Hur bra sov du?)"
     label-time-in-bed="Tid i sängen"
     label-asleep="Sömn"
@@ -817,46 +817,46 @@ Exempel på hur "Min sida" kan se ut med information kring behandlingstid och an
 ```html
 <popup id="popup_support_confirm">
     Vill du att vi ringer upp dig om 1-2 arbetsdagar?
-    
+
     <button data-action="hidepopups,collapse_sub_sections,send_support_request,popup" data-popupid="popup_support_done" data-support-message="Användaren har begärt att få kontakt med handläggare">Ja - kontakta mig</button>
     <button data-action="hidepopups">Avbryt</button>
 </popup>
 
 <popup id="popup_support_done">
     **Tack!**
-    
+
     Nu kommer en handläggare hos oss höra av sig till dig inom 1-2 arbetsdagar, tänk på att samtalet ka komma från ett dolt eller okänt nummer.
-    
+
     <button data-action="hidepopups">Stäng</button>
 </popup>
 
 <section title="MIN SIDA">
     <center>
     	# Min behandlingstid
-    
+
     	<treatment-info></treatment-info>
     </center>
-    
+
     <br>
 
     <sub-section title="Support" collapsable>
         Vill du få hjälp med verktyget? Väljer du att bli kontaktad kommer vi ringa upp dig inom 1-3 arbetsdagar.
-        
+
         <button data-action="popup" data-popupid="popup_support_confirm">Kontakta mig</button>
-        
+
         Eller så kan du kontakta projektets koordinator per telefon: [08-888 88 88](tel:088888888)
     </sub-section>
 
     <sub-section title="Akut försämrat mående" collapsable>
         Om du börjar må akut psykiskt dåligt kan du vända dig till:
-        
-        **Jourmottagningen på Psykiatri Sydväst**  
-        Alla dagar kl 08.00 - 22.00  
+
+        **Jourmottagningen på Psykiatri Sydväst**
+        Alla dagar kl 08.00 - 22.00
         Telefon: [08-585 849 20](tel:0858584920)
-        
+
         Övriga tider kan du vända dig till:
-        
-        **Akutmottagningen vid Sankt Görans sjukhus**  
+
+        **Akutmottagningen vid Sankt Görans sjukhus**
         Telefon: [08-123 492 00](tel:0812349200)
     </sub-section>
 
@@ -865,7 +865,7 @@ Exempel på hur "Min sida" kan se ut med information kring behandlingstid och an
     </sub-section>
 
     <br>
-    
+
     <button data-action="logout">Logga ut</button>
 </section>
 ```

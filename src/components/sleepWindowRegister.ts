@@ -6,7 +6,7 @@ import { mapFields } from 'vuex-map-fields';
 import timePickerSection from './timePickerSection';
 import datePicker from './datePicker';
 import subSection from './subSection';
-import { SleepWindowEntry, SleepWindowDuration } from '../models/sleepWindowModels';
+import { SleepWindowEntry, SleepWindowDuration, SleepWindow } from '../models/sleepWindowModels';
 import { isSleepWindowEntryValid, getDuration } from '../other/sleepWindowHelpers';
 import eventBus from '../other/eventBus';
 import { DateTime } from 'luxon';
@@ -37,13 +37,13 @@ const template = `
 		</sub-section>
 
 		<!-- To bed -->
-		<time-picker-section v-model="entry.toBed" :label="labelWhenInBed" :defaultTime="timePickerToBedDefault" :minutesStep="timePickerMinutesStep" />
+		<time-picker-section v-model="entry.toBed" :label="labelWhenInBed" :defaultTime="timePickerToBedDefault" :minutesStep="config.timePickerMinutesStep" />
 
 		<!-- Out of bed -->
-		<time-picker-section v-model="entry.outOfBed" :label="labelWhenOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="timePickerMinutesStep" />
+		<time-picker-section v-model="entry.outOfBed" :label="labelWhenOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
 
 		<!-- Awake -->
-		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="timePickerMinutesStep" is-duration />
+		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="config.timePickerMinutesStep" is-duration />
 
 		<!-- Quality -->
 		<div class="card-section d-flex align-items-center">
@@ -125,7 +125,7 @@ export default {
 		},
 		labelAwake: {
 			type: String,
-			default: 'Hur länge var du vaken (inom ditt sömnfönster)?'
+			default: 'Hur länge var du vaken däremellan?'
 		},
 		labelQuality: {
 			type: String,
@@ -235,10 +235,9 @@ export default {
 	},
 	computed: {
 		...mapFields('sleepWindow', [
+			'activeWindow',
 			'fakeNow',
-			'config.timePickerMinutesStep',
-			'config.timePickerToBedDefault',
-			'config.timePickerOutOfBedDefault',
+			'config',
 		]),
 		datesToRegister() {
 			const that = this as unknown as Data;
@@ -302,7 +301,23 @@ export default {
 			} else {
 				return DateTime.fromISO(that.entry.nightBefore).toLocaleString({ locale: 'sv-SE', day: 'numeric', month: 'short' });
 			}
-		}
+		},
+		timePickerToBedDefault(): string {
+			const thatAny = this as any;
+			const activeWindow: SleepWindow = thatAny.activeWindow;
+
+			if (!activeWindow) return thatAny.config.timePickerToBedDefault;
+
+			return activeWindow.inBed;
+		},
+		timePickerOutOfBedDefault(): string {
+			const thatAny = this as any;
+			const activeWindow: SleepWindow = thatAny.activeWindow;
+
+			if (!activeWindow) return thatAny.config.timePickerOutOfBedDefault;
+
+			return activeWindow.outOfBed;
+		},
 	},
 	components: {
 		timePickerSection,
