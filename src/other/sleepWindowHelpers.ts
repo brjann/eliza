@@ -101,7 +101,7 @@ export function entriesAverage(entries: SleepWindowEntry[]): EntriesAverage {
 
     const result: EntriesAverage = {
         quality: Math.round(10 * (qualitySum / denominator)) / 10,
-        effectivity: Math.round(10 * (effectivitySum / denominator)) / 10,
+        effectivity: Math.round(effectivitySum / denominator),
     }
 
     return result;
