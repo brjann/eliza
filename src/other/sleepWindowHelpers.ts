@@ -1,6 +1,39 @@
-import { SleepWindowEstimate, SleepWindowDuration, SleepWindowEntry, EntriesAverage } from '../models/sleepWindowModels';
+import { SleepWindowEstimate, SleepWindowDuration, SleepWindowEntry, EntriesAverage, SleepWindow } from '../models/sleepWindowModels';
 
 import { DateTime, Duration } from 'luxon';
+
+export function isWithinSleepWindow(time: string, window: SleepWindow) {
+    let timeObj = DateTime.fromISO(time);
+    const windowStart = DateTime.fromISO(window.inBed);
+    const windowEnd = DateTime.fromISO(window.outOfBed);
+    const nextDayHoursLimit = 12;
+
+    const diffHoursFromStart = Math.abs(timeObj.diff(windowStart, [ 'hours' ]).hours);
+    const diffHoursFromEnd = Math.abs(timeObj.diff(windowEnd, [ 'hours' ]).hours);
+
+    console.log(`Diff from start: ${diffHoursFromStart}`);
+    console.log(`Diff from end: ${diffHoursFromEnd}`);
+
+    if (diffHoursFromStart > nextDayHoursLimit) {
+        if (timeObj > windowStart) {
+            timeObj = timeObj.minus({ days: 1 });
+        } else {
+            timeObj = timeObj.plus({ days: 1 });
+        }
+    } else if (diffHoursFromEnd > nextDayHoursLimit) {
+        if (timeObj > windowEnd) {
+            timeObj = timeObj.minus({ days: 1 });
+        } else {
+            timeObj = timeObj.plus({ days: 1 });
+        }
+    }
+
+    console.log(`ToBed: ${timeObj.toISODate()} ${timeObj.toISOTime()}`);
+    console.log(`Start: ${windowStart.toISODate()} ${windowStart.toISOTime()}`);
+    console.log(`End  : ${windowEnd.toISODate()} ${windowEnd.toISOTime()}`);
+
+    return timeObj >= windowStart && timeObj <= windowEnd;
+}
 
 export function getDuration(startTimeStr: string, endTimeStr: string, subtractTime: string = ''): SleepWindowDuration {
     if (!startTimeStr || !endTimeStr) {

@@ -1,3 +1,5 @@
+import { DateTime } from "luxon";
+
 export const defaultInstanceId = '00000000-0000-0000-0000-000000000000';
 
 export function delay(timeoutMs: number) {
@@ -79,4 +81,12 @@ export async function logout() {
 
 export function createWorksheetContentKey(instanceId: string) {
 	return `instanceData_${instanceId}`;
+}
+
+export function isoToShortWeekdayDateShortMonth(date: string) {
+	const weekdays = [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
+	const months = [ 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec' ];
+	const dateObj = DateTime.fromISO(date);
+
+	return `${weekdays[dateObj.weekday - 1]} ${dateObj.day} ${months[dateObj.month - 1]}`;
 }

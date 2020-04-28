@@ -4,8 +4,9 @@ import { DateTime } from 'luxon';
 
 import eventBus from '../other/eventBus';
 import alert from './alert';
-import { EntriesAverage, SleepWindowEntry, SleepWindow, SleepWindowConfig } from '../models/sleepWindowModels';
-import { entriesAverage } from '../other/sleepWindowHelpers';
+import { SleepWindowEntry, SleepWindow, SleepWindowConfig } from '../models/sleepWindowModels';
+import { entriesAverage, isWithinSleepWindow } from '../other/sleepWindowHelpers';
+import { isoToShortWeekdayDateShortMonth } from '../other/utils';
 
 const template = `
 	<div>
@@ -29,49 +30,67 @@ const template = `
 		<button v-if="!timeForNewWindow && datesToRegister().length" class="btn btn-block btn-primary" @click="onRegisterClick">{{ labelRegister }}</button>
 
 		<div class="sleep-window sleep-window-list mb-5 mt-5">
-			<table v-for="(window, index) in sortedWindows" class="registered-dates" style="table-layout: fixed;">
+			<table v-for="(window, index) in sortedWindows" class="registered-dates">
 				<colgroup>
-					<col class="w-50">
-					<col class="w-20">
 					<col>
+					<col style="width: 90px;">
+					<col style="width: 50px;">
+					<col style="width: 50px;">
 				</colgroup>
-				<thead v-if="index === 0">
-					<th>{{ labelNightBefore }}</th>
-					<th>{{ labelQuality }}</th>
-					<th>{{ labelEfficiency }}</th>
+				<thead>
+					<th colspan="4"><strong>Sömnfönster</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
 				</thead>
 				<tbody>
 					<tr>
-						<th colspan="3"><strong>Sömnfönster</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
+						<th><span class="ml-3">{{ labelNightBefore }}</span></th>
+						<th class="text-center">{{ labelWithinWindow }}</th>
+						<th colspan="2"><span class="ml-2">{{ labelQuality }}/{{ labelEfficiency }}</span></th>
 					</tr>
 					<tr v-for="entry in entriesWithMissingDates(window)" @click="onEntryClick(entry)" class="cursor-pointer" :class="{ 'bg-c-pink-bright': entry && !entry.quality }">
-						<td>{{ formatDate(entry) }}</td>
 						<td>
-							<div class="sleep-window-list-quality d-flex align-items-center">
-								<img v-if="entry" :src="getQualityIcon(entry.quality)" class="mr-2"/>
-								<span v-if="entry && entry.quality">{{ entry.quality }}</span>
+							<span class="ml-3">{{ formatDate(entry) }}</span>
+						</td>
+
+						<td>
+							<div v-if="entry && entry.toBed && entry.outOfBed" class="within-sleep-window d-flex justify-content-center">
+								<div>
+									<img v-if="isWithinSleepWindowToBed(entry, window)" class="icon success" src="icons/successBlack.svg" :title="entry.toBed" />
+									<img v-else class="icon failure" src="icons/failureBlack.svg" :title="entry.toBed" />
+								</div>
+
+								<div class="ml-1">
+									<img v-if="isWithinSleepWindowOutOfBed(entry, window)" class="icon success" src="icons/successBlack.svg" :title="entry.outOfBed" />
+									<img v-else class="icon failure" src="icons/failureBlack.svg" :title="entry.outOfBed" />
+								</div>
 							</div>
 						</td>
+
+						<td>
+							<div class="sleep-window-list-quality d-flex align-items-center">
+								<img v-if="entry" :src="getQualityIcon(entry.quality)" class="icon"/>
+								<span v-if="entry && entry.quality" class="quality-text">{{ entry.quality }}</span>
+							</div>
+						</td>
+
 						<td class="d-flex align-items-center">
 							<div v-if="entry && entry.effectivity">
 								<span class="c-blue-dark mr-3 font-weight-bold">{{ entry.effectivity }}%</span>
-								<img class="sleep-window-list-first-place" v-if="isEffectivityFirstPlace(entry.effectivity)" src="icons/1st_place_black.svg">
 							</div>
 
-							<img v-else-if="entry" :src="getQualityIcon(0)"/>
+							<img v-else-if="entry" :src="getQualityIcon(0)" class="icon"/>
 						</td>
 					</tr>
 				</tbody>
 				<tfoot>
 					<tr :class="{ 'bg-c-pink-bright': datesToRegister(window).length , 'c-orange-medium': datesToRegister(window).length}">
-						<td>{{ labelAverage }}</td>
+						<td colspan="2"><span class="ml-3">{{ labelAverage }}</span></td>
 						<td>
 							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageQualityDisplay(window) }}</span>
-							<img v-else :src="getQualityIcon(0)"/>
+							<img v-else :src="getQualityIcon(0)" class="icon"/>
 						</td>
 						<td>
 							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageEffectivityDisplay(window) }}</span>
-							<img v-else :src="getQualityIcon(0)"/>
+							<img v-else :src="getQualityIcon(0)" class="icon"/>
 						</td>
 					</tr>
 				</tfoot>
@@ -100,6 +119,10 @@ export default {
 		labelNightBefore: {
 			type: String,
 			default: 'Natten till'
+		},
+		labelWithinWindow: {
+			type: String,
+			default: 'Inom sömnfönster'
 		},
 		labelQuality: {
 			type: String,
@@ -189,8 +212,7 @@ export default {
 
 			const date = entry.nightBefore;
 
-			return DateTime.fromISO(date)
-				.toLocaleString({locale: 'sv-SE', weekday: 'short', day: 'numeric', month: 'short'})
+			return isoToShortWeekdayDateShortMonth(date);
 		},
 		entriesWithMissingDates(window: SleepWindow): SleepWindowEntry[] {
 			const thatAny = this as any;
@@ -269,13 +291,19 @@ export default {
 		averageQualityDisplay(window: SleepWindow) {
 			const average = entriesAverage(window.entries || []).quality;
 
-			return average ? String(average) : '';
+			return average ? String(average.toFixed(1)) : '';
 		},
 		averageEffectivityDisplay(window: SleepWindow) {
 			const average = entriesAverage(window.entries || []).effectivity;
 
 			return average ? String(average) + '%' : '';
 		},
+		isWithinSleepWindowToBed(entry: SleepWindowEntry, window: SleepWindow) {
+			return isWithinSleepWindow(entry.toBed, window);
+		},
+		isWithinSleepWindowOutOfBed(entry: SleepWindowEntry, window: SleepWindow) {
+			return isWithinSleepWindow(entry.outOfBed, window);
+		}
 	},
 	computed: {
 		...mapFields('sleepWindow', [

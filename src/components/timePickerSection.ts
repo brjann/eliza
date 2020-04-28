@@ -6,8 +6,8 @@ const template = /*html*/`
 <sub-section collapsable :header-only="readOnly">
 	<template v-slot:headerSlot>
 		<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-			<div class="title flex-shrink-0 w-75 mb-0">{{ label }}</div>
-			<time-picker-view :value="value" :disabled="readOnly" :prefix="prefix" :is-duration="isDuration" :hours-suffix="hoursSuffix" :minutes-suffix="minutesSuffix"></time-picker-view>
+			<div class="title mb-0">{{ label }}</div>
+			<time-picker-view class="flex-shrink-0 ml-5" :value="value" :disabled="readOnly" :prefix="prefix" :is-duration="isDuration" :hours-suffix="hoursSuffix" :minutes-suffix="minutesSuffix"></time-picker-view>
 		</div>
 	</template>
 
