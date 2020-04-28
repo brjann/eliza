@@ -13,10 +13,10 @@ const template = /*html*/`
 		</div>
 
 		<div v-if="expanded && instances.length" class="mb-3">
-		<div class="small pr-5">Här kan du radera dina nyckelövningar, tänk på att när du har raderat dem kan du inte få tillbaka dem.</div>
+			<div class="small pr-5">Här kan du radera dina nyckelövningar, tänk på att när du har raderat dem kan du inte få tillbaka dem.</div>
 		</div>
 
-		<div v-if="expanded && instances.length" class="ws-instance-edit-row d-flex flex-column" v-for="instance in instances">
+		<div v-if="expanded && instances.length" class="ws-instance-edit-row d-flex flex-column" v-for="(instance, index) in instances" :key="index">
 			<div class="d-flex flex-row p-3 align-items-center justify-content-between">
 				<div class="d-flex flex-row align-items-center">
 					<img :src="getIcon(worksheet)" alt="Icon" class="ws-instance-edit-icon mr-2">
@@ -29,8 +29,8 @@ const template = /*html*/`
 			</div>
 		</div>
 
-		<popup id="confirmDelete" collapsable v-if="showPopup === 'confirmDelete'">
-			<popup-page id="popup-page-0" slot=popupPageSlot>
+		<popup :id="confirmPopupId">
+			<popup-page id="popup-page-0" slot=popupPageSlot v-if="instanceToDelete">
 				<p><strong>Radera nyckelövning</strong></p>
 				<p>
 					Vill du verkligen radera nyckelövningen "{{ instanceToDelete.instanceName }}"?
@@ -45,6 +45,7 @@ const template = /*html*/`
 
 export default {
 	props: {
+		id: String,
 		worksheet: {
 			type: Object as () => WorksheetOverview,
 		},
@@ -56,8 +57,8 @@ export default {
 			instances: [] as InstanceProgressData[],
 			colorClass: '',
 			expanded: false,
-			showPopup: '',
 			instanceToDelete: null as unknown as InstanceProgressData,
+			showPopup: false,
 		}
 	},
 	components: {
@@ -65,9 +66,6 @@ export default {
 		popupPage,
 	},
 	created() {
-		const that = this as any;
-
-		eventBus.$on('hidepopups', that.onHidePopups);
 	},
 	mounted() {
 		const that = this as any;
@@ -81,28 +79,31 @@ export default {
 		}
 	},
 	destroyed() {
-		const that = this as any;
-		eventBus.$off('hidepopups', that.onHidePopups);
 	},
 	methods: {
 		getIcon(ws: WorksheetOverview): string {
 			return getIcon(ws);
 		},
 		deleteInstance(instance: InstanceProgressData) {
-			// @ts-ignore
-			this.instanceToDelete = instance;
-			// @ts-ignore
-			this.showPopup = 'confirmDelete';
+			const thatAny = this as any;
+
+			thatAny.instanceToDelete = instance;
+			thatAny.showPopup = true;
+			eventBus.$emit('showPopup', thatAny.confirmPopupId);
 		},
 		declineDelete() {
-			this.onHidePopups();
-			// @ts-ignore
-			this.instanceToDelete = null;
+			const thatAny = this as any;
+
+			eventBus.$emit('hidepopups');
+			thatAny.showPopup = false;
+			thatAny.instanceToDelete = null;
 		},
 		async confirmDelete() {
 			const that = this as any;
+			const thatAny = this as any;
 
-			this.onHidePopups();
+			eventBus.$emit('hidepopups');
+			thatAny.showPopup = false;
 
 			await progressDataService.deleteInstance(that.worksheet, that.instanceToDelete.instanceId);
 
@@ -117,9 +118,12 @@ export default {
 				that.expanded = false;
 			}
 		},
-		onHidePopups() {
-			// @ts-ignore
-			this.showPopup = '';
-		}
 	},
+	computed: {
+		confirmPopupId(): string {
+			const thatAny = this as any;
+
+			return `confirmDeletePopup-${thatAny.id}`;
+		}
+	}
 };

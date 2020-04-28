@@ -4,6 +4,8 @@ import { DateTime } from 'luxon';
 
 import eventBus from '../other/eventBus';
 import alert from './alert';
+import popup from './popup';
+import popupPage from './popupPage';
 import { SleepWindowEntry, SleepWindow, SleepWindowConfig } from '../models/sleepWindowModels';
 import { entriesAverage, isWithinSleepWindow } from '../other/sleepWindowHelpers';
 import { isoToShortWeekdayDateShortMonth } from '../other/utils';
@@ -32,8 +34,8 @@ const template = `
 		<div class="sleep-window sleep-window-list mb-5 mt-5">
 			<table v-for="(window, index) in sortedWindows" class="registered-dates">
 				<colgroup>
+					<col class="w-10">
 					<col>
-					<col style="width: 90px;">
 					<col style="width: 50px;">
 					<col style="width: 50px;">
 				</colgroup>
@@ -52,7 +54,7 @@ const template = `
 						</td>
 
 						<td>
-							<div v-if="entry && entry.toBed && entry.outOfBed" class="within-sleep-window d-flex justify-content-center">
+							<div v-if="entry && entry.toBed && entry.outOfBed" class="within-sleep-window d-flex justify-content-center" @click.stop="onWithinWindowClick">
 								<div>
 									<img v-if="isWithinSleepWindowToBed(entry, window)" class="icon success" src="icons/successBlack.svg" :title="entry.toBed" />
 									<img v-else class="icon failure" src="icons/failureBlack.svg" :title="entry.toBed" />
@@ -103,6 +105,76 @@ const template = `
 				<span class="cursor-pointer" style="color: red; font-size:5rem;" @click="decFakeNow">&#xab</span>
 				<span class="cursor-pointer" style="color: green; font-size:5rem; float: right" @click="incFakeNow">&#xbb</span>
 			</div>
+
+			<!-- Within sleep window popup -->
+			<popup id="sleepWindowWithinPopup">
+				<popup-page id="popup-page-0" slot=popupPageSlot>
+					<p>
+						{{ labelWithinWindowPopupIntro }}
+					</p>
+
+					<table class="results-table">
+						<tr>
+							<td class="p-1 pt-3 px-3">{{ labelWithinWindowPopupGoToBed }}</td>
+							<td class="p-1 pt-3 px-3">{{ activeWindow.inBed }}</td>
+						</tr>
+						<tr>
+							<td class="p-1 pb-3 px-3">{{ labelWithinWindowPopupGoOutOfBed }}</td>
+							<td class="p-1 pb-3 px-3">{{ activeWindow.outOfBed }}</td>
+						</tr>
+					</table>
+
+					<p>
+						{{ labelWithinWindowPopupText }}
+					</p>
+
+					<div>
+						<div class="section d-flex justify-content-between align-content-start">
+							<div class="d-flex">
+								<div class="mt-2"><div class="d-flex icon-wrapper"><img class="icon success" src="icons/successBlack.svg" /></div></div>
+								<div class="ml-3 mt-2"><div class="d-flex icon-wrapper"><img class="icon success" src="icons/successBlack.svg" /></div></div>
+							</div>
+							<div class="ml-4">
+								{{ labelWithinWindowPopupAllOk }}
+							</div>
+						</div>
+
+						<div class="section d-flex justify-content-between align-content-start">
+							<div class="d-flex">
+								<div class="mt-2"><div class="d-flex icon-wrapper"><img class="icon failure" src="icons/failureBlack.svg" /></div></div>
+								<div class="ml-3 mt-2"><div class="d-flex icon-wrapper"><img class="icon failure" src="icons/failureBlack.svg" /></div></div>
+							</div>
+							<div class="ml-4">
+								{{ labelWithinWindowPopupAllNotOk }}
+							</div>
+						</div>
+
+						<div class="section d-flex justify-content-between align-content-start">
+							<div class="d-flex">
+								<div class="mt-2"><div class="d-flex icon-wrapper"><img class="icon failure" src="icons/failureBlack.svg" /></div></div>
+								<div class="ml-3 mt-2"><div class="d-flex icon-wrapper"><img class="icon success" src="icons/successBlack.svg" /></div></div>
+							</div>
+							<div class="ml-4">
+								{{ labelWithinWindowPopupOutOfBedOk }}
+							</div>
+						</div>
+
+						<div class="section d-flex justify-content-between align-content-start">
+							<div class="d-flex">
+								<div class="mt-2"><div class="d-flex icon-wrapper"><img class="icon success" src="icons/successBlack.svg" /></div></div>
+								<div class="ml-3 mt-2"><div class="d-flex icon-wrapper"><img class="icon failure" src="icons/failureBlack.svg" /></div></div>
+							</div>
+							<div class="ml-4">
+								{{ labelWithinWindowPopupToBedOk }}
+							</div>
+						</div>
+					</div>
+
+					<p class="mt-5">
+						<button class="btn btn-block btn-primary" @click="onHidePopups">Ok</button>
+					</p>
+				</popup-page>
+			</popup>
 		</div>
 	</div>
 `;
@@ -172,6 +244,38 @@ export default {
 			type: String,
 			default: 'Ändra sömnfönster'
 		},
+		labelWithinWindowPopupIntro: {
+			type: String,
+			default: 'Ditt sömnfönster är satt till:'
+		},
+		labelWithinWindowPopupText: {
+			type: String,
+			default: 'Tänk på att inte lägga dig INNAN det eller att gå upp EFTER det.'
+		},
+		labelWithinWindowPopupGoToBed: {
+			type: String,
+			default: 'Gå och lägg dig'
+		},
+		labelWithinWindowPopupGoOutOfBed: {
+			type: String,
+			default: 'Gå upp'
+		},
+		labelWithinWindowPopupAllOk: {
+			type: String,
+			default: 'Du har lagt dig och gått upp inom ditt sömnfönster'
+		},
+		labelWithinWindowPopupAllNotOk: {
+			type: String,
+			default: 'Du har lagt dig och gått upp utanför ditt sömnfönster'
+		},
+		labelWithinWindowPopupOutOfBedOk: {
+			type: String,
+			default: 'Du har lagt dig utanför ditt sömnfönster men gått upp inom ditt sömnfönster'
+		},
+		labelWithinWindowPopupToBedOk: {
+			type: String,
+			default: 'Du har lagt dig inom ditt sömnfönster men gått upp utanför ditt sömnfönster'
+		}
 	},
 	template,
 	async created() {
@@ -303,7 +407,13 @@ export default {
 		},
 		isWithinSleepWindowOutOfBed(entry: SleepWindowEntry, window: SleepWindow) {
 			return isWithinSleepWindow(entry.outOfBed, window);
-		}
+		},
+		onHidePopups() {
+			eventBus.$emit('hidepopups');
+		},
+		onWithinWindowClick() {
+			eventBus.$emit('showPopup', 'sleepWindowWithinPopup');
+		},
 	},
 	computed: {
 		...mapFields('sleepWindow', [
@@ -337,5 +447,7 @@ export default {
 	},
 	components: {
 		alert,
+		popup,
+		popupPage,
 	},
 };

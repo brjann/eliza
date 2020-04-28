@@ -31,7 +31,7 @@ const template = /*html*/`
 			</ul>
 		</div>
 
-		<popup id="instancesPopup" collapsable v-if="showPopup === 'instancesPopup'">
+		<popup id="instancesPopup">
 			<popup-page id="popup-page-0" slot=popupPageSlot>
 				<p><strong>{{ popupTitle }}</strong></p>
 				<p>
@@ -55,7 +55,6 @@ const instance = {
 	props: ['modules', 'progressData'],
 	data() {
 		return {
-			showPopup: '',
 			popupTitle: '',
 			popupWs: null
 		}
@@ -83,24 +82,15 @@ const instance = {
 			const that = this as any;
 
 			that.popupTitle = ws.name;
-			that.showPopup = 'instancesPopup';
 			that.popupWs = ws;
+			eventBus.$emit('showPopup', 'instancesPopup');
 		},
-		onHidePopups() {
-			const that = this as any;
-
-			that.showPopup = '';
-		}
 	},
 	created() {
-		// @ts-ignore
-		eventBus.$on('hidepopups', this.onHidePopups);
 	},
 	mounted() {
 	},
 	destroyed() {
-		// @ts-ignore
-		eventBus.$off('hidepopups', this.onHidePopups);
 	},
 };
 

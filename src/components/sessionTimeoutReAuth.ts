@@ -6,7 +6,7 @@ import bassApi from '../services/bassApi';
 
 const template = `
 	<div>
-		<popup id="editNoSolutions" v-if="isVisible" no-close>
+		<popup id="sessionTimeoutPopup" no-close>
 			<popup-page id="popup-page-0" slot=popupPageSlot>
 				<p>
 					<strong>Ange lösenord igen</strong>
@@ -28,7 +28,7 @@ const template = `
 `;
 
 type Data = {
-	isVisible: boolean,
+	active: boolean,
 	password: string,
 	error: string,
 };
@@ -39,7 +39,7 @@ export default {
 	template,
 	data: (): Data => {
 		return {
-			isVisible: false,
+			active: false,
 			password: '',
 			error: '',
 		}
@@ -60,10 +60,11 @@ export default {
 		onSessionTimeoutReAuth() {
 			const that = this as unknown as Data;
 
-			if (that.isVisible) return;
+			if (that.active) return;
 
 			that.password = '';
-			that.isVisible = true;
+			that.active = true;
+			eventBus.$emit('showPopup', 'sessionTimeoutPopup');
 		},
 		async logIn() {
 			const that = this as unknown as Data;
@@ -75,7 +76,8 @@ export default {
 			} else {
 				that.password = '';
 				that.error = '';
-				that.isVisible = false;
+				that.active = false;
+				eventBus.$emit('hidepopups', 'sessionTimeoutPopup');
 			}
 		},
 		async logOut() {

@@ -102,3 +102,7 @@ export type AppState = {
 	treatmentInfo: TreatmentInfo,
 	privacyNoticeHtml: string,
 };
+
+export type ActionData = {
+	popupid?: string,
+}

@@ -36,7 +36,7 @@ const template = /*html*/`
 					<worksheet-instances :worksheet="ws"/>
 
 					<p class="mt-5"/>
-					<worksheet-instances-edit :worksheet="ws"/>
+					<worksheet-instances-edit :worksheet="ws" :id="'worksheet-instances-edit-' + index"/>
 				</div>
 			</div>
 		</div>

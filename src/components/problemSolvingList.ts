@@ -16,7 +16,6 @@ enum FooterMenuItem {
 type Data = {
 	index: number,
 	selectedFooterMenuItemId: SectionFooterMenuItemId,
-	showPopup: string,
 	solutionToDelete: ProblemSolvingSolution | null,
 	visibilityRoot: Element | null,
 	isInEditMode: boolean,
@@ -130,7 +129,7 @@ function createTemplate() : string {
 			</div>
 
 			<!-- No solutions selected popup -->
-			<popup id="editNoSolutions" collapsable v-if="showPopup === 'editNoSolutions'">
+			<popup id="editNoSolutions">
 				<popup-page id="popup-page-0" slot=popupPageSlot>
 					<p>
 						{{ labelPopupEditNoSolutions }}
@@ -231,7 +230,6 @@ export default {
 		return {
 			index: 0,
 			selectedFooterMenuItemId: FooterMenuItem.List,
-			showPopup: '',
 			solutionToDelete: null,
 			visibilityRoot: document.getElementById('app'),
 			isInEditMode: false,
@@ -313,8 +311,7 @@ export default {
 			setTimeout(() => thatAny.$refs.addSolutionInput.focus(), 1);
 		},
 		onHidePopups() {
-			// @ts-ignore
-			this.showPopup = '';
+			eventBus.$emit('hidepopups');
 		},
 		onFooterMenuSelected(menuItemId: SectionFooterMenuItemId) {
 			const that = this as unknown as Data;
@@ -329,7 +326,7 @@ export default {
 			if (String(thatAny.sectionIndex) !== String(sectionIndex)) return;
 
 			if (!this.visibleSolutions().length) {
-				that.showPopup = 'editNoSolutions';
+				eventBus.$emit('showPopup', 'editNoSolutions');
 				eventBus.$emit('sectionHeaderEditSetClicked', that.index, false);
 			} else {
 				that.isInEditMode = !that.isInEditMode;
@@ -469,7 +466,6 @@ export default {
 		eventBus.$on('sectionFooterMenuSelected', thatAny.onFooterMenuSelected);
 		eventBus.$on('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
 		eventBus.$on('deleteMenuClicked', thatAny.onDeleteMenuClicked);
-		eventBus.$on('hidepopups', thatAny.onHidePopups);
 		eventBus.$on('activeSectionIndex', thatAny.onActiveSectionIndex);
 	},
 	destroyed() {
@@ -484,7 +480,6 @@ export default {
 		eventBus.$off('sectionFooterMenuSelected', thatAny.onFooterMenuSelected);
 		eventBus.$off('sectionHeaderEditClick', thatAny.onSectionHeaderEditClick);
 		eventBus.$off('deleteMenuClicked', thatAny.onDeleteMenuClicked);
-		eventBus.$off('hidepopups', thatAny.onHidePopups);
 		eventBus.$off('activeSectionIndex', thatAny.onActiveSectionIndex);
 	}
 };
