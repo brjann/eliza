@@ -767,7 +767,16 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
     label-new-window-text="Nu har du registrerat sömn i ett antal dagar och det är dags att modifiera ditt sömnfönster."
     label-missing-days="Men det finns oregistrerade dagar, så först behöver du estimera sömnen för de dagarna."
     label-missing-days-button="Registrera missade dagar"
-    label-new-window-button="Ändra sömnfönster">
+    label-new-window-button="Ändra sömnfönster"
+    label-within-window-popup-intro="Ditt sömnfönster är satt till:"
+    label-within-window-popup-text="Tänk på att inte lägga dig INNAN det eller att gå upp EFTER det."
+    label-within-window-popup-go-to-bed="Gå och lägg dig"
+    label-within-window-popup-go-out-of-bed="Gå upp"
+    label-within-window-popup-all-ok="Du har lagt dig och gått upp inom ditt sömnfönster"
+    label-within-window-popup-all-not-ok="Du har lagt dig och gått upp utanför ditt sömnfönster"
+    label-within-window-popup-out-of-bed-ok="Du har lagt dig utanför ditt sömnfönster men gått upp inom ditt sömnfönster"
+    label-within-window-popup-to-bed-ok="Du har lagt dig inom ditt sömnfönster men gått upp utanför ditt sömnfönster"
+>
 </sleep-window-list>
 ```
 
