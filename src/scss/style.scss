@@ -1892,15 +1892,45 @@ div.bubble.collapsable:first-child {
 		font-size: 1.5rem;
 		text-align: center;
 	}
+
+	.percentage-label {
+		display: flex;
+		justify-content: center;
+		padding-top: 0.2rem;
+		position: relative;
+
+		background-image: url('../icons/percentageLabelBlack.svg');
+		background-repeat: no-repeat;
+		background-size: contain;
+		background-position: right center;
+
+		@include filter-bluegreen-medium;
+
+		font-size: 1rem;
+		font-weight: bold;
+		width: 30px;
+	}
 }
 
 .exposure-pick-situations {
 	.questions {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid $blue-medium;
 		padding: 1.5rem;
 		min-height: 250px;
+		background-color: $white;
+
+		box-shadow:
+			0 0 0.1875em 0.05em rgba(0, 0, 0, 0.15),
+			0 1em 0 -0.5em #fdfdfd,
+			0 1em 0.1875em -0.4em rgba(0, 0, 0, 0.15),
+			0 2em 0 -1em #fdfdfd,
+			0 2.20em 0.1875em -1em rgba(0, 0, 0, 0.15);
+
+		@include media-breakpoint-up(lg) {
+			margin-left: -$card-padding;
+			margin-right: -$card-padding;
+		}
 	}
 
 	.buttons {

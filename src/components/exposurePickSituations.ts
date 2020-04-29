@@ -25,6 +25,9 @@ const template = `
             </div>
         </div>
 
+        <br />
+        <br />
+
         <div v-if="isDone" class="mt-5">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>

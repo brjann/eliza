@@ -170,6 +170,9 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			// Section card
 			const sectionCardDiv = document.createElement('div');
 			sectionCardDiv.classList.add('card', 'container', 'eliza-carousel-item');
+			if (section.hasAttribute('grey')) {
+				sectionCardDiv.classList.add('bg-c-grey-bright');
+			}
 			sectionDiv.appendChild(sectionCardDiv);
 
 			// Card content
@@ -232,10 +235,15 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				// Section view index
 				const sectionViewIndex = sectionEl.hasAttribute('separate-view') ? currentSectionViewIndex++ : defaultSectionViewIndex;
 
+				const cardClassList = [ 'card', 'container', 'position-relative' ];
+				if (sectionEl.hasAttribute('grey')) {
+					cardClassList.push('bg-c-grey-bright');
+				}
+
 				returnStr += /*html*/`
 					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-show="isSectionVisible(${sectionIndex}, ${sectionViewIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}), hidden: !isSectionVisible(${sectionIndex}, ${sectionViewIndex}) }" data-view-index="${sectionViewIndex}">
 						<section-header :index="${sectionIndex}" :editable="${sectionEl.hasAttribute('editable')}">${sectionTitle}</section-header>
-						<div class="card container position-relative">
+						<div class="${cardClassList.join(' ')}">
 							<div class="card-content stretch-height">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}
 							</div>
