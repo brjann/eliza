@@ -236,7 +236,6 @@ export default {
 	computed: {
 		...mapFields('sleepWindow', [
 			'activeWindow',
-			'fakeNow',
 			'config',
 		]),
 		datesToRegister() {
