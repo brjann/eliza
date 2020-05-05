@@ -4,6 +4,7 @@ import uuid from 'uuid';
 import { removeIndentation, isMobile } from './utils';
 import { parseSituations } from '../other/exposureHelpers';
 import { WorksheetDetails } from '../models';
+import { customizeStandardDrinksTable } from './alcoholHelpers';
 
 function parseMarkdown(root: HTMLElement): string {
 	let result = '';
@@ -472,6 +473,14 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		if (text.dataset.formname) {
 			text.innerHTML = /*html*/`<span style="font-style: italic;">{{ formData['${text.dataset.formname}'] }}</span>`;
 		}
+	}
+
+	// Fix standard drinks tables
+	const standardDrinksTables = container.querySelectorAll('div.alcohol-standard-drinks table');
+	for (const el of standardDrinksTables) {
+		const table = el as HTMLTableElement;
+
+		customizeStandardDrinksTable(table);
 	}
 
 	// Get all elements and set them to the return string
