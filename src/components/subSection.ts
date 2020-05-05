@@ -4,6 +4,9 @@ const template = /*html*/`
 <div class="sub-section" :class="{ 'card-section': !noSplit }">
 	<button class="no-button">
 		<div v-if="hasHeader()" class="sub-section-header" :class="{ collapsable: isCollapsable() }" @click="onClick">
+			<div v-if="topImage" class="sub-section-top-image-div">
+				<img :src="topImage"/>
+			</div>
 			<div class="wrapper d-flex justify-content-between align-items-center">
 				<slot v-if="hasSlot('headerSlot')" name="headerSlot"></slot>
 				<div class="mr-3" v-else>{{ title }}</div>
@@ -29,7 +32,7 @@ export default {
 		},
 		title: {
 			type: String,
-			default: ''
+			default: '',
 		},
 		collapsable: {
 			type: Boolean,
@@ -42,6 +45,10 @@ export default {
 		headerOnly: {
 			type: Boolean,
 			default: false,
+		},
+		topImage: {
+			type: String,
+			default: '',
 		}
 	},
 	template,
@@ -88,7 +95,7 @@ export default {
 		hasHeader(): boolean {
 			const thatAny = this as any;
 
-			return thatAny.title || this.hasSlot('headerSlot');
+			return thatAny.title || this.hasSlot('headerSlot') || thatAny.topImage;
 		}
 	},
 };
