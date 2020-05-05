@@ -537,6 +537,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'EXPOSURE-PICK-SITUATIONS',
 			'EXPOSURE-LIST',
 			'ADD-EXPOSURE',
+			'ALCOHOL-CONFIGURATION'
 		].includes(node.nodeName)) {
 			node.setAttribute('v-on:action_popup', 'action_popup');
 			node.setAttribute('namespace', worksheet.namespace);
