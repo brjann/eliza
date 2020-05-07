@@ -28,7 +28,7 @@ const template = `
         <br />
         <br />
 
-        <div v-if="isDone" class="mt-5">
+        <div v-if="localPickedSituations.length" class="mt-5">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
         </div>
@@ -65,7 +65,11 @@ export default {
         },
         labelDone: {
             type: String,
-            default: 'Toppen, nu har du gått igenom alla situationer! nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen.',
+            default: 'Toppen, nu har du gått igenom alla situationer! Nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen.',
+        },
+        labelNoSituationsPicked: {
+            type: String,
+            default: 'Du har inte valt några situationer. Gå igenom situationerna igen och välj en eller flera som närmast passar för dig.'
         }
     },
     template,
@@ -147,13 +151,21 @@ export default {
         ]),
         isDone(): boolean {
             const that = this as unknown as Data;
-            return that.decidedCount === that.availableSituations.length;
+            return (that.decidedCount === that.availableSituations.length);
         },
         currentDescription(): string {
             const that = this as unknown as Data;
             const thatAny = this as any;
 
-            return this.isDone ? thatAny.labelDone : that.availableSituations[that.decidedCount].description;
+            if (this.isDone) {
+                if (that.localPickedSituations.length) {
+                    return thatAny.labelDone;
+                } else {
+                    return thatAny.labelNoSituationsPicked;
+                }
+            } else {
+                return that.availableSituations[that.decidedCount].description;
+            }
         }
     },
     components: {
