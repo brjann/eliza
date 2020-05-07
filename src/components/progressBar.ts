@@ -1,7 +1,6 @@
-const paddingPercentage = 3;
 const percentageLabelWidth = 30;
 const template = `
-	<div class="eliza-progress-bar mx-auto" :style="{ width: widthStr }">
+	<div class="eliza-progress-bar mx-auto w-100">
 		<div class="bar-background">
 			<div class="bar-foreground" :style="{ width: percentageStr }">
 			</div>
@@ -49,9 +48,6 @@ export default {
 	methods: {
 	},
 	computed: {
-		widthStr(): string {
-			return `${100 - paddingPercentage}%`;
-		},
 		percentage(): number {
 			const thatAny = this as any;
 			return Math.round((thatAny.value / thatAny.count) * 100);
