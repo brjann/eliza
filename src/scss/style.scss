@@ -183,8 +183,8 @@ button p {
 .bg-c-orange-bright { background-color: $orange-bright !important; }
 .bg-c-orange-medium { background-color: $orange-medium !important; }
 .bg-c-pink-bright { background-color: $pink-bright !important; }
-
-.bg-c-white { background-color: white; }
+.bg-c-green-medium { background-color: $green-medium !important; }
+.bg-c-white { background-color: $white; }
 
 @mixin filter-white { filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); }
 @mixin filter-blue-medium { filter: invert(90%) sepia(12%) saturate(645%) hue-rotate(160deg) brightness(89%) contrast(90%); }

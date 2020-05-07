@@ -74,12 +74,12 @@ const template = `
 							</div>
 						</td>
 
-						<td class="d-flex align-items-center">
+						<td class="d-flex align-items-center justify-content-end">
 							<div v-if="entry && entry.effectivity">
-								<span class="c-blue-dark mr-3 font-weight-bold">{{ entry.effectivity }}%</span>
+								<span class="c-blue-dark mr-4 font-weight-bold">{{ entry.effectivity }}%</span>
 							</div>
 
-							<img v-else-if="entry" :src="getQualityIcon(0)" class="icon"/>
+							<img v-else-if="entry" :src="getQualityIcon(0)" class="icon mr-4"/>
 						</td>
 					</tr>
 				</tbody>
@@ -90,9 +90,11 @@ const template = `
 							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageQualityDisplay(window) }}</span>
 							<img v-else :src="getQualityIcon(0)" class="icon"/>
 						</td>
-						<td>
-							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageEffectivityDisplay(window) }}</span>
-							<img v-else :src="getQualityIcon(0)" class="icon"/>
+						<td class="d-flex align-items-center justify-content-end" :class="{ 'bg-c-green-medium': isEffectivityFirstPlace(averageEffectivity(window)) }">
+							<div>
+								<span v-if="!datesToRegister(window).length" class="font-weight-bold mr-4">{{ averageEffectivityDisplay(window) }}</span>
+								<img v-else :src="getQualityIcon(0)" class="icon mr-4"/>
+							</div>
 						</td>
 					</tr>
 				</tfoot>
@@ -401,6 +403,11 @@ export default {
 			const average = entriesAverage(window.entries || []).effectivity;
 
 			return average ? String(average) + '%' : '';
+		},
+		averageEffectivity(window: SleepWindow): number {
+			const average = entriesAverage(window.entries || []).effectivity || 0;
+
+			return average;
 		},
 		isWithinSleepWindowToBed(entry: SleepWindowEntry, window: SleepWindow) {
 			return isWithinSleepWindow(entry.toBed, window);
