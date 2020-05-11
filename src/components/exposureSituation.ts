@@ -10,7 +10,7 @@ const template = `
         </div>
 
         <div class="d-flex flex-column">
-            <div v-if="visibleExposures.length" class="mt-5">
+            <div v-if="visibleExposures.length || isEditing" class="mt-5">
                 <exposure v-for="(exposure, index) in visibleExposures"
                     @save="onSave"
                     :exposure="exposure"
@@ -30,6 +30,12 @@ const template = `
                     :resistanceMin="resistanceMin"
                     :resistanceMax="resistanceMax"
                 />
+
+                <exposure v-if="isEditing"
+                    :exposure="newExposure"
+                    :placeHolder="labelAddOwnExposure"
+                    :isEditing="isEditing"
+                />
             </div>
 
             <div v-if="isEditing">
@@ -41,7 +47,18 @@ const template = `
 
 type Data = {
     isEditing: boolean,
+    newExposure: Exposure,
 };
+
+function newExposureDefault(): Exposure {
+    return  {
+        description: '',
+        count: 0,
+        isPicked: false,
+        isPlanned: false,
+        isReviewed: false,
+    };
+}
 
 export default {
     props: {
@@ -62,6 +79,10 @@ export default {
         labelReviewSummary: String,
         labelReviewSummaryInput: String,
         labelReviewResistance: String,
+        labelAddOwnExposure: {
+            type: String,
+            default: 'Skriv en egen exponering',
+        },
         resistanceMin: String,
         resistanceMax: String,
     },
@@ -69,6 +90,7 @@ export default {
     data: (): Data => {
         return {
             isEditing: false,
+            newExposure: newExposureDefault(),
         }
     },
     created() {
@@ -81,6 +103,7 @@ export default {
         onClick() {
             const that = this as unknown as Data;
 
+            Object.assign(that.newExposure, newExposureDefault());
             that.isEditing = !that.isEditing;
         },
         onSave() {
@@ -89,7 +112,17 @@ export default {
             thatAny.$emit('save');
         },
         onEditSaveClick() {
+            const that = this as unknown as Data;
             const thatAny = this as any;
+
+            if (that.newExposure.description) {
+                const situation: ExposureSituation = thatAny.situation;
+                const exposureToSave = JSON.parse(JSON.stringify(that.newExposure));
+
+                exposureToSave.isPicked = true;
+                situation.exposures.push(exposureToSave);
+                Object.assign(that.newExposure, newExposureDefault());
+            }
 
             thatAny.isEditing = false;
             thatAny.$emit('save');

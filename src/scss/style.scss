@@ -92,6 +92,11 @@ input::placeholder, textarea::placeholder {
 	color: $blue-medium;
 }
 
+[contenteditable] {
+	-webkit-user-select: text;
+	user-select: text;
+}
+
 label {
 	font-size: 1.8rem;
 	margin-bottom: 0.6rem;
@@ -1405,6 +1410,7 @@ div.bubble.collapsable:first-child {
 			span.solution-summary {
 				font-size: 1.7rem;
 				display: inline-block;
+				outline: none;
 			}
 
 			span.solution-summary-icons {

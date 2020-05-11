@@ -4,14 +4,16 @@ import counter from './counter';
 
 const template = `
     <div class="exposure-exposure solution" :class="{ expanded: isExpanded, 'is-editing': isEditing }">
-        <div class="solution-inner-div justify-content-start no-select cursor-pointer" :class="{ done: exposure.isReviewed, 'selected': exposure.isPicked }" @click="onSummaryClick">
+        <div class="solution-inner-div justify-content-start no-select cursor-pointer" :class="{ done: exposure.isReviewed, 'selected': isPicked(exposure) }" @click="onSummaryClick">
             <div class="d-flex align-items-center">
-                <img v-if="isEditing && !exposure.isPicked" class="icon selected-icon unselected" src="icons/unselectedBlack.svg" alt="Ej vald"/>
-                <img v-else-if="isEditing && exposure.isPicked" class="icon selected-icon selected" src="icons/selectedBlack.svg" alt="Vald"/>
+                <img v-if="isEditing && !isPicked(exposure)" class="icon selected-icon unselected" src="icons/unselectedBlack.svg" alt="Ej vald"/>
+                <img v-else-if="isEditing && isPicked(exposure)" class="icon selected-icon selected" src="icons/selectedBlack.svg" alt="Vald"/>
                 <img v-else class="icon-expand" :class="{ 'rotate-180': isExpanded }" src="icons/downArrowActive.svg" alt="Expandera"/>
             </div>
 
-            <span class="solution-summary py-2 px-4">{{ exposure.description }}</span>
+            <!-- <input v-if="placeHolder" v-model="exposure.description" :placeholder="placeHolder" /> -->
+            <span v-if="placeHolder" ref="inputRef" contenteditable @input="onInput" @click="onInputClick" @blur="onInputBlur" class="solution-summary py-2 px-4">{{placeHolder}}</span>
+            <span v-else class="solution-summary py-2 px-4">{{ exposure.description }}</span>
 
             <div class="solution-summary-icons ml-auto">
                 <div v-if="exposure.isReviewed" class="solution-summary-icon">
@@ -162,6 +164,10 @@ export default {
             type: String,
             default: 'Hur mycket motstånd kände du?'
         },
+        placeHolder: {
+            type: String,
+            default: ''
+        },
         resistanceMin: {
             type: String,
             default: '0'
@@ -191,7 +197,13 @@ export default {
             const that = this as unknown as Data;
             const thatAny = this as any;
 
-            if (thatAny.isEditing) {
+            if (thatAny.isEditing && thatAny.placeHolder) {
+                if (thatAny.$refs.inputRef.innerText === thatAny.placeHolder) {
+                    thatAny.$refs.inputRef.innerText = '';
+                }
+
+                thatAny.$refs.inputRef.focus();
+            } else if (thatAny.isEditing) {
                 thatAny.exposure.isPicked = !thatAny.exposure.isPicked;
             } else {
                 that.isExpanded = !that.isExpanded;
@@ -230,7 +242,47 @@ export default {
 
             that.planHash = hashPlan(thatAny.exposure)
             that.reviewHash = hashReview(thatAny.exposure)
-        }
+        },
+        isPicked(exposure: Exposure): boolean {
+            const thatAny = this as any;
+
+            if (thatAny.placeHolder) {
+                return !!exposure.description;
+            } else {
+                return exposure.isPicked;
+            }
+        },
+        onInput(event: any) {
+            const thatAny = this as any;
+
+            thatAny.exposure.description = event.target.innerText || '';
+
+            // Handle wierd behaviour in Safari where \n is inserted when string should be empty
+            if (thatAny.exposure.description.length === 1 && thatAny.exposure.description.charCodeAt(0) === 10) {
+                thatAny.exposure.description = '';
+            }
+
+            if (thatAny.exposure.description) {
+                thatAny.exposure.isPicked = true;
+            } else {
+                thatAny.exposure.isPicked = false;
+            }
+        },
+        onInputClick(event: any) {
+            const thatAny = this as any;
+
+            if (event.target.innerText === thatAny.placeHolder) {
+                event.target.innerText = '';
+            }
+
+            thatAny.$refs.inputRef.focus();
+        },
+        onInputBlur(event: any) {
+            const thatAny = this as any;
+            if (!event.target.innerText || !event.target.innerText.trim()) {
+                event.target.innerText = thatAny.placeHolder;
+            }
+        },
     },
     computed: {
         hasPlanChanged(): boolean {
