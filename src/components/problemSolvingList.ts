@@ -95,10 +95,11 @@ function createTemplate() : string {
 				</div>
 			</div>
 
-			<div class="solution" :class="{ expanded: !isListSelected(), 'in-edit': isInEditMode }" v-for="solution in visibleSolutions()">
+			<div class="solution" :class="{ expanded: !isListSelected(), 'is-editing': isInEditMode, 'is-picking': !isListSelected() }" v-for="solution in visibleSolutions()">
 				<div class="solution-inner-div justify-content-start" :class="[ ...solutionClasses(solution), { 'cursor-pointer': isInEditMode } ]" @click="onSolutionClick(solution)">
-					<img v-if="isInEditMode && selectedSolutions.includes(solution)" src="icons/checkBlack.svg" class="edit-select-icon"/>
-					<img v-else-if="isInEditMode" src="icons/circleBlack.svg" class="edit-select-icon"/>
+					<img v-if="isInEditMode && selectedSolutions.includes(solution)" src="icons/selectedBlack.svg" class="icon selected-icon selected"/>
+					<img v-else-if="isInEditMode" src="icons/unselectedBlack.svg" class="icon selected-icon unselected"/>
+
 					<span class="solution-summary py-2 px-4">{{ solution.summary }}</span>
 				</div>
 

@@ -536,7 +536,6 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'SLEEP-WINDOW-REGISTER',
 			'EXPOSURE-PICK-SITUATIONS',
 			'EXPOSURE-LIST',
-			'ADD-EXPOSURE',
 			'ALCOHOL-CONFIGURATION'
 		].includes(node.nodeName)) {
 			node.setAttribute('v-on:action_popup', 'action_popup');

@@ -1,22 +1,21 @@
 import { ExposureSituation, Exposure } from "../models/exposureModels";
 import exposure from './exposure';
-import eventBus from '../other/eventBus';
 
 const template = `
     <div class="exposure-situation d-flex flex-column">
-        <div class="d-flex justify-content-between">
+        <div class="d-flex justify-content-between no-select cursor-pointer" @click="onClick">
             <div class="mr-4">{{ situation.description }}</div>
-            <button class="no-button" @click="onAddExposure">
-                <img class="icon cursor-pointer filter-bluegreen-medium" src="icons/plusSmallBlack.svg" />
-            </button>
+            <img v-if="isEditing" class="icon cursor-pointer filter-bluegreen-medium" src="icons/minusBlack.svg" />
+            <img v-else class="icon cursor-pointer filter-bluegreen-medium" src="icons/plusSmallBlack.svg" />
         </div>
 
         <div class="d-flex flex-column">
-            <div v-if="pickedExposures.length" class="mt-5">
-                <exposure v-for="(exposure, index) in pickedExposures"
+            <div v-if="visibleExposures.length" class="mt-5">
+                <exposure v-for="(exposure, index) in visibleExposures"
                     @save="onSave"
                     :exposure="exposure"
                     :key="index"
+                    :isEditing="isEditing"
                     :labelPlan="labelPlan"
                     :labelPlanInput="labelPlanInput"
                     :labelPlanResistance="labelPlanResistance"
@@ -32,15 +31,23 @@ const template = `
                     :resistanceMax="resistanceMax"
                 />
             </div>
+
+            <div v-if="isEditing">
+                <button class="btn btn-block btn-primary" @click="onEditSaveClick">{{ labelSaveButton }}</button>
+            </div>
         </div>
     </div>
 `;
 
 type Data = {
+    isEditing: boolean,
 };
 
 export default {
     props: {
+        instanceId: String,
+        namespace: String,
+        sectionIndex: String,
         situation: {
             type: Object as () => ExposureSituation,
         },
@@ -61,6 +68,7 @@ export default {
     template,
     data: (): Data => {
         return {
+            isEditing: false,
         }
     },
     created() {
@@ -70,31 +78,34 @@ export default {
     destroyed() {
     },
     methods: {
-        onAddExposure() {
-            const thatAny = this as any;
+        onClick() {
+            const that = this as unknown as Data;
 
-            const situation: ExposureSituation = {
-                description: thatAny.situation.description,
-                exposures: thatAny.situation.exposures,
-            };
-
-            eventBus.$emit('goto', {
-                target: '<add-exposure>'
-            });
-            eventBus.$emit('addExposure', situation);
+            that.isEditing = !that.isEditing;
         },
         onSave() {
             const thatAny = this as any;
 
             thatAny.$emit('save');
+        },
+        onEditSaveClick() {
+            const thatAny = this as any;
+
+            thatAny.isEditing = false;
+            thatAny.$emit('save');
         }
     },
     computed: {
-        pickedExposures(): Exposure[] {
+        visibleExposures(): Exposure[] {
+            const that = this as unknown as Data;
             const thatAny = this as any;
             const situation: ExposureSituation = thatAny.situation;
 
-            return situation.exposures.filter(e => e.isPicked);
+            if (that.isEditing) {
+                return situation.exposures;
+            } else {
+                return situation.exposures.filter(e => e.isPicked);
+            }
         }
     },
     components: {

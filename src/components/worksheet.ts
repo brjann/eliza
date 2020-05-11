@@ -28,7 +28,6 @@ import sleepWindowList from './sleepWindowList';
 import sleepWindowRegister from './sleepWindowRegister';
 import exposurePickSituations from './exposurePickSituations';
 import exposureList from './exposureList';
-import addExposure from './addExposure';
 import alcoholConfiguration from './alcoholConfiguration';
 import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
@@ -581,7 +580,6 @@ function getWorksheetComponent() {
 			sleepWindowRegister,
 			exposurePickSituations,
 			exposureList,
-			addExposure,
 			alcoholConfiguration,
 			instructionsOverlay,
 			range,

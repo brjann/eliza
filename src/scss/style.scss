@@ -191,6 +191,7 @@ button p {
 @mixin filter-blue-dark { filter: invert(60%) sepia(59%) saturate(326%) hue-rotate(149deg) brightness(79%) contrast(88%); }
 @mixin filter-bluegreen-dark { filter: invert(17%) sepia(69%) saturate(3714%) hue-rotate(176deg) brightness(106%) contrast(101%); }
 @mixin filter-bluegreen-medium { filter: invert(45%) sepia(57%) saturate(4905%) hue-rotate(158deg) brightness(99%) contrast(85%); }
+@mixin filter-bluegreen-bright { filter: invert(73%) sepia(87%) saturate(345%) hue-rotate(127deg) brightness(81%) contrast(89%); }
 @mixin filter-grey-bright { filter: invert(98%) sepia(3%) saturate(1202%) hue-rotate(212deg) brightness(113%) contrast(76%); }
 @mixin filter-green-medium { filter: invert(54%) sepia(93%) saturate(333%) hue-rotate(109deg) brightness(90%) contrast(94%); }
 @mixin filter-orange-dark { filter: invert(32%) sepia(28%) saturate(4974%) hue-rotate(12deg) brightness(99%) contrast(102%); }
@@ -200,6 +201,7 @@ button p {
 .filter-blue-dark { @include filter-blue-dark; }
 .filter-bluegreen-dark { @include filter-bluegreen-dark; }
 .filter-bluegreen-medium { @include filter-bluegreen-medium; }
+.filter-bluegreen-bright { @include filter-bluegreen-bright; }
 .filter-grey-bright { @include filter-grey-bright; }
 .filter-green-medium { @include filter-green-medium; }
 .filter-orange-dark { @include filter-orange-dark; }
@@ -1380,11 +1382,6 @@ div.bubble.collapsable:first-child {
 		&:first-child {
 			margin-top: 0;
 		}
-
-		&.in-edit {
-			z-index: 3;
-		}
-
 		&.expanded {
 			border: thin solid $bluegreen-bright;
 		}
@@ -1424,11 +1421,33 @@ div.bubble.collapsable:first-child {
 				margin-left: 0.5rem;
 			}
 
-			.edit-select-icon {
-				width: 2rem;
-				height: 2rem;
+			.selected-icon {
+				width: 1.5rem;
 				flex-shrink: 0;
-				filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); // white
+
+				&.selected {
+					@include filter-white;
+				}
+
+				&.unselected {
+					@include filter-bluegreen-bright;
+				}
+			}
+		}
+
+		&.is-editing {
+			border: none;
+			z-index: 3;
+
+			.solution-inner-div {
+				background-color: $white;
+				color: $bluegreen-medium;
+				border: 2px solid $bluegreen-bright;
+
+				&.selected {
+					background-color: $bluegreen-bright;
+					color: $white;
+				}
 			}
 		}
 
@@ -1505,6 +1524,30 @@ div.bubble.collapsable:first-child {
 			.icon-review-option {
 				margin-right: 0.5rem;
 				width: 1.8rem;
+			}
+		}
+	}
+}
+
+.problemsolving {
+	.solution {
+		&.is-editing {
+			&.is-picking {
+				border: thin solid $bluegreen-bright;
+			}
+
+			.solution-inner-div {
+				background-color: $bluegreen-bright;
+				color: $white;
+				border: none;
+			}
+		}
+
+		.solution-inner-div {
+			.selected-icon {
+				&.unselected {
+					@include filter-white;
+				}
 			}
 		}
 	}
@@ -1962,28 +2005,6 @@ div.bubble.collapsable:first-child {
 
 .exposure-list {
 	margin-top: -$card-padding;
-}
-
-.add-exposure {
-	.solution {
-		.solution-inner-div {
-			background-color: rgba($bluegreen-bright, 0.25);
-			color: $bluegreen-medium;
-
-			.edit-select-icon {
-				@include filter-bluegreen-medium;
-			}
-
-			&.picked {
-				background-color: $bluegreen-bright;
-				color: $white;
-
-				.edit-select-icon {
-					filter: invert(88%) sepia(100%) saturate(0%) hue-rotate(142deg) brightness(103%) contrast(102%); // white
-				}
-			}
-		}
-	}
 }
 
 .rate {

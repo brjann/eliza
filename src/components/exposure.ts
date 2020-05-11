@@ -3,10 +3,12 @@ import rate from './rate';
 import counter from './counter';
 
 const template = `
-    <div class="exposure-exposure solution" :class="{ expanded: isExpanded }">
-        <div class="solution-inner-div justify-content-start no-select cursor-pointer" :class="{ done: exposure.isReviewed }" @click="onSummaryClick">
+    <div class="exposure-exposure solution" :class="{ expanded: isExpanded, 'is-editing': isEditing }">
+        <div class="solution-inner-div justify-content-start no-select cursor-pointer" :class="{ done: exposure.isReviewed, 'selected': exposure.isPicked }" @click="onSummaryClick">
             <div class="d-flex align-items-center">
-                <img class="icon-expand" :class="{ 'rotate-180': isExpanded }" src="icons/downArrowActive.svg" alt="Expandera"/>
+                <img v-if="isEditing && !exposure.isPicked" class="icon selected-icon unselected" src="icons/unselectedBlack.svg" alt="Ej vald"/>
+                <img v-else-if="isEditing && exposure.isPicked" class="icon selected-icon selected" src="icons/selectedBlack.svg" alt="Vald"/>
+                <img v-else class="icon-expand" :class="{ 'rotate-180': isExpanded }" src="icons/downArrowActive.svg" alt="Expandera"/>
             </div>
 
             <span class="solution-summary py-2 px-4">{{ exposure.description }}</span>
@@ -18,7 +20,7 @@ const template = `
             </div>
         </div>
 
-        <div class="solution-content mt-3" v-if="isExpanded">
+        <div class="solution-content mt-3" v-if="isExpanded && !isEditing">
             <div class="plan-div">
                 <!-- Plan -->
                 <label>
@@ -112,6 +114,10 @@ export default {
         exposure: {
             type: Object as () => Exposure,
         },
+        isEditing: {
+            type: Boolean,
+            default: false,
+        },
         labelPlan: {
             type: String,
             default: 'Välj när och hur du ska göra:'
@@ -183,8 +189,13 @@ export default {
     methods: {
         onSummaryClick() {
             const that = this as unknown as Data;
+            const thatAny = this as any;
 
-            that.isExpanded = !that.isExpanded;
+            if (thatAny.isEditing) {
+                thatAny.exposure.isPicked = !thatAny.exposure.isPicked;
+            } else {
+                that.isExpanded = !that.isExpanded;
+            }
 
             this.updateHashes();
         },

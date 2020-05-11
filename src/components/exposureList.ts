@@ -10,6 +10,9 @@ const template = `
         <sub-section v-for="(situation, index) in pickedSituations" :key="index" start-expanded>
             <exposure-situation class="py-3"
                 @save="onSave"
+                :instanceId="instanceId"
+                :namespace="namespace"
+                :sectionIndex="sectionIndex"
                 :situation="situation"
                 :labelPlan="labelPlan"
                 :labelPlanInput="labelPlanInput"
