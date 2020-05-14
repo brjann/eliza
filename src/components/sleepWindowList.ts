@@ -90,7 +90,7 @@ const template = `
 							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageQualityDisplay(window) }}</span>
 							<img v-else :src="getQualityIcon(0)" class="icon"/>
 						</td>
-						<td class="d-flex align-items-center justify-content-end" :class="{ 'bg-c-green-medium': isEffectivityFirstPlace(averageEffectivity(window)) }">
+						<td class="d-flex align-items-center justify-content-end" :class="{ 'bg-c-green-medium': !datesToRegister(window).length && isEffectivityFirstPlace(averageEffectivity(window), window) }">
 							<div>
 								<span v-if="!datesToRegister(window).length" class="font-weight-bold mr-4">{{ averageEffectivityDisplay(window) }}</span>
 								<img v-else :src="getQualityIcon(0)" class="icon mr-4"/>
