@@ -2001,7 +2001,8 @@ div.bubble.collapsable:first-child {
 	.description {
 		font-size: 2.5rem;
 		line-height: 3rem;
-		max-width: 250px;
+		max-width: 500px;
+		min-height: 200px;
 		text-align: center;
 		margin-top: 3rem;
 		margin-left: auto;
