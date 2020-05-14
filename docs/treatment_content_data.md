@@ -77,6 +77,7 @@ Föjande attribut finns tillgängliga:
 | title          | Sätter en rubrik som visas högst upp, t.ex. ```title="En rubrik"```. |
 | collapsable    | Finns detta attribut så kommer sub-sektionen gå att expandera. |
 | start-expanded | Finns detta attribut och ```collapsable``` så kommer sub-sektionen att vara expanderad från start. |
+| top-image      | Sätter en bild som hamnar högst upp, över rubriken. |
 
 Här följer ett par exempel:
 ```html
@@ -86,6 +87,10 @@ Här följer ett par exempel:
 
 <sub-section title="Exempel">
     Här är ett exempel där denna text och rubriken syns från början.
+</sub-section>
+
+<sub-section title="Exempel" top-image="icons/person01.svg" collapsable>
+    Här är ett exempel med bild högst upp.
 </sub-section>
 ```
 
