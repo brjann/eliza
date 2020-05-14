@@ -7,7 +7,7 @@ import timePickerSection from './timePickerSection';
 import datePicker from './datePicker';
 import subSection from './subSection';
 import { SleepWindowEntry, SleepWindowDuration, SleepWindow } from '../models/sleepWindowModels';
-import { isSleepWindowEntryValid, getDuration } from '../other/sleepWindowHelpers';
+import { validateSleepWindowEntry, getDuration, isSleepWindowEntryValid, SleepWindowEntryValidationResult } from '../other/sleepWindowHelpers';
 import eventBus from '../other/eventBus';
 import { DateTime } from 'luxon';
 
@@ -25,7 +25,7 @@ function createDefaultEntry(): SleepWindowEntry {
 const template = `
 	<div class="sleep-window sleep-window-register mb-5">
 		<!-- Night before -->
-		<sub-section collapsable>
+		<sub-section collapsable :class="{ 'invalid-input': !validationResult.nightBefore }">
 			<template v-slot:headerSlot>
 				<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
 					<div class="title flex-shrink-0 w-75 mb-0">{{ labelNightBefore }}</div>
@@ -37,16 +37,16 @@ const template = `
 		</sub-section>
 
 		<!-- To bed -->
-		<time-picker-section v-model="entry.toBed" :label="labelWhenInBed" :defaultTime="timePickerToBedDefault" :minutesStep="config.timePickerMinutesStep" />
+		<time-picker-section v-model="entry.toBed" :label="labelWhenInBed" :defaultTime="timePickerToBedDefault" :minutesStep="config.timePickerMinutesStep" :class="{ 'invalid-input': !validationResult.toBed }" />
 
 		<!-- Out of bed -->
-		<time-picker-section v-model="entry.outOfBed" :label="labelWhenOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
+		<time-picker-section v-model="entry.outOfBed" :label="labelWhenOutOfBed" :defaultTime="timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" :class="{ 'invalid-input': !validationResult.outOfBed }" />
 
 		<!-- Awake -->
-		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="config.timePickerMinutesStep" is-duration />
+		<time-picker-section v-model="entry.awake" :label="labelAwake" :minutesStep="config.timePickerMinutesStep" is-duration :class="{ 'invalid-input': !validationResult.awake }" />
 
 		<!-- Quality -->
-		<div class="card-section d-flex align-items-center">
+		<div class="card-section d-flex align-items-center" :class="{ 'invalid-input': !validationResult.quality }" >
 			<div class="w-100">
 				<label class="flex-shrink-0 mb-0 w-100">{{ labelQuality }}</label>
 				<div class="sleep-window-register-quality d-flex justify-content-between mt-5 mb-4">
@@ -104,6 +104,7 @@ enum RegisterMode {
 type Data = {
 	entry: SleepWindowEntry,
 	mode: RegisterMode,
+	validationResult: SleepWindowEntryValidationResult
 };
 
 export default {
@@ -149,6 +150,13 @@ export default {
 		return {
 			entry: createDefaultEntry(),
 			mode: RegisterMode.New,
+			validationResult: {
+				nightBefore: true,
+				toBed: true,
+				outOfBed: true,
+				awake: true,
+				quality: true,
+			}
 		}
 	},
 	created() {
@@ -207,9 +215,10 @@ export default {
 			if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thisAny.sectionIndex)) return;
 
 			// Validate input
-			// TODO: Should mark invalid fields
 			that.entry.effectivity = thisAny.sleepEffectivity;
-			if (!isSleepWindowEntryValid(that.entry)) {
+			that.validationResult = validateSleepWindowEntry(that.entry);
+
+			if (!isSleepWindowEntryValid(that.validationResult)) {
 				console.log(`Tried to save but sleep window entry is not valid: ${JSON.stringify(that.entry)}`);
 				eventBus.$emit('setActiveSection', thisAny.sectionIndex);
 				return;

@@ -107,8 +107,8 @@ label {
 }
 
 .invalid-input {
-	border-color: #9b101c;
-    background-color: #ffe2e2;
+	border: 1px solid #9b101c !important;
+    background-color: #ffe2e2 !important;
 }
 
 .hidden {

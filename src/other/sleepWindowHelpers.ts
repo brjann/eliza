@@ -104,16 +104,28 @@ export function isTime(time: string) {
     return true;
 }
 
-export function isSleepWindowEntryValid(entry: SleepWindowEntry) {
-    if (!isDate(entry.nightBefore) ||
-        !isTime(entry.toBed) ||
-        !isTime(entry.outOfBed) ||
-        !isTime(entry.awake) ||
-        entry.quality < 1 || entry.quality > 5) {
-            return false;
-        }
+export type SleepWindowEntryValidationResult = {
+    nightBefore: boolean,
+    toBed: boolean,
+    outOfBed: boolean,
+    awake: boolean,
+    quality: boolean,
+}
 
-    return true;
+export function validateSleepWindowEntry(entry: SleepWindowEntry): SleepWindowEntryValidationResult {
+    const result: SleepWindowEntryValidationResult = {
+        nightBefore: isDate(entry.nightBefore),
+        toBed: isTime(entry.toBed),
+        outOfBed: isTime(entry.outOfBed),
+        awake: isTime(entry.awake),
+        quality: entry.quality >= 1 && entry.quality <= 5
+    };
+
+    return result;
+}
+
+export function isSleepWindowEntryValid(validationResult: SleepWindowEntryValidationResult) {
+    return !Object.values(validationResult).includes(false);
 }
 
 export function entriesAverage(entries: SleepWindowEntry[]): EntriesAverage {
