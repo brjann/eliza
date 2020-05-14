@@ -76,10 +76,10 @@ const template = `
 
 						<td class="d-flex align-items-center justify-content-end">
 							<div v-if="entry && entry.effectivity">
-								<span class="c-blue-dark mr-4 font-weight-bold">{{ entry.effectivity }}%</span>
+								<span class="c-blue-dark mr-3 font-weight-bold">{{ entry.effectivity }}%</span>
 							</div>
 
-							<img v-else-if="entry" :src="getQualityIcon(0)" class="icon mr-4"/>
+							<img v-else-if="entry" :src="getQualityIcon(0)" class="icon mr-3"/>
 						</td>
 					</tr>
 				</tbody>
@@ -92,8 +92,8 @@ const template = `
 						</td>
 						<td class="d-flex align-items-center justify-content-end" :class="{ 'bg-c-green-medium': !datesToRegister(window).length && isEffectivityFirstPlace(averageEffectivity(window), window) }">
 							<div>
-								<span v-if="!datesToRegister(window).length" class="font-weight-bold mr-4">{{ averageEffectivityDisplay(window) }}</span>
-								<img v-else :src="getQualityIcon(0)" class="icon mr-4"/>
+								<span v-if="!datesToRegister(window).length" class="font-weight-bold mr-3">{{ averageEffectivityDisplay(window) }}</span>
+								<img v-else :src="getQualityIcon(0)" class="icon mr-3"/>
 							</div>
 						</td>
 					</tr>

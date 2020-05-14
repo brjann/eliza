@@ -106,12 +106,6 @@ const sleepWindowStore = {
                 .plus({'days': 1});
             let lastDate = DateTime.fromISO(now).startOf('day');
 
-            // Cap last date to max days in sleep window
-            const daysSinceStart = lastDate.diff(firstDate).as('days');
-            if (daysSinceStart > state.config.days - 1) {
-                lastDate = firstDate.plus({ 'days': state.config.days - 1 });
-            }
-
             if (lastDate < firstDate) return [];
 
             const result = [];
