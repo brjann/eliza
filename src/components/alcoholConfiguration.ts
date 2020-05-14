@@ -5,6 +5,7 @@ import eventBus from '../other/eventBus';
 import subSection from './subSection';
 import counter from './counter';
 import datePicker from './datePicker';
+import { AlcoholLimits } from '../models/alcoholModels';
 
 const template = `
     <div class="alcohol alcohol-configuration">
@@ -18,6 +19,22 @@ const template = `
                 {{ labelSoberDaysPerWeekText }}
             </div>
         </sub-section>
+
+        <!--
+        <sub-section style="border-top: 0;" collapsable>
+            <template v-slot:headerSlot>
+                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                    <div>{{ labelSoberDaysPerWeekTitle }}</div>
+                    <div>välj</div>
+                </div>
+            </template>
+
+            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" class="my-4"/>
+            <div>
+                {{ labelSoberDaysPerWeekText }}
+            </div>
+        </sub-section>
+        -->
 
         <!-- Drinks per day -->
         <sub-section>
@@ -120,11 +137,20 @@ export default {
     },
     methods: {
         async onSave(data: any) {
-            // const thatAny = this as any;
+            const that = this as unknown as Data;
+            const thatAny = this as any;
 
-            // if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
+            if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
 
-            // await thatAny.$store.dispatch('alcohol/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
+            const limits: AlcoholLimits = {
+                soberDaysPerWeek: that.soberDaysPerWeek,
+                drinksPerWeek: that.drinksPerWeek,
+                drinksPerDay: that.drinksPerDay,
+            };
+
+            thatAny.$store.commit('alcohol/setLimits', limits);
+            thatAny.$store.commit('alcohol/setStartRegisterDate', that.startDate);
+            await thatAny.$store.dispatch('alcohol/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
         },
     },
     computed: {

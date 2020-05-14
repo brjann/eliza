@@ -1,11 +1,13 @@
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
+import { DateTime } from 'luxon';
+import uuid from 'uuid';
 import _ from 'lodash';
 
 import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { AlcoholContentIdentifiers, AlcoholState, AlcoholPeriod } from '../models/alcoholModels';
+import { AlcoholContentIdentifiers, AlcoholState, AlcoholPeriod, AlcoholLimits } from '../models/alcoholModels';
 
 const contentKeyPrefix = '__alcohol_';
 let loadedInstance = '';
@@ -14,11 +16,25 @@ function defaultState(): AlcoholState {
     return {
         periods: [],
         activePeriodId: '',
+        limits: {
+            soberDaysPerWeek: 7,
+            drinksPerWeek: 0,
+            drinksPerDay: 0,
+        },
+        startRegisterDate: '',
         activePeriod: {
+            id: '',
             startDate: '',
+            startRegisterDate: '',
             endDate: '',
+            limits: {
+                soberDaysPerWeek: 7,
+                drinksPerWeek: 0,
+                drinksPerDay: 0,
+            },
             entries: [],
-        }
+        },
+        fakeNow: DateTime.local().toISODate(),
     }
 }
 
@@ -28,18 +44,86 @@ const alcoholStore = {
     getters: {
         getField,
 
+        now(state: AlcoholState): string {
+            // TODO: return DateTime.local().toISODate();
+            return state.fakeNow;
+        },
+        activePeriodId(state: AlcoholState): string {
+            return state.activePeriodId;
+        },
+        findPeriodById(state: AlcoholState, id: string): AlcoholPeriod | undefined {
+            return state.periods.find((period: AlcoholPeriod) => period.id === id);
+        },
+        limits(state: AlcoholState): AlcoholLimits {
+            return state.limits;
+        },
+        periods(state: AlcoholState): AlcoholPeriod[] {
+            return state.periods;
+        },
+        startRegisterDate(state: AlcoholState): string {
+            return state.startRegisterDate;
+        },
     },
     mutations: {
         updateField,
 
-        setActivePeriod(state: AlcoholState) {
-            // TODO
-        },
         setPeriods(state: AlcoholState, periods: AlcoholPeriod[]) {
             state.periods = periods;
         },
+        setLimits(state: AlcoholState, limits: AlcoholLimits) {
+            state.limits = limits;
+        },
+        setStartRegisterDate(state: AlcoholState, startRegisterDate: string) {
+            state.startRegisterDate = startRegisterDate;
+        },
+        setActivePeriodId(state: AlcoholState, id: string) {
+            state.activePeriodId = id;
+        },
+        setActivePeriod(state: AlcoholState, period: AlcoholPeriod) {
+            state.activePeriod = period;
+        },
+        addPeriod(state: AlcoholState, period: AlcoholPeriod) {
+            state.periods.push(period);
+        },
     },
     actions: {
+        async setActivePeriod(context: any) {
+            const activePeriodId = context.getters('activePeriodId');
+
+            let activePeriod = context.getters('findPeriodById', activePeriodId);
+
+            if (!activePeriodId || !activePeriod) {
+                activePeriod = await context.dispatch('addNewPeriod');
+                console.log(`No active alcohol period, created a new one: ${JSON.stringify(activePeriod)}`);
+
+                context.commit('setActivePeriodId', activePeriod.id);
+            }
+
+            context.commit('setActivePeriod', activePeriod);
+        },
+        async addNewPeriod(context: any): Promise<AlcoholPeriod> {
+            const now = context.getters('now');
+            const limits = context.getters('limits');
+            const periods: AlcoholPeriod[] = context.getters('periods');
+            const firstStartRegisterDate = context.getters('startRegisterDate');
+
+            // TODO: Look at end date in previous period or use todays date?
+            const startDate = now;
+            const startRegisterDate = periods.length ? now : firstStartRegisterDate;
+
+            const period: AlcoholPeriod = {
+                id: uuid.v4(),
+                startDate: startDate,
+                startRegisterDate,
+                endDate: DateTime.fromISO(startDate).plus({ days: 6 }).toISODate(),
+                limits: JSON.parse(JSON.stringify(limits)),
+                entries: [],
+            }
+
+            context.commit('addPeriod', period);
+
+            return period;
+        },
         load: _.debounce(async (context: any, contentIdentifiers: AlcoholContentIdentifiers) => {
             const { namespace, instanceId } = contentIdentifiers;
 
@@ -55,7 +139,7 @@ const alcoholStore = {
                 console.log('New Alcohol instance');
 
                 context.commit('setPeriods', []);
-                context.commit('setActivePeriod');
+                await context.dispatch('setActivePeriod');
 
                 eventBus.$emit('alcoholStoreLoaded');
                 return;
@@ -65,7 +149,7 @@ const alcoholStore = {
                 const state = JSON.parse(instanceData[contentKey]) as unknown as AlcoholState;
 
                 context.commit('setPeriods', state.periods);
-                context.commit('setActivePeriod');
+                await context.dispatch('setActivePeriod');
 
                 console.log('Loaded Alcohol state: ' + JSON.stringify(state));
 
@@ -82,6 +166,7 @@ const alcoholStore = {
 
             const stateToStore = JSON.parse(JSON.stringify(context.state)) as AlcoholState;
             delete stateToStore.activePeriod;
+            delete stateToStore.fakeNow;
 
             const contentKey = `${contentKeyPrefix}${instanceId}`;
             apiContent[namespace] = {};
