@@ -814,6 +814,110 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
 ></sleep-window-register>
 ```
 
+### Exponering
+
+Denna nyckelövning passar bäst med typen progress-key-exercise då vissa steg måste göras innan kommande steg kan påbörjas.
+
+En exponeringsövning är uppdelad i två olika element vilket bör fördelas i olika sektioner:
+- ```<exposure-pick-situations>``` - Första steget i övningen där användaren väljer situationer. Här kan användaren även skriva in egena situationer. Sektionen med detta element bör ha attributet ```grey``` för att korten med situationer skall se bra ut.
+- ```<exposure-list>``` - Andra steget i övningen. Det är här användaren kan arbeta med sina valida situationer genom att lägga till exponeringar och jobba med dessa.
+
+Exempel:
+```html
+<popup done id="exposure_first">
+    **Bra jobbat! Nu har du skapat din första exponering!**
+
+    Nu kan du välja att skapa fler exponeringar eller att planera den du har skapat.
+
+    <button data-action="hidepopups">Stäng</button>
+</popup>
+
+<section title="Välj situationer" grey>
+    <exposure-pick-situations>
+        <situation description="Jag är rädd för att springa, för att jag kan få lågt blodsocker.">
+            <exposure>Spring kort runt kvarteret tillsammans med någon</exposure>
+            <exposure>Spring en medellång välkänd runda</exposure>
+            <exposure>Spring en lång sträcka i ett område som inte är välkänt</exposure>
+        </situation>
+
+        <situation description="Jag undviker att tala om för någon att jag har diabetes, för att jag skäms.">
+            <exposure>Ta insulin inför en vän</exposure>
+        </situation>
+
+        <button id="exposure_pick_situations_button_continue" data-action="next,save">Till situationer & exponeringar!</button>
+    </exposure-pick-situations>
+</section>
+
+<section title="Mina situationer & exponeringar" ediable>
+    <exposure-list></exposure-list>
+</section>
+```
+
+#### Konfiguration
+
+##### Situationer och exponeringar
+
+För att konfigurera vilka situationer och exponeringar som skall finnas tillgängliga så används elementen ```situation``` och ```exposure``` innut i ```exposure-pick-situations``` enligt examplet ovan.
+
+##### Parametrar
+
+Följande parametrar går att ändra på genom att sätta följande attribut i respektive element:
+
+| element | attribut-namn | beskrivning |
+| ------- | ------------- | ----------- |
+| ```<situation>``` | description | Beskrivning av en situation. |
+| ```<exposure-list>``` | resistance-min | Minsta värdet när man väljer hur mycket motstånd man känner/har känt. |
+| ```<exposure-list>``` | resistance-max | Högsta värdet när man väljer hur mycket motstånd man känner/har känt. |
+
+##### Texter / Labels
+
+Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut för respektive element, exempel med alla konfigurerbara attribut:
+
+```html
+<exposure-pick-situations
+    label-agree-button="Stämmer"
+    label-disagree-button="Stämmer ej"
+    label-reset-button="Till början"
+    label-continue-button="Till situationer & exponeringar"
+    label-done="Toppen, nu har du gått igenom alla situationer! nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen."
+    label-no-situations-picked="Du har inte valt några situationer. Gå igenom situationerna igen och välj en eller flera som närmast passar för dig."
+></exposure-pick-situations>
+```
+
+```html
+<exposure-list
+    label-plan="Välj när och hur du ska göra:"
+    label-plan-input="Skriv här"
+    label-plan-resistance="Hur mycket motstånd känner du?"
+    label-resistance-low="Lite"
+    label-resistance-high="Mycket"
+    label-count="Hur många gånger har du gjort det?"
+    label-save-button="Spara"
+    label-review-button="Utvärdera"
+    label-review-summary="Hur jobbigt var det?"
+    label-review-summary-input="Skriv här"
+    label-review-resistance="Hur mycket motstånd kände du?"
+></exposure-list>
+```
+
+##### Popups
+
+Popups kan konfigureras genom att sätta korrekt id på en popup-tag.
+Följande id finns tillgängliga:
+- ```exposure_first``` (när första exponeringen är planerad)
+
+Nedan följer exempel där samtliga popups är konfigurerade:
+
+```html
+<popup done id="exposure_first">
+    **Bra jobbat! Nu har du skapat din första exponering!**
+    
+    Nu kan du välja att skapa fler exponeringar eller att planera den du har skapat.
+    
+    <button data-action="hidepopups">Stäng</button>
+</popup>
+```
+
 # Dynamiskt applikationsinnehåll
 Visst innehåll som t.ex. "Min sida" går att styra genom att i BASS skapa en modul med taggen "eliza-special-content" och sedan arbetsblad i den modulen med specifika taggar.
 
