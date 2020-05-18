@@ -13,7 +13,11 @@ export default {
     props: {
 		value: {
 			type: Number,
-			default: 0,
+			default: undefined,
+		},
+		default: {
+			type: Number,
+			default: undefined,
 		},
 		horizontal: {
 			type: Boolean,
@@ -50,20 +54,30 @@ export default {
 		}
 	},
 	created() {
+		const thatAny = this as any;
+
+		if (thatAny.value === undefined && thatAny.default !== undefined) {
+			thatAny.update(thatAny.default);
+		}
 	},
 	mounted() {
 	},
 	destroyed() {
 	},
 	methods: {
+		update(value: number) {
+			// @ts-ignore
+			this.$emit('input', value);
+		},
 		change(step: number) {
 			const thatAny = this as any;
 			const min: number | undefined = thatAny.min;
 			const max: number | undefined = thatAny.max;
 			const maxWrapValue = max === undefined ? Number.MAX_SAFE_INTEGER : max;
 			const minWrapValue = min === undefined ? Number.MIN_SAFE_INTEGER : min;
+			const currentValue = (thatAny.value === undefined) ? (min || 0) : thatAny.value;
 
-			let newValue = thatAny.value + step;
+			let newValue = currentValue + step;
 			if (min !== undefined && newValue < min) {
 				if (thatAny.wrap) {
 					newValue = maxWrapValue - (Math.abs(min - newValue) - 1);
@@ -81,13 +95,14 @@ export default {
 				}
 			}
 
-			// @ts-ignore
-			this.$emit('input', newValue);
+			this.update(newValue);
 		},
 	},
 	computed: {
 		displayValue(): string {
 			const thatAny = this as any;
+			if (thatAny.value === undefined) return '-';
+
 			return String(thatAny.value).padStart(thatAny.minDigits, '0') + thatAny.suffix;
 		},
 	},

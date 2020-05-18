@@ -5,54 +5,51 @@ import eventBus from '../other/eventBus';
 import subSection from './subSection';
 import counter from './counter';
 import datePicker from './datePicker';
+import valueView from './valueView';
 import { AlcoholLimits } from '../models/alcoholModels';
 
 const template = `
     <div class="alcohol alcohol-configuration">
         <!-- Sober days per week -->
-        <sub-section style="border-top: 0;">
-            <div>
-                <strong>{{ labelSoberDaysPerWeekTitle }}</strong>
-            </div>
-            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" class="my-4"/>
-            <div>
-                {{ labelSoberDaysPerWeekText }}
-            </div>
-        </sub-section>
-
-        <!--
         <sub-section style="border-top: 0;" collapsable>
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ labelSoberDaysPerWeekTitle }}</div>
-                    <div>välj</div>
+                    <value-view v-model="soberDaysPerWeek" :pick-str="labelPick" />
                 </div>
             </template>
 
-            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" class="my-4"/>
+            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" :default="7" class="my-4"/>
             <div>
                 {{ labelSoberDaysPerWeekText }}
             </div>
         </sub-section>
-        -->
 
         <!-- Drinks per day -->
-        <sub-section>
-            <div>
-                <strong>{{ labelDrinksPerDayTitle }}</strong>
-            </div>
-            <counter v-model="drinksPerDay" horizontal :min="0" class="my-4"/>
+        <sub-section collapsable>
+            <template v-slot:headerSlot>
+                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                    <div>{{ labelDrinksPerDayTitle }}</div>
+                    <value-view v-model="drinksPerDay" :pick-str="labelPick" />
+                </div>
+            </template>
+
+            <counter v-model="drinksPerDay" horizontal :min="0" :default="0" class="my-4"/>
             <div>
                 {{ labelDrinksPerDayText }}
             </div>
         </sub-section>
 
         <!-- Drinks per week -->
-        <sub-section>
-            <div>
-                <strong>{{ labelDrinksPerWeekTitle }}</strong>
-            </div>
-            <counter v-model="drinksPerWeek" horizontal :min="0" class="my-4"/>
+        <sub-section collapsable>
+            <template v-slot:headerSlot>
+                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                    <div>{{ labelDrinksPerWeekTitle }}</div>
+                    <value-view v-model="drinksPerWeek" :pick-str="labelPick" />
+                </div>
+            </template>
+
+            <counter v-model="drinksPerWeek" horizontal :min="0" :default="0" class="my-4"/>
             <div>
                 {{ labelDrinksPerWeekText }}
             </div>
@@ -72,9 +69,9 @@ const template = `
 `;
 
 type Data = {
-    soberDaysPerWeek: number,
-    drinksPerDay: number,
-    drinksPerWeek: number,
+    soberDaysPerWeek: number | undefined,
+    drinksPerDay: number | undefined,
+    drinksPerWeek: number | undefined,
     startDate: string,
 };
 
@@ -115,13 +112,17 @@ export default {
             type: String,
             default: 'Tänk på att lättaste sättet att få en överblick är att börja med en måndag!'
         },
+        labelPick: {
+            type: String,
+            default: 'välj'
+        },
     },
     template,
     data: (): Data => {
         return {
-            soberDaysPerWeek: 7,
-            drinksPerDay: 0,
-            drinksPerWeek : 0,
+            soberDaysPerWeek: undefined,
+            drinksPerDay: undefined,
+            drinksPerWeek : undefined,
             startDate: '',
         }
     },
@@ -142,6 +143,9 @@ export default {
 
             if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
 
+            // TODO: Validation
+            if (!that.soberDaysPerWeek || !that.drinksPerWeek || !that.drinksPerDay) return;
+
             const limits: AlcoholLimits = {
                 soberDaysPerWeek: that.soberDaysPerWeek,
                 drinksPerWeek: that.drinksPerWeek,
@@ -161,5 +165,6 @@ export default {
         subSection,
         counter,
         datePicker,
+        valueView,
     },
 };
