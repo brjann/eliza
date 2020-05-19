@@ -114,7 +114,7 @@ export default {
 			const thatAny = this as any;
 
 			const pickedDate = thatAny.hasSpecificDates ? thatAny.dates[that.specificDateIndex] : that.pickedDate;
-			const now = thatAny.$store.getters['sleepWindow/now'];
+			const now = thatAny.$store.getters['now'];
 			if (thatAny.printOutToday && pickedDate === now) {
 				return 'idag';
 			} else {
@@ -129,5 +129,13 @@ export default {
 			const thatAny = this as any;
 			thatAny.update();
 		},
+		value() {
+			const thatAny = this as any;
+			const that = this as unknown as Data;
+
+			if (thatAny.value !== that.pickedDate) {
+				thatAny.update();
+			}
+		}
 	}
 };

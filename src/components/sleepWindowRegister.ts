@@ -300,7 +300,7 @@ export default {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
 
-			const now = thatAny.$store.getters['sleepWindow/now'];
+			const now = thatAny.$store.getters['now'];
 
 			if (!that.entry.nightBefore) {
 				return 'välj';

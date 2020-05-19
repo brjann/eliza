@@ -66,8 +66,9 @@ export default {
 	},
 	methods: {
 		update(value: number) {
-			// @ts-ignore
-			this.$emit('input', value);
+			const thatAny = this as any;
+
+			thatAny.$emit('input', value);
 		},
 		change(step: number) {
 			const thatAny = this as any;

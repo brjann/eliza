@@ -50,7 +50,6 @@ export type SleepWindowState = {
     windows: SleepWindow[],
     activeWindowId: string,
     activeWindow?: SleepWindow,
-    fakeNow: string,
 }
 
 export type EntriesAverage = {

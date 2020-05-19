@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
+import { DateTime } from 'luxon';
 
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
@@ -9,6 +10,7 @@ import bassApi from '../services/bassApi';
 import sleepWindowStore from './sleepWindowStore';
 import problemSolvingStore from './problemSolvingStore';
 import exposureStore from './exposureStore';
+import alcoholStore from './alcoholStore';
 import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode } from '../models';
 
 Vue.use(Vuex);
@@ -27,6 +29,7 @@ function getDefaultState(): AppState {
             lastLoginDate: '',
         },
         privacyNoticeHtml: '',
+        fakeNow: DateTime.local().toISODate(),
     }
 }
 
@@ -35,11 +38,16 @@ const store = new Vuex.Store({
         sleepWindow: sleepWindowStore,
         problemSolving: problemSolvingStore,
         exposure: exposureStore,
+        alcohol: alcoholStore,
     },
     state: getDefaultState(),
     getters: {
         getField,
 
+        now(state: AppState): string {
+            // TODO: return DateTime.local().toISODate();
+            return state.fakeNow;
+        },
         isSpecialContent: state => (ws: WorksheetDetails): boolean => {
             if (state.specialContent.myPage &&
                 state.specialContent.myPage.moduleId === ws.moduleId &&

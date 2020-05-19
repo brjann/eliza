@@ -6,12 +6,13 @@ import subSection from './subSection';
 import counter from './counter';
 import datePicker from './datePicker';
 import valueView from './valueView';
-import { AlcoholLimits } from '../models/alcoholModels';
+import { AlcoholLimits, AlcoholGoal } from '../models/alcoholModels';
+import { areLimitsNoDrinking, AlcoholLimitsValidationResult, validateLimits } from '../other/alcoholHelpers';
 
 const template = `
     <div class="alcohol alcohol-configuration">
         <!-- Sober days per week -->
-        <sub-section style="border-top: 0;" collapsable>
+        <sub-section style="border-top: 0;" collapsable :class="{ 'invalid-input': !validationResult.soberDaysPerWeek }">
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ labelSoberDaysPerWeekTitle }}</div>
@@ -19,14 +20,14 @@ const template = `
                 </div>
             </template>
 
-            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" :default="7" class="my-4"/>
+            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" :default="7" @input="onLimitsChange" class="my-4"/>
             <div>
                 {{ labelSoberDaysPerWeekText }}
             </div>
         </sub-section>
 
         <!-- Drinks per day -->
-        <sub-section collapsable>
+        <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerDay }">
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ labelDrinksPerDayTitle }}</div>
@@ -34,14 +35,14 @@ const template = `
                 </div>
             </template>
 
-            <counter v-model="drinksPerDay" horizontal :min="0" :default="0" class="my-4"/>
+            <counter v-model="drinksPerDay" horizontal :min="0" :default="0" @input="onLimitsChange" class="my-4"/>
             <div>
                 {{ labelDrinksPerDayText }}
             </div>
         </sub-section>
 
         <!-- Drinks per week -->
-        <sub-section collapsable>
+        <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerWeek }">
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ labelDrinksPerWeekTitle }}</div>
@@ -49,7 +50,7 @@ const template = `
                 </div>
             </template>
 
-            <counter v-model="drinksPerWeek" horizontal :min="0" :default="0" class="my-4"/>
+            <counter v-model="drinksPerWeek" horizontal :min="0" :default="0" @input="onLimitsChange" class="my-4"/>
             <div>
                 {{ labelDrinksPerWeekText }}
             </div>
@@ -60,7 +61,7 @@ const template = `
             <div>
                 <strong>{{ labelStartDateTitle }}</strong>
             </div>
-            <date-picker v-model="startDate" horizontal class="my-4"/>
+            <date-picker v-model="localStartDate" :default="now" horizontal class="my-4"/>
             <div>
                 {{ labelStartDateText }}
             </div>
@@ -72,7 +73,9 @@ type Data = {
     soberDaysPerWeek: number | undefined,
     drinksPerDay: number | undefined,
     drinksPerWeek: number | undefined,
-    startDate: string,
+    localStartDate: string,
+    noDrinkingToManagedPopupSeen: boolean,
+    validationResult: AlcoholLimitsValidationResult,
 };
 
 export default {
@@ -123,18 +126,28 @@ export default {
             soberDaysPerWeek: undefined,
             drinksPerDay: undefined,
             drinksPerWeek : undefined,
-            startDate: '',
+            localStartDate: '',
+            noDrinkingToManagedPopupSeen: false,
+            validationResult: {
+                drinksPerDay: true,
+                drinksPerWeek: true,
+                soberDaysPerWeek: true,
+            },
         }
     },
     created() {
         const thatAny = this as any;
         eventBus.$on('action_save', thatAny.onSave);
+        eventBus.$on('alcoholStoreLoaded', thatAny.onAlcoholStoreLoaded);
+        eventBus.$on('alcoholLimitsUpdated', thatAny.onAlcoholLimitsUpdated);
     },
     mounted() {
     },
     destroyed() {
         const thatAny = this as any;
         eventBus.$off('action_save', thatAny.onSave);
+        eventBus.$off('alcoholStoreLoaded', thatAny.onAlcoholStoreLoaded);
+        eventBus.$off('alcoholLimitsUpdated', thatAny.onAlcoholLimitsUpdated);
     },
     methods: {
         async onSave(data: any) {
@@ -143,23 +156,71 @@ export default {
 
             if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
 
-            // TODO: Validation
-            if (!that.soberDaysPerWeek || !that.drinksPerWeek || !that.drinksPerDay) return;
-
             const limits: AlcoholLimits = {
                 soberDaysPerWeek: that.soberDaysPerWeek,
                 drinksPerWeek: that.drinksPerWeek,
                 drinksPerDay: that.drinksPerDay,
             };
 
+            that.validationResult = validateLimits(limits);
+            if (Object.values(that.validationResult).includes(false)) {
+                eventBus.$emit('setActiveSection', thatAny.sectionIndex);
+				return;
+            };
+
+            eventBus.$emit('subSectionCollapse');
             thatAny.$store.commit('alcohol/setLimits', limits);
-            thatAny.$store.commit('alcohol/setStartRegisterDate', that.startDate);
+            thatAny.$store.commit('alcohol/updateGoal');
+            thatAny.$store.commit('alcohol/setStartDate', that.localStartDate);
             await thatAny.$store.dispatch('alcohol/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
         },
+        updateLimits() {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+
+            const limits: AlcoholLimits = thatAny.$store.getters['alcohol/limits'];
+
+            that.soberDaysPerWeek = limits.soberDaysPerWeek;
+            that.drinksPerWeek = limits.drinksPerWeek;
+            that.drinksPerDay = limits.drinksPerDay;
+        },
+        onAlcoholStoreLoaded() {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+
+            that.localStartDate = thatAny.startDate || thatAny.now;
+
+            this.updateLimits();
+        },
+        onAlcoholLimitsUpdated() {
+            this.updateLimits();
+        },
+        onLimitsChange() {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+            const limit: AlcoholLimits = thatAny.$store.getters['alcohol/limits'];
+
+            // Show popup if goal is no drinking and user changes limits from no drinking
+            if (thatAny.goal === AlcoholGoal.NoDrinking && areLimitsNoDrinking(limit) && !that.noDrinkingToManagedPopupSeen) {
+                eventBus.$emit('action', 'popup', { popupid: 'alcohol_limit_change_when_no_drinking_popup' });
+                that.noDrinkingToManagedPopupSeen = true;
+            }
+        }
     },
     computed: {
         ...mapFields('alcohol', [
+            'startDate',
         ]),
+        now() {
+            const thatAny = this as any;
+
+            return thatAny.$store.getters['now'];
+        },
+        goal(): AlcoholGoal {
+            const thatAny = this as any;
+
+            return thatAny.$store.getters['alcohol/goal'];
+        }
     },
     components: {
         subSection,

@@ -4,9 +4,9 @@ export type AlcoholContentIdentifiers = {
 };
 
 export type AlcoholLimits = {
-    soberDaysPerWeek: number,
-    drinksPerDay: number,
-    drinksPerWeek: number,
+    soberDaysPerWeek?: number,
+    drinksPerDay?: number,
+    drinksPerWeek?: number,
 }
 
 export type AlcoholEntry = {
@@ -14,20 +14,15 @@ export type AlcoholEntry = {
     drinks: number,
 }
 
-export type AlcoholPeriod = {
-    id: string,
-    startDate: string,
-    startRegisterDate: string,
-    endDate: string,
-    limits: AlcoholLimits,
-    entries: AlcoholEntry[],
-}
+export enum AlcoholGoal {
+    Undefined,
+    NoDrinking,
+    ManagedDrinking,
+};
 
 export type AlcoholState = {
+    goal: AlcoholGoal,
     limits: AlcoholLimits,
-    startRegisterDate: string,
-    periods: AlcoholPeriod[],
-    activePeriod?: AlcoholPeriod,
-    activePeriodId: string,
-    fakeNow: string,
+    startDate: string,
+    entries: AlcoholEntry[],
 }

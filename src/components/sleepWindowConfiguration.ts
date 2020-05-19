@@ -271,7 +271,7 @@ export default {
 			if (!this.showEstimate()) return;
 
 			if (that.newWindow) {
-				thatAny.$store.commit('sleepWindow/newWindow', { inBed: that.newInBed, outOfBed: that.newOutOfBed });
+				await thatAny.$store.dispatch('sleepWindow/newWindow', { inBed: that.newInBed, outOfBed: that.newOutOfBed });
 				that.newWindow = false;
 			}
 

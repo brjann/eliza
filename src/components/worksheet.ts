@@ -29,6 +29,7 @@ import sleepWindowRegister from './sleepWindowRegister';
 import exposurePickSituations from './exposurePickSituations';
 import exposureList from './exposureList';
 import alcoholConfiguration from './alcoholConfiguration';
+import alcoholGoal from './alcoholGoal';
 import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
@@ -154,6 +155,8 @@ function getWorksheetComponent() {
 				this.$store.dispatch('sleepWindow/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 				//@ts-ignore
 				this.$store.dispatch('exposure/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
+				//@ts-ignore
+				this.$store.dispatch('alcohol/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 			]);
 
 			const contentData = apiData ? apiData[that.worksheet.namespace] || {} : {};
@@ -581,6 +584,7 @@ function getWorksheetComponent() {
 			exposurePickSituations,
 			exposureList,
 			alcoholConfiguration,
+			alcoholGoal,
 			instructionsOverlay,
 			range,
 			popupPage,

@@ -37,7 +37,6 @@ function defaultState(): SleepWindowState {
             startDate: '',
             entries: [],
         },
-        fakeNow: DateTime.local().toISODate(),
     }
 }
 
@@ -47,18 +46,20 @@ const sleepWindowStore = {
     getters: {
         getField,
 
-        now(state: SleepWindowState): string {
-            // TODO: return DateTime.local().toISODate();
-            return state.fakeNow;
+        activeWindowId(state: SleepWindowState): string {
+            return state.activeWindowId;
+        },
+        activeWindow(state: SleepWindowState): SleepWindow | undefined {
+            return state.windows.find((window: SleepWindow) => window.id === state.activeWindowId)
         },
         isFirstWindow(state: SleepWindowState): boolean {
             return state.windows.length === 1;
         },
-        timeForNewWindow(state: SleepWindowState, getters: any): boolean {
+        timeForNewWindow(state: SleepWindowState, getters: any, rootState: any, rootGetters: any): boolean {
             if (!state.activeWindow || !state.activeWindow.startDate) return false;
 
             const endDate = DateTime.fromISO(getters.endDate);
-            const now = getters.now;
+            const now = rootGetters.now;
             const nowDate = DateTime.fromISO(now).startOf('day');
 
             // Compare on DateTime object doesn't work when constructed as they are here, convert to ISO and compare instead
@@ -74,11 +75,11 @@ const sleepWindowStore = {
 
             return endDate;
         },
-        daysLeft(state: SleepWindowState, getters: any): number {
+        daysLeft(state: SleepWindowState, getters: any, rootState: any, rootGetters: any): number {
             if (!state.activeWindow || !state.activeWindow.startDate) return 0;
 
             const daysLeft = DateTime.fromISO(getters.endDate)
-                .diff(DateTime.fromISO(getters.now), 'days')
+                .diff(DateTime.fromISO(rootGetters.now), 'days')
                 .days;
 
             return Math.min(daysLeft, state.config.days);
@@ -96,10 +97,10 @@ const sleepWindowStore = {
 
             return resultStr;
         },
-        datesToRegister(state: SleepWindowState, getters: any): string[] {
+        datesToRegister(state: SleepWindowState, getters: any, rootState: any, rootGetters: any): string[] {
             if (!state.activeWindow || !state.activeWindow.startDate) return [];
 
-            const now = getters.now;
+            const now = rootGetters.now;
             const firstDate = DateTime.fromISO(DateTime.fromISO(state.activeWindow.startDate)
                 .startOf('day')
                 .toISODate())
@@ -156,40 +157,14 @@ const sleepWindowStore = {
         updateWindows(state: SleepWindowState, windows: SleepWindow[]) {
             state.windows = windows;
         },
-        setActiveWindow(state: SleepWindowState) {
-            let activeWindow = state.windows.find((window: SleepWindow) => window.id === state.activeWindowId);
-
-            if (!state.activeWindowId || !activeWindow) {
-                const now = state.fakeNow || DateTime.local().toISODate();
-
-                activeWindow = {
-                    id: uuid.v4(),
-                    inBed: '',
-                    outOfBed: '',
-                    startDate: now,
-                    entries: [],
-                }
-                state.windows.push(activeWindow);
-                state.activeWindowId = activeWindow.id;
-            }
-
-            state.activeWindow = activeWindow;
+        addNewWindow(state: SleepWindowState, window: SleepWindow) {
+            state.windows.push(window);
+            state.activeWindowId = window.id;
+            state.activeWindow = window;
         },
-        newWindow(state: SleepWindowState, payload: any) {
-            const now = state.fakeNow || DateTime.local().toISODate();
-
-            const { inBed, outOfBed } = payload;
-            const newWindow = {
-                id: uuid.v4(),
-                inBed,
-                outOfBed,
-                startDate: now,
-                entries: [],
-            }
-
-            state.windows.push(newWindow);
-            state.activeWindowId = newWindow.id;
-            state.activeWindow = newWindow;
+        setActiveWindow(state: SleepWindowState, window: SleepWindow) {
+            state.activeWindowId = window.id;
+            state.activeWindow = window;
         },
 
         // Entries
@@ -208,6 +183,36 @@ const sleepWindowStore = {
         }
     },
     actions: {
+        async setActiveWindow(context: any) {
+            const activeWindowId = context.getters.activeWindowId;
+            let activeWindow = context.getters.activeWindow;
+
+            if (!activeWindowId || !activeWindow) {
+                await context.dispatch('newWindow', {
+                    inBed: '',
+                    outOfBed: '',
+                });
+
+                return;
+            }
+
+            context.commit('setActiveWindow', activeWindow);
+        },
+        async newWindow(context: any, payload: any) {
+            const now = context.rootGetters.now;
+
+            const { inBed, outOfBed } = payload;
+            const newWindow = {
+                id: uuid.v4(),
+                inBed,
+                outOfBed,
+                startDate: now,
+                entries: [],
+            }
+
+            context.commit('addNewWindow', newWindow);
+        },
+
         async load(context: any, contentIdentifiers: SleepWindowContentIdentifiers) {
             const { namespace, instanceId } = contentIdentifiers;
 
@@ -221,7 +226,7 @@ const sleepWindowStore = {
             const contentKey = `${sleepWindowContentKeyPrefix}${instanceId}`;
             if (!instanceData || !instanceData[contentKey]) {
                 context.commit('resetState');
-                context.commit('setActiveWindow');
+                await context.dispatch('setActiveWindow');
                 eventBus.$emit('sleepWindowStoreLoaded');
                 console.log(`No instance data found for instance: ${instanceId}`);
                 return;
@@ -235,7 +240,7 @@ const sleepWindowStore = {
                     awakeInBed: '',});
                 context.commit('updateWindows', state.windows || []);
                 context.commit('updateActiveWindowId', state.activeWindowId || '');
-                context.commit('setActiveWindow');
+                await context.dispatch('setActiveWindow');
 
                 console.log('Loaded sleep window state: ' + JSON.stringify(state));
 
@@ -252,7 +257,6 @@ const sleepWindowStore = {
 
             const stateToStore = JSON.parse(JSON.stringify(context.state)) as SleepWindowState;
             delete stateToStore.activeWindow;
-            delete stateToStore.fakeNow;
             delete stateToStore.config;
 
             const contentKey = `${sleepWindowContentKeyPrefix}${instanceId}`;

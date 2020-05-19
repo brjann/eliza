@@ -44,8 +44,8 @@ export default {
 		onShowPopup(data: string | ActionData) {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
-
 			const popupId = (typeof data === 'string') ? data : data.popupid;
+
 			if (popupId !== thatAny.id) return;
 
 			that.isVisible = true;

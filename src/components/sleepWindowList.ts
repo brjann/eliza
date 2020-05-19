@@ -423,8 +423,8 @@ export default {
 		},
 	},
 	computed: {
+		...mapFields(['fakeNow']),
 		...mapFields('sleepWindow', [
-			'fakeNow',
 			'activeWindow',
 			'config',
 		]),
@@ -433,7 +433,9 @@ export default {
 		]),
 		now(): string {
 			const thatAny = this as any;
-			return thatAny.$store.getters['sleepWindow/now'];
+			const now = thatAny.$store.getters['now'];
+
+			return now;
 		},
 		sortedWindows() {
 			const windows: SleepWindow[] = this.windows;
