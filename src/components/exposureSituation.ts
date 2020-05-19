@@ -1,3 +1,4 @@
+import eventBus from '../other/eventBus';
 import { ExposureSituation, Exposure } from "../models/exposureModels";
 import exposure from './exposure';
 
@@ -48,6 +49,7 @@ const template = `
 type Data = {
     isEditing: boolean,
     newExposure: Exposure,
+    lastSavedExposures: Exposure[],
 };
 
 function newExposureDefault(): Exposure {
@@ -91,9 +93,14 @@ export default {
         return {
             isEditing: false,
             newExposure: newExposureDefault(),
+            lastSavedExposures: [],
         }
     },
     created() {
+        const that = this as unknown as Data;
+        const thatAny = this as any;
+
+        that.lastSavedExposures = JSON.parse(JSON.stringify(thatAny.situation.exposures));
     },
     mounted() {
     },
@@ -107,7 +114,17 @@ export default {
             that.isEditing = !that.isEditing;
         },
         onSave() {
+            const that = this as unknown as Data;
             const thatAny = this as any;
+            const situation: ExposureSituation = thatAny.situation;
+
+            // Show popup if first exposure was planned
+            const hadPlannedExposures = that.lastSavedExposures && that.lastSavedExposures.some(e => e.isPlanned);
+            const hasPlannedExposures = situation && situation.exposures && situation.exposures.some(e => e.isPlanned);
+            if (!hadPlannedExposures && hasPlannedExposures) {
+                eventBus.$emit('action', 'popup', { popupid: 'exposure_first' });
+            }
+            that.lastSavedExposures = JSON.parse(JSON.stringify(thatAny.situation.exposures));
 
             thatAny.$emit('save');
         },
