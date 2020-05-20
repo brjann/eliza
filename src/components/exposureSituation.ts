@@ -36,11 +36,12 @@ const template = `
                     :exposure="newExposure"
                     :placeHolder="labelAddOwnExposure"
                     :isEditing="isEditing"
+                    @next="onNewExposureNext"
                 />
             </div>
 
             <div v-if="isEditing">
-                <button class="btn btn-block btn-primary" @click="onEditSaveClick">{{ labelSaveButton }}</button>
+                <button ref="saveButtonRef" class="btn btn-block btn-primary" @click="onEditSaveClick">{{ labelSaveButton }}</button>
             </div>
         </div>
     </div>
@@ -143,7 +144,12 @@ export default {
 
             thatAny.isEditing = false;
             thatAny.$emit('save');
-        }
+        },
+        onNewExposureNext() {
+            const thatAny = this as any;
+
+            thatAny.$refs.saveButtonRef.focus();
+        },
     },
     computed: {
         visibleExposures(): Exposure[] {

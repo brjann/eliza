@@ -11,8 +11,7 @@ const template = `
                 <img v-else class="icon-expand" :class="{ 'rotate-180': isExpanded }" src="icons/downArrowActive.svg" alt="Expandera"/>
             </div>
 
-            <!-- <input v-if="placeHolder" v-model="exposure.description" :placeholder="placeHolder" /> -->
-            <span v-if="placeHolder" ref="inputRef" contenteditable @input="onInput" @click="onInputClick" @blur="onInputBlur" class="solution-summary py-2 px-4">{{placeHolder}}</span>
+            <span v-if="placeHolder" ref="inputRef" contenteditable @input="onInput" v-on:keypress.enter.prevent="onInputEnter" @click="onInputClick" @blur="onInputBlur" class="solution-summary py-2 px-4">{{placeHolder}}</span>
             <span v-else class="solution-summary py-2 px-4">{{ exposure.description }}</span>
 
             <div class="solution-summary-icons ml-auto">
@@ -282,6 +281,11 @@ export default {
             if (!event.target.innerText || !event.target.innerText.trim()) {
                 event.target.innerText = thatAny.placeHolder;
             }
+        },
+        onInputEnter() {
+            const thatAny = this as any;
+
+            thatAny.$emit('next');
         },
     },
     computed: {
