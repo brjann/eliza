@@ -30,6 +30,7 @@ import exposurePickSituations from './exposurePickSituations';
 import exposureList from './exposureList';
 import alcoholConfiguration from './alcoholConfiguration';
 import alcoholGoal from './alcoholGoal';
+import alcoholList from './alcoholList';
 import instructionsOverlay from './instructionsOverlay';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
@@ -585,6 +586,7 @@ function getWorksheetComponent() {
 			exposureList,
 			alcoholConfiguration,
 			alcoholGoal,
+			alcoholList,
 			instructionsOverlay,
 			range,
 			popupPage,

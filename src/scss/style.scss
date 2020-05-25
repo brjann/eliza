@@ -247,6 +247,7 @@ h1 {
 	border: 1px solid $blue-dark;
 	border-top: 7px solid $blue-dark;
 	color: $blue-dark;
+	font-size: 1.85rem;
 
 	tr {
 		border: 1px solid $blue-dark;
@@ -262,7 +263,30 @@ h1 {
 				text-align: right;
 			}
 		}
+	}
 
+	&.simple {
+		tr {
+			border: none;
+
+			td {
+				padding-top: 0.2rem;
+				padding-bottom: 0.2rem;
+				font-size: 1.75rem;
+
+				&:nth-child(1) {
+					font-weight: normal;
+				}
+			}
+
+			&:nth-child(1) {
+				border-bottom: 1px solid $blue-dark;
+
+				td {
+					font-weight: bold;
+				}
+			}
+		}
 	}
 }
 
