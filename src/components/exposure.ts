@@ -14,11 +14,14 @@ const template = `
             <span v-if="placeHolder" ref="inputRef" contenteditable @input="onInput" v-on:keypress.enter.prevent="onInputEnter" @click="onInputClick" @blur="onInputBlur" class="solution-summary py-2 px-4">{{placeHolder}}</span>
             <span v-else class="solution-summary py-2 px-4">{{ exposure.description }}</span>
 
-            <div class="solution-summary-icons ml-auto">
-                <div v-if="exposure.isReviewed" class="solution-summary-icon">
-                    <img class="icon-solution" src="icons/checkWhite.svg" alt="Har utvärderat!"/>
-                </div>
-            </div>
+            <span class="solution-summary-icons ml-auto">
+                <span v-if="exposure.isReviewed" class="solution-summary-icon">
+                    <img class="icon-solution" src="icons/checkWhite.svg" alt="Utvärderad!"/>
+                </span>
+                <span v-else-if="exposure.isPlanned" class="solution-summary-icon">
+                    <img class="icon-solution" src="icons/clockActive.svg" alt="Planerad!"/>
+                </span>
+            </span>
         </div>
 
         <div class="solution-content mt-3" v-if="isExpanded && !isEditing">
@@ -65,6 +68,12 @@ const template = `
                 </div>
 
                 <div class="inner-review-div">
+                    <div>
+                        <label class="pr-5">
+                            <p>{{ labelReviewTitle }}</p>
+                        </label>
+                    </div>
+
                     <label class="pr-5">
                         <p>{{ labelReviewSummary }}</p>
                     </label>
@@ -163,6 +172,10 @@ export default {
             type: String,
             default: 'Hur mycket motstånd kände du?'
         },
+        labelReviewTitle: {
+            type: String,
+            default: 'Utvärdera'
+        },
         placeHolder: {
             type: String,
             default: ''
@@ -211,12 +224,14 @@ export default {
             this.updateHashes();
         },
         onSaveButtonClick() {
+            const that = this as unknown as Data;
             const thatAny = this as any;
 
             const exposure: Exposure = thatAny.exposure;
             exposure.isPlanned = !!exposure.plan && !!exposure.plan.trim() && exposure.planResistance !== undefined;
 
             this.updateHashes();
+            that.isExpanded = false;
 
             thatAny.$emit('save');
         },
@@ -226,12 +241,14 @@ export default {
             that.showReview = true;
         },
         onSaveReviewButtonClick() {
+            const that = this as unknown as Data;
             const thatAny = this as any;
 
             const exposure: Exposure = thatAny.exposure;
             exposure.isReviewed = !!exposure.reviewSummary && !!exposure.reviewSummary.trim() && exposure.reviewResistance !== undefined;
 
             this.updateHashes();
+            that.isExpanded = false;
 
             thatAny.$emit('save');
         },
