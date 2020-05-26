@@ -898,6 +898,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-resistance-high="Mycket"
     label-count="Hur många gånger har du gjort det?"
     label-save-button="Spara"
+    label-review-title="Utvärdera"
     label-review-button="Utvärdera"
     label-review-summary="Hur jobbigt var det?"
     label-review-summary-input="Skriv här"
