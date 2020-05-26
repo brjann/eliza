@@ -3,24 +3,25 @@ import { SectionFooterMenuItem, SectionFooterMenuItemId } from '../models';
 
 const template = `
 	<div v-if="menuItems.length" class="section-footer-menu">
-		<div class="menu-items d-flex cursor-pointer">
+		<div class="menu-items d-flex cursor-pointer bg-c-blue-medium">
 			<div
 				v-for="menuItem in menuItems"
-				class="flex-grow-1 text-center p-4 font-weight-bold d-flex justify-content-center align-items-center"
-				:class="[ ...menuItemClasses(menuItem) ]"
+				class="menu-item flex-grow-1 text-center m-2 font-weight-bold d-flex justify-content-center align-items-center"
 				@click="onMenuItemClicked(menuItem)"
 			>
-				<img
-					:src="menuItem.displayIcon"
-					class="mr-2"
-					:class="[ ...displayIconClasses(menuItem) ]"
-					style="width:1.7rem; height: 1.7rem;"
-				/>
-				<span
-					:class="[ ...displayTextClasses(menuItem) ]"
-				>
-					{{ menuItem.displayText }}
-				</span>
+				<button class="menu-item-button no-button d-flex align-items-center justify-content-center" :class="[ ...menuItemButtonClasses(menuItem) ]">
+					<img
+						:src="menuItem.displayIcon"
+						class="mr-2"
+						:class="[ ...displayIconClasses(menuItem) ]"
+						style="width: 1.6rem; height: 1.6rem;"
+					/>
+					<span
+						:class="[ ...displayTextClasses(menuItem) ]"
+					>
+						{{ menuItem.displayText }}
+					</span>
+				</button>
 			</div>
 		</div>
 	</div>
@@ -78,11 +79,11 @@ export default {
 			const that = this as unknown as Data;
 			return that.selectedId === menuItem.id;
 		},
-		menuItemClasses(menuItem: SectionFooterMenuItem): string[] {
+		menuItemButtonClasses(menuItem: SectionFooterMenuItem): string[] {
 			if (this.isSelected(menuItem)) {
-				return ['bg-c-blue-dark']
+				return ['selected'];
 			} else {
-				return ['bg-c-blue-medium'];
+				return [];
 			}
 		},
 		displayIconClasses(menuItem: SectionFooterMenuItem): string[] {
