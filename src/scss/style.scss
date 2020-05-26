@@ -1724,53 +1724,6 @@ div.bubble.collapsable:first-child {
 		}
 	}
 
-	table.registered-dates {
-		width: 100%;
-		border: 1px;
-		white-space: nowrap;
-
-		thead {
-			background-color: $blue-dark;
-			color: $white;
-			font-size: 1.5rem;
-			font-weight: normal;
-
-			th {
-				padding: 0.5rem 1rem;
-			}
-		}
-
-		tbody {
-			th {
-				font-size: 1.3rem;
-				letter-spacing: -0.05rem;
-				color: $blue-dark;
-				font-weight: normal;
-				padding: 0.5rem 0;
-			}
-
-			tr {
-				border-bottom-style: solid;
-				border-bottom-width: 0.2rem;
-				border-bottom-color: $grey-bright;
-			}
-
-			td {
-				font-size: 2rem;
-			}
-		}
-
-		tfoot {
-			background-color: $blue-dark;
-			color: $white;
-
-			td {
-				padding: 1.5rem 0;
-				font-weight: bold;
-			}
-		}
-	}
-
 	&.sleep-window-list {
 		.icon {
 			width: 2.8rem;
@@ -1815,6 +1768,63 @@ div.bubble.collapsable:first-child {
 		.inactive {
 			color: #000000;
 			opacity: 0.15;
+		}
+	}
+}
+
+.registered-dates,
+.alcohol-results
+ {
+	width: 100%;
+	border: 1px;
+	white-space: nowrap;
+
+	thead {
+		background-color: $blue-dark;
+		color: $white;
+		font-size: 1.5rem;
+		font-weight: normal;
+
+		th {
+			padding: 0.5rem 1rem;
+		}
+	}
+
+	tbody {
+		th {
+			font-size: 1.3rem;
+			letter-spacing: -0.05rem;
+			color: $blue-dark;
+			font-weight: normal;
+			padding: 0.5rem 0;
+		}
+
+		tr {
+			border-bottom-style: solid;
+			border-bottom-width: 0.2rem;
+			border-bottom-color: $grey-bright;
+		}
+
+		td {
+			font-size: 2rem;
+		}
+
+		.table-section {
+			background-color: $blue-dark;
+			color: $white;
+			border: none;
+
+			td,
+			th {
+				padding: 1.5rem 0;
+				font-weight: bold;
+				font-size: 2rem;
+				color: $white;
+			}
+
+			&+.table-section {
+				border-top: 1px solid rgba($blue-medium, 0.5);
+			}
 		}
 	}
 }
@@ -2084,6 +2094,37 @@ div.bubble.collapsable:first-child {
 
 			&:nth-child(2) {
 				text-align: right;
+			}
+		}
+	}
+}
+
+.alcohol-list-weeks {
+	margin-top: 3rem;
+
+	.alcohol-list-week {
+		.title {
+			color: $blue-dark;
+		}
+
+		&+.alcohol-list-week {
+			margin-top: 3rem;
+		}
+
+		.alcohol-results {
+			table-layout: fixed;
+
+			th {
+				font-size: 2rem;
+				text-align: center;
+				color: $grey-medium;
+			}
+
+			td,th {
+				font-weight: normal;
+
+				padding-left: 1.5rem;
+				padding-right: 1.5rem;
 			}
 		}
 	}

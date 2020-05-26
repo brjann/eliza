@@ -82,10 +82,9 @@ const template = `
 							<img v-else-if="entry" :src="getQualityIcon(0)" class="icon mr-3"/>
 						</td>
 					</tr>
-				</tbody>
-				<tfoot>
-					<tr :class="{ 'bg-c-pink-bright': datesToRegister(window).length , 'c-orange-medium': datesToRegister(window).length}">
-						<td colspan="2"><span class="ml-3">{{ labelAverage }}</span></td>
+
+					<tr class="table-section" :class="{ 'bg-c-pink-bright': datesToRegister(window).length }">
+						<td colspan="2" :class="{ 'c-orange-medium': datesToRegister(window).length}"><span class="ml-3">{{ labelAverage }}</span></td>
 						<td>
 							<span v-if="!datesToRegister(window).length" class="font-weight-bold">{{ averageQualityDisplay(window) }}</span>
 							<img v-else :src="getQualityIcon(0)" class="icon"/>
@@ -97,7 +96,7 @@ const template = `
 							</div>
 						</td>
 					</tr>
-				</tfoot>
+				</tbody>
 			</table>
 
 			<!-- NOW FEJKERI -->

@@ -5,7 +5,7 @@ import _ from 'lodash';
 import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { AlcoholContentIdentifiers, AlcoholState, AlcoholGoal, AlcoholLimits, AlcoholEntry } from '../models/alcoholModels';
+import { AlcoholContentIdentifiers, AlcoholState, AlcoholGoal, AlcoholLimits, AlcoholEntry, AlcoholWeekResult } from '../models/alcoholModels';
 import { areLimitsNoDrinking } from '../other/alcoholHelpers';
 
 const contentKeyPrefix = '__alcohol_';
@@ -21,6 +21,7 @@ function defaultState(): AlcoholState {
             drinksPerWeek: undefined,
         },
         entries: [],
+        weekResults: [],
     }
 }
 
@@ -74,6 +75,18 @@ const alcoholStore = {
         },
     },
     actions: {
+        async updateWeekResults(context: any) {
+            const result: AlcoholWeekResult[] = [
+                {
+                    weekStart: '2020-05-25',
+                },
+                {
+                    weekStart: '2020-05-18',
+                }
+            ];
+
+            context.state.weekResults = result;
+        },
         load: _.debounce(async (context: any, contentIdentifiers: AlcoholContentIdentifiers) => {
             const { namespace, instanceId } = contentIdentifiers;
 
@@ -113,6 +126,8 @@ const alcoholStore = {
             context.commit('setEntries', entries);
             context.commit('setLimits', limits);
 
+            await context.dispatch('updateWeekResults');
+
             eventBus.$emit('alcoholStoreLoaded');
         }, 500),
         save: _.debounce(async (context: any, contentIdentifiers: AlcoholContentIdentifiers) => {
@@ -121,6 +136,7 @@ const alcoholStore = {
             const apiContent: APIContent = {};
 
             const stateToStore = JSON.parse(JSON.stringify(context.state)) as AlcoholState;
+            delete stateToStore.weekResults;
 
             const contentKey = `${contentKeyPrefix}${instanceId}`;
             apiContent[namespace] = {};
