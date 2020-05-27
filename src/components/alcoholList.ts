@@ -3,7 +3,7 @@ import { mapFields } from 'vuex-map-fields';
 
 import eventBus from '../other/eventBus';
 import alcoholLimits from './alcoholLimits';
-import { AlcoholWeekResult } from '../models/alcoholModels';
+import { AlcoholWeekResult, AlcoholDayResult, AlcoholResult } from '../models/alcoholModels';
 import { DateTime } from 'luxon';
 
 const template = `
@@ -30,22 +30,28 @@ const template = `
                                 <td colspan="7">{{ labelDrinksPerDay }}</td>
                             </tr>
                             <tr>
-                                <th>Må</th>
-                                <th>Ti</th>
-                                <th>On</th>
-                                <th>To</th>
-                                <th>Fr</th>
-                                <th>Lö</th>
-                                <th>Sö</th>
+                                <th v-for="(day, index) in week.dayResults" class="text-center" :class="{ registered: isDayRegistered(day) }">
+                                    <span>{{ weekDays[index] }}</span>
+                                </th>
                             </tr>
                             <tr>
-                                <td>?</td>
-                                <td>?</td>
-                                <td>?</td>
-                                <td>?</td>
-                                <td>?</td>
-                                <td>?</td>
-                                <td>?</td>
+                                <td v-for="day in week.dayResults" class="drinks text-center">
+                                    <div class="drinks-container d-flex align-items-center justify-content-center">
+                                        <span v-if="isDayRegistered(day)">{{ drinksDisplay(day) }}</span>
+                                        <span v-else-if="!isDayRegistrationRequired(day)"></span>
+                                        <img v-else src="icons/missingDay.svg" class="icon" />
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td v-for="day in week.dayResults">
+                                    <div class="drinks-container d-flex align-items-center justify-content-center">
+                                        <img v-if="isDayRegistered(day) && isDayGoalMet(day)" class="icon success" src="icons/successBlack.svg" />
+                                        <img v-else-if="isDayRegistered(day) && !isDayGoalMet(day)" class="icon failure" src="icons/failureBlack.svg" />
+                                        <span v-else-if="!isDayRegistrationRequired(day)"></span>
+                                        <img v-else="!isDayRegistered(day)" src="icons/missingDay.svg" class="icon" />
+                                    </div>
+                                </td>
                             </tr>
 
                             <tr class="table-section">
@@ -61,10 +67,19 @@ const template = `
                 </div>
             </div>
         </div>
+
+        <!-- NOW FEJKERI -->
+        <div class="p-3 mt-5 mb-5" style="border: 2px solid red">
+            <strong>Fejka dagens datum:</strong>
+            <input :value="now" disabled/>
+            <span class="cursor-pointer no-select" style="color: green; font-size:5rem;" @click="decFakeNow">&#xab</span>
+            <span class="cursor-pointer no-select" style="color: green; font-size:5rem; float: right" @click="incFakeNow">&#xbb</span>
+        </div>
     </div>
 `;
 
 type Data = {
+    weekDays: string[]
 };
 
 export default {
@@ -112,6 +127,7 @@ export default {
     template,
     data: (): Data => {
         return {
+            weekDays: [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö' ],
         }
     },
     created() {
@@ -121,8 +137,25 @@ export default {
     destroyed() {
     },
     methods: {
-        onRegisterClick() {
+        decFakeNow() {
+            const thatAny = this as any;
+            const fakeNow = DateTime.fromISO(thatAny.fakeNow);
 
+            thatAny.fakeNow = fakeNow.minus({'days': 1}).toISODate();
+            thatAny.$store.dispatch('alcohol/updateWeekResults');
+        },
+        incFakeNow() {
+            const thatAny = this as any;
+            const fakeNow = DateTime.fromISO(thatAny.fakeNow);
+
+            thatAny.fakeNow = fakeNow.plus({'days': 1}).toISODate();
+            thatAny.$store.dispatch('alcohol/updateWeekResults');
+        },
+        onRegisterClick() {
+            eventBus.$emit('alcoholRegister');
+            eventBus.$emit('goto', {
+                target: '<alcohol-register>'
+            });
         },
         weekTitleDisplay(week: AlcoholWeekResult): string {
             const thatAny = this as any;
@@ -138,8 +171,25 @@ export default {
 
             return `<strong>${thatAny.labelWeek} ${weekNumber}.</strong> ${weekStartStr} - ${weekEndStr}`;
         },
+        isDayRegistered(dayResult: AlcoholDayResult): boolean {
+            return dayResult.result === AlcoholResult.GoalMet || dayResult.result === AlcoholResult.GoalNotMet;
+        },
+        isDayRegistrationRequired(dayResult: AlcoholDayResult): boolean {
+            return dayResult.result === AlcoholResult.Unregistered;
+        },
+        isDayGoalMet(dayResult: AlcoholDayResult): boolean {
+            return dayResult.result === AlcoholResult.GoalMet;
+        },
+        drinksDisplay(dayResult: AlcoholDayResult): string {
+            if (this.isDayRegistered(dayResult)) {
+                return dayResult.drinks.toString();
+            } else {
+                return ' ';
+            }
+        },
     },
     computed: {
+        ...mapFields(['fakeNow']),
         ...mapFields('alcohol', [
             'weekResults'
         ]),

@@ -1,11 +1,12 @@
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
+import { DateTime } from 'luxon';
 import _ from 'lodash';
 
 import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { AlcoholContentIdentifiers, AlcoholState, AlcoholGoal, AlcoholLimits, AlcoholEntry, AlcoholWeekResult } from '../models/alcoholModels';
+import { AlcoholContentIdentifiers, AlcoholState, AlcoholGoal, AlcoholLimits, AlcoholEntry, AlcoholWeekResult, AlcoholDayResult, AlcoholResult } from '../models/alcoholModels';
 import { areLimitsNoDrinking } from '../other/alcoholHelpers';
 
 const contentKeyPrefix = '__alcohol_';
@@ -76,16 +77,83 @@ const alcoholStore = {
     },
     actions: {
         async updateWeekResults(context: any) {
-            const result: AlcoholWeekResult[] = [
-                {
-                    weekStart: '2020-05-25',
-                },
-                {
-                    weekStart: '2020-05-18',
-                }
-            ];
+            const state: AlcoholState = context.state;
+            if (!state.startDate) return;
 
-            context.state.weekResults = result;
+            const result: AlcoholWeekResult[] = [];
+            const now = DateTime.fromISO(context.rootGetters.now);
+            const start = DateTime.fromISO(state.startDate);
+
+            // Go through all weeks from start week to today
+            const firstMonday = start.startOf('week');
+            let weekStart = firstMonday;
+            while (weekStart <= now) {
+                const weekResult: AlcoholWeekResult = {
+                    weekStart: weekStart.toISODate(),
+                    dayResults: []
+                };
+
+                // Go through each day of the week
+                for (let day = weekStart; day < weekStart.plus({ days: 7 }); day = day.plus({ days: 1 })) {
+                    const isoDay = day.toISODate();
+                    const dayResult: AlcoholDayResult = {
+                        date: isoDay,
+                        drinks: 0,
+                        result: AlcoholResult.Unregistered
+                    };
+
+                    const entry = state.entries.find(e => e.date === isoDay);
+                    if (day < start) {
+                        dayResult.result = AlcoholResult.UnregisteredBeforeStart;
+                    } else if (day > now) {
+                        dayResult.result = AlcoholResult.UnregisteredInFuture;
+                    } else if (!entry || entry.drinks === undefined) {
+                        dayResult.result = AlcoholResult.Unregistered;
+                    } else {
+                        dayResult.drinks = entry.drinks;
+                        dayResult.result = (entry.drinks > (state.limits.drinksPerDay || 0)) ? AlcoholResult.GoalNotMet : AlcoholResult.GoalMet;
+                    }
+
+                    weekResult.dayResults.push(dayResult);
+                }
+
+                result.push(weekResult);
+                weekStart = weekStart.plus({weeks: 1});
+            }
+
+            context.state.weekResults = result.reverse();
+        },
+        async datesToRegister(context: any): Promise<string[]> {
+            const state: AlcoholState = context.state;
+            if (!state.startDate) return [];
+
+            const result: string[] = [];
+
+            const now = DateTime.fromISO(context.rootGetters.now);
+            let date =  DateTime.fromISO(state.startDate);
+            while (date <= now) {
+                const isoDate = date.toISODate();
+                if (!state.entries.find(d => d.date === isoDate)) {
+                    result.push(isoDate);
+                }
+                date = date.plus({ days: 1 });
+            }
+
+            return result;
+        },
+        async register(context: any, entries: AlcoholEntry[]) {
+            const state: AlcoholState = context.state;
+
+            for (const entry of entries) {
+                const existingIndex = state.entries.findIndex(e => e.date === entry.date);
+                if (existingIndex !== -1) {
+                    state.entries[existingIndex] = entry;
+                } else {
+                    state.entries.push(entry);
+                }
+            }
+
+            context.dispatch('updateWeekResults');
         },
         load: _.debounce(async (context: any, contentIdentifiers: AlcoholContentIdentifiers) => {
             const { namespace, instanceId } = contentIdentifiers;

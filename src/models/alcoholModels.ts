@@ -11,7 +11,7 @@ export type AlcoholLimits = {
 
 export type AlcoholEntry = {
     date: string,
-    drinks: number,
+    drinks: number | undefined,
 };
 
 export enum AlcoholGoal {
@@ -20,8 +20,23 @@ export enum AlcoholGoal {
     ManagedDrinking,
 };
 
+export enum AlcoholResult {
+    UnregisteredBeforeStart,
+    Unregistered,
+    UnregisteredInFuture,
+    GoalMet,
+    GoalNotMet,
+};
+
+export type AlcoholDayResult = {
+    date: string,
+    drinks: number,
+    result: AlcoholResult,
+};
+
 export type AlcoholWeekResult = {
     weekStart: string,
+    dayResults: AlcoholDayResult[],
 };
 
 export type AlcoholState = {

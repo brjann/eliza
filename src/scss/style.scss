@@ -1721,19 +1721,6 @@ div.bubble.collapsable:first-child {
 		}
 	}
 
-	.within-sleep-window,
-	#sleepWindowWithinPopup {
-		.icon {
-			&.success {
-				@include filter-green-medium;
-			}
-
-			&.failure {
-				@include filter-orange-dark;
-			}
-		}
-	}
-
 	#sleepWindowWithinPopup {
 		.section {
 			border-top: 1px solid $blue-medium;
@@ -1807,6 +1794,20 @@ div.bubble.collapsable:first-child {
 		.inactive {
 			color: #000000;
 			opacity: 0.15;
+		}
+	}
+}
+
+.within-sleep-window,
+#sleepWindowWithinPopup,
+.alcohol-results {
+	.icon {
+		&.success {
+			@include filter-green-medium;
+		}
+
+		&.failure {
+			@include filter-orange-dark;
 		}
 	}
 }
@@ -2155,8 +2156,18 @@ div.bubble.collapsable:first-child {
 
 			th {
 				font-size: 2rem;
-				text-align: center;
 				color: $grey-medium;
+
+				&.registered {
+					color: $grey-dark;
+				}
+			}
+
+			tr:not(.table-section) {
+				td,th {
+					padding-top: 0.75rem;
+					padding-bottom: 0.75rem;
+				}
 			}
 
 			td,th {
@@ -2164,6 +2175,19 @@ div.bubble.collapsable:first-child {
 
 				padding-left: 1.5rem;
 				padding-right: 1.5rem;
+			}
+
+			.drinks-container {
+				min-height: 2rem;
+
+				.icon {
+					width: 2rem;
+					height: 2rem;
+				}
+			}
+
+			.drinks {
+				color: $blue-dark;
 			}
 		}
 	}

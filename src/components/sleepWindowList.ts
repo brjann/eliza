@@ -348,7 +348,7 @@ export default {
 		},
 		getQualityIcon(quality: number) {
 			if (quality === 0) {
-				return `icons/sleepwindow/missingDay.svg`;
+				return `icons/missingDay.svg`;
 			} else {
 				return `icons/sleepwindow/quality_${quality}_active.svg`;
 			}
