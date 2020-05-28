@@ -23,6 +23,8 @@ const template = `
 					</span>
 				</button>
 			</div>
+
+			<div class="background" :style="{ width: calcBackgroundWidth(), left: calcBackgroundLeft() }"></div>
 		</div>
 	</div>
 `;
@@ -61,6 +63,7 @@ export default {
 	methods: {
 		onSet(sectionIndex: number, menuItems: SectionFooterMenuItem[], selectedId: SectionFooterMenuItemId) {
 			const that = this as unknown as Data;
+			const thatAny = this as any;
 
 			if (String(sectionIndex) !== String(that.sectionIndex)) return;
 
@@ -99,6 +102,21 @@ export default {
 			} else {
 				return ['c-blue-dark', 'opacity-65'];
 			}
+		},
+		calcBackgroundWidth(): string {
+			const that = this as unknown as Data;
+			if (!that.menuItems.length) return '0';
+
+			const percentage = 100 / that.menuItems.length;
+			return `${percentage}%`;
+		},
+		calcBackgroundLeft(): string {
+			const that = this as unknown as Data;
+			if (!that.menuItems.length || !that.selectedId) return '0';
+
+			const index = that.menuItems.findIndex(m => m.id === that.selectedId);
+			const percentage = that.menuItems.length ? 100 * ((index) / that.menuItems.length) : 0;
+			return `${percentage}%`;
 		}
 	},
 	computed: {
