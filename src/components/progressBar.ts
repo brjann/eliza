@@ -1,6 +1,6 @@
 const percentageLabelWidth = 30;
 const template = `
-	<div class="eliza-progress-bar mx-auto w-100">
+	<div class="eliza-progress-bar">
 		<div class="bar-background">
 			<div class="bar-foreground" :style="{ width: percentageStr }">
 			</div>

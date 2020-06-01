@@ -7,9 +7,9 @@ import progressBar from './progressBar';
 
 const template = `
     <div class="exposure exposure-pick-situations">
-        <div class="questions">
-            <progress-bar v-model="decidedCount" :count="availableSituations.length" class="px-3 pt-3" />
+        <progress-bar v-model="decidedCount" :count="availableSituations.length" />
 
+        <div class="questions">
             <div class="description px-4">
                 {{ currentDescription }}
             </div>

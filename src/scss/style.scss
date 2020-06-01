@@ -2043,6 +2043,25 @@ div.bubble.collapsable:first-child {
 }
 
 .exposure-pick-situations {
+	.eliza-progress-bar {
+		@include media-breakpoint-up(lg) {
+			margin-left: -$card-padding;
+			margin-right: -$card-padding;
+		}
+
+		margin-bottom: -1.5rem;
+
+		.bar-background {
+			background-color: $white;
+		}
+
+		.percentage-label {
+			background-image: url('../icons/percentageLabelExposure.svg');
+			color: $bluegreen-medium;
+			filter: none;
+		}
+	}
+
 	.questions {
 		display: flex;
 		flex-direction: column;
