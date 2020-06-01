@@ -27,7 +27,6 @@ function defaultVolatileData(): ProblemSolvingSolutionVolatileData {
         prosHash: '',
         consHash: '',
         invalidPlan: false,
-        invalidWhen: false,
     };
 }
 

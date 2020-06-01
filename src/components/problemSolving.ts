@@ -8,6 +8,7 @@ import bubble from './bubble';
 import bubblePage from './bubblePage';
 import popup from './popup';
 import popupPage from './popupPage';
+import datePicker from './datePicker';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 import { ProblemSolvingSolution } from '../models/problemSolvingModels';
 
@@ -53,20 +54,24 @@ function createTemplate(problemSolvingComponent: any) : string {
 						<textarea rows="3" :placeholder="labelSolutionPlanInput" v-model="solution.plan" :class="{'invalid-input': solution.volatileData.invalidPlan}"></textarea>
 
 						<label v-if="!solution.planned || solution.volatileData.showWhen">
-							<p>{{ labelSolutionPlanWhen }} <span v-if="solutionWhenMaxDays">(0 - {{ solutionWhenMaxDays }})</span></p>
-						</label>
-
-						<input v-if="!solution.planned || solution.volatileData.showWhen" type="number" v-model="solution.volatileData.whenInDays" @input="onSolutionWhenDaysChanged(solution)" :placeholder="labelSolutionPlanWhenInput" :class="{'invalid-input': solution.volatileData.invalidWhen}"/>
-						<label v-if="solution.volatileData.whenInDays || solution.planned" @click="toggleShowWhen(solution)">
-							<p class="d-flex">
-								<img class="icon-solution" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
-								<span v-if="solution.volatileData.whenInDays !== '' && (!solution.volatileData.whenInDays || isNaN(solution.volatileData.whenInDays) || Number(solution.volatileData.whenInDays) < 0 || (solutionWhenMaxDays && Number(solution.volatileData.whenInDays)) > Number(solutionWhenMaxDays))" class="text-danger">Felaktigt antal dagar</span></span>
-								<span v-else>{{ labelSolutionPlannedWhen }} &nbsp;<span>{{ formatWhenDate(solution.when) }}</span></span>
+							<p class="d-flex align-items-center">
+								<span>{{ labelSolutionPlanWhenDate }}</span>
 							</p>
 						</label>
 
-						<button v-if="!solution.planned || hasSolutionChanged(solution)" class="btn btn-block btn-primary mt-4" @click="save(solution)">Spara</button>
-						<button class="btn btn-block btn-primary mt-4" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
+						<date-picker v-if="!solution.planned || solution.volatileData.showWhen" v-model="solution.when" :dates="solution.planned ? [] : planWhenDates" print-out-today />
+
+						<label v-if="solution.planned && !solution.volatileData.showWhen" @click="toggleShowWhen(solution)">
+							<p class="d-flex">
+								<img class="icon-solution" src="icons/calendarBlueGreenDark.svg"/>&nbsp;&nbsp;
+								<span>{{ labelSolutionPlannedWhen }} &nbsp;<span>{{ formatWhenDate(solution.when) }}</span></span>
+							</p>
+						</label>
+
+						<div v-if="(!solution.planned || hasSolutionChanged(solution)) || (solution.planned && !solution.volatileData.showReview && !isReviewed(solution))" class="mt-5">
+							<button v-if="!solution.planned || hasSolutionChanged(solution)" class="btn btn-block btn-primary" @click="save(solution)">Spara</button>
+							<button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
+						</div>
 
 						<div v-if="!solution.planned">${problemSolvingComponent.bubbleSolutionPlan}</div>
 						<div v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">${problemSolvingComponent.bubbleSolutionPlanned}</div>
@@ -131,9 +136,9 @@ export default {
 			type: String,
 			default: 'Skriv din plan här'
 		},
-		labelSolutionPlanWhen: {
+		labelSolutionPlanWhenDate: {
 			type: String,
-			default: 'Välj om hur många dagar du ska utvärdera:'
+			default: 'När ska du utvärdera?'
 		},
 		labelSolutionPlanWhenInput: {
 			type: String,
@@ -177,6 +182,7 @@ export default {
 		bubblePage,
 		popup,
 		popupPage,
+		datePicker,
 	},
 	computed: {
 		...mapMultiRowFields('problemSolving', [
@@ -185,6 +191,19 @@ export default {
 		pickedSolutions(): ProblemSolvingSolution[] {
 			const solutions = this.solutions as unknown as ProblemSolvingSolution[];
 			return solutions.filter(solution => solution.picked);
+		},
+		planWhenDates(): string[] {
+			const thatAny = this as any;
+			const firstDate = DateTime.local();
+			const maxDays = Number(thatAny.solutionWhenMaxDays) || 14;
+			const endDate = firstDate.plus({ days: Number(maxDays) });
+
+			const result = [];
+			for (let date = firstDate; date <= endDate; date = date.plus({ days: 1 })) {
+				result.push(date.toISODate());
+			}
+
+			return result;
 		},
 	},
 	render(h: any) {
@@ -227,14 +246,9 @@ export default {
 			const that = this as any;
 
 			// Check that input is valid
-			if (solution.volatileData.whenInDays !== '') {
-				const inDays = solution.volatileData.whenInDays ? Number(solution.volatileData.whenInDays) : NaN;
-				solution.volatileData.invalidWhen = (isNaN(inDays) || inDays < 0 || (that.solutionWhenMaxDays && inDays > Number(that.solutionWhenMaxDays)));
-				solution.volatileData.invalidPlan = (solution.plan.trim() === '');
-
-				if (solution.volatileData.invalidWhen || solution.volatileData.invalidPlan) {
-					return;
-				}
+			solution.volatileData.invalidPlan = (solution.plan.trim() === '');
+			if (solution.volatileData.invalidPlan) {
+				return;
 			}
 
 			// Show popup
@@ -294,6 +308,8 @@ export default {
 				} else {
 					solution.volatileData.show = false;
 				}
+
+				solutionToToggle.volatileData.showWhen = false;
 			}
 		},
 		hideAllSolutions() {
@@ -314,18 +330,6 @@ export default {
 		},
 		isOptionSelected(option: string, solution:any) {
 			return solution.reviewOptions.includes(option)
-		},
-		onSolutionWhenDaysChanged(solution: any) {
-			if (!solution.volatileData.whenInDays) {
-				solution.when = '';
-				return;
-			}
-
-			solution.when = DateTime
-				.local()
-				.plus({'days': solution.volatileData.whenInDays})
-				.toISO();
-
 		},
 		formatWhenDate(date: string) : string {
 			if (!date) return '';
@@ -353,36 +357,7 @@ export default {
 			this.showPopup = '';
 		},
 		toggleShowWhen(solution: any) {
-			let whenInDays = '';
-
-			if (solution.volatileData.showWhen) {
-				solution.volatileData.showWhen = false;
-				return;
-			}
-
-			if (solution.when) {
-				const when = DateTime.fromISO(solution.when)
-				let now = DateTime.local();
-
-				let calculatedWhenInDays = DateTime
-					.fromObject({
-						year: when.year,
-						month: when.month,
-						day: when.day
-					})
-					.diff(DateTime.fromObject({
-						year: now.year,
-						month: now.month,
-						day: now.day
-					}), 'days')
-					.days;
-
-				whenInDays = calculatedWhenInDays < 0 ? '' : String(calculatedWhenInDays);
-			}
-
-			solution.volatileData.whenInDays = whenInDays;
-			solution.volatileData.showWhen = true;
-
+			solution.volatileData.showWhen = !solution.volatileData.showWhen;
 		},
 		async onSave() { // TODO, Not sure which component to put this in
 			await this.saveState();

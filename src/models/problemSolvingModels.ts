@@ -4,16 +4,15 @@ export type ProblemSolvingContentIdentifiers = {
 };
 
 export type ProblemSolvingSolutionVolatileData = {
-	show: boolean,
-	showReview: boolean,
-	showWhen: boolean,
-	whenInDays: string,
-	solutionHash: string,
+    show: boolean,
+    showReview: boolean,
+    showWhen: boolean,
+    whenInDays: string,
+    solutionHash: string,
     reviewHash: string,
     prosHash: string,
     consHash: string,
-	invalidPlan: boolean,
-    invalidWhen: boolean,
+    invalidPlan: boolean,
 };
 
 export type ProblemSolvingSolution = {
