@@ -18,6 +18,7 @@ export type Exposure = {
 export type ExposureSituation = {
     description: string,
     exposures: Exposure[],
+    isPicked?: boolean,
 }
 
 export type ExposureState = {

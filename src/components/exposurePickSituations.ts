@@ -7,15 +7,15 @@ import progressBar from './progressBar';
 
 const template = `
     <div class="exposure exposure-pick-situations">
-        <progress-bar v-model="decidedCount" :count="availableSituations.length" />
+        <progress-bar :value="currentIndex" :count="availableSituations.length" />
 
         <div class="questions">
             <div class="description px-4">
-                {{ currentDescription }}
+                {{ currentDescription() }}
             </div>
 
             <div class="buttons mt-auto">
-                <div v-if="!isDone" class="d-flex justify-content-around mt-5">
+                <div v-if="!isDone()" class="d-flex justify-content-around mt-5">
                     <button class="btn btn-block btn-primary mb-0 mr-4" @click="answer(false)">{{ labelDisagreeButton }}</button>
                     <button class="btn btn-block btn-primary" @click="answer(true)">{{ labelAgreeButton }}</button>
                 </div>
@@ -25,10 +25,21 @@ const template = `
             </div>
         </div>
 
+        <div class="navigation d-flex">
+            <div v-if="hasPrevNav" class="d-flex align-items-center no-select cursor-pointer mr-auto" @click="prev">
+                <div><img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" /></div>
+                <div class="prev">{{ labelPreviousQuestion }}</div>
+            </div>
+            <div v-if="hasNextNav" class="d-flex align-items-center no-select cursor-pointer ml-auto" @click="next">
+                <div class="next mr-2">{{ labelNextQuestion }}</div>
+                <div><img src="icons/arrowRightBlack.svg" class="icon filter-bluegreen-dark" /></div>
+            </div>
+        </div>
+
         <br />
         <br />
 
-        <div v-if="localPickedSituations.length" class="mt-5">
+        <div v-if="pickedSituations.length" class="mt-5">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
         </div>
@@ -37,8 +48,7 @@ const template = `
 
 type Data = {
     availableSituations: ExposureSituation[],
-    localPickedSituations: ExposureSituation[],
-    decidedCount: number,
+    currentIndex: number,
 };
 
 export default {
@@ -70,14 +80,21 @@ export default {
         labelNoSituationsPicked: {
             type: String,
             default: 'Du har inte valt några situationer. Gå igenom situationerna igen och välj en eller flera som närmast passar för dig.'
-        }
+        },
+        labelPreviousQuestion: {
+            type: String,
+            default: 'Tillbaka'
+        },
+        labelNextQuestion: {
+            type: String,
+            default: 'Nästa'
+        },
     },
     template,
     data: (): Data => {
         return {
             availableSituations: [],
-            localPickedSituations: [],
-            decidedCount: 0,
+            currentIndex: 0,
         }
     },
     created() {
@@ -103,18 +120,26 @@ export default {
     methods: {
         answer(isCorrect: boolean) {
             const that = this as unknown as Data;
+            const currentSituation = that.availableSituations[that.currentIndex];
 
-            if (isCorrect) {
-                that.localPickedSituations.push(that.availableSituations[that.decidedCount]);
-            }
+            currentSituation.isPicked = isCorrect;
 
-            that.decidedCount = Math.min(that.decidedCount + 1, that.availableSituations.length);
+            this.next()
+        },
+        next() {
+            const that = this as unknown as Data;
+
+            that.currentIndex = Math.min(that.currentIndex + 1, that.availableSituations.length);
+        },
+        prev() {
+            const that = this as unknown as Data;
+
+            that.currentIndex = Math.max(that.currentIndex - 1, 0);
         },
         reset() {
             const that = this as unknown as Data;
 
-            that.localPickedSituations = [];
-            that.decidedCount = 0;
+            that.currentIndex = 0;
         },
         hasSlot(slotName: string): boolean {
 			// @ts-ignore
@@ -126,7 +151,7 @@ export default {
 
             if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
 
-            thatAny.$store.commit('exposure/setPickedSituations', that.localPickedSituations);
+            thatAny.$store.commit('exposure/setPickedSituations', that.availableSituations.filter(s => s.isPicked));
             await thatAny.$store.dispatch('exposure/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
         },
         onDefaultContinueButton() {
@@ -138,35 +163,66 @@ export default {
         onExposureStoreLoaded() {
             const that = this as unknown as Data;
             const thatAny = this as any;
+            const pickedSituations: ExposureSituation[] = thatAny.pickedSituations;
 
-            if (thatAny.pickedSituations.length) {
-                that.localPickedSituations = JSON.parse(JSON.stringify(thatAny.pickedSituations));
-                that.decidedCount = that.availableSituations.length;
+            for (const pickedSituation of pickedSituations.filter(s => s.isPicked)) {
+                const situation = that.availableSituations.find(s => s.description === pickedSituation.description);
+                if (situation) {
+                    situation.isPicked = true;
+                }
             }
-        }
-    },
-    computed: {
-        ...mapFields('exposure', [
-            'pickedSituations'
-        ]),
+
+            if (that.availableSituations.some(s => s.isPicked === undefined)) {
+                that.currentIndex = 0;
+            } else {
+                that.currentIndex = that.availableSituations.length;
+            }
+        },
+        answeredSituations(): ExposureSituation[] {
+            const that = this as unknown as Data;
+
+            return that.availableSituations.filter(s => s.isPicked !== undefined);
+        },
         isDone(): boolean {
             const that = this as unknown as Data;
-            return (that.decidedCount === that.availableSituations.length);
+            return that.currentIndex === that.availableSituations.length &&
+                that.availableSituations.length === that.availableSituations.filter(s => s.isPicked !== undefined).length;
         },
         currentDescription(): string {
             const that = this as unknown as Data;
             const thatAny = this as any;
 
-            if (this.isDone) {
-                if (that.localPickedSituations.length) {
+            if (that.currentIndex === that.availableSituations.length) {
+                if (that.availableSituations.filter(s => s.isPicked).length) {
                     return thatAny.labelDone;
                 } else {
                     return thatAny.labelNoSituationsPicked;
                 }
             } else {
-                return that.availableSituations[that.decidedCount].description;
+                return that.availableSituations[that.currentIndex].description;
             }
-        }
+        },
+    },
+    computed: {
+        ...mapFields('exposure', [
+            'pickedSituations'
+        ]),
+        pickedSituations(): ExposureSituation[] {
+            const that = this as unknown as Data;
+
+            return that.availableSituations.filter(s => s.isPicked);
+        },
+        hasPrevNav() {
+            const that = this as unknown as Data;
+
+            return that.currentIndex > 0;
+        },
+        hasNextNav() {
+            const that = this as unknown as Data;
+
+            return that.currentIndex < that.availableSituations.length &&
+                that.availableSituations[that.currentIndex].isPicked !== undefined;
+        },
     },
     components: {
         progressBar,

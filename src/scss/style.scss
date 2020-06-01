@@ -2082,6 +2082,24 @@ div.bubble.collapsable:first-child {
 		}
 	}
 
+	.navigation {
+		margin-top: 5rem;
+		color: $blue-dark;
+		font-weight: bold;
+
+		@include media-breakpoint-up(lg) {
+			margin-left: -$card-padding;
+			margin-right: -$card-padding;
+		}
+
+		.icon {
+			width: 2rem;
+			height: 2rem;
+
+			@include filter-blue-dark;
+		}
+	}
+
 	.buttons {
 		button {
 			max-width: 250px;
