@@ -14,10 +14,14 @@ const template = `
                 {{ currentDescription() }}
             </div>
 
+            <div v-if="isCurrentInProgress()" class="situation-in-progress">
+                <span>{{ labelSituationInProgress }}</span>
+            </div>
+
             <div class="buttons mt-auto">
                 <div v-if="!isDone()" class="d-flex mt-5">
                     <div class="position-relative d-flex justify-content-center mr-4 w-50">
-                        <button class="btn btn-block btn-primary mb-0" @click="answer(false)" :class="{ 'picked-failure': isCurrentNotPicked() }">{{ labelDisagreeButton }}</button>
+                        <button class="btn btn-block btn-primary mb-0" @click="answer(false)" :class="{ 'picked-failure': isCurrentNotPicked(), 'disabled': isCurrentPicked() && isCurrentInProgress() }">{{ labelDisagreeButton }}</button>
                         <div class="icon-wrapper" :class="{ picked: isCurrentNotPicked() }"><img class="icon failure" src="icons/failureBlack.svg" /></div>
                     </div>
 
@@ -32,7 +36,7 @@ const template = `
             </div>
         </div>
 
-        <div class="navigation d-flex">
+        <div v-if="!isDone()" class="navigation d-flex">
             <div v-if="hasPrevNav" class="d-flex align-items-center no-select cursor-pointer mr-auto" @click="prev">
                 <div><img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" /></div>
                 <div class="prev">{{ labelPreviousQuestion }}</div>
@@ -64,7 +68,7 @@ export default {
         instanceId: String,
         namespace: String,
         sectionIndex: String,
-        situations: String,
+        exerciseSituations: String,
         labelAgreeButton: {
             type: String,
             default: 'Stämmer',
@@ -97,6 +101,10 @@ export default {
             type: String,
             default: 'Nästa'
         },
+        labelSituationInProgress: {
+            type: String,
+            default: 'Exponering påbörjad'
+        }
     },
     template,
     data: (): Data => {
@@ -114,7 +122,7 @@ export default {
 
         that.availableSituations = [];
         try {
-            that.availableSituations = JSON.parse(thatAny.situations);
+            that.availableSituations = JSON.parse(thatAny.exerciseSituations);
         } catch (err) {
             console.log(`Failed to parse exposure situations, err: ${err}`);
         }
@@ -132,16 +140,25 @@ export default {
             const thatAny = this as any;
             const currentSituation = that.availableSituations[that.currentIndex];
 
-            if (that.answerInProgress) return;
+            // Do nothing if answer is in progress (delay) or if
+            // situations is progress (has exposures) and user tries do un-pick it
+            if (that.answerInProgress || (!isCorrect && currentSituation.isPicked && this.isCurrentInProgress())) return;
+
             const delayMs = currentSituation.isPicked === isCorrect ? 0 : 500;
 
             currentSituation.isPicked = isCorrect;
 
             thatAny.$forceUpdate();
             that.answerInProgress = true;
+
             setTimeout(() => {
                 that.answerInProgress = false;
                 this.next();
+
+                if (this.isDone()) {
+                    this.save();
+                    eventBus.$emit('saved');
+                }
             }, delayMs);
         },
         next() {
@@ -165,11 +182,16 @@ export default {
 		},
         async onSave(data: any) {
             const thatAny = this as any;
-            const that = this as unknown as Data;
 
             if (!data.sectionIndex || Number(data.sectionIndex) !== Number(thatAny.sectionIndex)) return;
 
-            thatAny.$store.commit('exposure/setPickedSituations', that.availableSituations.filter(s => s.isPicked));
+            await this.save();
+        },
+        async save() {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+
+            thatAny.$store.commit('exposure/setSituations', that.availableSituations);
             await thatAny.$store.dispatch('exposure/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
         },
         onDefaultContinueButton() {
@@ -181,12 +203,12 @@ export default {
         onExposureStoreLoaded() {
             const that = this as unknown as Data;
             const thatAny = this as any;
-            const pickedSituations: ExposureSituation[] = thatAny.pickedSituations;
+            const storedSituations: ExposureSituation[] = thatAny.situations;
 
-            for (const pickedSituation of pickedSituations.filter(s => s.isPicked)) {
-                const situation = that.availableSituations.find(s => s.description === pickedSituation.description);
-                if (situation) {
-                    situation.isPicked = true;
+            for (const storedSituation of storedSituations) {
+                const situationIndex = that.availableSituations.findIndex(s => s.description === storedSituation.description);
+                if (situationIndex !== -1) {
+                    that.availableSituations[situationIndex] = storedSituation;
                 }
             }
 
@@ -230,11 +252,24 @@ export default {
 
             return that.availableSituations[that.currentIndex].isPicked === false;
         },
+        isCurrentInProgress(): boolean {
+            const that = this as unknown as Data;
+
+            if (this.isDone()) return false;
+
+            return !!that.availableSituations[that.currentIndex].exposures.filter(e => e.isPicked).length;
+        },
     },
     computed: {
         ...mapFields('exposure', [
-            'pickedSituations'
+            'situations'
         ]),
+        pickedSituations(): ExposureSituation[] {
+            const thatAny = this as any;
+            const situations: ExposureSituation[] = thatAny.situations;
+
+            return situations.filter(s => s.isPicked);
+        },
         hasPrevNav() {
             const that = this as unknown as Data;
 

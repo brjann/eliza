@@ -4,6 +4,7 @@ import { mapMultiRowFields, mapFields } from 'vuex-map-fields';
 import subSection from './subSection';
 import exposureSituation from './exposureSituation';
 import eventBus from '../other/eventBus';
+import { ExposureSituation } from '../models/exposureModels';
 
 const template = `
     <div class="exposure exposure-list">
@@ -85,8 +86,14 @@ export default {
     },
     computed: {
         ...mapMultiRowFields('exposure', [
-            'pickedSituations',
+            'situations',
         ]),
+        pickedSituations(): ExposureSituation[] {
+            const thatAny = this as any;
+            const situations: ExposureSituation[] = thatAny.situations;
+
+            return situations.filter(s => s.isPicked);
+        },
     },
     components: {
         subSection,

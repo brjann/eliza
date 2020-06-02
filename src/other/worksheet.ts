@@ -569,7 +569,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			// Special parsing for Exposure
 			if (node.nodeName === 'EXPOSURE-PICK-SITUATIONS') {
 				const situations = parseSituations(node);
-				node.setAttribute('situations', JSON.stringify(situations));
+				node.setAttribute('exercise-situations', JSON.stringify(situations));
 			}
 
 			returnStr += node.outerHTML;

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css?family=Lato:400,400i,700,700i');
+@import url('https://fonts.googleapis.com/css?family=Lato:300,400,400i,700,700i');
 
 @import 'variables';
 
@@ -2116,7 +2116,7 @@ div.bubble.collapsable:first-child {
 		position: absolute;
 		top: -5px;
 		transform: scale(0);
-		transition: all 0.35s ease-in-out;
+		transition: all 0s ease-in-out;
 
 		&.picked {
 			transform: scale(1);
@@ -2156,6 +2156,15 @@ div.bubble.collapsable:first-child {
 		margin-top: 3rem;
 		margin-left: auto;
 		margin-right: auto;
+	}
+
+	.situation-in-progress {
+		text-align: center;
+		font-weight: 300;
+		font-size: 1.25rem;
+		color: $grey-dark;
+		letter-spacing: 0.58px;
+		text-transform: uppercase;
 	}
 }
 

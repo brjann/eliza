@@ -22,6 +22,6 @@ export type ExposureSituation = {
 }
 
 export type ExposureState = {
-    pickedSituations: ExposureSituation[],
+    situations: ExposureSituation[],
     situationAddingExposure?: ExposureSituation,
 }

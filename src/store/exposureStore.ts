@@ -12,7 +12,7 @@ let loadedInstance = '';
 
 function defaultState(): ExposureState {
     return {
-        pickedSituations: [],
+        situations: [],
     }
 }
 
@@ -26,19 +26,19 @@ const exposureStore = {
     mutations: {
         updateField,
 
-        setPickedSituations(state: ExposureState, situations: ExposureSituation[]) {
-            state.pickedSituations = [
+        setSituations(state: ExposureState, situations: ExposureSituation[]) {
+            state.situations = [
                 ...situations
             ];
         },
         updateSituation(state: ExposureState, situation: ExposureSituation) {
-            const situationInStore = state.pickedSituations.find(s => s.description === situation.description);
+            const situationInStore = state.situations.find(s => s.description === situation.description);
             if (situationInStore) {
                 situationInStore.exposures = situation.exposures;
             }
         },
         clear(state: ExposureState) {
-            state.pickedSituations = [];
+            state.situations = [];
         }
     },
     actions: {
@@ -56,7 +56,7 @@ const exposureStore = {
             if (!instanceData || !instanceData[contentKey]) {
                 console.log('New Exposure instance');
 
-                context.commit('setPickedSituations', []);
+                context.commit('setSituations', []);
 
                 eventBus.$emit('exposureStoreLoaded');
                 return;
@@ -65,7 +65,7 @@ const exposureStore = {
             try {
                 const state = JSON.parse(instanceData[contentKey]) as unknown as ExposureState;
 
-                context.commit('setPickedSituations', state.pickedSituations);
+                context.commit('setSituations', state.situations);
 
                 console.log('Loaded Exposure state: ' + JSON.stringify(state));
 
