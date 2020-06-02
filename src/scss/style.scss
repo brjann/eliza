@@ -2082,7 +2082,7 @@ div.bubble.collapsable:first-child {
 		margin-bottom: -1.5rem;
 
 		.bar-background {
-			background-color: $white;
+			background-color: rgba($grey-medium, 0.5);
 		}
 
 		.percentage-label {
