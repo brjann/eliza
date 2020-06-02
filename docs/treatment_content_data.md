@@ -591,7 +591,7 @@ Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
 <problem-solving
     label-solution-plan="Planera när, var och hur det ska göras:"
     label-solution-plan-input="Skriv din plan här"
-    label-solution-plan-when="Välj om hur många dagar du ska utvärdera:"
+    label-solution-plan-when-date="När ska du utvärdera?"
     label-solution-plan-when-input="Skriv antal dagar här"
     label-solution-planned-when="Utvärdera senast:"
     label-solution-review-emotions="Hur kände du dig när du gjorde det?"
