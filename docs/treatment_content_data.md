@@ -886,6 +886,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-continue-button="Till situationer & exponeringar"
     label-done="Toppen, nu har du gått igenom alla situationer! nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen."
     label-no-situations-picked="Du har inte valt några situationer. Gå igenom situationerna igen och välj en eller flera som närmast passar för dig."
+    label-situation-in-progress="Exponering påbörjad"
 ></exposure-pick-situations>
 ```
 
