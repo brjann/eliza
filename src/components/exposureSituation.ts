@@ -4,14 +4,14 @@ import exposure from './exposure';
 
 const template = `
     <div class="exposure-situation d-flex flex-column">
-        <div class="d-flex justify-content-between no-select cursor-pointer" @click="onClick">
+        <div class="description d-flex justify-content-between no-select cursor-pointer" @click="onClick">
             <div class="mr-4">{{ situation.description }}</div>
             <img v-if="isEditing" class="icon cursor-pointer filter-bluegreen-medium" src="icons/minusBlack.svg" />
             <img v-else class="icon cursor-pointer filter-bluegreen-medium" src="icons/plusSmallBlack.svg" />
         </div>
 
-        <div class="d-flex flex-column">
-            <div v-if="visibleExposures.length || isEditing" class="mt-5">
+        <div v-if="visibleExposures.length || isEditing" class="exposures d-flex flex-column">
+            <div>
                 <exposure v-for="(exposure, index) in visibleExposures"
                     @save="onSave"
                     :exposure="exposure"

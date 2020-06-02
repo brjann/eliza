@@ -8,7 +8,7 @@ import eventBus from '../other/eventBus';
 const template = `
     <div class="exposure exposure-list">
         <sub-section v-for="(situation, index) in pickedSituations" :key="index" start-expanded>
-            <exposure-situation class="py-3"
+            <exposure-situation
                 @save="onSave"
                 :instanceId="instanceId"
                 :namespace="namespace"
@@ -81,7 +81,7 @@ export default {
 
             await thatAny.$store.dispatch('exposure/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
             eventBus.$emit('saved');
-        }
+        },
     },
     computed: {
         ...mapMultiRowFields('exposure', [

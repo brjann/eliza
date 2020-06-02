@@ -15,9 +15,16 @@ const template = `
             </div>
 
             <div class="buttons mt-auto">
-                <div v-if="!isDone()" class="d-flex justify-content-around mt-5">
-                    <button class="btn btn-block btn-primary mb-0 mr-4" @click="answer(false)">{{ labelDisagreeButton }}</button>
-                    <button class="btn btn-block btn-primary" @click="answer(true)">{{ labelAgreeButton }}</button>
+                <div v-if="!isDone()" class="d-flex mt-5">
+                    <div class="position-relative d-flex justify-content-center mr-4 w-50">
+                        <button class="btn btn-block btn-primary mb-0" @click="answer(false)" :class="{ 'picked-failure': isCurrentNotPicked() }">{{ labelDisagreeButton }}</button>
+                        <div class="icon-wrapper" :class="{ picked: isCurrentNotPicked() }"><img class="icon failure" src="icons/failureBlack.svg" /></div>
+                    </div>
+
+                    <div class="position-relative d-flex justify-content-center w-50">
+                        <button class="btn btn-block btn-primary mb-0" @click="answer(true)" :class="{ 'picked-success': isCurrentPicked() }">{{ labelAgreeButton }}</button>
+                        <div class="icon-wrapper" :class="{ picked: isCurrentPicked() }"><img class="icon success" src="icons/successBlack.svg" /></div>
+                    </div>
                 </div>
                 <div v-else class="d-flex justify-content-around mt-5">
                     <button class="btn btn-block btn-primary" @click="reset()">{{ labelResetButton }}</button>
@@ -39,7 +46,7 @@ const template = `
         <br />
         <br />
 
-        <div v-if="pickedSituations.length" class="mt-5">
+        <div v-if="isDone()" class="mt-5">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
         </div>
@@ -49,6 +56,7 @@ const template = `
 type Data = {
     availableSituations: ExposureSituation[],
     currentIndex: number,
+    answerInProgress: boolean,
 };
 
 export default {
@@ -95,6 +103,7 @@ export default {
         return {
             availableSituations: [],
             currentIndex: 0,
+            answerInProgress: false,
         }
     },
     created() {
@@ -120,11 +129,20 @@ export default {
     methods: {
         answer(isCorrect: boolean) {
             const that = this as unknown as Data;
+            const thatAny = this as any;
             const currentSituation = that.availableSituations[that.currentIndex];
+
+            if (that.answerInProgress) return;
+            const delayMs = currentSituation.isPicked === isCorrect ? 0 : 500;
 
             currentSituation.isPicked = isCorrect;
 
-            this.next()
+            thatAny.$forceUpdate();
+            that.answerInProgress = true;
+            setTimeout(() => {
+                that.answerInProgress = false;
+                this.next();
+            }, delayMs);
         },
         next() {
             const that = this as unknown as Data;
@@ -202,16 +220,21 @@ export default {
                 return that.availableSituations[that.currentIndex].description;
             }
         },
+        isCurrentPicked(): boolean {
+            const that = this as unknown as Data;
+
+            return that.availableSituations[that.currentIndex].isPicked === true;
+        },
+        isCurrentNotPicked(): boolean {
+            const that = this as unknown as Data;
+
+            return that.availableSituations[that.currentIndex].isPicked === false;
+        },
     },
     computed: {
         ...mapFields('exposure', [
             'pickedSituations'
         ]),
-        pickedSituations(): ExposureSituation[] {
-            const that = this as unknown as Data;
-
-            return that.availableSituations.filter(s => s.isPicked);
-        },
         hasPrevNav() {
             const that = this as unknown as Data;
 
