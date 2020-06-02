@@ -531,6 +531,11 @@ h1 {
 			}
 		}
 	}
+
+	&.disabled {
+		cursor: default;
+		pointer-events: none;
+	}
 }
 
 .btn-block + .btn-block {
@@ -2145,6 +2150,10 @@ div.bubble.collapsable:first-child {
 		button {
 			max-width: 250px;
 		}
+	}
+
+	.continue-button {
+		margin-top: 5rem;
 	}
 
 	.description {

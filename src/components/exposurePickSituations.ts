@@ -9,33 +9,43 @@ const template = `
     <div class="exposure exposure-pick-situations">
         <progress-bar :value="currentIndex" :count="availableSituations.length" />
 
-        <div class="questions">
+        <!-- Situations -->
+        <div class="questions" v-for="(situation, index) in availableSituations" v-show="currentIndex === index">
             <div class="description px-4">
-                {{ currentDescription() }}
+                {{ situation.description }}
             </div>
 
-            <div v-if="isCurrentInProgress()" class="situation-in-progress">
+            <div v-if="isInProgress(situation)" class="situation-in-progress">
                 <span>{{ labelSituationInProgress }}</span>
             </div>
 
-            <div class="buttons mt-auto">
-                <div v-if="!isDone()" class="d-flex mt-5">
-                    <div class="position-relative d-flex justify-content-center mr-4 w-50">
-                        <button class="btn btn-block btn-primary mb-0" @click="answer(false)" :class="{ 'picked-failure': isCurrentNotPicked(), 'disabled': isCurrentPicked() && isCurrentInProgress() }">{{ labelDisagreeButton }}</button>
-                        <div class="icon-wrapper" :class="{ picked: isCurrentNotPicked() }"><img class="icon failure" src="icons/failureBlack.svg" /></div>
-                    </div>
-
-                    <div class="position-relative d-flex justify-content-center w-50">
-                        <button class="btn btn-block btn-primary mb-0" @click="answer(true)" :class="{ 'picked-success': isCurrentPicked() }">{{ labelAgreeButton }}</button>
-                        <div class="icon-wrapper" :class="{ picked: isCurrentPicked() }"><img class="icon success" src="icons/successBlack.svg" /></div>
-                    </div>
+            <div class="buttons mt-auto d-flex mt-5">
+                <div class="position-relative d-flex justify-content-center mr-4 w-50">
+                    <button class="btn btn-block btn-primary mb-0" @click="answer(situation, false)" :class="{ 'picked-failure': isNotPicked(situation), 'disabled': isPicked(situation) && isInProgress(situation) }">{{ labelDisagreeButton }}</button>
+                    <div class="icon-wrapper" :class="{ picked: isNotPicked(situation) }"><img class="icon failure" src="icons/failureBlack.svg" /></div>
                 </div>
-                <div v-else class="d-flex justify-content-around mt-5">
+
+                <div class="position-relative d-flex justify-content-center w-50">
+                    <button class="btn btn-block btn-primary mb-0" @click="answer(situation, true)" :class="{ 'picked-success': isPicked(situation) }">{{ labelAgreeButton }}</button>
+                    <div class="icon-wrapper" :class="{ picked: isPicked(situation) }"><img class="icon success" src="icons/successBlack.svg" /></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Done -->
+        <div class="questions" v-show="isDone()">
+            <div class="description px-4">
+                {{ doneText() }}
+            </div>
+
+            <div class="buttons mt-auto">
+                <div class="d-flex justify-content-around mt-5">
                     <button class="btn btn-block btn-primary" @click="reset()">{{ labelResetButton }}</button>
                 </div>
             </div>
         </div>
 
+        <!-- Prev/Next Navigation -->
         <div v-if="!isDone()" class="navigation d-flex">
             <div v-if="hasPrevNav" class="d-flex align-items-center no-select cursor-pointer mr-auto" @click="prev">
                 <div><img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" /></div>
@@ -47,10 +57,8 @@ const template = `
             </div>
         </div>
 
-        <br />
-        <br />
-
-        <div v-if="isDone()" class="mt-5">
+        <!-- Continue button -->
+        <div v-if="isDone()" class="continue-button">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
         </div>
@@ -135,14 +143,14 @@ export default {
         eventBus.$off('exposureStoreLoaded', thatAny.onExposureStoreLoaded);
     },
     methods: {
-        answer(isCorrect: boolean) {
+        answer(situation: ExposureSituation, isCorrect: boolean) {
             const that = this as unknown as Data;
             const thatAny = this as any;
-            const currentSituation = that.availableSituations[that.currentIndex];
+            const currentSituation = situation;
 
             // Do nothing if answer is in progress (delay) or if
             // situations is progress (has exposures) and user tries do un-pick it
-            if (that.answerInProgress || (!isCorrect && currentSituation.isPicked && this.isCurrentInProgress())) return;
+            if (that.answerInProgress || (!isCorrect && currentSituation.isPicked && this.isInProgress(currentSituation))) return;
 
             const delayMs = currentSituation.isPicked === isCorrect ? 0 : 500;
 
@@ -228,36 +236,24 @@ export default {
             return that.currentIndex === that.availableSituations.length &&
                 that.availableSituations.length === that.availableSituations.filter(s => s.isPicked !== undefined).length;
         },
-        currentDescription(): string {
+        doneText(): string {
             const that = this as unknown as Data;
             const thatAny = this as any;
 
-            if (that.currentIndex === that.availableSituations.length) {
-                if (that.availableSituations.filter(s => s.isPicked).length) {
-                    return thatAny.labelDone;
-                } else {
-                    return thatAny.labelNoSituationsPicked;
-                }
+            if (that.availableSituations.filter(s => s.isPicked).length) {
+                return thatAny.labelDone;
             } else {
-                return that.availableSituations[that.currentIndex].description;
+                return thatAny.labelNoSituationsPicked;
             }
         },
-        isCurrentPicked(): boolean {
-            const that = this as unknown as Data;
-
-            return that.availableSituations[that.currentIndex].isPicked === true;
+        isPicked(situation: ExposureSituation): boolean {
+            return situation.isPicked === true;
         },
-        isCurrentNotPicked(): boolean {
-            const that = this as unknown as Data;
-
-            return that.availableSituations[that.currentIndex].isPicked === false;
+        isNotPicked(situation: ExposureSituation): boolean {
+            return situation.isPicked === false;
         },
-        isCurrentInProgress(): boolean {
-            const that = this as unknown as Data;
-
-            if (this.isDone()) return false;
-
-            return !!that.availableSituations[that.currentIndex].exposures.filter(e => e.isPicked).length;
+        isInProgress(situation: ExposureSituation): boolean {
+            return !!situation.exposures.filter(e => e.isPicked).length;
         },
     },
     computed: {
