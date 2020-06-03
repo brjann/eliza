@@ -837,6 +837,15 @@ Exempel:
     <button data-action="hidepopups">Stäng</button>
 </popup>
 
+<popup id="exposure_custom_situation">
+  **Egen situation**
+  
+  Du rekommenderas att använda någon av de färdiga situationer som passar bäst in men du kan också skapa din egen situation.
+  
+  <button data-action="exposure_create_custom_situation,hidepopups">Skapa egen</button>
+  <button class="btn-secondary" data-action="hidepopups">Stäng</button>
+</popup>
+
 <section title="Välj situationer" grey>
     <exposure-pick-situations>
         <situation description="Jag är rädd för att springa, för att jag kan få lågt blodsocker.">
@@ -884,9 +893,14 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-disagree-button="Stämmer ej"
     label-reset-button="Till början"
     label-continue-button="Till situationer & exponeringar"
+    label-save-button="Spara"
     label-done="Toppen, nu har du gått igenom alla situationer! nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen."
     label-no-situations-picked="Du har inte valt några situationer. Gå igenom situationerna igen och välj en eller flera som närmast passar för dig."
     label-situation-in-progress="Exponering påbörjad"
+    label-previous-question="Tillbaka"
+    label-next-question="Nästa"
+    label-custom-situation-button="Skapa egen situation"
+    label-custom-situation-placeholder="Skriv din text här"
 ></exposure-pick-situations>
 ```
 
@@ -912,6 +926,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
 Popups kan konfigureras genom att sätta korrekt id på en popup-tag.
 Följande id finns tillgängliga:
 - ```exposure_first``` (när första exponeringen är planerad)
+- ```exposure_custom_situation``` (när användaren väljer att lägga till egen situation, måste ha en knapp med action ```exposure_create_custom_situation``` för att ta sig vidare till att skapa egen situation)
 
 Nedan följer exempel där samtliga popups är konfigurerade:
 
@@ -922,6 +937,15 @@ Nedan följer exempel där samtliga popups är konfigurerade:
     Nu kan du välja att skapa fler exponeringar eller att planera den du har skapat.
     
     <button data-action="hidepopups">Stäng</button>
+</popup>
+
+<popup id="exposure_custom_situation">
+  **Egen situation**
+  
+  Du rekommenderas att använda någon av de färdiga situationer som passar bäst in men du kan också skapa din egen situation.
+  
+  <button data-action="exposure_create_custom_situation,hidepopups">Skapa egen</button>
+  <button class="btn-secondary" data-action="hidepopups">Stäng</button>
 </popup>
 ```
 
