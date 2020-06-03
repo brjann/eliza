@@ -884,9 +884,14 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-disagree-button="Stämmer ej"
     label-reset-button="Till början"
     label-continue-button="Till situationer & exponeringar"
+    label-save-button="Spara"
     label-done="Toppen, nu har du gått igenom alla situationer! nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen."
     label-no-situations-picked="Du har inte valt några situationer. Gå igenom situationerna igen och välj en eller flera som närmast passar för dig."
     label-situation-in-progress="Exponering påbörjad"
+    label-previous-question="Tillbaka"
+    label-next-question="Nästa"
+    label-custom-situation-button="Skapa egen situation"
+    label-custom-situation-placeholder="Skriv din text här"
 ></exposure-pick-situations>
 ```
 
