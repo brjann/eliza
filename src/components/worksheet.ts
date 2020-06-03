@@ -74,11 +74,9 @@ type WorksheetData = {
 	isSpecialContent: boolean;
 };
 
-function scrollToSection(sectionIndex: number) {
-	console.log(`Scroll to section: ${sectionIndex}`)
-
+function scrollToSection(sectionIndex: number, durationMs: number = 500) {
 	// @ts-ignore
-	VueScrollTo.scrollTo('#section_' + Number(sectionIndex), 500, { container: '#content' })
+	VueScrollTo.scrollTo('#section_' + Number(sectionIndex), durationMs, { container: '#content' })
 }
 
 function findSectionIndex(target: string): number | null {
@@ -181,7 +179,7 @@ function getWorksheetComponent() {
 				if (instanceData.currentSectionIndex) {
 					if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
 						// @ts-ignore
-						this.setActiveSection(Number(instanceData.currentSectionIndex));
+						this.setActiveSection(Number(instanceData.currentSectionIndex), 1);
 					}
 				}
 
@@ -272,7 +270,7 @@ function getWorksheetComponent() {
 
 				return false;
 			},
-			setActiveSection(activeCardIndex: number) {
+			setActiveSection(activeCardIndex: number, scrollDurationMs: number = 500) {
 				const that = this as unknown as WorksheetData;
 				const sectionEl = document.querySelector(`div[id=section_${activeCardIndex}]`) as HTMLDivElement;
 
@@ -282,9 +280,9 @@ function getWorksheetComponent() {
 				eventBus.$emit('activeSectionIndex', that.sectionIndex);
 
 				if (that.metadata.type === 'key-exercise' || that.metadata.type === 'progress-key-exercise') {
-					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex)));
+					Promise.resolve().then(() => scrollToSection(Number(that.sectionIndex), scrollDurationMs));
 				} else if (that.metadata.type === 'carousel') {
-					Promise.resolve().then(() => VueScrollTo.scrollTo('#carousel-container', 500, { container: '#content' }));
+					Promise.resolve().then(() => VueScrollTo.scrollTo('#carousel-container', scrollDurationMs, { container: '#content' }));
 				}
 			},
 

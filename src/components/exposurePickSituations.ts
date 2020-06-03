@@ -5,35 +5,62 @@ import eventBus from '../other/eventBus';
 import { ExposureSituation } from '../models/exposureModels';
 import progressBar from './progressBar';
 
+const answerDelayMs = 500;
+
 const template = `
     <div class="exposure exposure-pick-situations">
-        <progress-bar :value="currentIndex" :count="availableSituations.length" />
+        <progress-bar :value="currentIndex" :count="availableSituations.length" v-show="!showCustomSituation" />
 
         <!-- Situations -->
-        <div class="questions" v-for="(situation, index) in availableSituations" v-show="currentIndex === index">
+        <div class="questions" v-for="(situation, index) in availableSituations" v-show="currentIndex === index && !showCustomSituation">
             <div class="description px-4">
                 {{ situation.description }}
             </div>
 
-            <div v-if="isInProgress(situation)" class="situation-in-progress">
-                <span>{{ labelSituationInProgress }}</span>
-            </div>
-
-            <div class="buttons mt-auto d-flex mt-5">
-                <div class="position-relative d-flex justify-content-center mr-4 w-50">
-                    <button class="btn btn-block btn-primary mb-0" @click="answer(situation, false)" :class="{ 'picked-failure': isNotPicked(situation), 'disabled': isPicked(situation) && isInProgress(situation) }">{{ labelDisagreeButton }}</button>
-                    <div class="icon-wrapper" :class="{ picked: isNotPicked(situation) }"><img class="icon failure" src="icons/failureBlack.svg" /></div>
+            <div class="mt-auto">
+                <div v-if="isInProgress(situation)" class="situation-in-progress mt-5">
+                    <span>{{ labelSituationInProgress }}</span>
                 </div>
 
-                <div class="position-relative d-flex justify-content-center w-50">
-                    <button class="btn btn-block btn-primary mb-0" @click="answer(situation, true)" :class="{ 'picked-success': isPicked(situation) }">{{ labelAgreeButton }}</button>
-                    <div class="icon-wrapper" :class="{ picked: isPicked(situation) }"><img class="icon success" src="icons/successBlack.svg" /></div>
+                <div class="buttons d-flex mt-5">
+                    <div class="position-relative d-flex justify-content-center mr-4 w-50">
+                        <button class="btn btn-block btn-primary mb-0" @click="answer(situation, false)" :class="{ 'picked-failure': isNotPicked(situation), 'disabled': isPicked(situation) && isInProgress(situation) }">{{ labelDisagreeButton }}</button>
+                        <div class="icon-wrapper" :class="{ picked: isNotPicked(situation) }"><img class="icon failure" src="icons/failureBlack.svg" /></div>
+                    </div>
+
+                    <div class="position-relative d-flex justify-content-center w-50">
+                        <button class="btn btn-block btn-primary mb-0" @click="answer(situation, true)" :class="{ 'picked-success': isPicked(situation) }">{{ labelAgreeButton }}</button>
+                        <div class="icon-wrapper" :class="{ picked: isPicked(situation) }"><img class="icon success" src="icons/successBlack.svg" /></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom situation -->
+        <div class="questions" v-if="showCustomSituation">
+            <div class="description px-4">
+                <span
+                    class="custom-description"
+                    ref="customSituationRef"
+                    contenteditable
+                    @input="onCustomSituationInput"
+                    v-on:keypress.enter.prevent=""
+                    @focus="onCustomSituationInputFocus"
+                    @blur="onCustomSituationInputBlur"
+                    :class="{ placeholder: !customSituation.description }"
+                >{{ labelCustomSituationPlaceholder }}</span>
+            </div>
+
+            <div class="buttons mt-auto d-flex justify-content-center">
+                <div class="position-relative d-flex justify-content-around mt-5 w-100">
+                    <button class="btn btn-block btn-primary" @click="answer(customSituation, true)" :class="{ 'picked-success': isPicked(customSituation) }">{{ labelSaveButton }}</button>
+                    <div class="icon-wrapper" :class="{ picked: isPicked(customSituation) }"><img class="icon success" src="icons/successBlack.svg" /></div>
                 </div>
             </div>
         </div>
 
         <!-- Done -->
-        <div class="questions" v-show="isDone()">
+        <div class="questions" v-show="isDone() && !showCustomSituation">
             <div class="description px-4">
                 {{ doneText() }}
             </div>
@@ -46,7 +73,7 @@ const template = `
         </div>
 
         <!-- Prev/Next Navigation -->
-        <div v-if="!isDone()" class="navigation d-flex">
+        <div v-if="!isDone() && !showCustomSituation" class="navigation d-flex">
             <div v-if="hasPrevNav" class="d-flex align-items-center no-select cursor-pointer mr-auto" @click="prev">
                 <div><img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" /></div>
                 <div class="prev">{{ labelPreviousQuestion }}</div>
@@ -57,10 +84,12 @@ const template = `
             </div>
         </div>
 
-        <!-- Continue button -->
-        <div v-if="isDone()" class="continue-button">
+        <!-- Continue and custom situation button -->
+        <div v-if="isDone() && !showCustomSituation" class="continue-buttons">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
+
+            <button class="btn btn-block btn-secondary" @click="onCustomSituationButtonClick">{{ labelCustomSituationButton }}</button>
         </div>
     </div>
 `;
@@ -69,6 +98,8 @@ type Data = {
     availableSituations: ExposureSituation[],
     currentIndex: number,
     answerInProgress: boolean,
+    showCustomSituation: boolean,
+    customSituation: ExposureSituation,
 };
 
 export default {
@@ -93,6 +124,10 @@ export default {
             type: String,
             default: 'Till början',
         },
+        labelSaveButton: {
+            type: String,
+            default: 'Spara',
+        },
         labelDone: {
             type: String,
             default: 'Toppen, nu har du gått igenom alla situationer! Nu kan du börja jobba med exponeringar, eller kolla igenom alla situationer från början igen.',
@@ -112,6 +147,14 @@ export default {
         labelSituationInProgress: {
             type: String,
             default: 'Exponering påbörjad'
+        },
+        labelCustomSituationButton: {
+            type: String,
+            default: 'Skapa egen situation'
+        },
+        labelCustomSituationPlaceholder: {
+            type: String,
+            default: 'Skriv din text här'
         }
     },
     template,
@@ -120,6 +163,11 @@ export default {
             availableSituations: [],
             currentIndex: 0,
             answerInProgress: false,
+            showCustomSituation: false,
+            customSituation: {
+                description: '',
+                exposures: []
+            },
         }
     },
     created() {
@@ -152,7 +200,7 @@ export default {
             // situations is progress (has exposures) and user tries do un-pick it
             if (that.answerInProgress || (!isCorrect && currentSituation.isPicked && this.isInProgress(currentSituation))) return;
 
-            const delayMs = currentSituation.isPicked === isCorrect ? 0 : 500;
+            const delayMs = currentSituation.isPicked === isCorrect ? 0 : answerDelayMs;
 
             currentSituation.isPicked = isCorrect;
 
@@ -161,7 +209,20 @@ export default {
 
             setTimeout(() => {
                 that.answerInProgress = false;
-                this.next();
+
+                // Handle custom situation being created
+                if (situation === that.customSituation) {
+                    const situationCopy = JSON.parse(JSON.stringify(situation));
+                    that.availableSituations.push(situationCopy);
+                    that.currentIndex = that.availableSituations.length;
+                    that.customSituation = Object.assign({
+                        description: '',
+                        exposures: [],
+                    });
+                    that.showCustomSituation = false;
+                } else {
+                    this.next();
+                }
 
                 if (this.isDone()) {
                     this.save();
@@ -208,6 +269,11 @@ export default {
             eventBus.$emit('next', { sectionIndex: thatAny.sectionIndex });
             eventBus.$emit('action', 'save', { sectionIndex: thatAny.sectionIndex });
         },
+        onCustomSituationButtonClick() {
+            const that = this as unknown as Data;
+
+            that.showCustomSituation = true;
+        },
         onExposureStoreLoaded() {
             const that = this as unknown as Data;
             const thatAny = this as any;
@@ -217,6 +283,8 @@ export default {
                 const situationIndex = that.availableSituations.findIndex(s => s.description === storedSituation.description);
                 if (situationIndex !== -1) {
                     that.availableSituations[situationIndex] = storedSituation;
+                } else {
+                    that.availableSituations.push(storedSituation);
                 }
             }
 
@@ -254,6 +322,31 @@ export default {
         },
         isInProgress(situation: ExposureSituation): boolean {
             return !!situation.exposures.filter(e => e.isPicked).length;
+        },
+        onCustomSituationInput(event: any) {
+            const that = this as unknown as Data;
+
+            that.customSituation.description = event.target.innerText || '';
+
+            // Handle wierd behaviour in Safari where \n is inserted when string should be empty
+            if (that.customSituation.description.length === 1 && that.customSituation.description.charCodeAt(0) === 10) {
+                that.customSituation.description = '';
+            }
+        },
+        onCustomSituationInputFocus(event: any) {
+            const thatAny = this as any;
+
+            if (event.target.innerText.trim() === thatAny.labelCustomSituationPlaceholder) {
+                event.target.innerText = '';
+            }
+
+            thatAny.$refs.customSituationRef.focus();
+        },
+        onCustomSituationInputBlur(event: any) {
+            const thatAny = this as any;
+            if (!event.target.innerText || !event.target.innerText.trim()) {
+                event.target.innerText = thatAny.labelCustomSituationPlaceholder;
+            }
         },
     },
     computed: {

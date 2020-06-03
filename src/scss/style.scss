@@ -2152,7 +2152,7 @@ div.bubble.collapsable:first-child {
 		}
 	}
 
-	.continue-button {
+	.continue-buttons {
 		margin-top: 5rem;
 	}
 
@@ -2165,6 +2165,14 @@ div.bubble.collapsable:first-child {
 		margin-top: 3rem;
 		margin-left: auto;
 		margin-right: auto;
+
+		.custom-description {
+			outline: none;
+
+			&.placeholder {
+				color: $grey-medium;
+			}
+		}
 	}
 
 	.situation-in-progress {
@@ -2174,6 +2182,20 @@ div.bubble.collapsable:first-child {
 		color: $grey-dark;
 		letter-spacing: 0.58px;
 		text-transform: uppercase;
+	}
+}
+
+.card {
+	&.bg-c-grey-bright {
+		.exposure-pick-situations {
+			.btn-secondary {
+				background-color: $grey-bright !important;
+
+				&:hover {
+					background-color: $orange-bright !important;
+				}
+			}
+		}
 	}
 }
 
