@@ -5,6 +5,7 @@ import { removeIndentation, isMobile } from './utils';
 import { parseSituations } from '../other/exposureHelpers';
 import { WorksheetDetails } from '../models';
 import { customizeStandardDrinksTable } from './alcoholHelpers';
+import { addLoadedPopup } from '../components/popup';
 
 function parseMarkdown(root: HTMLElement): string {
 	let result = '';
@@ -100,6 +101,8 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			}
 
 			pages.forEach(page => popupEl.appendChild(page));
+
+			addLoadedPopup(popupEl.id);
 
 			returnStr += popupEl.outerHTML;
 		}

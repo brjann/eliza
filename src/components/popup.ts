@@ -2,6 +2,17 @@ import popupPage from './popupPage';
 import eventBus from '../other/eventBus';
 import { ActionData } from '../models';
 
+const loadedPopups: string[] = [];
+function addLoadedPopup(id: string) {
+	loadedPopups.push(id);
+}
+
+function hasLoadedPopup(id: string): boolean {
+	return loadedPopups.includes(id);
+}
+
+export { addLoadedPopup, hasLoadedPopup };
+
 const template = /*html*/`
 	<div v-if="isVisible" class="popup" :id="id">
 		<div class="background"></div>

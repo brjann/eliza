@@ -4,15 +4,16 @@ import { mapFields } from 'vuex-map-fields';
 import eventBus from '../other/eventBus';
 import { ExposureSituation } from '../models/exposureModels';
 import progressBar from './progressBar';
+import { hasLoadedPopup } from './popup';
 
 const answerDelayMs = 500;
 
 const template = `
     <div class="exposure exposure-pick-situations">
-        <progress-bar :value="currentIndex" :count="availableSituations.length" v-show="!showCustomSituation" />
+        <progress-bar :value="currentIndex" :count="availableSituations.length" v-show="!isCustomSituationVisible" />
 
         <!-- Situations -->
-        <div class="questions" v-for="(situation, index) in availableSituations" v-show="currentIndex === index && !showCustomSituation">
+        <div class="questions" v-for="(situation, index) in availableSituations" v-show="currentIndex === index && !isCustomSituationVisible">
             <div class="description px-4">
                 {{ situation.description }}
             </div>
@@ -37,7 +38,7 @@ const template = `
         </div>
 
         <!-- Custom situation -->
-        <div class="questions" v-if="showCustomSituation">
+        <div class="questions" v-if="isCustomSituationVisible">
             <div class="description px-4">
                 <span
                     class="custom-description"
@@ -60,7 +61,7 @@ const template = `
         </div>
 
         <!-- Done -->
-        <div class="questions" v-show="isDone() && !showCustomSituation">
+        <div class="questions" v-show="isDone() && !isCustomSituationVisible">
             <div class="description px-4">
                 {{ doneText() }}
             </div>
@@ -73,7 +74,7 @@ const template = `
         </div>
 
         <!-- Prev/Next Navigation -->
-        <div v-if="!isDone() && !showCustomSituation" class="navigation d-flex">
+        <div v-if="(!isDone() && !isCustomSituationVisible) || isCustomSituationVisible" class="navigation d-flex">
             <div v-if="hasPrevNav" class="d-flex align-items-center no-select cursor-pointer mr-auto" @click="prev">
                 <div><img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" /></div>
                 <div class="prev">{{ labelPreviousQuestion }}</div>
@@ -85,7 +86,7 @@ const template = `
         </div>
 
         <!-- Continue and custom situation button -->
-        <div v-if="isDone() && !showCustomSituation" class="continue-buttons">
+        <div v-if="isDone() && !isCustomSituationVisible" class="continue-buttons">
             <slot v-if="hasSlot('exposure_pick_situations_button_continue')" name="exposure_pick_situations_button_continue"></slot>
             <button v-else class="btn btn-block btn-primary" @click="onDefaultContinueButton">{{ labelContinueButton }}</button>
 
@@ -98,7 +99,7 @@ type Data = {
     availableSituations: ExposureSituation[],
     currentIndex: number,
     answerInProgress: boolean,
-    showCustomSituation: boolean,
+    isCustomSituationVisible: boolean,
     customSituation: ExposureSituation,
 };
 
@@ -163,7 +164,7 @@ export default {
             availableSituations: [],
             currentIndex: 0,
             answerInProgress: false,
-            showCustomSituation: false,
+            isCustomSituationVisible: false,
             customSituation: {
                 description: '',
                 exposures: []
@@ -175,6 +176,7 @@ export default {
         const thatAny = this as any;
         eventBus.$on('action_save', thatAny.onSave);
         eventBus.$on('exposureStoreLoaded', thatAny.onExposureStoreLoaded);
+        eventBus.$on('action_exposure_create_custom_situation', thatAny.onCustomSituation);
 
         that.availableSituations = [];
         try {
@@ -189,6 +191,7 @@ export default {
         const thatAny = this as any;
         eventBus.$off('action_save', thatAny.onSave);
         eventBus.$off('exposureStoreLoaded', thatAny.onExposureStoreLoaded);
+        eventBus.$off('action_exposure_create_custom_situation', thatAny.onCustomSituation);
     },
     methods: {
         answer(situation: ExposureSituation, isCorrect: boolean) {
@@ -215,11 +218,8 @@ export default {
                     const situationCopy = JSON.parse(JSON.stringify(situation));
                     that.availableSituations.push(situationCopy);
                     that.currentIndex = that.availableSituations.length;
-                    that.customSituation = Object.assign({
-                        description: '',
-                        exposures: [],
-                    });
-                    that.showCustomSituation = false;
+                    this.resetCustomSituation();
+                    that.isCustomSituationVisible = false;
                 } else {
                     this.next();
                 }
@@ -230,6 +230,14 @@ export default {
                 }
             }, delayMs);
         },
+        resetCustomSituation() {
+            const that = this as unknown as Data;
+
+            that.customSituation = Object.assign({
+                description: '',
+                exposures: [],
+            });
+        },
         next() {
             const that = this as unknown as Data;
 
@@ -238,7 +246,12 @@ export default {
         prev() {
             const that = this as unknown as Data;
 
-            that.currentIndex = Math.max(that.currentIndex - 1, 0);
+            if (that.isCustomSituationVisible) {
+                this.resetCustomSituation();
+                that.isCustomSituationVisible = false;
+            } else {
+                that.currentIndex = Math.max(that.currentIndex - 1, 0);
+            }
         },
         reset() {
             const that = this as unknown as Data;
@@ -270,9 +283,18 @@ export default {
             eventBus.$emit('action', 'save', { sectionIndex: thatAny.sectionIndex });
         },
         onCustomSituationButtonClick() {
+            const popupId = 'exposure_custom_situation';
+
+            if (hasLoadedPopup(popupId)) {
+                eventBus.$emit('action', 'popup', { popupid: popupId });
+            } else {
+                this.showCustomSituation();
+            }
+        },
+        showCustomSituation() {
             const that = this as unknown as Data;
 
-            that.showCustomSituation = true;
+            that.isCustomSituationVisible = true;
         },
         onExposureStoreLoaded() {
             const that = this as unknown as Data;
@@ -348,6 +370,9 @@ export default {
                 event.target.innerText = thatAny.labelCustomSituationPlaceholder;
             }
         },
+        onCustomSituation() {
+            this.showCustomSituation();
+        }
     },
     computed: {
         ...mapFields('exposure', [
@@ -362,7 +387,7 @@ export default {
         hasPrevNav() {
             const that = this as unknown as Data;
 
-            return that.currentIndex > 0;
+            return that.currentIndex > 0 || that.isCustomSituationVisible;
         },
         hasNextNav() {
             const that = this as unknown as Data;
