@@ -283,10 +283,11 @@ export default {
             eventBus.$emit('action', 'save', { sectionIndex: thatAny.sectionIndex });
         },
         onCustomSituationButtonClick() {
+            const thatAny = this as any;
             const popupId = 'exposure_custom_situation';
 
             if (hasLoadedPopup(popupId)) {
-                eventBus.$emit('action', 'popup', { popupid: popupId });
+                eventBus.$emit('action', 'popup', { popupid: popupId, sectionIndex: thatAny.sectionIndex });
             } else {
                 this.showCustomSituation();
             }

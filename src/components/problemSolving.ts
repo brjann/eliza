@@ -244,6 +244,7 @@ export default {
 		},
 		async save(solution: any) {
 			const that = this as any;
+			const thatAny = this as any;
 
 			// Check that input is valid
 			solution.volatileData.invalidPlan = (solution.plan.trim() === '');
@@ -253,7 +254,7 @@ export default {
 
 			// Show popup
 			if (!solution.planned) {
-				that.$emit('action_popup', { popupid: 'problemsolving_planned' });
+				eventBus.$emit('action', 'popup', { popupid: 'problemsolving_planned', sectionIndex: thatAny.sectionIndex });
 			}
 
 			// Update solution
@@ -269,10 +270,11 @@ export default {
 
 		async saveReview(solution: any) {
 			const that = this as any;
+			const thatAny = this as any;
 
 			solution.volatileData.reviewHash = reviewHash(solution);
 
-			that.$emit('action_popup', { popupid: 'problemsolving_reviewed' });
+			eventBus.$emit('action', 'popup', { popupid: 'problemsolving_reviewed', sectionIndex: thatAny.sectionIndex });
 
 			await this.saveState();
 			eventBus.$emit('saved');

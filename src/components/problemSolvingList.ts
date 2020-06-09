@@ -280,7 +280,7 @@ export default {
 
 			// Check if this is the first solution to be picked
 			if (!this.hasPickedSolutions()) {
-				thatAny.$emit('action_popup', { popupid: 'problemsolving_first' });
+				eventBus.$emit('action', 'popup', { popupid: 'problemsolving_first', sectionIndex: thatAny.sectionIndex });
 			}
 
 			// Pick the solution

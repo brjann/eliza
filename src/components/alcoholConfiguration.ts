@@ -202,7 +202,7 @@ export default {
 
             // Show popup if goal is no drinking and user changes limits from no drinking
             if (thatAny.goal === AlcoholGoal.NoDrinking && areLimitsNoDrinking(limit) && !that.noDrinkingToManagedPopupSeen) {
-                eventBus.$emit('action', 'popup', { popupid: 'alcohol_limit_change_when_no_drinking_popup' });
+                eventBus.$emit('action', 'popup', { popupid: 'alcohol_limit_change_when_no_drinking_popup', sectionIndex: thatAny.sectionIndex });
                 that.noDrinkingToManagedPopupSeen = true;
             }
         }
