@@ -159,6 +159,13 @@ Det finns några olika inputs, dessa är:
       <option value="else">Något annat</option>
     </select>
     <input type="range" name="ettFjaerdeNamn" min="0" max="10">
+    <rate
+    	name="rateNamn"
+    	label-low="Håller inte med"
+        label-high="Håller fullständigt med"
+        min="1"
+        max="5"
+    ></rate>
 ```
 
 Inputs kan ha olika actions som utförs när ENTER-knappen trycks ner. Se [Knappar](#knappar) för list över de actions som finns tillgängliga.
