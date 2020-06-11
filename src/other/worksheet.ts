@@ -332,13 +332,26 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		}
 	}
 
+	function isNativeInput(element: HTMLElement) {
+		return ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.nodeName);
+	}
+
 	// Handle user inputs
-	for (const element of container.querySelectorAll('input, textarea, select')) {
-		const inputElement = element as HTMLInputElement;
+	for (const element of container.querySelectorAll('input, textarea, select, rate')) {
+		const inputElement = element as HTMLElement;
 
 		// Get data set
 		const data = inputElement.dataset || {};
 		data.sectionIndex = String(sectionIndex);
+
+		// Get name
+		let name;
+		if (isNativeInput(inputElement)) {
+			const nativeInputElement = inputElement as HTMLInputElement;
+			name = nativeInputElement.name;
+		} else {
+			name = inputElement.getAttribute('name');
+		}
 
 		// Check if input is linked
 		if (data.fromNamespace && (inputElement.nodeName === 'TEXTAREA' || inputElement.nodeName === 'INPUT')) {
@@ -347,7 +360,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			const linked = document.createElement('linked-input');
 			inputElement.replaceWith(linked);
 			linked.outerHTML = `
-				<linked-input node-name="${inputElement.nodeName}" name="${inputElement.name}" namespace="${data.fromNamespace}" ${specificAttributesStr}></linked-input>
+				<linked-input node-name="${inputElement.nodeName}" name="${name}" namespace="${data.fromNamespace}" ${specificAttributesStr}></linked-input>
 			`;
 		}
 
@@ -357,13 +370,18 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		}
 
 		// Bind forms to formdata
-		if (inputElement.name) {
-			inputElement.id = inputElement.name;
-			inputElement.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${inputElement.name}'] }`);
-			inputElement.setAttribute('v-bind:value', 'formData[\'' + inputElement.name + '\']');
+		if (name) {
+			inputElement.id = name;
+			inputElement.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${name}'] }`);
+			inputElement.setAttribute('v-bind:value', 'formData[\'' + name + '\']');
 
-			const onInstanceNameInputStr = Object.keys(data).includes('instanceName') ? '; onInstanceNameInput($event.target.value)' : '';
-			inputElement.setAttribute('v-on:input', `onFormDataInput('${inputElement.name}', $event.target.value)${onInstanceNameInputStr}`);
+			if (isNativeInput(inputElement)) {
+				const onInstanceNameInputStr = Object.keys(data).includes('instanceName') ? '; onInstanceNameInput($event.target.value)' : '';
+
+				inputElement.setAttribute('v-on:input', `onFormDataInput('${name}', $event.target.value)${onInstanceNameInputStr}`);
+			} else {
+				inputElement.setAttribute('v-on:input', `value => onFormDataInput('${name}', value)`);
+			}
 		}
 	}
 

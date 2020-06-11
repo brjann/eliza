@@ -12,7 +12,7 @@ export type Exposure = {
     count: number,
     isReviewed: boolean,
     reviewSummary?: string,
-    reviewResistance?: number,
+    reviewResistance?: string,
 }
 
 export type ExposureSituation = {

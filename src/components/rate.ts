@@ -3,11 +3,11 @@ const template = `
         <div class="d-flex justify-content-between">
             <button
                 v-for="rateValue in values"
-                @click="pick(rateValue)"
+                @click="pick(String(rateValue))"
                 class="rate-button"
-                :class="{ selected: rateValue === value }"
+                :class="{ selected: String(rateValue) === value }"
             >
-                {{ rateValue }}
+                {{ String(rateValue) }}
             </button>
         </div>
 
@@ -25,7 +25,7 @@ type Data = {
 export default {
     props: {
         value: {
-            type: Number,
+            type: String,
             default: undefined,
         },
         labelLow: {
@@ -37,11 +37,11 @@ export default {
             default: ''
         },
         min: {
-            type: Number,
+            type: String,
             default: 1
         },
         max: {
-            type: Number,
+            type: String,
             default: 5
         },
     },
@@ -55,8 +55,15 @@ export default {
         const that = this as unknown as Data;
         const thatAny = this as any;
 
+        const min = Number(thatAny.min);
+        const max = Number(thatAny.max);
+
+        if (isNaN(min) || isNaN(max)) {
+            throw "min and max attributes must be specified in rate element (as numeric strings)";
+        }
+
         that.values = [];
-        for (let i = thatAny.min; i <= thatAny.max; ++i) {
+        for (let i = min; i <= max; ++i) {
             that.values.push(i);
         }
     },
@@ -65,7 +72,7 @@ export default {
     destroyed() {
     },
     methods: {
-        pick(value: number) {
+        pick(value: string) {
             const thatAny = this as any;
 
             thatAny.$emit('input', value);

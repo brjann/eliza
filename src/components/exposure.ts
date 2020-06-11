@@ -38,8 +38,8 @@ const template = `
                 </label>
                 <rate class="mt-2"
                     v-model="exposure.planResistance"
-                    :min="Number(resistanceMin)"
-                    :max="Number(resistanceMax)"
+                    :min="resistanceMin"
+                    :max="resistanceMax"
                     :labelLow="labelResistanceLow"
                     :labelHigh="labelResistanceHigh"
                 />
@@ -84,8 +84,8 @@ const template = `
                     </label>
                     <rate class="mt-2"
                         v-model="exposure.reviewResistance"
-                        :min="Number(resistanceMin)"
-                        :max="Number(resistanceMax)"
+                        :min="resistanceMin"
+                        :max="resistanceMax"
                         :labelLow="labelResistanceLow"
                         :labelHigh="labelResistanceHigh"
                     />
@@ -107,7 +107,7 @@ function hashPlan(exposure: Exposure): string {
 
 function hashReview(exposure: Exposure): string {
     const summary = exposure.reviewSummary || '';
-    const resistance = exposure.reviewResistance === undefined ? '' : String(exposure.reviewResistance);
+    const resistance = exposure.reviewResistance === undefined ? '' : exposure.reviewResistance;
 
     return `${summary}${resistance}`;
 }
