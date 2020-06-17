@@ -327,6 +327,7 @@ export default {
 			const daysLeft = (window.id === thatAny.activeWindow.id && !entries.length && !datesToRegister.length) ? thatAny.$store.getters['sleepWindow/daysLeft'] : 0;
 			const daysLeftRows = new Array(daysLeft);
 
+			const maxNumberOfDatesToRegister = 30;
 			const withMissingDates = [
 				...entries,
 				...datesToRegister.map(date => {
@@ -340,7 +341,7 @@ export default {
 					}
 
 					return entry;
-				}),
+				}).slice(0, maxNumberOfDatesToRegister),
 				...daysLeftRows
 			];
 
