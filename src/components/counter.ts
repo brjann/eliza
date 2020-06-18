@@ -79,6 +79,12 @@ export default {
 			const currentValue = (thatAny.value === undefined) ? (min || 0) : thatAny.value;
 
 			let newValue = currentValue + step;
+
+			// Special case if value is undefined, set to min value or 0
+			if (thatAny.value === undefined) {
+				newValue = min || 0;
+			}
+
 			if (min !== undefined && newValue < min) {
 				if (thatAny.wrap) {
 					newValue = maxWrapValue - (Math.abs(min - newValue) - 1);

@@ -837,6 +837,7 @@ h1 {
 		padding-left: 1.5rem;
 		padding-right: 1.5rem;
 		font-size: 1rem;
+		height: 100%;
 
 		img {
 			width: 1.8rem;
@@ -2314,7 +2315,25 @@ div.bubble.collapsable:first-child {
 			.drinks {
 				color: $blue-dark;
 			}
+
+			.summary {
+				font-weight: bold;
+			}
+
+			.summary-icon {
+				.icon,
+				.icon-wrapper {
+					width: 2rem;
+					height: 2rem;
+				}
+			}
 		}
+	}
+}
+
+.alcohol-edit {
+	.counter {
+		max-width: 120px;
 	}
 }
 

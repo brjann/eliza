@@ -1,5 +1,6 @@
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
+import Vue from 'vue';
 import { DateTime } from 'luxon';
 import _ from 'lodash';
 
@@ -23,6 +24,7 @@ function defaultState(): AlcoholState {
         },
         entries: [],
         weekResults: [],
+        durationWeeks: 4,
     }
 }
 
@@ -43,6 +45,77 @@ const alcoholStore = {
         },
         startDate(state: AlcoholState): string {
             return state.startDate;
+        },
+        endDate(state: AlcoholState): string {
+            if (!state.startDate) return '';
+
+            const durationWeeks: number = Number(state.durationWeeks) || 4;
+            const startOfFirstWeek = DateTime.fromISO(state.startDate).startOf('week');
+            const endDate = startOfFirstWeek.plus({ weeks: durationWeeks }).minus({ days: 1 });
+
+            return endDate.toISODate();
+        },
+        datesToRegister(state: AlcoholState, getters: any, rootState: any, rootGetters: any): string[] {
+            if (!state.startDate) return [];
+
+            const result: string[] = [];
+            const now = DateTime.fromISO(rootGetters.now);
+            const end = DateTime.fromISO(getters.endDate);
+            const firstOfNowOrEnd = now < end ? now : end;
+
+            let date =  DateTime.fromISO(state.startDate);
+            while (date <= firstOfNowOrEnd) {
+                const isoDate = date.toISODate();
+                if (!state.entries.find(d => d.date === isoDate)) {
+                    result.push(isoDate);
+                }
+                date = date.plus({ days: 1 });
+            }
+
+            return result;
+        },
+        isDurationOver(state: AlcoholState, getters: any, rootState: any, rootGetters: any): boolean {
+            if (!state.startDate) return false;
+
+            const now: string = rootGetters.now;
+            const endDate = getters.endDate;
+
+            return now >= endDate;
+        },
+        datesBeforeStartInWeek(state: AlcoholState): string[] {
+            if (!state.startDate) return [];
+
+            const start = DateTime.fromISO(state.startDate);
+            const startOfFirstWeek = DateTime.fromISO(state.startDate).startOf('week');
+
+            const result = [];
+
+            let date = startOfFirstWeek;
+            while (date <= start) {
+                result.push(date.toISODate());
+                date = date.plus({ days: 1 });
+            }
+
+            return result;
+        },
+        editableEntries(state: AlcoholState, getters: any): AlcoholEntry[] {
+            const datesBeforeStart = getters.datesBeforeStartInWeek;
+            const entries = state.entries;
+
+            const entriesBeforeStart: AlcoholEntry[] = [];
+
+            for (const date of datesBeforeStart) {
+                if (!entries.find(e => e.date === date)) {
+                    entriesBeforeStart.push({
+                        date,
+                        drinks: undefined,
+                    });
+                }
+            }
+
+            const result = entriesBeforeStart.concat(entries).sort((first, second) => (first.date < second.date) ? -1 : (first.date === second.date ? 0 : 1));
+
+            return result;
         },
     },
     mutations: {
@@ -78,19 +151,27 @@ const alcoholStore = {
     actions: {
         async updateWeekResults(context: any) {
             const state: AlcoholState = context.state;
-            if (!state.startDate) return;
+            if (!state.startDate) {
+                context.state.weekResults = [];
+                return;
+            }
 
             const result: AlcoholWeekResult[] = [];
             const now = DateTime.fromISO(context.rootGetters.now);
             const start = DateTime.fromISO(state.startDate);
+            const end = DateTime.fromISO(context.getters.endDate);
 
-            // Go through all weeks from start week to today
+            // Go through all weeks from start week to end date
             const firstMonday = start.startOf('week');
             let weekStart = firstMonday;
-            while (weekStart <= now) {
+            while (weekStart <= end && weekStart <= now) {
                 const weekResult: AlcoholWeekResult = {
                     weekStart: weekStart.toISODate(),
-                    dayResults: []
+                    dayResults: [],
+                    daysSober: 0,
+                    daysSoberResult: AlcoholResult.Unregistered,
+                    drinksPerWeek: 0,
+                    drinksPerWeekResult: AlcoholResult.Unregistered,
                 };
 
                 // Go through each day of the week
@@ -103,18 +184,39 @@ const alcoholStore = {
                     };
 
                     const entry = state.entries.find(e => e.date === isoDay);
-                    if (day < start) {
+                    if (entry && entry.drinks !== undefined) {
+                        dayResult.drinks = entry.drinks;
+                        dayResult.result = (entry.drinks > (state.limits.drinksPerDay || 0)) ? AlcoholResult.GoalNotMet : AlcoholResult.GoalMet;
+                    } else if (day < start) {
                         dayResult.result = AlcoholResult.UnregisteredBeforeStart;
                     } else if (day > now) {
                         dayResult.result = AlcoholResult.UnregisteredInFuture;
-                    } else if (!entry || entry.drinks === undefined) {
-                        dayResult.result = AlcoholResult.Unregistered;
                     } else {
-                        dayResult.drinks = entry.drinks;
-                        dayResult.result = (entry.drinks > (state.limits.drinksPerDay || 0)) ? AlcoholResult.GoalNotMet : AlcoholResult.GoalMet;
+                        dayResult.result = AlcoholResult.Unregistered;
                     }
 
                     weekResult.dayResults.push(dayResult);
+                }
+
+                // Check if sober days per week goal is met
+                weekResult.daysSober = weekResult.dayResults.filter(r => (r.drinks === 0 && (r.result === AlcoholResult.GoalMet || r.result === AlcoholResult.GoalNotMet)) || r.result === AlcoholResult.UnregisteredBeforeStart).length;
+                if (weekResult.dayResults.some(r => r.result === AlcoholResult.Unregistered || r.result === AlcoholResult.UnregisteredInFuture)) {
+                    weekResult.daysSoberResult = AlcoholResult.Unregistered;
+                }
+                else if (weekResult.daysSober < (state.limits.soberDaysPerWeek || 0)) {
+                    weekResult.daysSoberResult = AlcoholResult.GoalNotMet;
+                } else {
+                    weekResult.daysSoberResult = AlcoholResult.GoalMet;
+                }
+
+                // Check if drinks per week goal is met
+                weekResult.drinksPerWeek = weekResult.dayResults.reduce((sum, day) => sum += day.drinks, 0);
+                if (weekResult.dayResults.some(r => r.result === AlcoholResult.Unregistered || r.result === AlcoholResult.UnregisteredInFuture)) {
+                    weekResult.drinksPerWeekResult = AlcoholResult.Unregistered;
+                } else if (weekResult.drinksPerWeek > (state.limits.drinksPerWeek || 0)) {
+                    weekResult.drinksPerWeekResult = AlcoholResult.GoalNotMet;
+                } else {
+                    weekResult.drinksPerWeekResult = AlcoholResult.GoalMet;
                 }
 
                 result.push(weekResult);
@@ -122,24 +224,6 @@ const alcoholStore = {
             }
 
             context.state.weekResults = result.reverse();
-        },
-        async datesToRegister(context: any): Promise<string[]> {
-            const state: AlcoholState = context.state;
-            if (!state.startDate) return [];
-
-            const result: string[] = [];
-
-            const now = DateTime.fromISO(context.rootGetters.now);
-            let date =  DateTime.fromISO(state.startDate);
-            while (date <= now) {
-                const isoDate = date.toISODate();
-                if (!state.entries.find(d => d.date === isoDate)) {
-                    result.push(isoDate);
-                }
-                date = date.plus({ days: 1 });
-            }
-
-            return result;
         },
         async register(context: any, entries: AlcoholEntry[]) {
             const state: AlcoholState = context.state;

@@ -1,32 +1,10 @@
-import marked from 'marked';
 import uuid from 'uuid';
 
-import { removeIndentation, isMobile } from './utils';
+import { parseMarkdown, isMobile, isSectionEditable, isSectionEditableNoToggle } from './utils';
 import { parseSituations } from '../other/exposureHelpers';
 import { WorksheetDetails } from '../models';
 import { customizeStandardDrinksTable } from './alcoholHelpers';
 import { addLoadedPopup } from '../components/popup';
-
-function parseMarkdown(root: HTMLElement): string {
-	let result = '';
-
-	for (const node of root.childNodes) {
-		if (node.nodeType === 1) {
-			const element = node as HTMLElement;
-			element.innerHTML = parseMarkdown(element);
-			result += element.outerHTML;
-		} else if (node.nodeType === 3) {
-			const element = node as Text;
-
-			if (element.textContent) {
-				const parsed = marked(removeIndentation(element.textContent));
-				result += parsed;
-			}
-		}
-	}
-
-	return result;
-}
 
 /**
  * Format the main worksheet content text
@@ -171,6 +149,11 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			sectionDiv.setAttribute('v-show', `isSectionVisible(${sectionIndex})`);
 			sectionDiv.setAttribute('v-bind:class', `{ hidden: !isSectionVisible(${sectionIndex}) }`);
 
+			const name = section.getAttribute('name');
+			if (name) {
+				sectionDiv.setAttribute('name', name);
+			}
+
 			// Section card
 			const sectionCardDiv = document.createElement('div');
 			sectionCardDiv.classList.add('card', 'container', 'eliza-carousel-item');
@@ -234,6 +217,9 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			} else if (el.nodeName === 'SECTION') {
 				const sectionEl = el as HTMLDivElement;
 
+				const name = sectionEl.getAttribute('name');
+				const nameAttribute = name ? `name="${name}"` : '';
+
 				sectionTitle = sectionEl.getAttribute('title') || sectionTitle || '';
 
 				// Section view index
@@ -245,8 +231,8 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				}
 
 				returnStr += /*html*/`
-					<div id="section_${sectionIndex}" class="section d-flex flex-column" v-show="isSectionVisible(${sectionIndex}, ${sectionViewIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}), hidden: !isSectionVisible(${sectionIndex}, ${sectionViewIndex}) }" data-view-index="${sectionViewIndex}">
-						<section-header :index="${sectionIndex}" :editable="${sectionEl.hasAttribute('editable')}">${sectionTitle}</section-header>
+					<div id="section_${sectionIndex}" ${nameAttribute} class="section d-flex flex-column" v-show="isSectionVisible(${sectionIndex}, ${sectionViewIndex})" :class="{ 'covered-by-overlay': !isSectionEnabled(${sectionIndex}), hidden: !isSectionVisible(${sectionIndex}, ${sectionViewIndex}) }" data-view-index="${sectionViewIndex}">
+						<section-header :index="${sectionIndex}" :editable="${isSectionEditable(sectionEl)}" :editable-no-toggle="${isSectionEditableNoToggle(sectionEl)}">${sectionTitle}</section-header>
 						<div class="${cardClassList.join(' ')}">
 							<div class="card-content stretch-height">
 								${formatSectionContent(sectionEl.innerHTML, sectionIndex, worksheet, instanceId)}

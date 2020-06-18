@@ -13,6 +13,7 @@ const template = `
 type Data = {
 	sectionIndex: number,
 	showEdit: boolean,
+	editNoToggle: boolean,
 	isClicked: boolean
 };
 
@@ -21,6 +22,7 @@ export default {
 		index: Number,
 		title: String,
 		editable: Boolean,
+		editableNoToggle: Boolean,
 		sticky: Boolean,
 	},
 	template,
@@ -28,6 +30,7 @@ export default {
 		return {
 			sectionIndex: 0,
 			showEdit: false,
+			editNoToggle: false,
 			isClicked: false,
 		}
 	},
@@ -36,6 +39,7 @@ export default {
 		const thatAny = this as any;
 		that.sectionIndex = thatAny.index;
 		that.showEdit = thatAny.editable;
+		that.editNoToggle = thatAny.editableNoToggle
 
 		eventBus.$on('sectionHeaderEditSetVisible', thatAny.onSetVisible);
 		eventBus.$on('sectionHeaderEditSetClicked', thatAny.onSetClicked);
@@ -57,8 +61,12 @@ export default {
 		},
 		onEditClick() {
 			const that = this as unknown as Data;
-			that.isClicked = !that.isClicked;
+
 			eventBus.$emit('sectionHeaderEditClick', that.sectionIndex);
+
+			if (that.editNoToggle) return;
+
+			that.isClicked = !that.isClicked;
 		},
 		onSetClicked(sectionIndex: number, isClicked: boolean) {
 			const that = this as unknown as Data;

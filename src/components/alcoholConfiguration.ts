@@ -165,14 +165,15 @@ export default {
             that.validationResult = validateLimits(limits);
             if (Object.values(that.validationResult).includes(false)) {
                 eventBus.$emit('setActiveSection', thatAny.sectionIndex);
-				return;
+                return;
             };
 
             eventBus.$emit('subSectionCollapse');
             thatAny.$store.commit('alcohol/setLimits', limits);
             thatAny.$store.commit('alcohol/updateGoal');
             thatAny.$store.commit('alcohol/setStartDate', that.localStartDate);
-            await thatAny.$store.dispatch('alcohol/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
+            thatAny.$store.dispatch('alcohol/updateWeekResults');
+            thatAny.$store.dispatch('alcohol/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
         },
         updateLimits() {
             const that = this as unknown as Data;

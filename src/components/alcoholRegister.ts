@@ -94,7 +94,7 @@ export default {
         async onAlcoholRegister() {
             const that = this as unknown as Data;
             const thatAny = this as any;
-            const datesToRegister: string[] = await thatAny.$store.dispatch('alcohol/datesToRegister');
+            const datesToRegister: string[] = thatAny.$store.getters['alcohol/datesToRegister'];
 
             that.entries = datesToRegister.map(d => {
                 return { date: d, drinks: undefined }

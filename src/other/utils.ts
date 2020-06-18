@@ -1,9 +1,31 @@
+import marked from 'marked';
 import { DateTime } from "luxon";
 
 export const defaultInstanceId = '00000000-0000-0000-0000-000000000000';
 
 export function delay(timeoutMs: number) {
 	return new Promise(resolve => setTimeout(resolve, timeoutMs));
+}
+
+export function parseMarkdown(root: HTMLElement): string {
+	let result = '';
+
+	for (const node of root.childNodes) {
+		if (node.nodeType === 1) {
+			const element = node as HTMLElement;
+			element.innerHTML = parseMarkdown(element);
+			result += element.outerHTML;
+		} else if (node.nodeType === 3) {
+			const element = node as Text;
+
+			if (element.textContent) {
+				const parsed = marked(removeIndentation(element.textContent));
+				result += parsed;
+			}
+		}
+	}
+
+	return result;
 }
 
 /**
@@ -89,4 +111,25 @@ export function isoToShortWeekdayDateShortMonth(date: string) {
 	const dateObj = DateTime.fromISO(date);
 
 	return `${weekdays[dateObj.weekday - 1]} ${dateObj.day} ${months[dateObj.month - 1]}`;
+}
+
+export function isSectionEditable(htmlElement: HTMLElement): boolean {
+	const hasEditableAttribute = htmlElement.hasAttribute('editable');
+	const hasElizaElementThatRequiresEditable = !!htmlElement.querySelectorAll([
+		'problem-solving-list',
+		'problem-solving',
+		'alcohol-list'
+	].join(',')).length;
+
+	return hasEditableAttribute || hasElizaElementThatRequiresEditable;
+}
+
+export function isSectionEditableNoToggle(htmlElement: HTMLElement): boolean {
+	// const hasElizaElementThatRequiresEditableNoToggle = !!htmlElement.querySelectorAll([
+	// 	''
+	// ].join(',')).length;
+
+	// return hasElizaElementThatRequiresEditableNoToggle;
+
+	return false;
 }

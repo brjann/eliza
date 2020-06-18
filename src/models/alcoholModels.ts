@@ -37,6 +37,10 @@ export type AlcoholDayResult = {
 export type AlcoholWeekResult = {
     weekStart: string,
     dayResults: AlcoholDayResult[],
+    daysSober: number,
+    daysSoberResult: AlcoholResult,
+    drinksPerWeek: number,
+    drinksPerWeekResult: AlcoholResult,
 };
 
 export type AlcoholState = {
@@ -45,4 +49,5 @@ export type AlcoholState = {
     startDate: string,
     entries: AlcoholEntry[],
     weekResults: AlcoholWeekResult[],
+    durationWeeks: number,
 };

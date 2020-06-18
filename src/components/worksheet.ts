@@ -81,6 +81,14 @@ function scrollToSection(sectionIndex: number, durationMs: number = 500) {
 }
 
 function findSectionIndex(target: string): number | null {
+	// First look for section with target name
+	const sectionWithName = document.querySelector(`.section[name="${target}"]`);
+	if (sectionWithName) {
+		const sectionIndex = Number(sectionWithName.id.replace('section_', ''));
+		return sectionIndex;
+	}
+
+	// Else look for element with target name
 	const targetElement = document.querySelector(`.${target.replace('<', '').replace('>', '')}`);
 	if (!targetElement) {
 		console.log(`findSectionIndex(), could not find target: ${target}`);
