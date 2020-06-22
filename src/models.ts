@@ -107,3 +107,8 @@ export type AppState = {
 export type ActionData = {
 	popupid?: string,
 }
+
+export type DateDisplay = {
+	date: string,
+	display: string
+};

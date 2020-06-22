@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { DateDisplay } from '../models';
 
 const template = `
 	<div v-if="visible" class="date-picker">
@@ -70,10 +71,9 @@ export default {
 			that.pickedDate = date;
 		},
 		onChange() {
-			const that = this as unknown as Data;
 			const thatAny =  this as any;
 
-			const date = thatAny.hasSpecificDates ? thatAny.dates[that.specificDateIndex] : that.pickedDate;
+			const date = thatAny.currentDate.date;
 			thatAny.$emit('input', date);
 		},
 		previous() {
@@ -110,16 +110,43 @@ export default {
 			return thatAny.dates && thatAny.dates.length;
 		},
 		displayValue() {
+			function dateToString(date: string) {
+				return DateTime.fromISO(date).toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});
+			}
+			const thatAny = this as any;
+
+			const pickedDate :string = thatAny.currentDate.date;
+			const pickedDateDisplay :string = thatAny.currentDate.display;
+			const now = thatAny.$store.getters['now'];
+			if (pickedDateDisplay) {
+				const formattedString = pickedDateDisplay.replace('{}', dateToString(pickedDate));
+
+				return formattedString;
+			} else if (thatAny.printOutToday && pickedDate === now) {
+				return 'idag';
+			} else {
+				return dateToString(pickedDate);
+			}
+		},
+		currentDate(): DateDisplay {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
 
-			const pickedDate = thatAny.hasSpecificDates ? thatAny.dates[that.specificDateIndex] : that.pickedDate;
-			const now = thatAny.$store.getters['now'];
-			if (thatAny.printOutToday && pickedDate === now) {
-				return 'idag';
+			let pickedDate = '';
+			let pickedDateDisplay = '';
+			if (thatAny.hasSpecificDates) {
+				const specificDateEntry = thatAny.dates[that.specificDateIndex];
+
+				pickedDate = (typeof specificDateEntry === 'string') ? specificDateEntry : specificDateEntry.date;
+				pickedDateDisplay = (typeof specificDateEntry === 'string') ? specificDateEntry : specificDateEntry.display || '';
 			} else {
-				return DateTime.fromISO(pickedDate).toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});
+				pickedDate = that.pickedDate;
 			}
+
+			return {
+				date: pickedDate,
+				display: pickedDateDisplay
+			};
 		}
 	},
 	components: {

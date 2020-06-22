@@ -8,6 +8,8 @@ import datePicker from './datePicker';
 import valueView from './valueView';
 import { AlcoholLimits, AlcoholGoal } from '../models/alcoholModels';
 import { areLimitsNoDrinking, AlcoholLimitsValidationResult, validateLimits } from '../other/alcoholHelpers';
+import { DateTime } from 'luxon';
+import { DateDisplay } from '../models';
 
 const template = `
     <div class="alcohol alcohol-configuration">
@@ -61,7 +63,7 @@ const template = `
             <div>
                 <strong>{{ labelStartDateTitle }}</strong>
             </div>
-            <date-picker v-model="localStartDate" :default="now" horizontal class="my-4"/>
+            <date-picker v-model="localStartDate" :dates="startDates" horizontal class="my-4"/>
             <div>
                 {{ labelStartDateText }}
             </div>
@@ -113,7 +115,15 @@ export default {
         },
         labelStartDateText: {
             type: String,
-            default: 'Tänk på att lättaste sättet att få en överblick är att börja med en måndag!'
+            default: 'Lättaste sättet att få en överblick är att börja med en måndag, välj därför om du vill börja registrera från och med måndag denna vecka eller nästa vecka.'
+        },
+        labelStartDateThisWeek: {
+            type: String,
+            default: 'Denna vecka ({})'
+        },
+        labelStartDateNextWeek: {
+            type: String,
+            default: 'Nästa vecka ({})'
         },
         labelPick: {
             type: String,
@@ -212,7 +222,7 @@ export default {
         ...mapFields('alcohol', [
             'startDate',
         ]),
-        now() {
+        now(): string {
             const thatAny = this as any;
 
             return thatAny.$store.getters['now'];
@@ -221,6 +231,23 @@ export default {
             const thatAny = this as any;
 
             return thatAny.$store.getters['alcohol/goal'];
+        },
+        startDates(): DateDisplay[] {
+            const thatAny = this as any;
+            const now: string = thatAny.now;
+            const thisMonday = DateTime.fromISO(now).startOf('week');
+            const nextMonday = thisMonday.plus({ weeks: 1 });
+
+            return [
+                {
+                    date: thisMonday.toISODate(),
+                    display: thatAny.labelStartDateThisWeek
+                },
+                {
+                    date: nextMonday.toISODate(),
+                    display: thatAny.labelStartDateNextWeek
+                },
+            ];
         }
     },
     components: {
