@@ -175,6 +175,8 @@ export default {
             that.validationResult = validateLimits(limits);
             if (Object.values(that.validationResult).includes(false)) {
                 eventBus.$emit('setActiveSection', thatAny.sectionIndex);
+                eventBus.$emit('action', 'popup', { popupid: 'alcohol_invalid_limits', sectionIndex: thatAny.sectionIndex });
+
                 return;
             };
 
