@@ -61,7 +61,7 @@ const template = `
         </div>
 
         <!-- Done -->
-        <div class="questions" v-show="isDone() && !isCustomSituationVisible">
+        <div class="questions" v-show="(isDone() || currentIndex === availableSituations.length) && !isCustomSituationVisible">
             <div class="description px-4">
                 {{ doneText() }}
             </div>
@@ -79,7 +79,7 @@ const template = `
                 <div><img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" /></div>
                 <div class="prev">{{ labelPreviousQuestion }}</div>
             </div>
-            <div v-if="hasNextNav" class="d-flex align-items-center no-select cursor-pointer ml-auto" @click="next">
+            <div v-if="hasNextNav" class="d-flex align-items-center no-select cursor-pointer ml-auto" @click="onNextClick">
                 <div class="next mr-2">{{ labelNextQuestion }}</div>
                 <div><img src="icons/arrowRightBlack.svg" class="icon filter-bluegreen-dark" /></div>
             </div>
@@ -172,18 +172,10 @@ export default {
         }
     },
     created() {
-        const that = this as unknown as Data;
         const thatAny = this as any;
         eventBus.$on('action_save', thatAny.onSave);
         eventBus.$on('exposureStoreLoaded', thatAny.onExposureStoreLoaded);
         eventBus.$on('action_exposure_create_custom_situation', thatAny.onCustomSituation);
-
-        that.availableSituations = [];
-        try {
-            that.availableSituations = JSON.parse(thatAny.exerciseSituations);
-        } catch (err) {
-            console.log(`Failed to parse exposure situations, err: ${err}`);
-        }
     },
     mounted() {
     },
@@ -237,6 +229,13 @@ export default {
                 description: '',
                 exposures: [],
             });
+        },
+        onNextClick() {
+            this.next();
+            if (this.isDone()) {
+                this.save();
+                eventBus.$emit('saved');
+            }
         },
         next() {
             const that = this as unknown as Data;
@@ -302,16 +301,31 @@ export default {
             const thatAny = this as any;
             const storedSituations: ExposureSituation[] = thatAny.situations;
 
-            for (const storedSituation of storedSituations) {
-                const situationIndex = that.availableSituations.findIndex(s => s.description === storedSituation.description);
-                if (situationIndex !== -1) {
-                    that.availableSituations[situationIndex] = storedSituation;
+            let staticSituations: ExposureSituation[] = [];
+            try {
+                staticSituations = JSON.parse(thatAny.exerciseSituations);
+            } catch (err) {
+                console.log(`Failed to parse exposure situations, err: ${err}`);
+            }
+
+            // Add situations, use stored if available
+            for (const situation of staticSituations) {
+                const storedSituation = storedSituations.find(s => s.description === situation.description)
+                if (storedSituation) {
+                    that.availableSituations.push(storedSituation)
                 } else {
+                    that.availableSituations.push(situation);
+                }
+            }
+
+            // Add previously stored situations that are not available in static situations
+            for (const storedSituation of storedSituations) {
+                if (!staticSituations.find(s => s.description === storedSituation.description)) {
                     that.availableSituations.push(storedSituation);
                 }
             }
 
-            if (that.availableSituations.some(s => s.isPicked === undefined)) {
+            if (!that.availableSituations.some(s => s.isPicked !== undefined)) {
                 that.currentIndex = 0;
             } else {
                 that.currentIndex = that.availableSituations.length;
@@ -324,8 +338,10 @@ export default {
         },
         isDone(): boolean {
             const that = this as unknown as Data;
-            return that.currentIndex === that.availableSituations.length &&
-                that.availableSituations.length === that.availableSituations.filter(s => s.isPicked !== undefined).length;
+            const isDone = that.currentIndex === that.availableSituations.length &&
+                that.availableSituations.some(s => s.isPicked !== undefined);
+
+            return isDone;
         },
         doneText(): string {
             const that = this as unknown as Data;
@@ -379,12 +395,6 @@ export default {
         ...mapFields('exposure', [
             'situations'
         ]),
-        pickedSituations(): ExposureSituation[] {
-            const thatAny = this as any;
-            const situations: ExposureSituation[] = thatAny.situations;
-
-            return situations.filter(s => s.isPicked);
-        },
         hasPrevNav() {
             const that = this as unknown as Data;
 

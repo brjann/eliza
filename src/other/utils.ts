@@ -118,7 +118,8 @@ export function isSectionEditable(htmlElement: HTMLElement): boolean {
 	const hasElizaElementThatRequiresEditable = !!htmlElement.querySelectorAll([
 		'problem-solving-list',
 		'problem-solving',
-		'alcohol-list'
+		'alcohol-list',
+		'exposure-list',
 	].join(',')).length;
 
 	return hasEditableAttribute || hasElizaElementThatRequiresEditable;
