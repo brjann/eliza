@@ -8,6 +8,7 @@ import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import { SleepWindow, SleepWindowEstimate, SleepWindowState, SleepWindowEntry, SleepWindowContentIdentifiers, SleepWindowConfig } from '../models/sleepWindowModels';
+import { isoToDayOfMonthShortMonth } from '../other/utils';
 
 const sleepWindowContentKeyPrefix = '__sleep-window_';
 let loadedInstance = '';
@@ -88,7 +89,7 @@ const sleepWindowStore = {
             if (!state.activeWindow || !state.activeWindow.startDate) return '';
 
             function toStr(date: any): string{
-                return `${date.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short'})}`
+                return isoToDayOfMonthShortMonth(date);
             }
 
             const endDate = DateTime.fromISO(getters.endDate);

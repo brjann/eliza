@@ -105,12 +105,30 @@ export function createWorksheetContentKey(instanceId: string) {
 	return `instanceData_${instanceId}`;
 }
 
-export function isoToShortWeekdayDateShortMonth(date: string) {
-	const weekdays = [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
-	const months = [ 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec' ];
+export function isoToShortMonth(date: string) {
+	const monthsThreeLetterSe = [ 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec' ];
 	const dateObj = DateTime.fromISO(date);
 
-	return `${weekdays[dateObj.weekday - 1]} ${dateObj.day} ${months[dateObj.month - 1]}`;
+	return monthsThreeLetterSe[dateObj.month - 1];
+}
+
+export function isoToShortWeekday(date: string) {
+	const weekdays = [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
+	const dateObj = DateTime.fromISO(date);
+
+	return weekdays[dateObj.weekday - 1];
+}
+
+export function isoToShortWeekdayDateShortMonth(date: string) {
+	const dateObj = DateTime.fromISO(date);
+
+	return `${isoToShortWeekday(date)} ${dateObj.day} ${isoToShortMonth(date)}`;
+}
+
+export function isoToDayOfMonthShortMonth(date: string) {
+	const dateObj = DateTime.fromISO(date);
+
+	return `${dateObj.day} ${isoToShortMonth(date)}`;
 }
 
 export function isSectionEditable(htmlElement: HTMLElement): boolean {
