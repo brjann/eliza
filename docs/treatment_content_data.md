@@ -956,6 +956,253 @@ Nedan följer exempel där samtliga popups är konfigurerade:
 </popup>
 ```
 
+### Alkoholdagbok
+
+Denna nyckelövning passar bäst med typen progress-key-exercise då vissa steg måste göras innan kommande steg kan påbörjas.
+
+Övningen är uppdelad i fyra olika element vilket bör fördelas i olika sektioner:
+- ```<alcohol-goal>``` - Första steget i övningen där användaren väljer mellan att inte dricka alls eller ett kontrollerat drickande. Knapparna kan konfigureras genom att specificera dom med namnen alcohol_goal_no_drinking_button och alcohol_goal_managed_drinking_button (se exempel).
+- ```<alcohol-configuration>``` - Andra steget i övningen. Här väljer användaren vilka gränser som skall gälla för målet och datum när registreringen skall påbörjas.
+- ```<alcohol-list>``` - Tredje steget i övningen. Här kan användaren få en överblick över sitt drickande och välja att registrera dagar. Detta element konfigureras också med hur lång period som skall registreras (se exampel).
+- ```<alcohol-register>``` - Del av tredje steget i övningen. Här kan användaren registrera hur många enheter som konsumerats för varje dag.
+
+Om det skall finnas en sektion för utvärdering av övningen så måste ```<section>```-elementet ha satt ```name``` till ```alcohol_review_section``` för att navigeringen skall fungera korrekt. Se exempel nedan.
+
+Exempel:
+```html
+<popup done id="alcohol_sober_popup">
+    Du har valt att inte dricka alls de kommande fyra veckorna - vad bra!
+
+    När du har valt detta kommer du inte kunna ändra till "kontrollerat drickande".
+
+    <button data-action="hidepopups,next">Välj inte dricka alls</button>
+    <button class="btn-secondary" data-action="hidepopups">Avbryt</button>
+</popup>
+
+<popup done id="alcohol_limit_change_when_no_drinking_popup">
+    Du har valt att inte dricka alls i föregående steg men väljer nu istället ett kontrollerat drickande om nu frångår förvalda gränser.
+
+    <button data-action="hidepopups">Ok</button>
+</popup>
+
+<popup done id="alcohol_invalid_limits">
+    **Felaktiga gränser**
+
+    Du har inte valt alla gränser eller så går ett eller flera val inte ihop.
+
+    Du kan till exempel inte välja:
+    - 7 dagar helt utan alkohol och något annat än max 0 glas per dag eller vecka.
+    - Max 1 glas per vecka och max 2 glas per dag.
+
+    <button data-action="hidepopups">Stäng</button>
+</popup>
+
+<section title="1. Sätta mål">
+    **Vad är ditt mål för de följande fyra veckorna?**
+
+    Inte dricka alkohol alls (0 enheter) eller om du vill öva på så kallat kontrollerat drickande och bestämma en gräns för hur många enheter du vill dricka.
+
+    <alcohol-goal>
+        <button id="alcohol_goal_no_drinking_button" data-action="popup" data-popupid="alcohol_sober_popup">Inte dricka alls</button>
+        <button id="alcohol_goal_managed_drinking_button" data-action="next">Kontrollerat drickande</button>
+    </alcohol-goal>
+</section>
+
+<section title="Kontrollerat drickande" separate-view>
+    Du ska nu få sätta dina egna gränser för sin alkoholkonsumption.
+
+    <sub-section title="Vad är ett standardglas?" top-image="icons/standardDrinks.svg" collapsable>
+        <div class="alcohol-standard-drinks">
+            | Enhet | Antal standardglas |
+            | ----- | ------------------ |
+            | En liten starköl (33 cl) | 1 st |
+            | Ett glas vin (10-15 cl) | 1 st |
+            | Drink/shot på 4 cl sprit | 1 st |
+            | Ett litet glas starkvin (8 cl) | 1 st |
+            | En halvliter starköl (50 cl) | 1.5 st |
+            | Ett glas vin på restaurang | 1.5 st |
+            | En flaska vin (75 cl) | 6 st |
+            | En flaska sprit (70 cl) | 18 st |
+        </div>
+    </sub-section>
+
+    <alcohol-configuration>
+    </alcohol-configuration>
+
+    <button data-action="next,save">Spara</button>
+    <button class="btn-secondary" data-action="previous">Avbryt</button>
+</section>
+
+<section title="2. Registrera antal enheter alkohol">
+    <alcohol-list duration-weeks=3>
+    </alcohol-list>
+</section>
+
+<section title="Registrera antal" separate-view>
+    <sub-section>
+        Välj hur många standardglas du har druckit.
+    </sub-section>
+
+    <sub-section title="Vad är ett standardglas?" top-image="icons/standardDrinks.svg" collapsable>
+        <div class="alcohol-standard-drinks">
+            | Enhet | Antal standardglas |
+            | ----- | ------------------ |
+            | En liten starköl (33 cl) | 1 st |
+            | Ett glas vin (10-15 cl) | 1 st |
+            | Drink/shot på 4 cl sprit | 1 st |
+            | Ett litet glas starkvin (8 cl) | 1 st |
+            | En halvliter starköl (50 cl) | 1.5 st |
+            | Ett glas vin på restaurang | 1.5 st |
+            | En flaska vin (75 cl) | 6 st |
+            | En flaska sprit (70 cl) | 18 st |
+        </div>
+    </sub-section>
+
+    <alcohol-register>
+    </alcohol-register>
+</section>
+
+<section title="3. Utvärdera nyckelövning" name="alcohol_review_section">
+    **Hur har det gått? Vad har du lärt dig?**
+
+    <textarea name="review" rows=5 placeholder="Skriv ditt svar här"></textarea>
+
+    <button data-action="save,complete">Spara</button>
+</section>
+```
+
+#### Konfiguration
+
+##### Antal veckor
+
+För att konfigurera hur många veckor som alkoholdagboken skall pågå då användaren kan registrera konsumtion så sätts attributet ```duration-weeks``` i elementet ```alcohol-list```.
+
+Exempel:
+```html
+<alcohol-list duration-weeks=1>
+</alcohol-list>
+```
+##### Beskrivning av standardglas
+
+Beskrivningen över vad ett standardglas innebär styrs helt från markdown genom att skapa ett ```div```-element med ```class``` satt till ```alcohol-standard-drinks``` och sedan innehålla en tabell.
+
+Exempel:
+```html
+<div class="alcohol-standard-drinks">
+    | Enhet | Antal standardglas |
+    | ----- | ------------------ |
+    | En liten starköl (33 cl) | 1 st |
+    | Ett glas vin (10-15 cl) | 1 st |
+    | Drink/shot på 4 cl sprit | 1 st |
+    | Ett litet glas starkvin (8 cl) | 1 st |
+    | En halvliter starköl (50 cl) | 1.5 st |
+    | Ett glas vin på restaurang | 1.5 st |
+    | En flaska vin (75 cl) | 6 st |
+    | En flaska sprit (70 cl) | 18 st |
+</div>
+```
+
+##### Knappar
+
+Följande knappar går att ändra på genom att specificiera dom med rätt ```name``` i respektive element:
+
+| element | namne | beskrivning |
+| ------- | ------------- | ----------- |
+| ```<alcohol-goal>``` | alcohol_goal_no_drinking_button | Knapp för att välja inget drickande |
+| ```<alcohol-goal>``` | alcohol_goal_managed_drinking_button | Knapp för att välja kontrollerat drickande |
+
+##### Parametrar
+
+Följande parametrar går att ändra på genom att sätta följande attribut i respektive element:
+
+| element | attribut-namn | beskrivning |
+| ------- | ------------- | ----------- |
+| ```<alcohol-list>``` | duration-weeks | Antal veckor som alkoholdagboken skall pågå. Default är 4 |
+
+##### Texter / Labels
+
+Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut för respektive element, exempel med alla konfigurerbara attribut:
+
+```html
+<alcohol-configuration
+    label-sober-days-per-week-title="Hur många dagar per vecka helt utan alkohol?"
+    label-sober-days-per-week-text="Riskabel alkoholkonsumtion är om du dricker 14 eller fler glas per vecka om du är man eller 9 eller fler glas per vecka om du är kvinna. Att dricka sig berusad innebär också alltid en risk."
+    label-drinks-per-day-title="Hur många standardglas är max på en dag?"
+    label-drinks-per-day-text="Om du dricker fler än 4 glas som man, flera än 3 glas som kvinna vid ett och samma tillfälle, eller om du har över 0,6 promille i blodet räknas det som berusning oavsett om du känner dig berusad eller inte. Om du dricker mindre än detta räknas det som måttlig alkoholkonsumtion."
+    label-drinks-per-week-title="Hur många standardglas är max på en vecka?"
+    label-drinks-per-week-text="Riskabel alkoholkonsumtion är om du dricker 14 eller fler glas per vecka om du är man eller 9 eller fler glas per vecka om du är kvinna. Att dricka sig berusad innebär också alltid en risk."
+    label-start-date-title="Från när vill du börja registerara din alkoholkonsumtion?"
+    label-start-date-text="Lättaste sättet att få en överblick är att börja med en måndag, välj därför om du vill börja registrera från och med måndag denna vecka eller nästa vecka."
+    label-start-date-this-week="Denna vecka ({})"
+    label-start-date-next-week="Nästa vecka ({})"
+    label-pick="välj"
+>
+</alcohol-configuration>
+
+<alcohol-list
+    duration-weeks=1
+    label-register="Registrera enheter"
+    label-limits-title="Mina egna gränser per vecka"
+    label-limits-days-sober="Dagar utan alkohol"
+    label-limits-drinks-per-day="Max glas / dag"
+    label-limits-drinks-per-week="Max glas / vecka"
+    label-week="Vecka"
+    label-drinks-per-day="Glas / dag"
+    label-drinks-per-week="Glas / vecka"
+    label-days-sober="Dagar utan alkohol"
+    label-all-days-registered-title="Bra jobbat!"
+    label-all-days-registered-text="Nu har du registrerat all din alkoholkonsumtion fram till idag. Välkommen tillbaka imorgon för att registrera mer."
+    label-duration-over-title="Nu har du registrerat alkohol i {}!"
+    label-duration-over-text="Prova gärna att göra nyckelövningen en gång till - då kan du prova med nya gränser för din alkoholkonsumtion."
+    label-review-exercise="Utvärdera nyckelövning"
+    label-standard-drinks-title="Vad är ett standardglas?"
+    label-edit-save-button="Spara"
+    label-edit-cancel-button="Avbryt"
+    label-edit-registered-days="Registrerade dagar:"
+    label-before-start-title="Bra jobbat!"
+    label-before-start-text="Nu har du satt upp dina mål, välkommen tillbaka {} för att registrera din första dag."
+>
+</alcohol-list>
+
+<alcohol-register
+    label-missing-days="Dagar du inte har registrerat din alkoholkonsumtion:"
+    label-pick="Välj"
+    label-save-button="Spara"
+    label-cancel-button="Avbryt"
+>
+</alcohol-register>
+```
+
+##### Popups
+
+Popups kan konfigureras genom att sätta korrekt id på en popup-tag.
+Följande id finns tillgängliga:
+- ```alcohol_limit_change_when_no_drinking_popup``` (när användaren valt att inte dricka alls men sedan ändrar på gränserna till ett kontrollerat drickande)
+- ```alcohol_invalid_limits``` (när användaren har valt gränser/mål som inte stämmer överens med varandra, t.ex. max antal glas i veckan 1 och max antal glas per dag 2)
+
+Nedan följer exempel där samtliga popups är konfigurerade:
+
+```html
+<popup done id="alcohol_limit_change_when_no_drinking_popup">
+    Du har valt att inte dricka alls i föregående steg men väljer nu istället ett kontrollerat drickande om nu frångår förvalda gränser.
+
+    <button data-action="hidepopups">Ok</button>
+</popup>
+
+<popup done id="alcohol_invalid_limits">
+    **Felaktiga gränser**
+
+    Du har inte valt alla gränser eller så går ett eller flera val inte ihop.
+
+    Du kan till exempel inte välja:
+    - 7 dagar helt utan alkohol och något annat än max 0 glas per dag eller vecka.
+    - Max 1 glas per vecka och max 2 glas per dag.
+
+    <button data-action="hidepopups">Stäng</button>
+</popup>
+```
+
+
 # Dynamiskt applikationsinnehåll
 Visst innehåll som t.ex. "Min sida" går att styra genom att i BASS skapa en modul med taggen "eliza-special-content" och sedan arbetsblad i den modulen med specifika taggar.
 
