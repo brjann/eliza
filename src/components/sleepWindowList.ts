@@ -100,10 +100,10 @@ const template = `
 			</table>
 
 			<!-- NOW FEJKERI -->
-			<div class="p-3 mt-5 mb-5" style="border: 2px solid red">
+			<div v-if="useFakeNow" class="p-3 mt-5 mb-5" style="border: 2px solid red">
 				<strong>Fejka dagens datum:</strong>
-				<input :value="now"/>
-				<span class="cursor-pointer" style="color: red; font-size:5rem;" @click="decFakeNow">&#xab</span>
+				<input disabled :value="now"/>
+				<span class="cursor-pointer" style="color: green; font-size:5rem;" @click="decFakeNow">&#xab</span>
 				<span class="cursor-pointer" style="color: green; font-size:5rem; float: right" @click="incFakeNow">&#xbb</span>
 			</div>
 
@@ -423,7 +423,10 @@ export default {
 		},
 	},
 	computed: {
-		...mapFields(['fakeNow']),
+		...mapFields([
+			'fakeNow',
+			'useFakeNow'
+		]),
 		...mapFields('sleepWindow', [
 			'activeWindow',
 			'config',

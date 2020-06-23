@@ -681,6 +681,9 @@ const wrapperComponent = {
 			}
 		}
 
+		// Set whether "fake now" should be enabled
+		this.$store.commit('updateUseFakeNow', this.worksheet.tags.includes('fake-date'));
+
 		// Set custom template stuff depending on "type" fetched from the API
 		if (this.metadata.type === 'carousel') {
 			this.wsTemplate = /*html*/`

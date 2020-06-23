@@ -112,7 +112,7 @@ const template = `
             </div>
 
             <!-- NOW FEJKERI -->
-            <div class="p-3 mt-5 mb-5" style="border: 2px solid red">
+            <div v-if="useFakeNow" class="p-3 mt-5 mb-5" style="border: 2px solid red">
                 <strong>Fejka dagens datum:</strong>
                 <input :value="now" disabled/>
                 <span class="cursor-pointer no-select" style="color: green; font-size:5rem;" @click="decFakeNow">&#xab</span>
@@ -345,7 +345,10 @@ export default {
         },
     },
     computed: {
-        ...mapFields(['fakeNow']),
+        ...mapFields([
+            'fakeNow',
+            'useFakeNow'
+        ]),
         ...mapFields('alcohol', [
             'weekResults',
             'startDate',

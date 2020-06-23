@@ -102,6 +102,7 @@ export type AppState = {
 	treatmentInfo: TreatmentInfo,
 	privacyNoticeHtml: string,
 	fakeNow: string,
+	useFakeNow: boolean,
 };
 
 export type ActionData = {

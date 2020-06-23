@@ -30,6 +30,7 @@ function getDefaultState(): AppState {
         },
         privacyNoticeHtml: '',
         fakeNow: DateTime.local().toISODate(),
+        useFakeNow: false,
     }
 }
 
@@ -45,8 +46,11 @@ const store = new Vuex.Store({
         getField,
 
         now(state: AppState): string {
-            // TODO: return DateTime.local().toISODate();
-            return state.fakeNow;
+            if (state.useFakeNow) {
+                return state.fakeNow;
+            } else {
+                return DateTime.local().toISODate();
+            }
         },
         isSpecialContent: state => (ws: WorksheetDetails): boolean => {
             if (state.specialContent.myPage &&
@@ -73,6 +77,9 @@ const store = new Vuex.Store({
         updatePrivacyNoticeHtml(state: AppState, notice: string) {
             state.privacyNoticeHtml = notice;
         },
+        updateUseFakeNow(state: AppState, useFakeNow: boolean) {
+            state.useFakeNow = useFakeNow;
+        }
     },
     actions: {
         async load(context: any) {
