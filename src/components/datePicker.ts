@@ -45,7 +45,18 @@ export default {
 		}
 	},
 	created() {
+		const that = this as unknown as Data;
 		const thatAny = this as any;
+
+		if (thatAny.hasSpecificDates) {
+			const specificDates: string[] = thatAny.dates;
+			const index = specificDates.findIndex(d => d === thatAny.value);
+
+			if (index !== -1) {
+				that.specificDateIndex = index;
+			}
+		}
+
 
 		thatAny.update();
 	},
@@ -71,7 +82,7 @@ export default {
 			that.pickedDate = date;
 		},
 		onChange() {
-			const thatAny =  this as any;
+			const thatAny = this as any;
 
 			const date = thatAny.currentDate.date;
 			thatAny.$emit('input', date);
@@ -113,6 +124,7 @@ export default {
 			function dateToString(date: string) {
 				return DateTime.fromISO(date).toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});
 			}
+
 			const thatAny = this as any;
 
 			const pickedDate :string = thatAny.currentDate.date;

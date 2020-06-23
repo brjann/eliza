@@ -25,7 +25,7 @@ function createDefaultEntry(): SleepWindowEntry {
 const template = `
 	<div class="sleep-window sleep-window-register mb-5">
 		<!-- Night before -->
-		<sub-section collapsable :class="{ 'invalid-input': !validationResult.nightBefore }">
+		<sub-section :collapsable="!isInEditMode" :class="{ 'invalid-input': !validationResult.nightBefore }">
 			<template v-slot:headerSlot>
 				<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
 					<div class="title flex-shrink-0 w-75 mb-0">{{ labelNightBefore }}</div>
@@ -33,7 +33,7 @@ const template = `
 				</div>
 			</template>
 
-			<date-picker class="mx-auto my-5" v-model="entry.nightBefore" :dates="datesToRegister" print-out-today />
+			<date-picker v-if="!isInEditMode" class="mx-auto my-5" v-model="entry.nightBefore" :dates="datesToRegister" print-out-today />
 		</sub-section>
 
 		<!-- To bed -->
@@ -186,18 +186,22 @@ export default {
 			const that = this as unknown as Data;
 
 			// Reset local entry
-			Object.assign(that.entry, createDefaultEntry());
 			this.closeTimePickers();
+			Object.assign(that.entry, createDefaultEntry());
 
 			that.mode = RegisterMode.New;
 		},
 		showEntry(entry: SleepWindowEntry) {
 			const that = this as unknown as Data;
 
-			Object.assign(that.entry, entry);
 			this.closeTimePickers();
+			Object.assign(that.entry, entry);
 
-			that.mode = RegisterMode.Edit;
+			if (isSleepWindowEntryValid(validateSleepWindowEntry(that.entry))) {
+				that.mode = RegisterMode.Edit;
+			} else {
+				that.mode = RegisterMode.New;
+			}
 		},
 		isQualityActive(quality: number) {
 			const that = this as unknown as Data;
@@ -249,19 +253,16 @@ export default {
 		]),
 		datesToRegister() {
 			const that = this as unknown as Data;
-			let formattedDates = [];
+			const thatAny = this as any;
+			const datesToRegister = thatAny.$store.getters['sleepWindow/datesToRegister'];
 
-			// Edit existing entry, only return that date
-			if (that.mode === RegisterMode.Edit && that.entry) {
-				formattedDates = [that.entry.nightBefore];
-			} else {
-				// New entry, get all unregistered dates
-
-				// @ts-ignore
-				formattedDates = this.$store.getters['sleepWindow/datesToRegister'];
+			let result = datesToRegister;
+			// If we are editing an entry from the past (valid entry) just show that date in the picker
+			if (that.mode === RegisterMode.Edit) {
+				result = [that.entry.nightBefore];
 			}
 
-			return formattedDates;
+			return result;
 		},
 		durationInBed(): SleepWindowDuration | undefined {
 			const that = this as unknown as Data;
@@ -325,6 +326,11 @@ export default {
 			if (!activeWindow) return thatAny.config.timePickerOutOfBedDefault;
 
 			return activeWindow.outOfBed;
+		},
+		isInEditMode(): boolean {
+			const that = this as unknown as Data;
+
+			return that.mode === RegisterMode.Edit;
 		},
 	},
 	components: {
