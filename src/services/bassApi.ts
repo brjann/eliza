@@ -12,13 +12,17 @@ import eventBus from '../other/eventBus';
 // Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
 // re-auth is required (it will be resent without invoking re-auth)
 let lastReAuthTimestampMs: number = 0;
-export function handleReAuth() {
+export function handleReAuth(hardTimeoutSec: number) {
 	const nowTimestampMs = Date.now();
 	const limitMs = 10 * 1000;
 	if (!lastReAuthTimestampMs || (nowTimestampMs - lastReAuthTimestampMs) > limitMs) {
 		lastReAuthTimestampMs = nowTimestampMs;
-		eventBus.$emit('sessionTimeoutReAuth');
+		eventBus.$emit('sessionTimeoutReAuth', hardTimeoutSec);
 	}
+}
+
+export function handleRenew(hardTimeoutSec: number) {
+	eventBus.$emit('sessionTimeoutRenew', hardTimeoutSec);
 }
 
 export function handleAuth(): void {
@@ -84,7 +88,7 @@ export class BassApi {
 
 			// Special handling for BASS 440 and 403 responses (440 indicates re-auth needed and 403 hard timeout)
 			if (response.status === 440) {
-				handleReAuth(); // Resend req when reauthed
+				handleReAuth(-1); // Resend req when reauthed, we don't know timeout value here
 				return undefined;
 			} else if (response.status === 403) {
 				handleAuth();
@@ -209,6 +213,18 @@ export class BassApi {
 		}
 
 		return { successful: true };
+	}
+
+	async renew(): Promise<boolean> {
+		const url = '/api/session/renew'
+
+		const response = await this.post(url);
+
+		if (response.status !== 200) {
+			return false;
+		}
+
+		return true;
 	}
 
 	async getContent(namespaces: string[]): Promise<APIContent> {
