@@ -429,23 +429,8 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 
 				const pageContentNode = pageChildNode as HTMLElement;
 
-				let imagesAdded = false;
-				if (pageContentNode.nodeName === 'P' && !pageContentNode.querySelector('img')) {
-					// Add paragraphs, ignore paragraphs with images, they are handled below
+				if (pageContentNode.nodeName === 'P') {
 					pageHtml += pageContentNode.outerHTML;
-				} else if (!imagesAdded && ((pageContentNode.nodeName === 'P' && pageContentNode.querySelector('img')) || pageContentNode.nodeName === 'IMG')) {
-					// Group all images in page together in one container
-					const imageContainer = document.createElement('div');
-
-					imageContainer.classList.add('bubble-page-images');
-					imageContainer.classList.add('d-flex', 'justify-content-center', 'align-items-baseline');
-
-					pageDiv.querySelectorAll('img').forEach((imgEl : HTMLImageElement) => {
-						imageContainer.appendChild(imgEl);
-					});
-
-					pageHtml += imageContainer.outerHTML;
-					imagesAdded = true;
 				} else if (pageContentNode.nodeName === 'DIV' && pageContentNode.classList.contains('bubble-page-link')) {
 					const pageLinkWrapper = document.createElement('div');
 					pageLinkWrapper.classList.add('d-flex', 'justify-content-center', 'mt-2');

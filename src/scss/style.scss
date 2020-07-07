@@ -985,7 +985,11 @@ div.bubble.collapsable:first-child {
 	margin-top: -1.5rem;
 }
 
-.bubble-page-images {
+.bubble-page-images,
+.bubble-page-images p {
+	display: flex;
+	justify-content: center;
+	align-items: baseline;
 	margin-top: 1rem;
 }
 
