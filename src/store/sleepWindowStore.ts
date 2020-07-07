@@ -85,14 +85,15 @@ const sleepWindowStore = {
 
             return Math.min(daysLeft, state.config.days);
         },
-        activeWindowStr(state: SleepWindowState, getters: any): string {
+        activeWindowStr(state: SleepWindowState, getters: any, rootState: any, rootGetters: any): string {
             if (!state.activeWindow || !state.activeWindow.startDate) return '';
 
             function toStr(date: any): string{
                 return isoToDayOfMonthShortMonth(date);
             }
 
-            const endDate = DateTime.fromISO(getters.endDate);
+            const now = DateTime.fromISO(rootGetters.now);
+            const endDate = now.startOf('day');
             const startDate = DateTime.fromISO(state.activeWindow.startDate);
             const resultStr = `${toStr(startDate)} - ${toStr(endDate)}`;
 
