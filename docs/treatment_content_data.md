@@ -356,6 +356,24 @@ Gör en pratbubbla med flera sidor, bild och med "topp-bild":
 </div>
 ```
 
+Ofta används exempelpersoner eller liknande i pratbubblor och man kan då
+vilja gruppera bilderna för dessa samt visa dom i mindre storlkek. Detta 
+görs genom att skapa ett div-element med klassen bubble-page-images. Se
+följande exempel:
+```html
+<div class="bubble collapsable">
+    **Tips!**
+    
+    Här kommer det tips med tre stycken exempelpersoner.
+
+    <div class="bubble-page-images">
+        ![Simon](icons/person20.svg)
+        ![Jasmina](icons/person19.svg)
+        ![Simon](icons/person02.svg)
+    </div>
+</div>
+```
+
 ## Visa innehåll från en input
 
 För att vissa innehållet i t ex ett input-fält eller textarea på en annan plats, gör så här:
