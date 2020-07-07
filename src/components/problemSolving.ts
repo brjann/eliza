@@ -9,6 +9,7 @@ import bubblePage from './bubblePage';
 import popup from './popup';
 import popupPage from './popupPage';
 import datePicker from './datePicker';
+import alert from './alert';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 import { ProblemSolvingSolution } from '../models/problemSolvingModels';
 
@@ -47,6 +48,7 @@ function createTemplate(problemSolvingComponent: any) : string {
 				</div>
 
 				<div class="solution-content mt-3" v-if="solution.volatileData.show">
+					<div v-if="solution.volatileData.showPlannedAlert" class="overlay section-edit-overlay"></div>
 					<div class="plan-div">
 						<label>
 							<p>{{ labelSolutionPlan }}</p>
@@ -68,17 +70,21 @@ function createTemplate(problemSolvingComponent: any) : string {
 							</p>
 						</label>
 
-						<div v-if="(!solution.planned || hasSolutionChanged(solution)) || (solution.planned && !solution.volatileData.showReview && !isReviewed(solution))" class="mt-5">
+						<div v-if="(!solution.planned || hasSolutionChanged(solution))" class="mt-5">
 							<button v-if="!solution.planned || hasSolutionChanged(solution)" class="btn btn-block btn-primary" @click="save(solution)">Spara</button>
-							<button class="btn btn-block btn-primary" @click="review(solution)" v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">Utvärdera</button>
 						</div>
 
 						<div v-if="!solution.planned">${problemSolvingComponent.bubbleSolutionPlan}</div>
-						<div v-if="solution.planned && !solution.volatileData.showReview && !isReviewed(solution)">${problemSolvingComponent.bubbleSolutionPlanned}</div>
+						<div v-else-if="solution.planned">${problemSolvingComponent.bubbleSolutionPlanned}</div>
 					</div>
 
-					<div v-if="solution.volatileData.showReview || isReviewed(solution)" class="review-div">
-						<div class="position-relative" v-if="solution.volatileData.showReview && !isReviewed(solution)"><img class="icon-solution icon-review-close" src="icons/close-thin.svg" @click="solution.volatileData.showReview = false;"/></div>
+					<!-- Planned alert box -->
+					<alert v-if="solution.volatileData.showPlannedAlert" :title="labelPlannedTitle" class="p-5 popup-style not-covered-by-overlay">
+						<p>{{ labelPlannedText }}</p>
+						<button class="btn btn-block btn-primary" @click="onPlannedAlertButtonClick(solution)">{{ labelPlannedButton }}</button>
+					</alert>
+
+					<div v-if="solution.planned || isReviewed(solution)" class="review-div">
 						<div class="inner-review-div">
 							<label class="pr-5">
 								<p>{{ labelSolutionReviewEmotions }}</p>
@@ -164,6 +170,18 @@ export default {
 			type: String,
 			default: 'Utvärdera problem'
 		},
+		labelPlannedTitle: {
+            type: String,
+            default: 'Nu är din lösning planerad!'
+        },
+        labelPlannedText: {
+            type: String,
+            default: 'När du är klar med det du ska göra - kom tillbaka hit för att utvärdera!'
+        },
+        labelPlannedButton: {
+            type: String,
+            default: 'Stäng lösning'
+        },
 		bubbleSolutionPlan: {
 			type: String,
 			default: ''
@@ -183,6 +201,7 @@ export default {
 		popup,
 		popupPage,
 		datePicker,
+		alert,
 	},
 	computed: {
 		...mapMultiRowFields('problemSolving', [
@@ -243,7 +262,6 @@ export default {
 			}
 		},
 		async save(solution: any) {
-			const that = this as any;
 			const thatAny = this as any;
 
 			// Check that input is valid
@@ -252,9 +270,13 @@ export default {
 				return;
 			}
 
-			// Show popup
+			// Going from not planned to planned
 			if (!solution.planned) {
+				// Show popup
 				eventBus.$emit('action', 'popup', { popupid: 'problemsolving_planned', sectionIndex: thatAny.sectionIndex });
+
+				// Show alert info
+				solution.volatileData.showPlannedAlert = true;
 			}
 
 			// Update solution
@@ -262,12 +284,14 @@ export default {
 			solution.volatileData.solutionHash = solutionHash(solution);
 			solution.volatileData.showWhen = false;
 
-			that.hideAllSolutions();
-
 			await this.saveState();
 			eventBus.$emit('saved');
 		},
+		onPlannedAlertButtonClick(solution: ProblemSolvingSolution) {
+			solution.volatileData.showPlannedAlert = false;
 
+			this.hideAllSolutions();
+        },
 		async saveReview(solution: any) {
 			const that = this as any;
 			const thatAny = this as any;
@@ -281,9 +305,6 @@ export default {
 
 			that.hideAllSolutions();
 			eventBus.$emit('scrollToSection', that.sectionIndex);
-		},
-		review(solution: any) {
-			solution.volatileData.showReview = true;
 		},
 		toggleSolution(solutionToToggle: ProblemSolvingSolution) {
 			const that = this as unknown as Data;

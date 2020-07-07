@@ -13,6 +13,7 @@ export type ProblemSolvingSolutionVolatileData = {
     prosHash: string,
     consHash: string,
     invalidPlan: boolean,
+    showPlannedAlert: boolean,
 };
 
 export type ProblemSolvingSolution = {
