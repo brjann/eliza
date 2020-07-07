@@ -29,6 +29,9 @@ const template = `
                     :labelReviewResistance="labelReviewResistance"
                     :labelAddOwnExposure="labelAddOwnExposure"
                     :labelReviewTitle="labelReviewTitle"
+                    :labelPlannedTitle="labelPlannedTitle"
+                    :labelPlannedText="labelPlannedText"
+                    :labelPlannedButton="labelPlannedButton"
                     :resistanceMin="resistanceMin"
                     :resistanceMax="resistanceMax"
                 />
@@ -71,6 +74,9 @@ export default {
         labelReviewResistance: String,
         labelAddOwnExposure: String,
         labelReviewTitle: String,
+        labelPlannedTitle: String,
+        labelPlannedText: String,
+        labelPlannedButton: String,
         resistanceMin: String,
         resistanceMax: String,
     },

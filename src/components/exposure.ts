@@ -1,6 +1,7 @@
 import { Exposure } from "../models/exposureModels";
 import rate from './rate';
 import counter from './counter';
+import alert from './alert';
 
 const template = `
     <div class="exposure-exposure solution" :class="{ expanded: isExpanded, 'is-editing': isEditing }">
@@ -25,6 +26,8 @@ const template = `
         </div>
 
         <div class="solution-content mt-3" v-if="isExpanded && !isEditing">
+            <div v-if="showPlannedAlert" class="overlay section-edit-overlay"></div>
+
             <div class="plan-div">
                 <!-- Plan -->
                 <label>
@@ -61,11 +64,17 @@ const template = `
                 </div>
             </div>
 
+            <!-- Planned alert box -->
+            <alert v-if="showPlannedAlert" :title="labelPlannedTitle" class="p-5 popup-style not-covered-by-overlay">
+                <p>{{ labelPlannedText }}</p>
+                <button class="btn btn-block btn-primary" @click="onPlannedAlertButtonClick">{{ labelPlannedButton }}</button>
+            </alert>
+
             <!-- Review -->
             <div v-if="showReview || exposure.isReviewed" class="review-div">
-                <div class="position-relative" v-if="showReview && !exposure.isReviewed">
+                <!-- <div class="position-relative" v-if="showReview && !exposure.isReviewed">
                     <img class="icon-solution icon-review-close" src="icons/close-thin.svg" @click="showReview = false"/>
-                </div>
+                </div> -->
 
                 <div class="inner-review-div">
                     <div>
@@ -114,7 +123,8 @@ function hashReview(exposure: Exposure): string {
 
 type Data = {
     isExpanded: boolean,
-    showReview: boolean,
+    // showReview: boolean,
+    showPlannedAlert: boolean,
     planHash: string,
     reviewHash: string,
 };
@@ -176,6 +186,18 @@ export default {
             type: String,
             default: 'Utvärdera'
         },
+        labelPlannedTitle: {
+            type: String,
+            default: 'Nu är din exponering planerad!'
+        },
+        labelPlannedText: {
+            type: String,
+            default: 'När du är klar med det du ska göra - kom tillbaka hit för att utvärdera!'
+        },
+        labelPlannedButton: {
+            type: String,
+            default: 'Stäng exponering'
+        },
         placeHolder: {
             type: String,
             default: ''
@@ -193,7 +215,7 @@ export default {
     data: (): Data => {
         return {
             isExpanded: false,
-            showReview: false,
+            showPlannedAlert: false,
             planHash: '',
             reviewHash: '',
         }
@@ -228,17 +250,22 @@ export default {
             const thatAny = this as any;
 
             const exposure: Exposure = thatAny.exposure;
+            const wasPlanned = exposure.isPlanned;
             exposure.isPlanned = !!exposure.plan && !!exposure.plan.trim() && exposure.planResistance !== undefined;
 
+            // If the exposure is planned (not edited)
+            if (!wasPlanned && exposure.isPlanned) {
+                that.showPlannedAlert = true;
+            }
+
             this.updateHashes();
-            that.isExpanded = false;
 
             thatAny.$emit('save');
         },
         onReviewButtonClick() {
-            const that = this as unknown as Data;
+            // const that = this as unknown as Data;
 
-            that.showReview = true;
+            // that.showReview = true;
         },
         onSaveReviewButtonClick() {
             const that = this as unknown as Data;
@@ -251,6 +278,13 @@ export default {
             that.isExpanded = false;
 
             thatAny.$emit('save');
+        },
+        onPlannedAlertButtonClick() {
+            const that = this as unknown as Data;
+
+            that.showPlannedAlert = false;
+
+            that.isExpanded = false;
         },
         updateHashes() {
             const that = this as unknown as Data;
@@ -321,15 +355,25 @@ export default {
             return currentHash !== that.reviewHash;
         },
         showReviewButton(): boolean {
-            const that = this as unknown as Data;
+            // Note: Review button is no longer used but keep it here in case that changes
+
+            // const that = this as unknown as Data;
+            // const thatAny = this as any;
+            // const exposure: Exposure = thatAny.exposure;
+
+            // return exposure.isPlanned && !exposure.isReviewed && !that.showReview;
+            return false;
+        },
+        showReview(): boolean {
             const thatAny = this as any;
             const exposure: Exposure = thatAny.exposure;
 
-            return exposure.isPlanned && !exposure.isReviewed && !that.showReview;
+            return exposure.isPlanned;
         }
     },
     components: {
         rate,
         counter,
+        alert,
     },
 };

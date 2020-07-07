@@ -234,6 +234,10 @@ button p {
 	z-index: -2;
 }
 
+.not-covered-by-overlay {
+	z-index: 20;
+}
+
 .icon-wrapper {
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px $white;
@@ -431,27 +435,38 @@ h1 {
 	border-radius: 0;
 	padding: 1.5rem 2.5rem;
 
-	button {
-		&.btn-primary {
-			border-color: $blue-dark !important;
-			background-color: $blue-dark !important;
-			color: $white !important;
-		}
-
-		&.btn-secondary {
-			border-color: $white !important;
-			background-color: $white !important;
-			color: $blue-dark !important;
-		}
-
-		&.close {
-			position: absolute;
-			top: 1rem;
-			right: 1rem;
-
-			svg {
-				width: 2rem;
+	&:not(.popup-style) {
+		button {
+			&.btn-primary {
+				border-color: $blue-dark !important;
+				background-color: $blue-dark !important;
+				color: $white !important;
 			}
+
+			&.btn-secondary {
+				border-color: $white !important;
+				background-color: $white !important;
+				color: $blue-dark !important;
+			}
+
+			&.close {
+				position: absolute;
+				top: 1rem;
+				right: 1rem;
+
+				svg {
+					width: 2rem;
+				}
+			}
+		}
+	}
+
+	&.popup-style {
+		background-color: $blue-dark;
+		color: $white;
+
+		h3 {
+			color: $white;
 		}
 	}
 }
@@ -1573,7 +1588,7 @@ div.bubble.collapsable:first-child {
 		}
 
 		.inner-review-div {
-			padding-top: 1rem;
+			padding-top: 2rem;
 			padding-bottom: 2.5rem;
 			padding-left: 2.5rem;
 			padding-right: 2.5rem;

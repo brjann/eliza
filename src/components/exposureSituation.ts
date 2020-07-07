@@ -29,6 +29,9 @@ const template = `
                     :labelReviewSummaryInput="labelReviewSummaryInput"
                     :labelReviewResistance="labelReviewResistance"
                     :labelReviewTitle="labelReviewTitle"
+                    :labelPlannedTitle="labelPlannedTitle"
+                    :labelPlannedText="labelPlannedText"
+                    :labelPlannedButton="labelPlannedButton"
                     :resistanceMin="resistanceMin"
                     :resistanceMax="resistanceMax"
                 />
@@ -88,6 +91,9 @@ export default {
             type: String,
             default: 'Skriv en egen exponering',
         },
+        labelPlannedTitle: String,
+        labelPlannedText: String,
+        labelPlannedButton: String,
         resistanceMin: String,
         resistanceMax: String,
     },
