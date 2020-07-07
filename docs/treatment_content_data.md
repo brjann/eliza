@@ -621,7 +621,10 @@ Samtliga texter som visas kan ändras genom att skicka med dom som attribut i
     label-solution-planned-when="Utvärdera senast:"
     label-solution-review-emotions="Hur kände du dig när du gjorde det?"
     label-solution-review-text="Utveckla gärna:"
-    label-solution-review-text-input="Skriv din text här">
+    label-solution-review-text-input="Skriv din text här"
+    label-planned-title="Nu är din lösning planerad!"
+    label-planned-text="När du är klar med det du ska göra - kom tillbaka hit för att utvärdera!"
+    label-planned-button="Stäng lösning">
 </problem-solving>
 ```
 
@@ -943,6 +946,9 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-review-summary="Hur jobbigt var det?"
     label-review-summary-input="Skriv här"
     label-review-resistance="Hur mycket motstånd kände du?"
+    label-planned-title="Nu är din exponering planerad!"
+    label-planned-text="När du är klar med det du ska göra - kom tillbaka hit för att utvärdera!"
+    label-planned-button="Stäng exponering"
 ></exposure-list>
 ```
 
