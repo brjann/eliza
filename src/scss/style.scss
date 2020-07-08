@@ -996,6 +996,9 @@ div.bubble.collapsable:first-child {
 }
 
 .bubble-page-content {
+	display: flex;
+	flex-direction: column;
+
 	padding: 1.5rem 2rem;
 	margin-top: -1.5rem;
 }
