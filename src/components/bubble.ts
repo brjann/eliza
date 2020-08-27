@@ -8,7 +8,9 @@ const template = /*html*/`
 		<img class="collapse-link" :class="{ 'rotate-180': expanded }" src="icons/downArrowDarkBlue.svg"/>
 	</div>
 	<div v-if="showContent" class="pb-4" v-touch:swipe.left.stop="swipeLeftHandler" v-touch:swipe.right.stop="swipeRightHandler" v-touch:moving.stop="" v-touch:start.stop="" v-touch:end.stop="">
-		<slot v-for="page in pages" v-if="currentPage === page" :name="page"></slot>
+		<div class="bubble-page-wrapper" v-for="(page, index) in pages" :key="index" v-if="currentPage === page">
+			<slot :name="page"></slot>
+		</div>
 
 		<div v-if="pages.length > 1" class="bubble-nav d-flex flex-row justify-content-between align-items-center bg-c-blue-dark">
 			<div class="align-self-stretch d-flex flex-column justify-content-center cursor-pointer w-33" @click="prevPage">
