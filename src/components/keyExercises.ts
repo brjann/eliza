@@ -33,10 +33,10 @@ const template = /*html*/`
 				<div class="card-content" :class="{ 'opacity-25': !ws.unlocked }">
 					<h2 class="module-header">{{ ws.name }}</h2>
 
-					<worksheet-instances :worksheet="ws"/>
+					<worksheet-instances :worksheet="ws" :no-new="isSingleInstanceAndHasInstance(ws)" />
 
 					<p class="mt-5"/>
-					<worksheet-instances-edit :worksheet="ws" :id="'worksheet-instances-edit-' + index"/>
+					<worksheet-instances-edit :worksheet="ws" :id="'worksheet-instances-edit-' + index" @instanceDeleted="onDeleted"/>
 				</div>
 			</div>
 		</div>
@@ -80,6 +80,18 @@ export default {
 
 		that.loaded = true;
 		that.$forceUpdate();
+	},
+	methods: {
+		isSingleInstanceAndHasInstance(ws: WorksheetOverview): boolean {
+			if (!ws) return false;
+
+			return ws.tags.includes('single-instance') && ws.instances && !!ws.instances.length;
+		},
+		onDeleted() {
+			const thatAny = this as any;
+
+			thatAny.$forceUpdate();
+		}
 	},
 	computed: {
 		hasUnlockedExercises(): boolean {

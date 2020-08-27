@@ -38,7 +38,7 @@ const template = /*html*/`
 					{{ popupText(popupWs) }}
 				</p>
 				<p>
-					<worksheet-instances :worksheet="popupWs" color="white" :no-new="isSingleInstance(popupWs)"/>
+					<worksheet-instances :worksheet="popupWs" color="white" :no-new="isSingleInstanceAndHasInstance(popupWs)"/>
 				</p>
 			</popup-page>
 		</popup>
@@ -85,15 +85,15 @@ const instance = {
 			that.popupWs = ws;
 			eventBus.$emit('showPopup', 'instancesPopup');
 		},
-		isSingleInstance(ws: WorksheetOverview): boolean {
+		isSingleInstanceAndHasInstance(ws: WorksheetOverview): boolean {
 			if (!ws) return false;
 
-			return ws.tags.includes('single-instance');
+			return ws.tags.includes('single-instance') && ws.instances && !!ws.instances.length;
 		},
 		popupText(ws: WorksheetOverview): string {
 			if (!ws) return '';
 
-			if (this.isSingleInstance(ws)) {
+			if (this.isSingleInstanceAndHasInstance(ws)) {
 				return 'Välj en pågående nyckelövning.';
 			} else {
 				return 'Välj en pågående nyckelövning eller påbörja en ny.';

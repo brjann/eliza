@@ -99,23 +99,24 @@ export default {
 			thatAny.instanceToDelete = null;
 		},
 		async confirmDelete() {
-			const that = this as any;
 			const thatAny = this as any;
 
 			eventBus.$emit('hidepopups');
 			thatAny.showPopup = false;
 
-			await progressDataService.deleteInstance(that.worksheet, that.instanceToDelete.instanceId);
+			await progressDataService.deleteInstance(thatAny.worksheet, thatAny.instanceToDelete.instanceId);
 
-			const instanceIndex = that.worksheet.instances.indexOf(that.instanceToDelete)
+			const instanceIndex = thatAny.worksheet.instances.indexOf(thatAny.instanceToDelete)
 			if (instanceIndex !== -1) {
-				that.worksheet.instances.splice(instanceIndex, 1);
+				thatAny.worksheet.instances.splice(instanceIndex, 1);
 			}
 
-			that.instanceToDelete = null;
+			thatAny.$emit('instanceDeleted', thatAny.instanceToDelete);
 
-			if (!that.worksheet.instances.length) {
-				that.expanded = false;
+			thatAny.instanceToDelete = null;
+
+			if (!thatAny.worksheet.instances.length) {
+				thatAny.expanded = false;
 			}
 		},
 	},
