@@ -119,10 +119,25 @@ export function isoToShortWeekday(date: string) {
 	return weekdays[dateObj.weekday - 1];
 }
 
+export function isoToLongWeekday(date: string) {
+	const weekdays = [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
+	const dateObj = DateTime.fromISO(date);
+
+	return weekdays[dateObj.weekday - 1];
+}
+
 export function isoToShortWeekdayDateShortMonth(date: string) {
 	const dateObj = DateTime.fromISO(date);
 
 	return `${isoToShortWeekday(date)} ${dateObj.day} ${isoToShortMonth(date)}`;
+}
+
+export function isoToWeekdayDateMonth(date: string) {
+	const dateObj = DateTime.fromISO(date);
+	const result = dateObj.toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});
+	const resultFirstUppercase = result[0].toUpperCase() + result.slice(1);
+
+	return resultFirstUppercase;
 }
 
 export function isoToDayOfMonthShortMonth(date: string) {

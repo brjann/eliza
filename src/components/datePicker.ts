@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { DateDisplay } from '../models';
+import { isoToWeekdayDateMonth } from '../other/utils';
 
 const template = `
 	<div v-if="visible" class="date-picker">
@@ -121,23 +122,19 @@ export default {
 			return thatAny.dates && thatAny.dates.length;
 		},
 		displayValue() {
-			function dateToString(date: string) {
-				return DateTime.fromISO(date).toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});
-			}
-
 			const thatAny = this as any;
 
 			const pickedDate :string = thatAny.currentDate.date;
 			const pickedDateDisplay :string = thatAny.currentDate.display;
 			const now = thatAny.$store.getters['now'];
 			if (pickedDateDisplay) {
-				const formattedString = pickedDateDisplay.replace('{}', dateToString(pickedDate));
+				const formattedString = pickedDateDisplay.replace('{}', isoToWeekdayDateMonth(pickedDate));
 
 				return formattedString;
 			} else if (thatAny.printOutToday && pickedDate === now) {
 				return 'idag';
 			} else {
-				return dateToString(pickedDate);
+				return isoToWeekdayDateMonth(pickedDate);
 			}
 		},
 		currentDate(): DateDisplay {
@@ -150,7 +147,7 @@ export default {
 				const specificDateEntry = thatAny.dates[that.specificDateIndex];
 
 				pickedDate = (typeof specificDateEntry === 'string') ? specificDateEntry : specificDateEntry.date;
-				pickedDateDisplay = (typeof specificDateEntry === 'string') ? specificDateEntry : specificDateEntry.display || '';
+				pickedDateDisplay = (typeof specificDateEntry === 'string') ? '' : specificDateEntry.display || '';
 			} else {
 				pickedDate = that.pickedDate;
 			}
