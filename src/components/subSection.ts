@@ -10,7 +10,7 @@ const template = /*html*/`
 			<div class="wrapper d-flex justify-content-between align-items-center">
 				<slot v-if="hasSlot('headerSlot')" name="headerSlot"></slot>
 				<div class="mr-3" v-else>{{ title }}</div>
-				<img v-if="isCollapsable()" src="icons/downArrowDarkBlue.svg" class="icon" :class="{ 'rotate-180': expanded }"/>
+				<img v-if="isCollapsable()" src="icons/downArrowDarkBlue.svg" class="icon collapse-arrow-icon" :class="{ 'rotate-180': expanded }"/>
 			</div>
 		</div>
 	</button>

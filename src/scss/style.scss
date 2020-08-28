@@ -392,7 +392,7 @@ h1 {
 			}
 		}
 
-		.icon {
+		.collapse-arrow-icon {
 			width: 1.5rem;
 			height: 1.5rem;
 
@@ -425,6 +425,16 @@ h1 {
 
 		>:last-child {
 			margin-bottom: $card-padding;
+		}
+	}
+
+	&.with-card-padding {
+		margin-left: 0;
+		margin-right: 0;
+
+		.wrapper {
+			padding-left: 0;
+			padding-right: 0;
 		}
 	}
 }
@@ -786,6 +796,11 @@ h1 {
 
 		&+.card-section {
 			border-top: none;
+		}
+
+		&.with-card-padding {
+			margin-left: 0;
+			margin-right: 0;
 		}
 	}
 }
@@ -2260,6 +2275,30 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.checkbox {
+	button {
+		cursor: pointer;
+	}
+
+	.label {
+		font-size: 1.75rem;
+		font-weight: bold;
+		color: $bluegreen-medium
+	}
+
+	.icon {
+		width: 2.8rem;
+
+		&.checked {
+			@include filter-blue-medium();
+		}
+
+		&.unchecked {
+			@include filter-bluegreen-bright();
+		}
+	}
+}
+
 .alcohol-standard-drinks {
 	margin-top: 0 !important;
 	margin-bottom: 4rem !important;
@@ -2353,6 +2392,25 @@ div.bubble.collapsable:first-child {
 .alcohol-edit {
 	.counter {
 		max-width: 120px;
+	}
+}
+
+.activation {
+	.headers {
+		color: $blue-dark;
+		font-size: 1.3rem;
+	}
+
+	.entry-section:first-child {
+		border-top: none;
+	}
+
+	.entry-header {
+		font-weight: bold;
+	}
+
+	.icon {
+		width: 2.8rem;
 	}
 }
 

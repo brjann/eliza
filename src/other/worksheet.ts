@@ -323,7 +323,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 	}
 
 	// Handle user inputs
-	for (const element of container.querySelectorAll('input, textarea, select, rate')) {
+	for (const element of container.querySelectorAll('input, textarea, select, rate, checkbox')) {
 		const inputElement = element as HTMLElement;
 
 		// Get data set
@@ -531,7 +531,8 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'ALCOHOL-CONFIGURATION',
 			'ALCOHOL-GOAL',
 			'ALCOHOL-LIST',
-			'ALCOHOL-REGISTER'
+			'ALCOHOL-REGISTER',
+			'BEHAVIORAL-ACTIVATION'
 		].includes(node.nodeName)) {
 			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);

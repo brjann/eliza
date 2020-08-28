@@ -17,7 +17,7 @@ const template = `
         <sub-section style="border-top: 0;" collapsable :class="{ 'invalid-input': !validationResult.soberDaysPerWeek }">
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-                    <div>{{ labelSoberDaysPerWeekTitle }}</div>
+                    <div class="pr-3">{{ labelSoberDaysPerWeekTitle }}</div>
                     <value-view v-model="soberDaysPerWeek" :pick-str="labelPick" />
                 </div>
             </template>
@@ -32,7 +32,7 @@ const template = `
         <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerDay }">
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-                    <div>{{ labelDrinksPerDayTitle }}</div>
+                    <div class="pr-3">{{ labelDrinksPerDayTitle }}</div>
                     <value-view v-model="drinksPerDay" :pick-str="labelPick" />
                 </div>
             </template>
@@ -47,7 +47,7 @@ const template = `
         <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerWeek }">
             <template v-slot:headerSlot>
                 <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-                    <div>{{ labelDrinksPerWeekTitle }}</div>
+                    <div class="pr-3">{{ labelDrinksPerWeekTitle }}</div>
                     <value-view v-model="drinksPerWeek" :pick-str="labelPick" />
                 </div>
             </template>

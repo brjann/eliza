@@ -11,6 +11,7 @@ import sleepWindowStore from './sleepWindowStore';
 import problemSolvingStore from './problemSolvingStore';
 import exposureStore from './exposureStore';
 import alcoholStore from './alcoholStore';
+import activationStore from './activationStore';
 import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode } from '../models';
 
 Vue.use(Vuex);
@@ -40,6 +41,7 @@ const store = new Vuex.Store({
         problemSolving: problemSolvingStore,
         exposure: exposureStore,
         alcohol: alcoholStore,
+        activation: activationStore,
     },
     state: getDefaultState(),
     getters: {
