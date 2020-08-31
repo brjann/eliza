@@ -1234,6 +1234,80 @@ Nedan följer exempel där samtliga popups är konfigurerade:
 </popup>
 ```
 
+### Daglig Aktivering
+
+Övningen består av ett element:
+- ```<behavioral-activation>``` - Enda steget i övningen där användaren kan både registrera aktivering samt se en överblock för veckan.
+
+Exempel:
+```html
+<section title="Daglig aktivering">
+    Välkommen till Nyckelövning - Daglig aktivering. Här kan du registrera din dagliga aktivering - och sen utvärdera hur veckan har gått!
+
+    <br>
+
+    <sub-section title="Mina produktiva aktiviteter" collapsable>
+        <textarea rows="5" name="produktiva_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
+    </sub-section>
+
+    <sub-section title="Mina behagliga aktiviteter" collapsable>
+        <textarea rows="5" name="behagliga_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
+    </sub-section>
+
+    <sub-section title="Mina fysiska aktiviteter" collapsable>
+        <textarea rows="5" name="fysiska_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
+    </sub-section>
+
+    <button data-action="next,save">Börja nu</button>
+</section>
+
+<section title="Registrera daglig aktivering">
+    <behavioral-activation
+        label-save-button="Spara"
+        label-productive="Produktivt"
+        label-comfortable="Behagligt"
+        label-physical="Fysiskt"
+        label-productive-question="Vad har jag gjort idag som är produktivt?"
+        label-comfortable-question="Vad har jag gjort idag som är behagligt?"
+        label-physical-question="Vad har jag gjort idag som är fysiskt?"
+        label-pick="Välj"
+        label-input="Skriv ditt svar här"
+        label-no-activity="Inget tyvärr"
+    >
+    </behavioral-activation>
+
+    <button data-action="next">Utvärdera veckan</button>
+</section>
+
+<section title="Utvärdera veckan">
+    **Vad tycker jag om min aktierving veckan som gått?**
+
+    <textarea name="utvardering"></textarea>
+    <button data-action="save,complete">Klar!</button>
+</section>
+```
+
+#### Konfiguration
+
+##### Texter / Labels
+
+Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut för respektive element, exempel med alla konfigurerbara attribut:
+
+```html
+<behavioral-activation
+    label-save-button="Spara"
+    label-productive="Produktivt"
+    label-comfortable="Behagligt"
+    label-physical="Fysiskt"
+    label-productive-question="Vad har jag gjort idag som är produktivt?"
+    label-comfortable-question="Vad har jag gjort idag som är behagligt?"
+    label-physical-question="Vad har jag gjort idag som är fysiskt?"
+    label-pick="Välj"
+    label-input="Skriv ditt svar här"
+    label-no-activity="Inget tyvärr"
+>
+</behavioral-activation>
+```
 
 # Dynamiskt applikationsinnehåll
 Visst innehåll som t.ex. "Min sida" går att styra genom att i BASS skapa en modul med taggen "eliza-special-content" och sedan arbetsblad i den modulen med specifika taggar.
