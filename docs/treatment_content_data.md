@@ -43,6 +43,14 @@ Används för nyckelövningar, då använder den olika komponenter i innehållet
 
 Samma som key-exercise men sektioner låses upp genom att göra en next-action. Ej upplåsta sektioner är utgråade.
 
+#### single-instance
+
+Kan bara finnas en instans av övningen.
+
+#### instance-name-week
+
+Namnet på instanserna sätts till aktuellt veckonummer. Kan skrivas över genom att ett input-element med ```data-instance-name```-attribut finns i övningen.
+
 # Content
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.
