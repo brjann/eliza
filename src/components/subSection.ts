@@ -1,16 +1,16 @@
 import eventBus from '../other/eventBus';
 
 const template = /*html*/`
-<div class="sub-section" :class="{ 'card-section': !noSplit }">
+<div class="sub-section" :class="{ 'card-section': !noSplit, disabled: disabled }">
 	<button class="no-button">
-		<div v-if="hasHeader()" class="sub-section-header" :class="{ collapsable: isCollapsable() }" @click="onClick">
+		<div v-if="hasHeader()" class="sub-section-header" :class="{ collapsable: isCollapsable(), disabled: disabled }" @click="onClick">
 			<div v-if="topImage" class="sub-section-top-image-div">
 				<img :src="topImage"/>
 			</div>
 			<div class="wrapper d-flex justify-content-between align-items-center">
 				<slot v-if="hasSlot('headerSlot')" name="headerSlot"></slot>
 				<div class="mr-3" v-else>{{ title }}</div>
-				<img v-if="isCollapsable()" src="icons/downArrowDarkBlue.svg" class="icon collapse-arrow-icon" :class="{ 'rotate-180': expanded }"/>
+				<img v-if="isCollapsable() && !disabled" src="icons/downArrowDarkBlue.svg" class="icon collapse-arrow-icon" :class="{ 'rotate-180': expanded }"/>
 			</div>
 		</div>
 	</button>
@@ -26,6 +26,10 @@ type Data = {
 
 export default {
 	props: {
+		id: {
+			type: String,
+			default: ''
+		},
 		noSplit: {
 			type: Boolean,
 			default: false,
@@ -49,6 +53,10 @@ export default {
 		topImage: {
 			type: String,
 			default: '',
+		},
+		disabled: {
+			type: Boolean,
+			default: false,
 		}
 	},
 	template,
@@ -77,13 +85,17 @@ export default {
 		},
 		onClick() {
 			const that = this as unknown as Data;
-			if (!this.isCollapsable()) return;
+			const thatAny = this as any;
+
+			if (thatAny.disabled || !this.isCollapsable()) return;
 
 			that.expanded = !that.expanded;
 		},
-		onSubSectionCollapse() {
+		onSubSectionCollapse(id: string) {
 			const that = this as unknown as Data;
-			if (!this.isCollapsable()) return;
+			const thatAny = this as any;
+
+			if (!this.isCollapsable() || (id && id !== thatAny.id)) return;
 
 			that.expanded = false;
 		},

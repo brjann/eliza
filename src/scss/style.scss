@@ -56,7 +56,7 @@ input, textarea, select {
 		background-color: $blue-bright;
 		color: $bluegreen-dark;
 		-webkit-text-fill-color: $bluegreen-dark;
-		opacity: 1; /* iOS */
+		opacity: 1;
 	}
 }
 
@@ -375,6 +375,10 @@ h1 {
 		padding-right: $card-padding;
 	}
 
+	&.disabled {
+		opacity: 0.35;
+	}
+
 	.sub-section-header {
 		padding-top: $card-padding;
 		padding-bottom: $card-padding;
@@ -403,7 +407,7 @@ h1 {
 			margin-bottom: 1.5rem;
 		}
 
-		&.collapsable {
+		&.collapsable:not(.disabled) {
 			cursor: pointer;
 
 			&:focus {
@@ -2411,6 +2415,12 @@ div.bubble.collapsable:first-child {
 
 	.icon {
 		width: 2.8rem;
+	}
+
+	input, textarea, select {
+		&:disabled {
+			opacity: 0.35;
+		}
 	}
 }
 

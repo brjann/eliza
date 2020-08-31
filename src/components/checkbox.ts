@@ -49,7 +49,7 @@ export default {
         },
         toggle() {
             const thatAny = this as any;
-            const valueAsBool = Boolean(thatAny.value)
+            const valueAsBool = typeof thatAny.value === 'string' ? thatAny.value === 'true' : thatAny.value;
             const newValueAsBool = !valueAsBool;
             const typedNewValue = typeof thatAny.value === 'string' ? String(newValueAsBool) : newValueAsBool;
 
