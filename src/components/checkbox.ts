@@ -1,8 +1,8 @@
 const template = `
     <div class="checkbox">
         <button class="no-button d-flex align-items-center" @click="toggle()">
-            <img v-if="isChecked()" class="icon checked" src="icons/checkBlack.svg" />
-            <img v-else class="icon unchecked" src="icons/close.svg" />
+            <img v-if="isChecked()" class="icon checked" src="icons/checkChecked.svg" />
+            <img v-else class="icon unchecked" src="icons/checkUnchecked.svg" />
             <div class="label ml-2">
                 <slot></slot>
             </div>

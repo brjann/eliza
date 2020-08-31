@@ -2294,11 +2294,9 @@ div.bubble.collapsable:first-child {
 		width: 2.8rem;
 
 		&.checked {
-			@include filter-blue-medium();
 		}
 
 		&.unchecked {
-			@include filter-bluegreen-bright();
 		}
 	}
 }
@@ -2403,6 +2401,10 @@ div.bubble.collapsable:first-child {
 	.headers {
 		color: $blue-dark;
 		font-size: 1.3rem;
+	}
+
+	.entry-header {
+		min-height: 25px;
 	}
 
 	.entry-section:first-child {

@@ -23,7 +23,7 @@ const template = `
         <!-- Entries -->
         <sub-section collapsable v-for="entry in entries" :key="entry.date" class="entry with-card-padding" :disabled="isInTheFuture(entry)" :id="entryId(entry)">
             <template v-slot:headerSlot>
-                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                <div class="activation-entry-header d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ dateDisplay(entry.date) }}</div>
                     <div>
                         <div v-if="isInTheFuture(entry)"></div>
@@ -117,7 +117,7 @@ export default {
         },
         labelComfortableQuestion: {
             type: String,
-            default: 'Vad har jag gjort idag som är behagligt'
+            default: 'Vad har jag gjort idag som är behagligt?'
         },
         labelPhysicalQuestion: {
             type: String,
