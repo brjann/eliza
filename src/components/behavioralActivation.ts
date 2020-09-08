@@ -23,7 +23,7 @@ const template = `
         <!-- Entries -->
         <sub-section collapsable v-for="entry in entries" :key="entry.date" class="entry with-card-padding" :disabled="isInTheFuture(entry)" :id="entryId(entry)">
             <template v-slot:headerSlot>
-                <div class="activation-entry-header d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                <div class="entry-header d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ dateDisplay(entry.date) }}</div>
                     <div>
                         <div v-if="isInTheFuture(entry)"></div>
@@ -52,21 +52,21 @@ const template = `
             </template>
 
             <sub-section class="entry-section with-card-padding mt-0">
-                <div class="entry-header mt-0">{{ labelProductiveQuestion }}</div>
+                <div class="activation-header mt-0">{{ labelProductiveQuestion }}</div>
                 <textarea class="mt-2" :placeholder="labelInput" v-model="entry.productive" :disabled="entry.nothingProductive">
                 </textarea>
                 <checkbox v-model="entry.nothingProductive">{{ labelNoActivity }}</checkbox>
             </sub-section>
 
             <sub-section class="entry-section with-card-padding">
-                <div class="entry-header">{{ labelComfortableQuestion }}</div>
+                <div class="activation-header">{{ labelComfortableQuestion }}</div>
                 <textarea class="mt-2" :placeholder="labelInput" v-model="entry.comfortable" :disabled="entry.nothingComfortable">
                 </textarea>
                 <checkbox v-model="entry.nothingComfortable">{{ labelNoActivity }}</checkbox>
             </sub-section>
 
             <sub-section class="entry-section with-card-padding">
-                <div class="entry-header">{{ labelPhysicalQuestion }}</div>
+                <div class="activation-header">{{ labelPhysicalQuestion }}</div>
                 <textarea class="mt-2" :placeholder="labelInput" v-model="entry.physical" :disabled="entry.nothingPhysical">
                 </textarea>
                 <checkbox v-model="entry.nothingPhysical">{{ labelNoActivity }}</checkbox>

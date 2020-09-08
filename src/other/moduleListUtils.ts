@@ -88,7 +88,9 @@ export function getIcon(ws: WorksheetOverview): string {
 		for (let i = 0; ws.tags.length !== i; i++) {
 			const tag = ws.tags[i];
 			if (tag.startsWith('icon=')) {
-				const iconName = tag.substring(5);
+				const iconNameFromTag = tag.substring(5);
+				const iconName = ws.unlocked ? iconNameFromTag : iconNameFromTag.replace(/\-.*$/, '-grey');
+
 				return `icons/${iconName}.svg`;
 			}
 		}

@@ -15,14 +15,14 @@ const template = /*html*/`
 				<li v-for="(worksheets, group) in getGroupedWorksheets(mod)" :key="group" class="icon-list-text">
 					<div v-for="ws in worksheets" v-if="!isKeyExercise(ws)">
 						<router-link :key="ws.id" :to="'/worksheet/' + mod.id + '/' + ws.id + '/${defaultInstanceId}'" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
-							<img :src="getIcon(ws)" alt="Icon" class="ws-icon" :class="{ locked: !ws.unlocked }"/>
+							<img :src="getIcon(ws)" alt="Icon" class="ws-icon" />
 							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
 							<p>{{ ws.name }}</p>
 						</router-link>
 					</div>
 					<div v-else @click="showInstancesPopup(ws)">
-						<a href="#" :class="{ unlocked: ws.unlocked }">
-							<img :src="getIcon(ws)" alt="Icon" class="ws-icon" :class="{ locked: !ws.unlocked }"/>
+						<a href="#" :class="{ unlocked: ws.unlocked }" :disabled="!ws.unlocked">
+							<img :src="getIcon(ws)" alt="Icon" class="ws-icon" />
 							<img v-if="ws.completed" src="icons/check.svg" alt="Completed" class="ws-completed-icon"/>
 							<p>{{ ws.name }}</p>
 						</a>

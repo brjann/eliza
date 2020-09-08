@@ -914,7 +914,7 @@ h1 {
 		}
 
 		.icon-list li a:not(.unlocked) {
-			color: $grey-bright;
+			color: $grey-medium-bright;
 		}
 
 		.icon-list li a p{
@@ -930,10 +930,6 @@ h1 {
 .ws-icon {
 	width: 7.5rem;
 	height: 7.5rem;
-
-	&.locked {
-		filter: grayscale(1) opacity(0.75);
-	}
 }
 
 .ws-instance-edit-icon {
@@ -2411,7 +2407,7 @@ div.bubble.collapsable:first-child {
 		border-top: none;
 	}
 
-	.entry-header {
+	.activation-header {
 		font-weight: bold;
 	}
 
