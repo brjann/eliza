@@ -1295,6 +1295,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
 
 ```html
 <behavioral-activation
+    label-week-header="Vecka {}"
     label-save-button="Spara"
     label-productive="Produktivt"
     label-comfortable="Behagligt"
