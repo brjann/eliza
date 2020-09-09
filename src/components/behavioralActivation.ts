@@ -14,9 +14,7 @@ const template = `
         <div class="headers d-flex flex-row justify-content-between">
             <span>{{ displayLabelWeekHeader }}</span>
             <div class="d-flex flex-row">
-                <span class="mr-1">{{ labelProductive }}</span>
-                <span class="mx-1">{{ labelComfortable }}</span>
-                <span class="ml-1">{{ labelPhysical }}</span>
+                <span v-for="header in resultHeaders" class="mr-1">{{ header }}</span>
             </div>
         </div>
 
@@ -103,17 +101,9 @@ export default {
             type: String,
             default: 'Spara'
         },
-        labelProductive: {
+        labelResultHeaders: {
             type: String,
-            default: 'Produktivt'
-        },
-        labelComfortable: {
-            type: String,
-            default: 'Behagligt'
-        },
-        labelPhysical: {
-            type: String,
-            default: 'Fysiskt'
+            default: 'Produktivt,Behagligt,Fysiskt'
         },
         labelProductiveQuestion: {
             type: String,
@@ -234,6 +224,14 @@ export default {
 
             return formattedString;
         },
+        resultHeaders(): string[] {
+            const thatAny = this as any;
+            const headers = thatAny.labelResultHeaders
+                .split(',')
+                .map((header: string) => header.trim());
+
+            return headers;
+        }
     },
     components: {
         subSection,
