@@ -19,7 +19,15 @@ const template = `
         </div>
 
         <!-- Entries -->
-        <sub-section collapsable v-for="entry in entries" :key="entry.date" class="entry with-card-padding" :disabled="isInTheFuture(entry)" :id="entryId(entry)">
+        <sub-section
+            v-for="entry in entries"
+            :key="entry.date"
+            collapsable
+            class="entry with-card-padding"
+            :disabled="isInTheFuture(entry)"
+            :id="entryId(entry)"
+            :start-expanded="isExpanded(entry)"
+        >
             <template v-slot:headerSlot>
                 <div class="entry-header d-flex flex-grow-1 align-items-center justify-content-between mr-2">
                     <div>{{ dateDisplay(entry.date) }}</div>
@@ -93,6 +101,10 @@ export default {
         instanceId: String,
         namespace: String,
         sectionIndex: String,
+        autoExpandCurrentDay: {
+            type: Boolean,
+            default: true,
+        },
         labelWeekHeader: {
             type: String,
             default: 'Vecka {}'
@@ -202,6 +214,11 @@ export default {
         },
         entryId(entry: ActivationEntry): string {
             return `activation_entry_${entry.date}`;
+        },
+        isExpanded(entry: ActivationEntry): boolean {
+            const thatAny = this as any;
+
+            return thatAny.autoExpandCurrentDay && thatAny.now === entry.date;
         }
     },
     computed: {
