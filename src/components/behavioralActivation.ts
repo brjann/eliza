@@ -12,7 +12,7 @@ const template = `
     <div class="activation">
         <!-- Headers -->
         <div class="headers d-flex flex-row justify-content-between">
-            <span>Dag</span>
+            <span>{{ displayLabelWeekHeader }}</span>
             <div class="d-flex flex-row">
                 <span class="mr-1">{{ labelProductive }}</span>
                 <span class="mx-1">{{ labelComfortable }}</span>
@@ -95,6 +95,10 @@ export default {
         instanceId: String,
         namespace: String,
         sectionIndex: String,
+        labelWeekHeader: {
+            type: String,
+            default: 'Vecka {}'
+        },
         labelSaveButton: {
             type: String,
             default: 'Spara'
@@ -222,6 +226,13 @@ export default {
             const thatAny = this as any;
 
             return thatAny.$store.getters['now'];
+        },
+        displayLabelWeekHeader(): string {
+            const thatAny = this as any;
+            const weekNumber = DateTime.fromISO(thatAny.now).weekNumber;
+            const formattedString = thatAny.labelWeekHeader.replace('{}', weekNumber);
+
+            return formattedString;
         },
     },
     components: {
