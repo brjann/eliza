@@ -132,6 +132,12 @@ export function isoToShortWeekdayDateShortMonth(date: string) {
 	return `${isoToShortWeekday(date)} ${dateObj.day} ${isoToShortMonth(date)}`;
 }
 
+export function isoToDateShortMonth(date: string) {
+	const dateObj = DateTime.fromISO(date);
+
+	return `${dateObj.day} ${isoToShortMonth(date)}`;
+}
+
 export function isoToWeekdayDateMonth(date: string) {
 	const dateObj = DateTime.fromISO(date);
 	const result = dateObj.toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});

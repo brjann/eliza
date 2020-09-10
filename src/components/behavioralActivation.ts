@@ -6,13 +6,13 @@ import eventBus from '../other/eventBus';
 import subSection from './subSection';
 import checkbox from './checkbox';
 import { ActivationEntry } from '../models/activationModels';
-import { isoToShortWeekdayDateShortMonth } from '../other/utils';
+import { isoToShortWeekdayDateShortMonth, isoToDateShortMonth } from '../other/utils';
 
 const template = `
     <div class="activation">
         <!-- Headers -->
         <div class="headers d-flex flex-row justify-content-between">
-            <span>{{ displayLabelWeekHeader }}</span>
+            <span>{{ weekHeadersDisplay }}</span>
             <div class="d-flex flex-row">
                 <span v-for="header in resultHeaders" class="mr-1">{{ header }}</span>
             </div>
@@ -105,6 +105,10 @@ export default {
             type: Boolean,
             default: true,
         },
+        displayTodayLabel: {
+            type: Boolean,
+            default: true
+        },
         labelWeekHeader: {
             type: String,
             default: 'Vecka {}'
@@ -140,6 +144,10 @@ export default {
         labelNoActivity: {
             type: String,
             default: 'Inget tyvärr'
+        },
+        labelToday: {
+            type: String,
+            default: 'Idag {}'
         }
     },
     template,
@@ -192,7 +200,13 @@ export default {
             return entry.date > thatAny.now;
         },
         dateDisplay(isoDate: string): string {
-            return isoToShortWeekdayDateShortMonth(isoDate);
+            const thatAny = this as any;
+            const dateAsShortWeekdayDateShortMonth = isoToShortWeekdayDateShortMonth(isoDate);
+            const todayFormatted = thatAny.labelToday.replace('{}', isoToDateShortMonth(isoDate));
+            const isToday = isoDate === thatAny.now;
+            const formattedDate = isToday && thatAny.displayTodayLabel ? todayFormatted : dateAsShortWeekdayDateShortMonth;
+
+            return formattedDate;
         },
         hasDonePhysical(entry: ActivationEntry): boolean {
             return !entry.nothingPhysical && !!entry.physical;
@@ -234,7 +248,7 @@ export default {
 
             return thatAny.$store.getters['now'];
         },
-        displayLabelWeekHeader(): string {
+        weekHeadersDisplay(): string {
             const thatAny = this as any;
             const weekNumber = DateTime.fromISO(thatAny.now).weekNumber;
             const formattedString = thatAny.labelWeekHeader.replace('{}', weekNumber);
@@ -248,7 +262,7 @@ export default {
                 .map((header: string) => header.trim());
 
             return headers;
-        }
+        },
     },
     components: {
         subSection,
