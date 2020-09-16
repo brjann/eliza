@@ -320,7 +320,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 	}
 
 	// Handle user inputs
-	for (const element of container.querySelectorAll('input, textarea, select, rate, checkbox')) {
+	for (const element of container.querySelectorAll('input, textarea, select, rate, checkbox, yes-no')) {
 		const inputElement = element as HTMLElement;
 
 		// Get data set

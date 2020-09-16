@@ -11,6 +11,7 @@ import subSection from './subSection';
 import treatmentInfo from './treatmentInfo';
 import privacyNotice from './privacyNotice';
 import linkedInput from './linkedInput';
+import yesNo from './yesNo';
 
 const genericComponents = {
     alert,
@@ -26,6 +27,7 @@ const genericComponents = {
     treatmentInfo,
     privacyNotice,
     linkedInput,
+    yesNo,
 }
 
 export default genericComponents;
