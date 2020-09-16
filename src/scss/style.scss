@@ -2292,12 +2292,41 @@ div.bubble.collapsable:first-child {
 
 	.icon {
 		width: 2.8rem;
+	}
+}
 
-		&.checked {
-		}
+.multi-select {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
 
-		&.unchecked {
+	.option {
+		font-size: 1.8rem;
+		cursor: pointer;
+		background-color: #cde1e7;
+		font-weight: bold;
+		color: $blue-dark;
+		padding: 0.7rem 1rem;
+		flex: 1 0 41%;
+		margin-bottom: 1rem;
+
+		label {
+			vertical-align: middle;
 		}
+	}
+
+	.option:nth-child(even) {
+		margin-left: 1rem;
+	}
+
+	.option.checked {
+		background-color: #5492a7;
+		color: $white;
+	}
+
+	.icon {
+		margin-right: 0.5rem;
+		width: 1.8rem;
 	}
 }
 

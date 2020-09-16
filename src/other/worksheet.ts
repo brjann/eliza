@@ -320,7 +320,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 	}
 
 	// Handle user inputs
-	for (const element of container.querySelectorAll('input, textarea, select, rate, checkbox, yes-no')) {
+	for (const element of container.querySelectorAll('input, textarea, select, rate, checkbox, yes-no, multi-select')) {
 		const inputElement = element as HTMLElement;
 
 		// Get data set
@@ -464,6 +464,20 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		const table = el as HTMLTableElement;
 
 		customizeStandardDrinksTable(table);
+	}
+
+	// Fix multi-selects
+	for (const msEl of container.querySelectorAll('multi-select')) {
+		const options = [];
+
+		for (const optionEl of msEl.querySelectorAll('option')) {
+			const option = optionEl.innerHTML.replace('<p>', '').replace('</p>', '').replace(/\n/g, '');
+			options.push(`"${option.trim()}"`);
+
+			msEl.removeChild(optionEl);
+		}
+
+		msEl.setAttribute('options', `[${options.join(',')}]`);
 	}
 
 	// Get all elements and set them to the return string

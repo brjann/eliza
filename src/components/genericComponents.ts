@@ -12,6 +12,7 @@ import treatmentInfo from './treatmentInfo';
 import privacyNotice from './privacyNotice';
 import linkedInput from './linkedInput';
 import yesNo from './yesNo';
+import multiSelect from './multiSelect';
 
 const genericComponents = {
     alert,
@@ -28,6 +29,7 @@ const genericComponents = {
     privacyNotice,
     linkedInput,
     yesNo,
+    multiSelect,
 }
 
 export default genericComponents;
