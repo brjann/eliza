@@ -173,3 +173,19 @@ export function isSectionEditableNoToggle(htmlElement: HTMLElement): boolean {
 
 	return false;
 }
+
+export function isNativeInput(element: HTMLElement) {
+	return ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.nodeName);
+}
+
+export function getName(htmlElement: HTMLElement): string | null {
+	let name;
+	if (isNativeInput(htmlElement)) {
+		const nativeInputElement = htmlElement as HTMLInputElement;
+		name = nativeInputElement.name;
+	} else {
+		name = htmlElement.getAttribute('name');
+	}
+
+	return name;
+}

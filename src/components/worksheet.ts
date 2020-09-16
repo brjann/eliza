@@ -16,10 +16,6 @@ import progressDataService from '../services/progressDataService';
 import sectionHeader from './sectionHeader';
 import sectionFooterMenu from './sectionFooterMenu';
 import sectionEditOverlay from './sectionEditOverlay';
-import alert from './alert';
-import bubble from './bubble';
-import popup from './popup';
-import popupPage from './popupPage';
 import problemSolving from './problemSolving';
 import problemSolvingList from './problemSolvingList';
 import sleepWindowEstimate from './sleepWindowEstimate';
@@ -32,17 +28,9 @@ import alcoholConfiguration from './alcoholConfiguration';
 import alcoholGoal from './alcoholGoal';
 import alcoholList from './alcoholList';
 import alcoholRegister from './alcoholRegister';
-import behavioralActivation from './behavioralActivation';
+import journal from './journal';
 import instructionsOverlay from './instructionsOverlay';
-import bubblePage from './bubblePage';
-import bubblePageLink from './bubblePageLink';
-import range from './range';
-import rate from './rate';
-import checkbox from './checkbox';
-import subSection from './subSection';
-import treatmentInfo from './treatmentInfo';
-import privacyNotice from './privacyNotice';
-import linkedInput from './linkedInput';
+import genericComponents from './genericComponents';
 import eventBus from '../other/eventBus';
 import { logout, createWorksheetContentKey } from '../other/utils';
 
@@ -169,7 +157,7 @@ function getWorksheetComponent() {
 				//@ts-ignore
 				this.$store.dispatch('alcohol/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 				//@ts-ignore
-				this.$store.dispatch('activation/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
+				this.$store.dispatch('journal/load', { namespace: that.worksheet.namespace, instanceId: that.instanceId }),
 			]);
 
 			const contentData = apiData ? apiData[that.worksheet.namespace] || {} : {};
@@ -585,9 +573,6 @@ function getWorksheetComponent() {
 			sectionHeader,
 			sectionFooterMenu,
 			sectionEditOverlay,
-			alert,
-			bubble,
-			popup,
 			problemSolving,
 			problemSolvingList,
 			sleepWindowEstimate,
@@ -600,18 +585,9 @@ function getWorksheetComponent() {
 			alcoholGoal,
 			alcoholList,
 			alcoholRegister,
-			behavioralActivation,
+			journal,
 			instructionsOverlay,
-			range,
-			rate,
-			checkbox,
-			popupPage,
-			bubblePage,
-			bubblePageLink,
-			subSection,
-			treatmentInfo,
-			privacyNotice,
-			linkedInput,
+			...genericComponents
 		},
 	};
 }

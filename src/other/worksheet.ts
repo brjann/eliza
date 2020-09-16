@@ -1,10 +1,11 @@
 import uuid from 'uuid';
 
-import { parseMarkdown, isMobile, isSectionEditable, isSectionEditableNoToggle } from './utils';
+import { parseMarkdown, isMobile, isSectionEditable, isSectionEditableNoToggle, isNativeInput, getName } from './utils';
 import { parseSituations } from '../other/exposureHelpers';
 import { WorksheetDetails } from '../models';
 import { customizeStandardDrinksTable } from './alcoholHelpers';
 import { addLoadedPopup } from '../components/popup';
+import { parseJournalEntryTemplates } from './journalHelpers';
 
 /**
  * Format the main worksheet content text
@@ -318,10 +319,6 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		}
 	}
 
-	function isNativeInput(element: HTMLElement) {
-		return ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.nodeName);
-	}
-
 	// Handle user inputs
 	for (const element of container.querySelectorAll('input, textarea, select, rate, checkbox')) {
 		const inputElement = element as HTMLElement;
@@ -331,13 +328,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		data.sectionIndex = String(sectionIndex);
 
 		// Get name
-		let name;
-		if (isNativeInput(inputElement)) {
-			const nativeInputElement = inputElement as HTMLInputElement;
-			name = nativeInputElement.name;
-		} else {
-			name = inputElement.getAttribute('name');
-		}
+		const name = getName(inputElement);
 
 		// Check if input is linked
 		if (data.fromNamespace && (inputElement.nodeName === 'TEXTAREA' || inputElement.nodeName === 'INPUT')) {
@@ -532,7 +523,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'ALCOHOL-GOAL',
 			'ALCOHOL-LIST',
 			'ALCOHOL-REGISTER',
-			'BEHAVIORAL-ACTIVATION'
+			'JOURNAL'
 		].includes(node.nodeName)) {
 			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);
@@ -562,6 +553,12 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			if (node.nodeName === 'EXPOSURE-PICK-SITUATIONS') {
 				const situations = parseSituations(node);
 				node.setAttribute('exercise-situations', JSON.stringify(situations));
+			}
+
+			// Special parsing for journal
+			if (node.nodeName === 'JOURNAL') {
+				const entryTemplates = parseJournalEntryTemplates(node);
+				node.setAttribute('entry-templates', JSON.stringify(entryTemplates));
 			}
 
 			returnStr += node.outerHTML;

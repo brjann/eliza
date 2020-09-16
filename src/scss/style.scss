@@ -100,6 +100,10 @@ input::placeholder, textarea::placeholder {
 label {
 	font-size: 1.8rem;
 	margin-bottom: 0.6rem;
+
+	p {
+		margin-bottom: 0;
+	}
 }
 
 .small-text {
@@ -2393,13 +2397,13 @@ div.bubble.collapsable:first-child {
 	}
 }
 
-.activation {
+.journal {
 	.headers {
 		color: $blue-dark;
 		font-size: 1.3rem;
 	}
 
-	.entry-header {
+	.day-header {
 		min-height: 25px;
 	}
 
@@ -2407,7 +2411,7 @@ div.bubble.collapsable:first-child {
 		border-top: none;
 	}
 
-	.activation-header {
+	.journal-header {
 		font-weight: bold;
 	}
 
@@ -2419,6 +2423,12 @@ div.bubble.collapsable:first-child {
 		&:disabled {
 			opacity: 0.35;
 		}
+	}
+}
+
+.journal-entry {
+	&:first-child {
+		margin-top: 0 !important;
 	}
 }
 
