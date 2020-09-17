@@ -20,11 +20,11 @@ type Data = {
 export default {
     props: {
         value: {
-            type: String,
+            type: [String, Array],
             default: '',
         },
         options: {
-            type: String,
+            type: [String, Array],
             default: ''
         }
     },
@@ -38,10 +38,14 @@ export default {
         const that = this as unknown as Data;
         const thatAny = this as any;
 
-        try {
-            that.parsedOptions = JSON.parse(thatAny.options)
-        } catch (err) {
-            console.log(`Failed to parse multi-select options: ${thatAny.options}`);
+        if (Array.isArray(thatAny.options)) {
+            that.parsedOptions = thatAny.options;
+        } else {
+            try {
+                that.parsedOptions = JSON.parse(thatAny.options)
+            } catch (err) {
+                console.log(`Failed to parse multi-select options: ${thatAny.options}`);
+            }
         }
     },
     mounted() {
@@ -52,6 +56,10 @@ export default {
         valueAsArray(): string[] {
             const thatAny = this as any;
 
+            // Return directly if already array
+            if (Array.isArray(thatAny.value)) return thatAny.value;
+
+            // ..otherwise parse it
             let asArray = [];
             try {
                 asArray = JSON.parse(thatAny.value)
@@ -78,7 +86,9 @@ export default {
                 asArray.push(option);
             }
 
-            thatAny.$emit('input', JSON.stringify(asArray));
+            // Convert to string if needed
+            const typedValue = Array.isArray(thatAny.value) ? asArray : JSON.stringify(asArray);
+            thatAny.$emit('input', typedValue);
         }
     },
     computed: {

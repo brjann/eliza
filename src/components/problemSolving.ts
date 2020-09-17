@@ -10,6 +10,7 @@ import popup from './popup';
 import popupPage from './popupPage';
 import datePicker from './datePicker';
 import alert from './alert';
+import multiSelect from './multiSelect';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 import { ProblemSolvingSolution } from '../models/problemSolvingModels';
 
@@ -89,13 +90,9 @@ function createTemplate(problemSolvingComponent: any) : string {
 							<label class="pr-5">
 								<p>{{ labelSolutionReviewEmotions }}</p>
 							</label>
-							<div class="review-group">
-								<div class="review-group-item" :class="{ checked: isOptionSelected(reviewOption, solution) }" @click="toggleReviewOption(solution, reviewOption)" v-for="reviewOption in reviewOptions">
-									<img v-if="!isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/problemsolving/checkInactive.svg"/>
-									<img v-if="isOptionSelected(reviewOption, solution)" class="icon-review-option" src="icons/checkWhite.svg"/>
-									<span class="align-middle">{{ reviewOption }}</span>
-								</div>
-							</div>
+
+							<multi-select :options="reviewOptions" v-model="solution.reviewOptions">
+							</multi-select>
 
 							<label>
 								<p>{{ labelSolutionReviewText }}</p>
@@ -202,6 +199,7 @@ export default {
 		popupPage,
 		datePicker,
 		alert,
+		multiSelect,
 	},
 	computed: {
 		...mapMultiRowFields('problemSolving', [

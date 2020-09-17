@@ -6,7 +6,7 @@ import _ from 'lodash';
 import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { JournalContentIdentifiers, JournalState, JournalEntry, JournalDay, JournalEntryTemplate, JournalEntryContent } from '../models/journalModels';
+import { JournalContentIdentifiers, JournalState, JournalEntry, JournalDay, JournalEntryTemplate, JournalEntryContent, JournalWeek } from '../models/journalModels';
 
 const contentKeyPrefix = '__journal_';
 let loadedInstance = '';
@@ -18,10 +18,10 @@ function defaultState(): JournalState {
     }
 }
 
-function calculateEndDate(dateInWeek: string): string {
-    const durationWeeks: number = 1; // Always one week for now
+function calculateEndDate(dateInWeek: string, durationWeeks?: number): string {
+    durationWeeks = durationWeeks || 1;
     const startOfFirstWeek = DateTime.fromISO(dateInWeek).startOf('week');
-    const endDate = startOfFirstWeek.plus({ weeks: durationWeeks }).minus({ days: 1 });
+    const endDate = startOfFirstWeek.plus({ weeks: durationWeeks }).minus({ days: durationWeeks });
 
     return endDate.toISODate();
 }
@@ -42,11 +42,46 @@ const journalStore = {
         },
         days(state: JournalState): JournalDay[] {
             return state.days;
+        },
+        weeks(state: JournalState, getters: any, rootState: any, rootGetters: any): JournalWeek[] {
+            if (!getters.startDate) return [];
+
+            const weeks: JournalWeek[] = [];
+            const now = rootGetters.now;
+            const endOfCurrentWeek = DateTime.fromISO(now).endOf('week');
+            const days = getters.days;
+
+            let week: JournalWeek = { days: [] };
+            for (let i = 0; i < days.length; ++i) {
+                const day = days[i];
+
+                // Stop if we have reached end of current week
+                if (day > endOfCurrentWeek) break;
+
+                // Add the day
+                week.days.push(day);
+
+                // Check if week is complete and add it to result
+                if (week.days.length === 7) {
+                    weeks.push(week);
+                    week = { days: [] };
+                }
+            }
+
+            // Part of week to add to result?
+            if (week.days.length) {
+                weeks.push(week);
+            }
+
+            return weeks.reverse();
         }
     },
     mutations: {
         updateField,
 
+        setDurationInWeeks(state: JournalState, weeks: number) {
+            state.durationInWeeks = weeks;
+        },
         setStartDate(state: JournalState, startDate: string) {
             state.startDate = startDate;
         },
@@ -61,30 +96,33 @@ const journalStore = {
         },
     },
     actions: {
-        async setup(context: any, payload: { entryTemplates: JournalEntryTemplate[] }) {
-            if (!context.getters.startDate) {
-                const days = [];
-                const now = DateTime.fromISO(context.rootGetters.now);
-                const startOfWeek = now.startOf('week');
-                const end = DateTime.fromISO(calculateEndDate(now.toISODate()));
-                const startDate = startOfWeek.toISODate();
+        async setup(context: any, payload: { entryTemplates: JournalEntryTemplate[], durationInWeeks: number }) {
+            context.commit('setDurationInWeeks', payload.durationInWeeks);
 
-                let date = startOfWeek;
-                while (date <= end) {
+            // Make sure that we have all days
+            const days: JournalDay[] = context.getters.days;
+            const now = DateTime.fromISO(context.rootGetters.now);
+            const startOfWeek = now.startOf('week');
+            const end = DateTime.fromISO(calculateEndDate(now.toISODate()));
+            const startDate = startOfWeek.toISODate();
+
+            let date = startOfWeek;
+            while (date <= end) {
+                if (!days.find(d => d.date === date.toISODate())) {
                     const day: JournalDay = {
                         date: date.toISODate(),
                         entries: []
                     };
                     days.push(day);
-                    date = date.plus({ days: 1 });
                 }
 
-                context.commit('setStartDate', startDate);
-                context.commit('setDays', days);
+                date = date.plus({ days: 1 });
             }
 
+            context.commit('setStartDate', startDate);
+            context.commit('setDays', days);
+
             // Create entries if they do not exist (only idenfied by index for now, wipe if length differs)
-            const days: JournalDay[] = context.getters.days;
             for (const day of days) {
                 if (day.entries && day.entries.length === payload.entryTemplates.length) {
                     continue;

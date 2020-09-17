@@ -1955,7 +1955,7 @@ div.bubble.collapsable:first-child {
 		padding: 1.2rem 1rem;
 		border: 1px solid;
 		border-color: $blue-dark;
-		color: $blue-bright;
+		color: $blue-medium;
 		background-color: white;
 
 		&+.yes-no-button {
@@ -2433,6 +2433,10 @@ div.bubble.collapsable:first-child {
 }
 
 .journal {
+	.week + .week {
+		margin-top: 150px;
+	}
+
 	.headers {
 		color: $blue-dark;
 		font-size: 1.3rem;

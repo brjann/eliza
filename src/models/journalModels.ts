@@ -25,7 +25,12 @@ export type JournalDay = {
     entries: JournalEntry[]
 }
 
+export type JournalWeek = {
+    days: JournalDay[],
+}
+
 export type JournalState = {
     startDate: string,
     days: JournalDay[],
+    durationInWeeks: number,
 };
