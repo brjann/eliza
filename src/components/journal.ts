@@ -38,9 +38,9 @@ const template = `
                         <div v-else-if="hasNoEntryData(day) && isToday(day)">{{ labelPick }}</div>
                         <div v-else class="d-flex">
                             <div v-for="entry in day.entries">
-                                <img v-if="!hasEntryAnswer(entry)" class="icon" src="icons/missingDay.svg" />
-                                <img v-else-if="hasPositiveEntryAnswer(entry)" class="icon success" src="icons/successBlack.svg" :title="entry.productive" />
-                                <img v-else class="icon failure" src="icons/failureBlack.svg" :title="labelNoActivity" />
+                                <div v-if="!hasEntryAnswer(entry)"><img v-if="showMissingDayIcon" class="icon status-icon" src="icons/missingDay.svg" /></div>
+                                <img v-else-if="hasPositiveEntryAnswer(entry)" class="icon status-icon success" src="icons/successBlack.svg" :title="entry.productive" />
+                                <div v-else><img v-if="showRegisteredNothingIcon" class="icon status-icon failure" src="icons/failureBlack.svg" /></div>
                             </div>
                         </div>
                     </div>
@@ -92,6 +92,14 @@ export default {
             type: Boolean,
             default: true
         },
+        showMissingDayIcon: {
+            type: Boolean,
+            default: false
+        },
+        showRegisteredNothingIcon: {
+            type: Boolean,
+            default: false
+        },
         labelWeekHeader: {
             type: String,
             default: 'Vecka {}'
@@ -103,10 +111,6 @@ export default {
         labelPick: {
             type: String,
             default: 'Välj'
-        },
-        labelNoActivity: {
-            type: String,
-            default: 'Inget tyvärr'
         },
         labelToday: {
             type: String,

@@ -1,6 +1,10 @@
 const template = `
     <div class="checkbox">
-        <button class="no-button d-flex align-items-center" @click="toggle()">
+        <button
+            class="no-button d-flex align-items-center"
+            :class="{ background }"
+            @click="toggle()"
+        >
             <img v-if="isChecked()" class="icon checked" src="icons/checkChecked.svg" />
             <img v-else class="icon unchecked" src="icons/checkUnchecked.svg" />
             <div class="label ml-2">
@@ -22,7 +26,11 @@ export default {
         default: {
             type: [String, Boolean],
             default: undefined
-        }
+        },
+        background: {
+            type: Boolean,
+            default: false
+        },
     },
     template,
     data: (): Data => {

@@ -2282,6 +2282,12 @@ div.bubble.collapsable:first-child {
 .checkbox {
 	button {
 		cursor: pointer;
+
+		&.background {
+			width: 100%;
+			padding: 15px;
+			background-color: #eaeaea;
+		}
 	}
 
 	.label {
@@ -2444,7 +2450,7 @@ div.bubble.collapsable:first-child {
 		font-weight: bold;
 	}
 
-	.icon {
+	.status-icon {
 		width: 2.8rem;
 	}
 

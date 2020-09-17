@@ -2,8 +2,8 @@ import eventBus from '../other/eventBus';
 
 const template = /*html*/`
 <div class="sub-section" :class="{ 'card-section': !noSplit, disabled: disabled }">
-	<button class="no-button">
-		<div v-if="hasHeader()" class="sub-section-header" :class="{ collapsable: isCollapsable(), disabled: disabled }" @click="onClick">
+	<button v-if="hasHeader()" class="no-button">
+		<div class="sub-section-header" :class="{ collapsable: isCollapsable(), disabled: disabled }" @click="onClick">
 			<div v-if="topImage" class="sub-section-top-image-div">
 				<img :src="topImage"/>
 			</div>
