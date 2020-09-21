@@ -6,7 +6,7 @@ import _ from 'lodash';
 import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { JournalContentIdentifiers, JournalState, JournalEntry, JournalDay, JournalEntryTemplate, JournalEntryContent, JournalWeek } from '../models/journalModels';
+import { JournalContentIdentifiers, JournalState, JournalEntry, JournalDay, JournalEntryTemplate, JournalEntryContent, JournalWeek, JournalWeekReview } from '../models/journalModels';
 
 const contentKeyPrefix = '__journal_';
 let loadedInstance = '';
@@ -15,6 +15,8 @@ function defaultState(): JournalState {
     return {
         startDate: '',
         days: [],
+        durationInWeeks: 1,
+        weekReviews: [],
     }
 }
 
@@ -51,7 +53,20 @@ const journalStore = {
             const endOfCurrentWeek = DateTime.fromISO(now).endOf('week');
             const days = getters.days;
 
-            let week: JournalWeek = { days: [] };
+            function weekFromDays(days: JournalDay[]): JournalWeek {
+                const weekNumber = DateTime.fromISO(daysInWeek[0].date).weekNumber;
+                const weekReview = state.weekReviews.find(review => review.weekNumber === weekNumber);
+                const review = weekReview && weekReview.review ? weekReview.review : '';
+                const week: JournalWeek = {
+                    weekNumber,
+                    days,
+                    review
+                };
+
+                return week;
+            }
+
+            let daysInWeek: JournalDay[] = [];
             for (let i = 0; i < days.length; ++i) {
                 const day = days[i];
 
@@ -59,17 +74,19 @@ const journalStore = {
                 if (day > endOfCurrentWeek) break;
 
                 // Add the day
-                week.days.push(day);
+                daysInWeek.push(day);
 
                 // Check if week is complete and add it to result
-                if (week.days.length === 7) {
+                if (daysInWeek.length === 7) {
+                    const week = weekFromDays(daysInWeek);
                     weeks.push(week);
-                    week = { days: [] };
+                    daysInWeek = [];
                 }
             }
 
             // Part of week to add to result?
-            if (week.days.length) {
+            if (daysInWeek.length) {
+                const week = weekFromDays(daysInWeek);
                 weeks.push(week);
             }
 
@@ -94,6 +111,22 @@ const journalStore = {
                 ...days
             ];
         },
+        setWeekReviews(state: JournalState, reviews: JournalWeekReview[]) {
+            state.weekReviews = reviews;
+        },
+        setWeekReview(state: JournalState, week: JournalWeek) {
+            const existingReview = state.weekReviews.find(r => r.weekNumber === week.weekNumber);
+
+            if (existingReview) {
+                existingReview.review = week.review;
+            } else {
+                const newWeekReview: JournalWeekReview = {
+                    weekNumber: week.weekNumber,
+                    review: week.review
+                };
+                state.weekReviews.push(newWeekReview);
+            }
+        }
     },
     actions: {
         async setup(context: any, payload: { entryTemplates: JournalEntryTemplate[], durationInWeeks: number }) {
@@ -149,6 +182,7 @@ const journalStore = {
 
             let startDate = '';
             let days: JournalDay[] = [];
+            let weekReviews: JournalWeekReview[] = [];
 
             // No instance data to load
             const contentKey = `${contentKeyPrefix}${instanceId}`;
@@ -158,6 +192,7 @@ const journalStore = {
 
                     startDate = state.startDate;
                     days = state.days;
+                    weekReviews = state.weekReviews;
 
                     console.log('Loaded Journal state: ' + JSON.stringify(state));
 
@@ -168,6 +203,7 @@ const journalStore = {
 
             context.commit('setStartDate', startDate);
             context.commit('setDays', days);
+            context.commit('setWeekReviews', weekReviews);
 
             eventBus.$emit('journalStoreLoaded');
         }, 500),
