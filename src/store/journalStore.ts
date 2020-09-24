@@ -45,6 +45,13 @@ const journalStore = {
         days(state: JournalState): JournalDay[] {
             return state.days;
         },
+        isDurationOver(state: JournalState, getters: any, rootState: any, rootGetters: any): boolean {
+            const now = rootGetters.now;
+            const endDate = getters.endDate;
+            const isDurationOver = (now > endDate);
+
+            return isDurationOver;
+        },
         weeks(state: JournalState, getters: any, rootState: any, rootGetters: any): JournalWeek[] {
             if (!getters.startDate) return [];
 

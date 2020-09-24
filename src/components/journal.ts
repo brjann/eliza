@@ -5,10 +5,15 @@ import { DateTime } from 'luxon';
 
 import eventBus from '../other/eventBus';
 import journalWeek from './journalWeek';
+import alert from './alert';
 import { JournalEntryTemplate, JournalWeek, JournalConfig } from '../models/journalModels';
 
 const template = `
     <div class="journal">
+        <alert v-if="isDurationOver && !doNotShowAlertWhenDone" :title="labelDurationOverTitle" class="mb-5">
+            <p>{{ labelDurationOverText }}</p>
+        </alert>
+
         <journal-week
             v-for="(week, index) in journalWeeks"
             :key="index"
@@ -67,6 +72,10 @@ export default {
             type: Boolean,
             default: false
         },
+        doNotShowAlertWhenDone: {
+            type: Boolean,
+            default: false
+        },
         labelWeekHeader: {
             type: String,
             default: 'Vecka {}'
@@ -95,6 +104,14 @@ export default {
             type: String,
             default: 'Vad tycker du om veckan som gått?'
         },
+        labelDurationOverTitle: {
+            type: String,
+            default: 'Färdig med övningen!'
+        },
+        labelDurationOverText: {
+            type: String,
+            default: 'Du är nu färdig med övningen, bra jobbat! Du kan välja att starta en ny övning i menyn om du vill.'
+        }
     },
     template,
     data: (): Data => {
@@ -187,8 +204,16 @@ export default {
 
             return thatAny.$store.getters['now'];
         },
+        isDurationOver(): boolean {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+            const isDurationOver = that.storeLoaded && thatAny.$store.getters['journal/isDurationOver'];
+
+            return isDurationOver;
+        }
     },
     components: {
         journalWeek,
+        alert,
     },
 };
