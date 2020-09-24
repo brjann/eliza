@@ -1,5 +1,5 @@
 const template = /*html*/`
-<div class="yes-no-container d-flex">
+<div class="yes-no-container d-flex" :class="{ background }">
 	<div class="yes-no-button yes w-100 cursor-pointer" :class="{ selected: isYes }" @click="onClick(true)"><span class="no-select">{{ labelYes }}</span></div>
 	<div class="yes-no-button no w-100 cursor-pointer" :class="{ selected: isNo }" @click="onClick(false)"><span class="no-select">{{ labelNo }}</span></div>
 </div>`;
@@ -16,6 +16,10 @@ export default {
 		default: {
 			type: [String, Boolean],
 			default: undefined,
+		},
+		background: {
+			type: Boolean,
+			default: false
 		},
 		labelYes: {
 			type: String,

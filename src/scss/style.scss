@@ -1946,7 +1946,12 @@ div.bubble.collapsable:first-child {
 }
 
 .yes-no-container {
-	width: 12rem;
+	width: 100%;
+
+	&.background {
+		padding: 15px;
+		background-color: #eaeaea;
+	}
 
 	.yes-no-button {
 		font-size: 1.7rem;
@@ -1954,9 +1959,10 @@ div.bubble.collapsable:first-child {
 		text-align: center;
 		padding: 1.2rem 1rem;
 		border: 1px solid;
-		border-color: $blue-dark;
-		color: $blue-medium;
+		border-color: $bluegreen-bright;
+		color: $black;
 		background-color: white;
+		font-weight: bold;
 
 		&+.yes-no-button {
 			border-left: none;
@@ -1964,8 +1970,7 @@ div.bubble.collapsable:first-child {
 
 		&.selected {
 			color: white;
-			background-color: $blue-dark;
-			font-weight: bold;
+			background-color: $bluegreen-bright;
 		}
 	}
 }

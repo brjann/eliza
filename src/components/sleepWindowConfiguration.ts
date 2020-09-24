@@ -15,14 +15,14 @@ const template = `
 		<div class="mb-3" v-if="newWindow && hadGoodSleep">
 			<p class="mb-4" v-html="newWindowGoodSleepQuestion"></p>
 
-			<div class="card-section d-flex align-items-center justify-content-between py-4">
+			<div class="card-section d-flex flex-column py-4">
 				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepQualityQuestion }}</label>
-				<yes-no v-model="goodSleepAnswer" @input="calcInBed"></yes-no>
+				<yes-no v-model="goodSleepAnswer" @input="calcInBed" class="mt-3"></yes-no>
 			</div>
 
-			<div class="card-section d-flex align-items-center justify-content-between py-4">
+			<div class="card-section d-flex flex-column py-4">
 				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepyQuestion }}</label>
-				<yes-no v-model="sleepyAnswer" @input="calcInBed"></yes-no>
+				<yes-no v-model="sleepyAnswer" @input="calcInBed" class="mt-3"></yes-no>
 			</div>
 		</div>
 
