@@ -23,7 +23,7 @@ function defaultState(): JournalState {
 function calculateEndDate(dateInWeek: string, durationWeeks?: number): string {
     durationWeeks = durationWeeks || 1;
     const startOfFirstWeek = DateTime.fromISO(dateInWeek).startOf('week');
-    const endDate = startOfFirstWeek.plus({ weeks: durationWeeks }).minus({ days: durationWeeks });
+    const endDate = startOfFirstWeek.plus({ weeks: durationWeeks }).minus({ days: 1 });
 
     return endDate.toISODate();
 }
@@ -40,7 +40,7 @@ const journalStore = {
         endDate(state: JournalState): string {
             if (!state.startDate) return '';
 
-            return calculateEndDate(state.startDate);
+            return calculateEndDate(state.startDate, state.durationInWeeks);
         },
         days(state: JournalState): JournalDay[] {
             return state.days;
@@ -51,7 +51,7 @@ const journalStore = {
             const weeks: JournalWeek[] = [];
             const now = rootGetters.now;
             const endOfCurrentWeek = DateTime.fromISO(now).endOf('week');
-            const days = getters.days;
+            const days: JournalDay[] = getters.days;
 
             function weekFromDays(days: JournalDay[]): JournalWeek {
                 const weekNumber = DateTime.fromISO(daysInWeek[0].date).weekNumber;
@@ -71,7 +71,9 @@ const journalStore = {
                 const day = days[i];
 
                 // Stop if we have reached end of current week
-                if (day > endOfCurrentWeek) break;
+                if (day.date > endOfCurrentWeek.toISODate()) {
+                    break;
+                }
 
                 // Add the day
                 daysInWeek.push(day);
@@ -136,8 +138,8 @@ const journalStore = {
             const days: JournalDay[] = context.getters.days;
             const now = DateTime.fromISO(context.rootGetters.now);
             const startOfWeek = now.startOf('week');
-            const end = DateTime.fromISO(calculateEndDate(now.toISODate()));
-            const startDate = startOfWeek.toISODate();
+            const startDate = context.getters.startDate || startOfWeek.toISODate();
+            const end = DateTime.fromISO(calculateEndDate(startDate, payload.durationInWeeks));
 
             let date = startOfWeek;
             while (date <= end) {
