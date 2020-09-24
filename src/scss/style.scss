@@ -2443,12 +2443,22 @@ div.bubble.collapsable:first-child {
 	}
 
 	.headers {
-		color: $blue-dark;
+		background-color: $blue-dark;
+		color: $white;
 		font-size: 1.3rem;
+		line-height: 1.3rem;
+		font-weight: bold;
+
+		padding: 10px;
 	}
 
 	.day-header {
 		min-height: 25px;
+		padding-left: 10px;
+
+		+.collapse-arrow-icon {
+			margin-right: 10px;
+		}
 	}
 
 	.entry-section:first-child {
@@ -2459,8 +2469,14 @@ div.bubble.collapsable:first-child {
 		font-weight: bold;
 	}
 
+	.journal-entry {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+
 	.status-icon {
 		width: 2.8rem;
+		margin-right: 10px;
 	}
 
 	input, textarea, select {
