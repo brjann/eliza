@@ -72,9 +72,9 @@ const template = `
 
             <div v-else>
                 <label><strong>{{ config.labelReviewWeek }}</strong></label>
-                <textarea v-model="week.review"></textarea>
+                <textarea v-model="review"></textarea>
 
-                <button class="btn btn-block btn-primary" @click="onSaveReview(week)">{{ config.labelSaveReviewButton }}</button>
+                <button v-if="hasReviewChanged" class="btn btn-block btn-primary" @click="onSaveReview(week)">{{ config.labelSaveReviewButton }}</button>
             </div>
         </div>
     </div>
@@ -83,6 +83,8 @@ const template = `
 type Data = {
     storeLoaded: boolean,
     showReview: boolean,
+    reviewHash: string,
+    review: string,
 };
 
 export default {
@@ -103,9 +105,16 @@ export default {
         return {
             storeLoaded: false,
             showReview: false,
+            reviewHash: '',
+            review: '',
         }
     },
     created() {
+        const that = this as unknown as Data;
+        const thatAny = this as any;
+
+        that.review = thatAny.week.review;
+        that.reviewHash = thatAny.hashReview(that.review);
     },
     mounted() {
     },
@@ -121,10 +130,13 @@ export default {
             eventBus.$emit('saved');
         },
         async onSaveReview(week: JournalWeek) {
+            const that = this as unknown as Data;
             const thatAny = this as any;
 
+            thatAny.week.review = that.review;
             thatAny.$store.commit('journal/setWeekReview', week);
             await thatAny.$store.dispatch('journal/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
+            that.reviewHash = this.hashReview(that.review);
             eventBus.$emit('saved');
         },
         isToday(day: JournalDay): boolean {
@@ -232,6 +244,10 @@ export default {
 
             that.showReview = true;
         },
+        hashReview(review: string): string {
+            // Not really a hash, just using the plain text should be fine
+            return review;
+        },
     },
     computed: {
         now() {
@@ -251,7 +267,14 @@ export default {
             const thatAny = this as any;
 
             return that.showReview || !!thatAny.week.review;
-        }
+        },
+        hasReviewChanged(): boolean {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+            const hasChanged = that.reviewHash !== thatAny.hashReview(that.review);
+
+            return hasChanged;
+        },
     },
     components: {
         subSection,
