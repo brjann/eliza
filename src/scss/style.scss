@@ -2492,6 +2492,100 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.section-image {
+	display: flex;
+	flex-direction: column;
+	align-content: center;
+	width: 100%;
+
+	margin-bottom: 1.5rem;
+
+	&.bg-blue {
+		background-color: $blue-bright;
+	}
+
+	&.bg-yellow {
+		background-color: $brown-bright;
+	}
+
+	&.transparent {
+		&.bg-blue {
+			.img-text {
+				background-color: #bdcfd5;
+			}
+		}
+
+		&.bg-yellow {
+			.img-text {
+				background-color: #e6dabd;
+			}
+		}
+	}
+
+	.img-wrapper {
+		display: flex;
+		align-content: center;
+		justify-content: center;
+		padding-left: 5px;
+		padding-right: 5px;
+		padding-top: 5px;
+
+		&.no-text {
+			padding-bottom: 5px;
+		}
+
+		img {
+			max-width: 100%;
+			height: 100%
+		}
+	}
+
+	&.transparent {
+		.img-wrapper {
+			display: flex;
+			align-content: center;
+			justify-content: center;
+			padding-top: 25px;
+			padding-bottom: 25px;
+			padding-left: 0;
+			padding-right: 0;
+		}
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.img-text {
+		font-style: italic;
+		font-size: 1.75rem;
+		color: $grey-dark;
+		letter-spacing: 0;
+		line-height: 2.5rem;
+		padding: 10px;
+	}
+}
+
+@mixin section-top-image($padding) {
+	margin-top: calc(#{-$card-padding} + #{$padding});
+	margin-left: calc(#{-$card-padding} + #{$padding});
+	margin-right: calc(#{-$card-padding} + #{$padding});
+	width: calc(100% + #{2 * $card-padding} - #{2 * $padding});
+}
+
+$section-top-image-padding: 2px;
+$section-top-image-padding-desktop: 5px;
+
+.card-content {
+	>.section-image:first-child {
+		@include section-top-image($section-top-image-padding);
+
+		@include media-breakpoint-up(lg) {
+			@include section-top-image($section-top-image-padding-desktop);
+		}
+	}
+}
+
 .vue-notification-save {
 	text-transform: uppercase;
 	text-align: center !important;

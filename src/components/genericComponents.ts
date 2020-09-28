@@ -13,6 +13,7 @@ import privacyNotice from './privacyNotice';
 import linkedInput from './linkedInput';
 import yesNo from './yesNo';
 import multiSelect from './multiSelect';
+import sectionImage from './sectionImage';
 
 const genericComponents = {
     alert,
@@ -30,6 +31,7 @@ const genericComponents = {
     linkedInput,
     yesNo,
     multiSelect,
+    sectionImage,
 }
 
 export default genericComponents;
