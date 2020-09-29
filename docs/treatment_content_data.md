@@ -220,8 +220,61 @@ Följande attribut finns för ```<section-image>```:
 #### Exempel
 
 | Exempel | Beskrivning | Kod |
-| ------- | ----------- | --- |
-| TBD | TBD | TBD |
+| ------- | ----------  | --- |
+| <img src="docs/img/section-image-trans-blue-text.png" width="160" /> | Transparent bild högst upp i sektionen med blå bakgrund och bildtext. | [Exempelkod](#transparent-bild-högst-upp-i-sektionen-med-blå-bakgrund-och-bildtext) |
+| <img src="docs/img/section-image-trans-yellow-text.png" width="160" /> | Transparent bild högst upp i sektionen med gul bakgrund och bildtext. | [Exempelkod](#transparent-bild-högst-upp-i-sektionen-med-gul-bakgrund-och-bildtext) |
+| <img src="docs/img/section-image-trans-yellow-no-text.png" width="160" /> | Transparent bild högst upp i sektionen med gul bakgrund och ingen bildtext. | [Exempelkod](#transparent-bild-högst-upp-i-sektionen-med-gul-bakgrund-och-ingen-bildtext) |
+| <img src="docs/img/section-image-blue-text.png" width="160" /> | Bild som inte är transparent högst upp i sektionen med blå bakgrund och bildtext. | [Exempelkod](#bild-som-inte-är-transparent-högst-upp-i-sektionen-med-blå-bakgrund-och-bildtext) |
+| <img src="docs/img/section-image-yellow-no-text.png" width="160" /> | Bild som inte är transparent högst upp i sektionen med gul bakgrund och ingen bildtext. | [Exempelkod](#bild-som-inte-är-transparent-högst-upp-i-sektionen-med-gul-bakgrund-och-ingen-bildtext) |
+| <img src="docs/img/section-image-yellow-text-no-top.png" width="160" /> | Bild som inte är transparent vart som helst i sektionen. | [Exempelkod](#bild-som-inte-är-transparent-vart-som-helst-i-sektionen) |
+
+##### Transparent bild högst upp i sektionen med blå bakgrund och bildtext
+```html
+    <section>
+        <section-image src="icons/standardDrinks.svg" background="blue" transparent>Transparent bild högst upp i sektionen med blå bakgrund och lite bildtext!</section-image>
+    </section>
+```
+
+##### Transparent bild högst upp i sektionen med gul bakgrund och bildtext
+```html
+    <section>
+        <section-image src="icons/standardDrinks.svg" background="yellow" transparent>Transparent bild högst upp i sektionen med blå bakgrund och lite bildtext!</section-image>
+    </section>
+```
+
+##### Transparent bild högst upp i sektionen med gul bakgrund och ingen bildtext
+```html
+    <section>
+        <section-image src="icons/standardDrinks.svg" background="yellow" transparent></section-image>
+    </section>
+```
+
+##### Bild som inte är transparent högst upp i sektionen med blå bakgrund och bildtext
+```html
+<section>
+    <section-image src="https://theengineeringmanager.com/wp-content/uploads/2017/12/20111228.gif" background="blue" width="100%">En bild som inte är transparent, bredd satt till 100% och en blå bakgrund (ram).</section-image>
+</section>
+```
+
+##### Bild som inte är transparent högst upp i sektionen med gul bakgrund och ingen bildtext
+```html
+<section>
+    <section-image src="https://theengineeringmanager.com/wp-content/uploads/2017/12/20111228.gif" background="yellow" width="100%"></section-image>
+</section>
+```
+
+##### Bild som inte är transparent vart som helst i sektionen
+```html
+<section>
+    **Vanlig text**
+
+    Lite vanlig text.
+
+    <section-image src="https://lh3.google.com/u/1/d/1frX0ekmNa--h9aQyMbl8PtobmmxJo8AH=w1920-h2029-iv1" background="yellow" transparent>Här är en bild som inte är transparent, inte ligger högst upp i sektionen, har gul bakgrund och har den storlek som orginalbilden har (ingen bredd satt).</section-image>
+
+    Sen kommer det lite mer vanlig text.
+</section>
+```
 
 ### Vanliga bilder (markdown och html)
 
