@@ -1,7 +1,7 @@
 const template = `
     <div class="section-image" :class="bgClasses()">
         <div class="img-wrapper" :class="{ 'no-text': !this.$slots.default }">
-            <img :src="src" :width="width"/>
+            <img :src="src" :width="width" :class="{ 'has-width': width !== 'auto' }"/>
         </div>
         <div v-if="!!this.$slots.default" class="img-text">
             <slot></slot>

@@ -298,7 +298,7 @@ För att lägga in en bild på en exempelperson så kan man göra följande:
 Sökvägen till bilden skall alltså vara ```icons/personXX.svg``` där ```XX``` är siffror (t.ex. 01, 02 03, 15).
 En del personer finns i neutral och glad variant, glad variant fås genom att lägga på "g" på slutet av siffrorna. För att se vilka siffror som mappar mot vilka personer, se följande karta (* = finns i neutral och glad version, glad version visas nedan):
 
-![Karta över alla exempelpersoner](docs/all_persons.jpg)
+![Karta över alla exempelpersoner](docs/img/all_persons.jpg)
 
 ## Extra vertikalt utrymme
 
