@@ -2584,6 +2584,14 @@ $section-top-image-padding-desktop: 5px;
 			@include section-top-image($section-top-image-padding-desktop);
 		}
 	}
+
+	.section-image + p {
+		margin-top: 1.5rem;
+	}
+
+	p + .section-image {
+		margin-top: 0.5rem;
+	}
 }
 
 .vue-notification-save {
