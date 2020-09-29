@@ -201,7 +201,29 @@ Man kan visa ett inputfält från en annan övning, för att göra detta så sä
 
 ## Bilder
 
-### Bild i en section
+### Bilder med bildtext
+
+#### Visa bild
+
+För att visa en bild på ett snyggare sätt i en sektion så kan taggen ```<section-image>``` användas.
+Där finns valet att visa med eller utan bildtext och med blå eller gul bakgrund. Man kan också lägga bilden
+högst upp i sektionen (topp-bild) eller vart som helst i sektionen (som en vanlig bild). Även bredden på bilden kan styras.
+
+Följande attribut finns för ```<section-image>```:
+
+| Attribut | Beskrivning |
+| -------- | ----------- |
+| transparent | Bekriver om bilden är transparent eller inte, vilket styr hur bilden presenteras. Tänkt att användas när en .png eller .svg med transparent bakgrund skall visas. |
+| background | Kan vara antingen "blue" eller "yellow".  |
+| width | Kan sättas till 0-100% (relativ till bredden på sektionen). Kan även sättas till godtyckligt nummer (t.ex. 100) och då är enheten pixlar. |
+
+#### Exempel
+
+| Exempel | Beskrivning | Kod |
+| ------- | ----------- | --- |
+| TBD | TBD | TBD |
+
+### Vanliga bilder (markdown och html)
 
 #### Visa bild
 
@@ -253,6 +275,10 @@ Exempel:
 
     <img src="icons/person01.svg" width="30%" class="center shadow"/>
 ````
+
+### Topp-bilder (legacy)
+
+Följande sätt är det gamla sättet att skapa topp-bilder på. Se avsnittet "Bilder med bildtext" ovan för det nya sättet.
 
 #### Högerställd toppbild i en sektion
 
