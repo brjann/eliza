@@ -1313,80 +1313,133 @@ Nedan följer exempel där samtliga popups är konfigurerade:
 </popup>
 ```
 
-### Daglig Aktivering
+### Journal
 
-Övningen består av ett element:
-- ```<behavioral-activation>``` - Enda steget i övningen där användaren kan både registrera aktivering samt se en överblock för veckan.
+Verktyget Journal är flexibel och kan användas till flera olika övningar.
+Den används t.ex. i Daglig Aktivering och Orosstund.
 
-Exempel:
+Användaren fyller varje dag i information och får en överblick av hurvida i fylld information är positiv eller om icke-ifylld information är negativt.
+Efter en vecka så kan användaren utvärdera veckan.
+
+Informationen som fylls i styrs av handledaren som skapat övningen och kan vara utformade med hjälp av alla generella komponenter som kan använas i vanliga övningar.
+
+För att använda verktyget så används taggen ```<journal>```. För att styra vad som skall registreras varje dag så används taggen ```<journal-entry>```.
+Det kann finnas flera ```<journal-entry>```. Innehållet i ```<journal-entry>``` kan vara generellt innehåll som i vilken önving som helst.
+Kom ihåg att alla input-fält (inputrutor, ja/nej-knappar, skattning etc.) måste ha ett unikt ```name```-attribut!.
+
+Innehåll i ```<journal-entry>``` kan visas/gömmas beroende på om användaren anger att något har gjorts eller ej den dagen,
+detta görs genom att lägga innehåll som skall visas/gömmas i en div med class ```data-hide-on-no-entry```. Se exempel nedan.
+
+Exempel på Orosstund som använder sig utav ```<journal>```:
 ```html
-<section title="Daglig aktivering">
-    Välkommen till Nyckelövning - Daglig aktivering. Här kan du registrera din dagliga aktivering - och sen utvärdera hur veckan har gått!
+<section title="Orosstund">
+    Välkommen till Nyckelövning - Orosstund. Här kan du registrera din dagliga oro.
 
     <br>
-
-    <sub-section title="Mina produktiva aktiviteter" collapsable>
-        <textarea rows="5" name="produktiva_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
-    </sub-section>
-
-    <sub-section title="Mina behagliga aktiviteter" collapsable>
-        <textarea rows="5" name="behagliga_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
-    </sub-section>
-
-    <sub-section title="Mina fysiska aktiviteter" collapsable>
-        <textarea rows="5" name="fysiska_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
-    </sub-section>
 
     <button data-action="next,save">Börja nu</button>
 </section>
 
-<section title="Registrera daglig aktivering">
-    <behavioral-activation
+<section title="Registrera orosstund">
+    <journal
+        weeks=2
+        review-each-week
+        auto-expand-current-day
+        display-today-label
         label-save-button="Spara"
-        label-productive="Produktivt"
-        label-comfortable="Behagligt"
-        label-physical="Fysiskt"
-        label-productive-question="Vad har jag gjort idag som är produktivt?"
-        label-comfortable-question="Vad har jag gjort idag som är behagligt?"
-        label-physical-question="Vad har jag gjort idag som är fysiskt?"
-        label-pick="Välj"
-        label-input="Skriv ditt svar här"
-        label-no-activity="Inget tyvärr"
+        label-week-header="Vecka {}"
+        label-pick=""
+        label-today="Idag {}"
+        label-review-week-button="Utvärder veckan"
+        label-review-week="Vad tycker jag om veckan som gått?"
+        label-duration-over-title="Färdig med övningen!"
+        label-duration-over-text="Du är nu färdig med övningen, bra jobbat! Du kan välja att starta en ny övning i menyn om du vill."
     >
-    </behavioral-activation>
+        <journal-entry results-header="Registrerad" has-entry="ja_oro">
+            <checkbox name="ja_oro" background>Jag har oroat mig idag</checkbox>
+            <div data-hide-on-no-entry>
+                <br>
+                <label>**Hur kände du dig när du gjorde det?**</label>
+                <multi-select name="kanslor">
+                    <option>Glad</option>
+                    <option>Ledsen</option>
+                    <option>Hoppfull</option>
+                    <option>Skeptisk</option>
+                    <option>Lugn</option>
+                    <option>Orolig</option>
+                    <option>Fokuserad</option>
+                    <option>Splittrad</option>
+                </multi-select>
+                <br>
+                <label>**Utveckla gärna**</label>
+                <textarea rows="3" name="behagligt" placeholder="Skriv här"></textarea>
+            </div>
 
-    <button data-action="next">Utvärdera veckan</button>
+            <br>
+
+            <div class="bubble collapsable">
+                **Tips!**
+
+                <div class="bubble-page">
+                    Tipsa om något.
+                </div>
+            </div>
+        </journal-entry>
+    </journal>
+
+    <button data-action="next">Utvärdera övningen</button>
 </section>
 
 <section title="Utvärdera veckan">
-    **Vad tycker jag om min aktierving veckan som gått?**
+    **Vad tycker jag om veckorna som gått?**
 
-    <textarea name="utvardering"></textarea>
+    <textarea name="utvardering_ovning"></textarea>
     <button data-action="save,complete">Klar!</button>
 </section>
 ```
 
 #### Konfiguration
 
+##### Inställningar
+
+Inställningar för ```<journal>``` kan göras genom följande attribut:
+
+| Attribut | Beskrivning |
+| -------- | ----------- |
+| weeks | Antal veckor som journalen skall pågå. Default är 1. |
+| review-each-week | Visa knapp och inputfält för att göra utvärderingar varje vecka. |
+| auto-expand-current-day | Dagens datum fälls automatiskt ut när övningen öppnas upp. |
+| display-today-label | Visa attributet ```label-today``` istället för standarddatum för dagens datum. |
+| show-missing-day-icon | Visa en ikon med gult frågetecken om en dag inte är registrerad. |
+| show-registered-nothing-icon | Visa en ikon med rött kryss om valt att det inte finns något att registrera. |
+| do-not-show-alert-when-done | Visa inte informationsruta när veckorna har passerat och övningen är klar. |
+
+Inställningar för ```<journal-entry>``` kan göras genom följande attribut:
+
+| Attribut | Beskrivning |
+| -------- | ----------- |
+| results-header | Rubrik för kolumnen som visas i veckosammanfattningen. |
+| has-entry | Namn på element som styr hurvida användaren har något att fylla i eller ej. Används för att t.ex peka ut en kryssruta som säger "Jag har gjort något idag" |
+| has-no-entry | Namn på element som styr hurvida användaren har något att fylla i eller ej. Används för att t.ex peka ut en kryssruta som säger "Jag har INTE gjort något idag" |
+
 ##### Texter / Labels
 
-Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut för respektive element, exempel med alla konfigurerbara attribut:
+Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut:
 
 ```html
-<behavioral-activation
+<journal
     label-week-header="Vecka {}"
     label-save-button="Spara"
-    label-productive="Produktivt"
-    label-comfortable="Behagligt"
-    label-physical="Fysiskt"
-    label-productive-question="Vad har jag gjort idag som är produktivt?"
-    label-comfortable-question="Vad har jag gjort idag som är behagligt?"
-    label-physical-question="Vad har jag gjort idag som är fysiskt?"
+    label-save-review-button="Spara utvärdering"
     label-pick="Välj"
+    label-today="Idag {}"
     label-input="Skriv ditt svar här"
-    label-no-activity="Inget tyvärr"
+    label-review-week-button="Utvärdera veckan"
+    label-review-week="Vad tycker du om veckan som gått?"
+    label-duration-over-title="Färdig med övningen!"
+    label-duration-over-text="Du är nu färdig med övningen, bra jobbat! Du kan välja att starta en ny övning i menyn om du vill."
 >
-</behavioral-activation>
+</journal>
 ```
 
 # Dynamiskt applikationsinnehåll
