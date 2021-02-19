@@ -525,6 +525,17 @@ Exempel:
 <privacy-notice></privacy-notice>
 ```
 
+### Knapp till meddelanden
+
+Visar en knapp som tar en till meddelanden/chat-sidan. Knappen kommer inte synas
+om meddelandefunktionen är helt avstängd.
+Knappen kommer ha en indikator som visar när nya meddelanden finns att läsa.
+
+Exempel:
+```html
+<messages-button>Meddelanden</messages-button>
+```
+
 ## carousel
 
 Det finns inga specialare för content i carousel som inte också finns i key-exercise.
