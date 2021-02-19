@@ -5,6 +5,7 @@ import KeyExercises from './components/keyExercises';
 import Profile from './components/profile';
 import Worksheet from './components/worksheet';
 import Review from './components/review';
+import Messages from './components/messages';
 
 // @ts-ignore
 Vue.use(VueRouter);
@@ -25,6 +26,11 @@ export function createDefaultRouter() {
 			path: '/profile',
 			name: 'profile',
 			component: Profile,
+		},
+		{
+			path: '/profile/messages',
+			name: 'messages',
+			component: Messages,
 		},
 		{
 			path: '/worksheet/:moduleId/:worksheetId/:instanceId?',

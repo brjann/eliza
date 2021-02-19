@@ -28,10 +28,14 @@ function getDefaultState(): AppState {
             startDate: '',
             endDate: '',
             lastLoginDate: '',
+            messaging: false,
+            newMessage: false,
+            sendMessages: false,
         },
         privacyNoticeHtml: '',
         fakeNow: DateTime.local().toISODate(),
         useFakeNow: false,
+        isProfileMenuActive: false,
     }
 }
 
@@ -109,6 +113,11 @@ const store = new Vuex.Store({
             context.commit('updatePrivacyNoticeHtml', privacyNotice);
 
             context.commit('updateLoaded', true);
+        },
+        async loadTreatmentInfo(context: any) {
+            const treatmentInfo = await bassApi.getTreatmentInfo();
+
+            context.commit('updateTreatmentInfo', treatmentInfo);
         }
     }
 });

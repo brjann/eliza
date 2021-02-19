@@ -422,6 +422,10 @@ function getWorksheetComponent() {
 			async action_logout() {
 				await logout();
 			},
+			action_messages() {
+				// @ts-ignore
+				this.$router.push('/profile/messages');
+			},
 			action_collapse_sub_sections() {
 				eventBus.$emit('subSectionCollapse');
 			},

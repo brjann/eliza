@@ -350,7 +350,8 @@ h1 {
 }
 
 .key-exercise-content>.section,
-.modules {
+.modules,
+.messages {
 	@include media-breakpoint-up(lg) {
 		padding-top: 2rem;
 	}
@@ -1304,6 +1305,13 @@ div.bubble.collapsable:first-child {
 #footer .menu-icon {
 	width: 2rem;
 	height: 2rem;
+}
+
+#footer .menu-items .new-message-icon {
+	position: absolute;
+	left: 15px;
+	top: -38px;
+	font-size: 1.5rem;
 }
 
 /**
@@ -2594,6 +2602,103 @@ $section-top-image-padding-desktop: 5px;
 
 	p + .section-image {
 		margin-top: 0.5rem;
+	}
+}
+
+.messages {
+	.messages-list {
+		.message + .message {
+			margin-top: 4rem;
+		}
+
+		.message {
+			display: flex;
+			flex-direction: column;
+
+			margin-top: 2rem;
+			margin-bottom: 2rem;
+
+			.message-text {
+				position: relative;
+				color: $blue-dark;
+				padding: 2rem;
+				width: 75%;
+				white-space: pre-wrap;
+
+				transition: all 500ms linear;
+
+				&:after {
+					content: '';
+					position: absolute;
+					width: 0;
+					height: 0;
+					border: 1.6rem solid transparent;
+					border-bottom-color: $blue-bright;
+					border-top: 0;
+					margin-top: -1.5rem;
+					transition: all 500ms linear;
+				}
+			}
+
+			.message-info {
+				font-size: 1.6rem;
+				color: $grey-medium-bright;
+			}
+
+			&.therapist {
+				align-items: flex-start;
+
+				.message-text {
+					background-color: $blue-bright;
+
+					&:after {
+						bottom: 0;
+						left: -10px;
+						border-bottom-color: $blue-bright;
+					}
+				}
+			}
+
+			&.participant {
+				align-items: flex-end;
+
+				.message-text {
+					background-color: $blue-dark;
+					color: $white;
+
+					&:after {
+						bottom: 0;
+						right: -10px;
+						border-bottom-color: $blue-dark;
+					}
+				}
+			}
+
+			&.unread {
+				.message-text {
+					background-color: $brown-medium;
+
+					&:after {
+						border-bottom-color: $brown-medium;
+					}
+				}
+			}
+		}
+	}
+}
+
+.messages-button {
+	.new-message-icon {
+		position: absolute;
+		right: 15%;
+		top: -10px;
+		font-size: 1.5rem;
+		color: $orange-bright;
+
+		border-radius: 50%;
+    	box-shadow: 0 0 0 2px #fff;
+		background-color: #fff;
+		display: flex;
 	}
 }
 

@@ -4,6 +4,7 @@ import { mapFields } from 'vuex-map-fields';
 import worksheet from './worksheet';
 import progressDataService from '../services/progressDataService';
 import { logout, defaultInstanceId } from '../other/utils';
+import messagesButton from './messagesButton';
 
 import subSection from './subSection';
 import treatmentInfo from './treatmentInfo';
@@ -29,6 +30,7 @@ const template = /*html*/`
 					<br/>
 				</center>
 
+				<messages-button>Meddelanden</messages-button>
 				<button class="btn btn-primary mt-5" @click="onLogout">Logga ut</button>
 				<button class="btn btn-secondary" @click="clearAllProgress()">Nollställ konto</button>
 			</div>
@@ -58,6 +60,10 @@ export default {
 		onLogout() {
 			logout();
 		},
+		onMessages() {
+			// @ts-ignore
+			this.$router.push('/profile/messages');
+		},
 		async clearAllProgress() {
 			await progressDataService.clearAll();
 		},
@@ -72,5 +78,6 @@ export default {
 		subSection,
 		treatmentInfo,
 		privacyNotice,
+		messagesButton,
 	},
 };

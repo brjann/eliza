@@ -14,6 +14,7 @@ import linkedInput from './linkedInput';
 import yesNo from './yesNo';
 import multiSelect from './multiSelect';
 import sectionImage from './sectionImage';
+import messagesButton from './messagesButton';
 
 const genericComponents = {
     alert,
@@ -32,6 +33,7 @@ const genericComponents = {
     yesNo,
     multiSelect,
     sectionImage,
+    messagesButton,
 }
 
 export default genericComponents;

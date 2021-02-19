@@ -15,9 +15,14 @@ const template = `
 				<span>Verktyg</span>
 			</router-link>
 
-			<router-link to="/profile">
+			<router-link to="/profile" :class="{'router-link-exact-active': isProfileMenuActive}">
 				<img src="icons/minprofil.svg" alt="Min sida" class="menu-icon">
 				<span>Min sida</span>
+				<div v-if="showNewMessages()" class="position-relative">
+					<div class="new-message-icon">
+						<i class="fas fa-envelope" />
+					</div>
+				</div>
 			</router-link>
 		</div>
 		<div v-else class="mb-5">
@@ -57,11 +62,23 @@ export default {
 				return '';
 			}
 		},
+		showNewMessages(): boolean {
+			const thatAny = this as any;
+
+			// Don't show icon if we are on the messages page
+			if (thatAny.$router.currentRoute.path === '/profile/messages') {
+				return false;
+			}
+
+			return thatAny.newMessage;
+		}
 	},
 	computed: {
 		...mapFields([
 			'activeExerciseType',
 			'mode',
+			'treatmentInfo.newMessage',
+			'isProfileMenuActive'
 		]),
 		isInReviewMode(): boolean {
 			return this.mode === AppMode.Review;

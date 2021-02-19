@@ -55,3 +55,9 @@ app.$mount('#app');
 if (!isInReviewMode()) {
 	monitorSessionTimeout();
 }
+
+// Refresh treatmentInfo to detect new messages
+store.dispatch('load');
+setInterval(() => {
+	store.dispatch('loadTreatmentInfo');
+}, 20000);

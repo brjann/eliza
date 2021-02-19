@@ -5,8 +5,8 @@ import { AxiosResponse } from 'axios';
 import Url from 'url-parse';
 
 import { delay } from '../other/utils';
-import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, TreatmentInfoResponse } from './bassApiMessages'
-import { APIContent, TreatmentInfo, ReviewInfo } from '../models';
+import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, TreatmentInfoResponse, MessagesResponse } from './bassApiMessages'
+import { APIContent, TreatmentInfo, ReviewInfo, Message } from '../models';
 import eventBus from '../other/eventBus';
 
 // Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
@@ -281,9 +281,9 @@ export class BassApi {
 				startDate: parsedResponse['start-date'],
 				endDate: parsedResponse['end-date'],
 				lastLoginDate: parsedResponse['last-login-time'],
-				messaging: parsedResponse.messaging,
-				newMessage: parsedResponse['new-message'],
-				sendMessages: parsedResponse['send-messages'],
+				messaging: parsedResponse['messaging?'],
+				newMessage: parsedResponse['new-message?'],
+				sendMessages: parsedResponse['send-messages?'],
 			}
 
 			return treatmentInfo;
@@ -297,6 +297,61 @@ export class BassApi {
 		const response = await this.get(url);
 
 		return response.data;
+	}
+
+	async getMessages(): Promise<Message[]> {
+		const url = '/api/user/tx/messages';
+		const response = await this.get(url);
+
+		try {
+			const parsedResponse: MessagesResponse[] = JSON.parse(response.data);
+			const messages: Message[] = parsedResponse.map(parsedMessage => ({
+				messageId: parsedMessage['message-id'],
+				unread: parsedMessage['unread?'],
+				message: parsedMessage['message'],
+				senderName: parsedMessage['sender-name'],
+				sendDateTime: parsedMessage['send-datetime'],
+				senderType: parsedMessage['sender-type'],
+			}));
+
+			return messages;
+		} catch (err) {
+			throw new Error(`Failed to parse messages response from url: ${url}, err: ${err.message}`);
+		}
+
+		return response.data;
+	}
+
+	async postMessage(message: string) {
+		const url = '/api/user/tx/message';
+		const data = {
+			message
+		};
+
+		const headers = {
+			'X-CSRF-Token': await this.getCsrfToken()
+		}
+
+		await this.post(url, {
+			data,
+			headers
+		});
+	}
+
+	async putMessageRead(messageId: number) {
+		const url = '/api/user/tx/message-read';
+		const data = {
+			'message-id': messageId
+		};
+
+		const headers = {
+			'X-CSRF-Token': await this.getCsrfToken()
+		}
+
+		await this.put(url, {
+			data,
+			headers
+		});
 	}
 
 	async postErrorReport(message: string) {

@@ -89,6 +89,15 @@ export type TreatmentInfo = {
 	sendMessages?: boolean,
 };
 
+export type Message = {
+	messageId: number,
+	unread?: boolean,
+	message: string,
+	senderName: string,
+	sendDateTime: string,
+	senderType: string,
+};
+
 export enum AppMode {
 	Normal,
 	Review,
@@ -103,6 +112,7 @@ export type AppState = {
 	privacyNoticeHtml: string,
 	fakeNow: string,
 	useFakeNow: boolean,
+	isProfileMenuActive: boolean,
 };
 
 export type ActionData = {

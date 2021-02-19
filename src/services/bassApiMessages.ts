@@ -37,9 +37,18 @@ export type WorksheetResponse = {
 
 export type TreatmentInfoResponse = {
 	'last-login-time': string,
-    'start-date': string,
+	'start-date': string,
 	'end-date': string,
-	'new-message'?: boolean,
-    'messaging'?: boolean,
-    'send-messages'?: boolean,
+	'new-message?'?: boolean,
+	'messaging?'?: boolean,
+	'send-messages?'?: boolean,
+}
+
+export type MessagesResponse = {
+	'message-id': number,
+	'unread?'?: boolean,
+	'message': string,
+	'sender-name': string,
+	'send-datetime': string,
+	'sender-type': string,
 }
