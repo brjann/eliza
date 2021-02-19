@@ -1503,6 +1503,8 @@ Exempel på hur "Min sida" kan se ut med information kring behandlingstid och an
 
     <br>
 
+    <messages-button>Meddelanden</messages-button>
+    
     <button data-action="logout">Logga ut</button>
 </section>
 ```
