@@ -19,8 +19,11 @@ const template = `
 				<img src="icons/minprofil.svg" alt="Min sida" class="menu-icon">
 				<span>Min sida</span>
 				<div v-if="showNewMessages()" class="position-relative">
-					<div class="new-message-icon">
-						<i class="fas fa-envelope" />
+					<div class="new-message-icon" :class="{big: numberOfNewMessages >= 10}">
+						<span class="fa-stack">
+							<span class="fas fa-circle fa-stack-2x"/>
+							<span class="number fa-stack-1x">{{numberOfNewMessages}}</span>
+						</span>
 					</div>
 				</div>
 			</router-link>
@@ -78,7 +81,8 @@ export default {
 			'activeExerciseType',
 			'mode',
 			'treatmentInfo.newMessage',
-			'isProfileMenuActive'
+			'isProfileMenuActive',
+			'numberOfNewMessages'
 		]),
 		isInReviewMode(): boolean {
 			return this.mode === AppMode.Review;

@@ -60,4 +60,5 @@ if (!isInReviewMode()) {
 store.dispatch('load');
 setInterval(() => {
 	store.dispatch('loadTreatmentInfo');
+	store.dispatch('loadNewMessages');
 }, 20000);

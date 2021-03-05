@@ -113,6 +113,7 @@ export type AppState = {
 	fakeNow: string,
 	useFakeNow: boolean,
 	isProfileMenuActive: boolean,
+	numberOfNewMessages: number,
 };
 
 export type ActionData = {

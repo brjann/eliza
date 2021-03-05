@@ -36,6 +36,7 @@ function getDefaultState(): AppState {
         fakeNow: DateTime.local().toISODate(),
         useFakeNow: false,
         isProfileMenuActive: false,
+        numberOfNewMessages: 0,
     }
 }
 
@@ -85,16 +86,20 @@ const store = new Vuex.Store({
         },
         updateUseFakeNow(state: AppState, useFakeNow: boolean) {
             state.useFakeNow = useFakeNow;
-        }
+        },
+        updateNumberOfNewMessages(state: AppState, newMessages: number) {
+            state.numberOfNewMessages = newMessages;
+        },
     },
     actions: {
         async load(context: any) {
             if (context.state.loaded) return;
 
             const [specialModules, treatmentInfo, privacyNotice] = await Promise.all([
-                await modulesService.getAll(['eliza-special-content']),
-                await bassApi.getTreatmentInfo(),
-                await bassApi.getPrivacyNoticeHtml(),
+                modulesService.getAll(['eliza-special-content']),
+                bassApi.getTreatmentInfo(),
+                bassApi.getPrivacyNoticeHtml(),
+                context.dispatch('loadNewMessages'),
             ]);
 
             // Special module content
@@ -118,7 +123,17 @@ const store = new Vuex.Store({
             const treatmentInfo = await bassApi.getTreatmentInfo();
 
             context.commit('updateTreatmentInfo', treatmentInfo);
-        }
+        },
+        async loadNewMessages(context: any) {
+            const messages = await bassApi.getMessages();
+            const numberOfNewMessages = messages.reduce((sum, message) => {
+                const newSum = message.unread ? sum + 1 : sum;
+
+                return newSum;
+            }, 0);
+
+            context.commit('updateNumberOfNewMessages', numberOfNewMessages);
+        },
     }
 });
 
