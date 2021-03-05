@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="84.157478"
+   height="84.157478"
+   viewBox="0 0 84.157478 84.157478"
+   version="1.1"
+   id="svg10"
+   sodipodi:docname="selectedChoiceBlack.svg"
+   inkscape:version="0.92.3 (2405546, 2018-03-11)">
+  <metadata
+     id="metadata16">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title>alco_success</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs14" />
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="1036"
+     id="namedview12"
+     showgrid="false"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:zoom="3.7926636"
+     inkscape:cx="34.829117"
+     inkscape:cy="26.880691"
+     inkscape:window-x="396"
+     inkscape:window-y="540"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg10" />
+  <!-- Generator: Sketch 58 (84663) - https://sketch.com -->
+  <title
+     id="title2">alco_success</title>
+  <desc
+     id="desc4">Created with Sketch.</desc>
+  <g
+     id="new"
+     transform="matrix(3.5288055,0,0,3.5288055,3.2064508,2.8112265)"
+     style="fill:#15a0ab;fill-rule:evenodd;stroke:none;stroke-width:1;fill-opacity:1">
+    <g
+       id="11somn_new-copy-5"
+       transform="translate(-120,-430)"
+       style="fill:#15a0ab;fill-rule:nonzero;fill-opacity:1">
+      <g
+         id="alco_success"
+         transform="translate(120,430)"
+         style="fill:#15a0ab;fill-opacity:1">
+        <path
+           d="M 11,22 C 17.062791,22 22,17.062791 22,11 22,4.9372093 17.062791,0 11,0 4.9372093,0 0,4.9372093 0,11 0,17.062791 4.9372093,22 11,22 Z M 6.0833556,10.229874 c 0.4179654,-0.4040009 1.0710363,-0.4040009 1.4890017,0 l 2.4555467,2.373504 5.538041,-5.3530091 c 0.417966,-0.4040006 1.071037,-0.4040006 1.489002,0 0.417965,0.4040007 0.417965,1.0352517 0,1.4392524 l -6.269481,6.0600097 c -0.208982,0.202 -0.470211,0.303001 -0.731439,0.303001 -0.2612286,0 -0.522457,-0.101001 -0.7314397,-0.303001 L 6.0833556,11.669126 c -0.3918426,-0.404001 -0.3918426,-1.035252 0,-1.439252 z"
+           id="yes!"
+           inkscape:connector-curvature="0"
+           style="fill:#15a0ab;fill-opacity:1" />
+      </g>
+    </g>
+  </g>
+  <circle
+     style="fill:none;fill-opacity:1;stroke:#bfbfbf;stroke-width:4.15748024;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+     id="path832"
+     cx="42.078739"
+     cy="42.078739"
+     r="40" />
+</svg>

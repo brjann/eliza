@@ -7,32 +7,30 @@ import { DateTime, Duration } from 'luxon';
 import timePickerSection from './timePickerSection'
 import eventBus from '../other/eventBus';
 import yesNo from './yesNo';
+import choice from './choice';
 import { SleepWindowDuration, SleepWindowEstimate, SleepWindow, EntriesAverage, SleepWindowConfig } from '../models/sleepWindowModels';
 import { asleepInBed, entriesAverage, getDuration, addMinuesToDuration } from '../other/sleepWindowHelpers';
+import { ChoiceOption } from './choice';
+
+enum NewWindowChoice {
+	SleptBad = 'sleptBad',
+	SleptGoodAndNotTired = 'sleptGoodAndNotTired',
+	SleptGoodButTired = 'sleptGoodButTired',
+}
 
 const template = `
-    <div class="sleep-window sleep-window-estimate mb-5">
+	<div class="sleep-window sleep-window-estimate mb-5">
 		<div class="mb-3" v-if="newWindow && hadGoodSleep">
 			<p class="mb-4" v-html="newWindowGoodSleepQuestion"></p>
 
-			<div class="card-section d-flex flex-column py-4">
-				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepQualityQuestion }}</label>
-				<yes-no v-model="goodSleepAnswer" @input="calcInBed" class="mt-3"></yes-no>
-			</div>
-
-			<div class="card-section d-flex flex-column py-4">
-				<label class="flex-shrink-0 w-75 mb-0">{{ labelSleepyQuestion }}</label>
-				<yes-no v-model="sleepyAnswer" @input="calcInBed" class="mt-3"></yes-no>
+			<div class="card-section d-flex flex-column py-5">
+				<choice :options="newWindowOptions" v-model="newWindowChoice" @input="calcInBed"></choice>
 			</div>
 		</div>
 
 		<div v-if="showEstimate()" class="mb-5 mt-5">
 			<div v-if="newWindow">
-				<p v-if="hadGoodSleep && goodSleepAnswer && sleepyAnswer" v-html="newWindowGoodSleepButSleepy"></p>
-				<p v-else-if="hadGoodSleep && !goodSleepAnswer && !sleepyAnswer" v-html="newWindowBadSleepButNotSleepy"></p>
-				<p v-else-if="hadGoodSleep">
-					{{ labelNewWindowKeep }}
-				</p>
+				<p v-if="hadGoodSleep">{{labelNewWindow}}</p>
 				<p v-else v-html="newWindowBadSleepPercentage"></p>
 			</div>
 
@@ -68,15 +66,17 @@ const template = `
 				<time-picker-section v-model="inBed" :label="labelGoesToBed" read-only />
 			</div>
 		</div>
-    </div>
+	</div>
 `;
 
 type Data = {
 	newWindow: boolean,
+	newWindowOptions: ChoiceOption[],
 	newOutOfBed: string,
 	newInBed: string,
 	goodSleepAnswer: boolean | null,
 	sleepyAnswer: boolean | null,
+	newWindowChoice: string,
 };
 
 export default {
@@ -108,49 +108,45 @@ export default {
 			type: String,
 			default: 'Gå och lägg dig tidigast'
 		},
-		labelSleepQualityQuestion: {
-			type: String,
-			default: 'Tycker du att du SOVIT bra?'
-		},
-		labelSleepyQuestion: {
-			type: String,
-			default: 'Har du lidit av sömnighet på dagarna?'
-		},
 		labelNewWindowGoodSleepQuestion: {
 			type: String,
-			default: 'Du har nu en {} (över {}%), om du tänker på perioden {}:'
+			default: 'Du har nu haft en {} (över {}%) enligt sömnregistreringen för den senaste perioden {}. Hur du ska arbeta vidare med sömnfönstret under nästa period beror därför på hur du har <b>upplevt din nattsömn</b> och <b>sömntrycket på dagarna</b>.',
 		},
 		labelGoodSleepEffectivity: {
 			type: String,
-			default: 'god sömneffektivitet'
-		},
-		labelNewWindowGoodSleepButSleepy: {
-			type: String,
-			default: 'Eftersom {}, men du upplever {} bör du öka ditt sömnfönster till:'
-		},
-		labelNewWindowGoodSleep: {
-			type: String,
-			default: 'du sovit bra'
-		},
-		labelNewWindowSleepy: {
-			type: String,
-			default: 'sömnighet på dagarna'
-		},
-		labelNewWindowBadSleepButNotSleepy: {
-			type: String,
-			default: 'Eftersom {}, men du inte upplever {} bör du minska ditt sömnfönster till:'
-		},
-		labelNewWindowBadSleep: {
-			type: String,
-			default: 'du inte sovit bra'
+			default: 'hög sömneffektivitet'
 		},
 		labelNewWindowBadSleepPercentage: {
 			type: String,
 			default: 'Din sömneffektivitet är {} så du bör minska ditt sömnfönster till:'
 		},
-		labelNewWindowKeep: {
+		labelNewWindowSleptBadTitle: {
 			type: String,
-			default: 'Du bör behålla ditt sömnfönster:'
+			default: 'Jag har sovit dåligt på nätterna.'
+		},
+		labelNewWindowSleptBadText: {
+			type: String,
+			default: '(Korta {} minuter)'
+		},
+		labelNewWindowSleptGoodAndNotTiredTitle: {
+			type: String,
+			default: 'Jag har sovit bra på nätterna och inte varit sömnig på dagarna.'
+		},
+		labelNewWindowSleptGoodAndNotTiredText: {
+			type: String,
+			default: '(Behåll sömnfönster)'
+		},
+		labelNewWindowSleptGoodButTiredTitle: {
+			type: String,
+			default: 'Jag har sovit bra på nätterna, men jag har varit sömnig på dagarna.'
+		},
+		labelNewWindowSleptGoodButTiredText: {
+			type: String,
+			default: '(Förläng {} minuter)'
+		},
+		labelNewWindow: {
+			type: String,
+			default: 'Ditt nya sömnfönster:'
 		},
 		days: {
 			type: String,
@@ -185,14 +181,35 @@ export default {
 	data: (): Data => {
 		return {
 			newWindow: false,
+			newWindowOptions: [],
 			newOutOfBed: '',
 			newInBed: '',
 			goodSleepAnswer: null,
 			sleepyAnswer: null,
+			newWindowChoice: '',
 		}
 	},
 	created() {
+		const that = this as unknown as Data;
 		const thatAny = this as any;
+
+		that.newWindowOptions.push({
+			value: NewWindowChoice.SleptBad,
+			title: thatAny.labelNewWindowSleptBadTitle,
+			text: thatAny.displayLabelNewWindowSleptBadText,
+		});
+
+		that.newWindowOptions.push({
+			value: NewWindowChoice.SleptGoodAndNotTired,
+			title: thatAny.labelNewWindowSleptGoodAndNotTiredTitle,
+			text: thatAny.labelNewWindowSleptGoodAndNotTiredText,
+		});
+
+		that.newWindowOptions.push({
+			value: NewWindowChoice.SleptGoodButTired,
+			title: thatAny.labelNewWindowSleptGoodButTiredTitle,
+			text: thatAny.displayLabelNewWindowSleptGoodButTiredText,
+		});
 
 		eventBus.$on('action_save', thatAny.onSave);
 		eventBus.$on('sleepWindowStoreLoaded', thatAny.onSleepWindowStoreLoaded);
@@ -229,6 +246,7 @@ export default {
 
 			that.goodSleepAnswer = null;
 			that.sleepyAnswer = null;
+			that.newWindowChoice = '';
 			that.newWindow = true;
 			that.newOutOfBed = thatAny.activeWindow.outOfBed;
 			this.calcInBed();
@@ -281,7 +299,7 @@ export default {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
 
-			if (that.newWindow && thatAny.hadGoodSleep && (that.goodSleepAnswer === null || that.sleepyAnswer === null)) {
+			if (that.newWindow && thatAny.hadGoodSleep && !that.newWindowChoice) {
 				return false;
 			}
 
@@ -309,11 +327,11 @@ export default {
 				const currentDuration = getDuration(activeWindow.inBed, activeWindow.outOfBed);
 
 				let suggestedDiffInMin = 0;
-				if (this.hadGoodSleep && that.goodSleepAnswer && that.sleepyAnswer) {
+				if (this.hadGoodSleep && that.newWindowChoice === NewWindowChoice.SleptGoodButTired) {
 					// Good sleep but feeling sleepy
 					suggestedDiffInMin = config.minutesIncrease
-				} else if (this.hadGoodSleep && !that.goodSleepAnswer && !that.sleepyAnswer) {
-					// Bad sleep but not feeling sleepy
+				} else if (this.hadGoodSleep && that.newWindowChoice === NewWindowChoice.SleptBad) {
+					// Bad sleep during night
 					suggestedDiffInMin = -1 * config.minutesDecrease;
 				} else if (this.hadGoodSleep) {
 					// Bad sleep but not feeling sleepy OR Good sleep and feeling sleepy
@@ -370,24 +388,6 @@ export default {
 
 			return question;
 		},
-		newWindowGoodSleepButSleepy(): string {
-			const thatAny = this as any;
-
-			let result: string = thatAny.labelNewWindowGoodSleepButSleepy
-			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowGoodSleep}</span>`);
-			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowSleepy}</span>`);
-
-			return result;
-		},
-		newWindowBadSleepButNotSleepy(): string {
-			const thatAny = this as any;
-
-			let result: string = thatAny.labelNewWindowBadSleepButNotSleepy
-			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowBadSleep}</span>`);
-			result = result.replace('{}', `<span class="c-blue-dark font-weight-bold">${thatAny.labelNewWindowSleepy}</span>`);
-
-			return result;
-		},
 		newWindowBadSleepPercentage(): string {
 			const thatAny = this as any;
 
@@ -396,9 +396,26 @@ export default {
 
 			return result;
 		},
+		displayLabelNewWindowSleptBadText(): string {
+			const thatAny = this as any;
+
+			let result: string = thatAny.labelNewWindowSleptBadText
+			result = result.replace('{}', thatAny.minutesDecrease);
+
+			return result;
+		},
+		displayLabelNewWindowSleptGoodButTiredText(): string {
+			const thatAny = this as any;
+
+			let result: string = thatAny.labelNewWindowSleptGoodButTiredText;
+			result = result.replace('{}', thatAny.minutesIncrease);
+
+			return result;
+		},
 	},
 	components: {
 		yesNo,
 		timePickerSection,
+		choice,
 	},
 };

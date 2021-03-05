@@ -202,6 +202,7 @@ button p {
 @mixin filter-bluegreen-medium { filter: invert(45%) sepia(57%) saturate(4905%) hue-rotate(158deg) brightness(99%) contrast(85%); }
 @mixin filter-bluegreen-bright { filter: invert(73%) sepia(87%) saturate(345%) hue-rotate(127deg) brightness(81%) contrast(89%); }
 @mixin filter-grey-bright { filter: invert(98%) sepia(3%) saturate(1202%) hue-rotate(212deg) brightness(113%) contrast(76%); }
+@mixin filter-grey-medium-bright { filter: invert(79%) sepia(6%) saturate(0%) hue-rotate(233deg) brightness(97%) contrast(92%); }
 @mixin filter-green-medium { filter: invert(54%) sepia(93%) saturate(333%) hue-rotate(109deg) brightness(90%) contrast(94%); }
 @mixin filter-orange-dark { filter: invert(32%) sepia(28%) saturate(4974%) hue-rotate(12deg) brightness(99%) contrast(102%); }
 
@@ -212,6 +213,7 @@ button p {
 .filter-bluegreen-medium { @include filter-bluegreen-medium; }
 .filter-bluegreen-bright { @include filter-bluegreen-bright; }
 .filter-grey-bright { @include filter-grey-bright; }
+.filter-grey-medium-bright { @include filter-grey-medium-bright; }
 .filter-green-medium { @include filter-green-medium; }
 .filter-orange-dark { @include filter-orange-dark; }
 
@@ -2709,6 +2711,43 @@ $section-top-image-padding-desktop: 5px;
     	box-shadow: 0 0 0 2px #fff;
 		background-color: #fff;
 		display: flex;
+	}
+}
+
+.choice-container {
+	display: flex;
+	flex-direction: column;
+
+	.option {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		cursor: pointer;
+
+		.option-icon {
+			img {
+				width: 30px;
+				height: 30px;
+
+				&.unselected {
+					@include filter-grey-medium-bright;
+				}
+			}
+		}
+
+		.option-text {
+			display: flex;
+			flex-direction: column;
+			margin-left: 10px;
+
+			.title {
+				font-weight: 700;
+			}
+		}
+
+		&+.option {
+			margin-top: 2rem;
+		}
 	}
 }
 
