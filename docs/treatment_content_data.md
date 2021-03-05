@@ -918,17 +918,23 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
     label-active-window="Ditt nuvarande sömnfönster:"
     label-out-of-bed="När behöver du gå upp?"
     label-goes-to-bed="Gå och lägg dig tidigast"
-    label-sleep-quality-question="Tycker du att du SOVIT bra?"
-    label-sleepy-question="Har du lidit av sömnighet på dagarna?"
-    label-new-window-good-sleep-question="Du har nu en {} (över {}%), om du tänker på perioden {}:"
-    label-good-sleep-effectivity="god sömneffektivitet"
-    label-new-window-good-sleep-but-sleepy="Eftersom {}, men du upplever {} bör du öka ditt sömnfönster till:"
-    label-new-window-good-sleep="du sovit bra"
-    label-new-window-sleepy="sömnighet på dagarna"
-    label-new-window-bad-sleep-but-not-sleepy="Eftersom {}, men du inte upplever {} bör du minska ditt sömnfönster till:"
-    label-new-window-bad-sleep="du inte sovit bra"
+    label-new-window-good-sleep-question="Du har nu haft en {} (över {}%) enligt sömnregistreringen för den senaste perioden {}. Hur du ska arbeta vidare med sömnfönstret under nästa period beror därför på hur du har <b>upplevt din nattsömn</b> och <b>sömntrycket på dagarna</b>."
+    label-good-sleep-effectivity="hög sömneffektivitet"
     label-new-window-bad-sleep-percentage="Din sömneffektivitet är {} så du bör minska ditt sömnfönster till:"
-    label-new-window-keep="Du bör behålla ditt sömnfönster:"
+    label-new-window-slept-bad-title="Jag har sovit dåligt på nätterna."
+    label-new-window-slept-bad-text="(Korta {} minuter)"
+    label-new-window-slept-good-and-not-tired-title="Jag har sovit bra på nätterna och inte varit sömnig på dagarna."
+    label-new-window-slept-good-and-not-tired-text="(Behåll sömnfönster)"
+    label-new-window-slept-good-but-tired-title="Jag har sovit bra på nätterna, men jag har varit sömnig på dagarna."
+    label-new-window-slept-good-but-tired-text="(Förläng {} minuter)"
+    label-new-window="Ditt nya sömnfönster:"
+    days=3
+    good-sleep-percentage=85
+    minutes-increase=15
+    minutes-decrease=15
+    time-picker-minutes-step=15
+    time-picker-to-bed-default="22:00"
+    time-picker-out-of-bed-default="07:00"
 ></sleep-window-configuration>
 ```
 
