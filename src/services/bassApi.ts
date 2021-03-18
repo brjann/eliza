@@ -303,6 +303,12 @@ export class BassApi {
 		const url = '/api/user/tx/messages';
 		const response = await this.get(url);
 
+		if (response.status !== 200) {
+			console.log(`Got non-200 status from ${url}, status: ${response.status}`);
+
+			return [];
+		}
+
 		try {
 			const parsedResponse: MessagesResponse[] = JSON.parse(response.data);
 			const messages: Message[] = parsedResponse.map(parsedMessage => ({
