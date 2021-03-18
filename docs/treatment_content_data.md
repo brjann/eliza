@@ -533,7 +533,7 @@ Knappen kommer ha en indikator som visar när nya meddelanden finns att läsa.
 
 Exempel:
 ```html
-<messages-button>Meddelanden</messages-button>
+<messages-button></messages-button>
 ```
 
 ## carousel
