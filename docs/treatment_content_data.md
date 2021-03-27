@@ -940,6 +940,7 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
 
 ```html
 <sleep-window-register
+    hide-daylight-saving-notice
     label-night-before="Natten till?"
     label-when-in-bed="När gick du till sängs?"
     label-when-out-of-bed="När steg du upp?"
@@ -948,6 +949,7 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
     label-time-in-bed="Tid i sängen"
     label-asleep="Sömn"
     label-efficiency="Sömneffektivitet"
+    label-dayligt-saving-notice="Påverkad av sommar-/vintertid"
 ></sleep-window-register>
 ```
 
