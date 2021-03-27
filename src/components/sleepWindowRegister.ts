@@ -59,20 +59,20 @@ const template = `
 		</div>
 
 		<!-- Result -->
-		<div class="card-section d-flex align-items-center">
+		<div class="card-section d-flex flex-column align-items-center">
 			<table class="results-table">
 				<tbody>
 					<tr>
 						<td>Tid i sängen</td>
 						<td>
-							<span v-if="durationInBed">{{ durationInBed.hours }} tim <span v-if="durationInBed.minutes">{{ durationInBed.minutes }} min</span></span>
+							<span v-if="durationInBed">{{ durationInBed.hours }} tim<span v-if="durationInBed.minutes"> {{ durationInBed.minutes }} min</span><span v-if="!hideDaylightSavingNotice && daylightSavingNotice"> *</span></span>
 							<span v-else>-</span>
 						</td>
 					</tr>
 					<tr>
 						<td>Sömn</td>
 						<td>
-							<span v-if="asleep">{{ asleep.hours }} tim <span v-if="asleep.minutes">{{ asleep.minutes }} min</span></span>
+							<span v-if="asleep">{{ asleep.hours }} tim<span v-if="asleep.minutes"> {{ asleep.minutes }} min</span><span v-if="!hideDaylightSavingNotice && daylightSavingNotice"> *</span></span>
 							<span v-else>-</span>
 						</td>
 					</tr>
@@ -85,6 +85,9 @@ const template = `
 					</tr>
 				</tbody>
 			</table>
+			<div v-if="!hideDaylightSavingNotice && daylightSavingNotice" class="align-self-end">
+				<span class="small">* {{daylightSavingNotice}}</span>
+			</div>
 		</div>
 
 		<!-- Dynamic buttons -->
@@ -112,6 +115,10 @@ export default {
 		instanceId: String,
 		namespace: String,
 		sectionIndex: String,
+		hideDaylightSavingNotice: {
+			type: Boolean,
+			default: false,
+		},
 		labelNightBefore: {
 			type: String,
 			default: 'Natten till?'
@@ -143,6 +150,10 @@ export default {
 		labelEfficiency: {
 			type: String,
 			default: 'Sömneffektivitet'
+		},
+		labelDayligtSavingNotice: {
+			type: String,
+			default: 'Påverkad av sommar-/vintertid'
 		},
 	},
 	template,
@@ -270,7 +281,12 @@ export default {
 				return undefined;
 			}
 
-			return getDuration(that.entry.toBed, that.entry.outOfBed);
+			const toBedHour = that.entry.toBed.split(':')[0] || 0;
+			const startTimeDate = toBedHour > 12
+				? DateTime.fromISO(that.entry.nightBefore).minus({ days: 1 }).toISODate()
+				: that.entry.nightBefore;
+
+			return getDuration(that.entry.toBed, that.entry.outOfBed, { startTimeDate });
 		},
 		asleep(): SleepWindowDuration | undefined {
 			const that = this as unknown as Data;
@@ -279,8 +295,12 @@ export default {
 			}
 
 			const awake = that.entry.awake || '00:00';
+			const toBedHour = that.entry.toBed.split(':')[0] || 0;
+			const startTimeDate = toBedHour > 12
+				? DateTime.fromISO(that.entry.nightBefore).minus({ days: 1 }).toISODate()
+				: that.entry.nightBefore;
 
-			return getDuration(that.entry.toBed, that.entry.outOfBed, awake);
+			return getDuration(that.entry.toBed, that.entry.outOfBed, { subtractTime: awake, startTimeDate });
 		},
 		sleepEffectivity(): number {
 			const thisAny = this as any;
@@ -332,6 +352,21 @@ export default {
 
 			return that.mode === RegisterMode.Edit;
 		},
+		daylightSavingNotice(): string {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			if (thatAny.hideDaylightSavingNotice) return '';
+
+			const startOfDay = DateTime.fromISO(that.entry.nightBefore).startOf('day')
+			const startOfDayPlus12h = startOfDay.plus({ hours: 12 });
+
+			if (startOfDayPlus12h.hour != 12) {
+				return thatAny.labelDayligtSavingNotice;
+			}
+
+			return '';
+		}
 	},
 	components: {
 		timePickerSection,

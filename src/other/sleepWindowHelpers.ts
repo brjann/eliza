@@ -29,25 +29,38 @@ export function isWithinSleepWindow(time: string, window: SleepWindow) {
     return timeObj >= windowStart && timeObj <= windowEnd;
 }
 
-export function getDuration(startTimeStr: string, endTimeStr: string, subtractTime: string = ''): SleepWindowDuration {
+export function getDuration(startTimeStr: string, endTimeStr: string, options: { subtractTime?: string, ignoreDaylightSaving?: boolean, startTimeDate?: string } = { }): SleepWindowDuration {
     if (!startTimeStr || !endTimeStr) {
         return {};
     }
 
-    let startTime;
-    let endTime;
+    options.startTimeDate = options.startTimeDate || DateTime.local().toISODate();
+
+    const dateNotAffectedByDayligtSaving = '2021-01-01';
+    const startDate = DateTime.fromISO(options.ignoreDaylightSaving ? dateNotAffectedByDayligtSaving : options.startTimeDate);
+    let startTime: DateTime;
+    let endTime: DateTime;
 
     try {
         startTime = DateTime.fromObject({
             hour: Number(startTimeStr.split(':')[0] || 0),
-            minute: Number(startTimeStr.split(':')[1] || 0)
+            minute: Number(startTimeStr.split(':')[1] || 0),
+            year: startDate.year,
+            month: startDate.month,
+            day: startDate.day,
         });
 
+        // Use start date, one day will be added blow if starTime > endTime
         endTime = DateTime.fromObject({
             hour: Number(endTimeStr.split(':')[0] || 0),
-            minute: Number(endTimeStr.split(':')[1] || 0)
+            minute: Number(endTimeStr.split(':')[1] || 0),
+            year: startDate.year,
+            month: startDate.month,
+            day: startDate.day,
         });
     } catch (err) {
+        console.log('Error when getting duration', { err: err.message });
+
         return {};
     }
 
@@ -57,10 +70,10 @@ export function getDuration(startTimeStr: string, endTimeStr: string, subtractTi
 
     const diff = endTime.diff(startTime, ['hours', 'minutes']).toObject();
 
-    if (!subtractTime) return diff;
+    if (!options.subtractTime) return diff;
 
-    const subtractHours = Number(subtractTime.split(':')[0]) || 0;
-    const subtractMinutes = Number(subtractTime.split(':')[1]) || 0;
+    const subtractHours = Number(options.subtractTime.split(':')[0]) || 0;
+    const subtractMinutes = Number(options.subtractTime.split(':')[1]) || 0;
     const minutesAsleep = ((diff.hours || 0) - subtractHours) * 60 + ((diff.minutes || 0) - subtractMinutes);
 
     const totalDuration: SleepWindowDuration = {
@@ -86,7 +99,7 @@ export function timeInBed(estimate: SleepWindowEstimate): SleepWindowDuration {
 }
 
 export function asleepInBed(estimate: SleepWindowEstimate): SleepWindowDuration {
-    return getDuration(estimate.goesToBed, estimate.goesOutOfBed, estimate.awakeInBed);
+    return getDuration(estimate.goesToBed, estimate.goesOutOfBed, { subtractTime: estimate.awakeInBed });
 }
 
 export function isDate(date: string) {

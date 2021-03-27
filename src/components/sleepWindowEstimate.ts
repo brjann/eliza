@@ -2,8 +2,8 @@
 import { mapFields } from 'vuex-map-fields';
 
 import timePickerSection from './timePickerSection';
-import { SleepWindowDuration, SleepWindowEstimate } from '../models/sleepWindowModels';
-import { timeInBed } from '../other/sleepWindowHelpers';
+import { SleepWindowDuration } from '../models/sleepWindowModels';
+import { getDuration } from '../other/sleepWindowHelpers';
 
 const template = `
     <div class="sleep-window sleep-window-estimate mb-5 mt-5">
@@ -69,13 +69,9 @@ export default {
 			'config.timePickerOutOfBedDefault',
 		]),
 		timeInBed(): SleepWindowDuration {
-			const estimate: SleepWindowEstimate = {
-				goesToBed: this.goesToBed,
-				goesOutOfBed: this.goesOutOfBed,
-				awakeInBed: this.awakeInBed,
-			};
+			const duration = getDuration(this.goesToBed, this.goesOutOfBed, { ignoreDaylightSaving: true });
 
-			return timeInBed(estimate);
+			return duration;
 		}
 	},
 	components: {

@@ -9,7 +9,7 @@ import eventBus from '../other/eventBus';
 import yesNo from './yesNo';
 import choice from './choice';
 import { SleepWindowDuration, SleepWindowEstimate, SleepWindow, EntriesAverage, SleepWindowConfig } from '../models/sleepWindowModels';
-import { asleepInBed, entriesAverage, getDuration, addMinuesToDuration } from '../other/sleepWindowHelpers';
+import { entriesAverage, getDuration, addMinuesToDuration } from '../other/sleepWindowHelpers';
 import { ChoiceOption } from './choice';
 
 enum NewWindowChoice {
@@ -262,8 +262,12 @@ export default {
 
 				const outOfBedHour = Number(outOfBed.split(':')[0]);
 				const outOfBedMinutes = Number(outOfBed.split(':')[1]);
+				const dateUnaffectedByDaylightSaving = DateTime.fromISO('2021-01-01');
 
 				const inBed = DateTime.fromObject({
+					year: dateUnaffectedByDaylightSaving.year,
+					month: dateUnaffectedByDaylightSaving.month,
+					day: dateUnaffectedByDaylightSaving.day,
 					hour: outOfBedHour,
 					minute: outOfBedMinutes
 				}).minus(Duration.fromObject({
@@ -324,7 +328,7 @@ export default {
 				const config = thatAny.config as unknown as SleepWindowConfig;
 				const activeWindow = thatAny.activeWindow as unknown as SleepWindow;
 
-				const currentDuration = getDuration(activeWindow.inBed, activeWindow.outOfBed);
+				const currentDuration = getDuration(activeWindow.inBed, activeWindow.outOfBed, { ignoreDaylightSaving: true });
 
 				let suggestedDiffInMin = 0;
 				if (this.hadGoodSleep && that.newWindowChoice === NewWindowChoice.SleptGoodButTired) {
@@ -346,12 +350,14 @@ export default {
 				return newDuration;
 			} else if (thatAny.isFirstWindow) {
 				const estimate = this.estimate as unknown as SleepWindowEstimate;
+				const duration = getDuration(estimate.goesToBed, estimate.goesOutOfBed, { subtractTime: estimate.awakeInBed, ignoreDaylightSaving: true });
 
-				return asleepInBed(estimate);
+				return duration;
 			} else {
 				const activeWindow = thatAny.activeWindow as unknown as SleepWindow;
+				const duration = getDuration(activeWindow.inBed, activeWindow.outOfBed, { ignoreDaylightSaving: true });
 
-				return getDuration(activeWindow.inBed, activeWindow.outOfBed);
+				return duration;
 			}
 		},
 		datesToRegister(): string[] {
