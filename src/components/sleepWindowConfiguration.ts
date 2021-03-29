@@ -62,8 +62,8 @@ const template = `
 				<time-picker-section v-model="newInBed" :label="labelGoesToBed" read-only />
 			</div>
 			<div v-else>
-				<time-picker-section v-model="outOfBed" @input="calcInBed" :label="labelOutOfBed" :defaultTime="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
-				<time-picker-section v-model="inBed" :label="labelGoesToBed" read-only />
+				<time-picker-section v-model="newOutOfBed" @input="calcInBed" :label="labelOutOfBed" :defaultTime="config.timePickerOutOfBedDefault" :minutesStep="config.timePickerMinutesStep" />
+				<time-picker-section v-model="computedInBed" :label="labelGoesToBed" read-only />
 			</div>
 		</div>
 	</div>
@@ -229,6 +229,7 @@ export default {
 			const thatAny = this as any;
 
 			that.newOutOfBed = thatAny.outOfBed;
+			this.calcInBed();
 
 			thatAny.$store.commit('sleepWindow/setConfig', {
 				days: Number(thatAny.days),
@@ -256,7 +257,7 @@ export default {
 			const that = this as unknown as Data;
 			const suggestedWindow: SleepWindowDuration = thatAny.suggestedWindowDuration;
 
-			let outOfBed = that.newWindow ? that.newOutOfBed || thatAny.outOfBed : thatAny.outOfBed;
+			let outOfBed = that.newOutOfBed;
 			if (outOfBed && suggestedWindow && suggestedWindow.hours) {
 				if (isNaN(Number(outOfBed.split(':')[0])) || isNaN(Number(outOfBed.split(':')[1]))) return;
 
@@ -275,11 +276,7 @@ export default {
 					minutes: suggestedWindow.minutes
 				})).toLocaleString({locale: 'sv-SE', hour: '2-digit', minute: '2-digit'});
 
-				if (that.newWindow) {
-					that.newInBed = inBed;
-				} else {
-					thatAny.inBed = inBed;
-				}
+				that.newInBed = inBed;
 			}
 		},
 		average(window: SleepWindow): EntriesAverage {
@@ -297,6 +294,8 @@ export default {
 				that.newWindow = false;
 			}
 
+			thatAny.outOfBed = that.newOutOfBed;
+			thatAny.inBed = that.newInBed;
 			thatAny.$store.dispatch('sleepWindow/save', { namespace: thatAny.namespace, instanceId: thatAny.instanceId });
 		},
 		showEstimate(): boolean {
@@ -320,6 +319,21 @@ export default {
 			'activeWindow.inBed',
 			'config',
 		]),
+		computedInBed() {
+			const thatAny = this as any;
+			const activeWindow = thatAny.activeWindow as unknown as SleepWindow;
+			const estimate = this.estimate as unknown as SleepWindowEstimate;
+
+			// NOTE: This is really stupid, computed need to depend on activeWindow and estimate
+			// doesn't work witch watch so have to do the nasty nop here.
+			if (!activeWindow && !estimate) {
+				return ''
+			};
+
+			thatAny.calcInBed();
+
+			return thatAny.newInBed;
+		},
 		suggestedWindowDuration(): SleepWindowDuration {
 			const that = this as unknown as Data;
 			const thatAny = this as any;
