@@ -508,6 +508,7 @@ Följande attribut finns tillgängliga:
 | -------- | ----------- |
 | start-date-label | Text som skrivs ut innan behandlingens startdatum. Defaultvärde: "Startdatum:". |
 | end-date-label | Text som skrivs ut innan behandlingens slutdatum. Defaultvärde: "Slutdatum:". |
+| limited-access-end-date-label | Text som skrivs ut innan slutdatum för begränsad tillgång. Defaultvärde: "Inloggning möjlig till:". |
 
 Exempel:
 ```html
