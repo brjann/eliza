@@ -281,6 +281,8 @@ export class BassApi {
 				startDate: parsedResponse['start-date'],
 				endDate: parsedResponse['end-date'],
 				lastLoginDate: parsedResponse['last-login-time'],
+				limitedAccess: parsedResponse['limited-access?'],
+				limitedAccessEndDate: parsedResponse['limited-access-end-date'],
 				messaging: parsedResponse['messaging?'],
 				newMessage: parsedResponse['new-message?'],
 				sendMessages: parsedResponse['send-messages?'],

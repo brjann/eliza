@@ -37,6 +37,8 @@ export type WorksheetResponse = {
 
 export type TreatmentInfoResponse = {
 	'last-login-time': string,
+	'limited-access?': boolean,
+	'limited-access-end-date'?: string,
 	'start-date': string,
 	'end-date': string,
 	'new-message?'?: boolean,

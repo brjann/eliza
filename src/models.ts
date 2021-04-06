@@ -84,6 +84,8 @@ export type TreatmentInfo = {
 	startDate: string,
 	endDate: string,
 	lastLoginDate: string,
+	limitedAccess: boolean,
+	limitedAccessEndDate?: string,
 	newMessage?: boolean,
 	messaging?: boolean,
 	sendMessages?: boolean,
