@@ -512,7 +512,28 @@ Följande attribut finns tillgängliga:
 
 Exempel:
 ```html
-<treatment-info start-date-label="Behandlingens start:" end-date-label="Behandlingens slut:"></treatment-info>
+<treatment-info start-date-label="Behandlingens start:" end-date-label="Behandlingens slut:" limited-access-end-date-label="Begränsad tillgång till och med:"></treatment-info>
+```
+
+### Support
+
+Support information skall visas annorlunda beroende på om man har begränsad tillgång eller ej, därför måste informationen läggas i ett specialelement: ```<support>```.
+
+Inom ```<support>```-taggarna så skrivs dynamiskt innehåll som vanligt.
+
+Följande attribut finns tillgängliga:
+
+| attribut | beskrivning |
+| -------- | ----------- |
+| limited-access-label | Text som skrivs ut då användaren har begränsad tillgång. Defaultvärde: "Nu är din period slut och du kan inte längre få teknisk hjälp". |
+
+Exempel:
+```html
+<support limited-access-label="Teknisk support ej längre tillgänglig">
+    Vill du att vi ringer upp dig om 1-2 arbetsdagar?
+    
+    <button data-action="collapse_sub_sections,send_support_request,popup" data-popupid="popup_support_done" data-support-message="Användaren har begärt att få kontakt med handläggare">Ja - kontakta mig</button>
+</support>
 ```
 
 ### Sekretessinformation
