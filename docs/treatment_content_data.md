@@ -1160,25 +1160,22 @@ Exempel:
     </alcohol-goal>
 </section>
 
-<section title="Kontrollerat drickande" separate-view>
-    Du ska nu få sätta dina egna gränser för sin alkoholkonsumption.
-
-    <sub-section title="Vad är ett standardglas?" top-image="icons/standardDrinks.svg" collapsable>
-        <div class="alcohol-standard-drinks">
-            | Enhet | Antal standardglas |
-            | ----- | ------------------ |
-            | En liten starköl (33 cl) | 1 st |
-            | Ett glas vin (10-15 cl) | 1 st |
-            | Drink/shot på 4 cl sprit | 1 st |
-            | Ett litet glas starkvin (8 cl) | 1 st |
-            | En halvliter starköl (50 cl) | 1.5 st |
-            | Ett glas vin på restaurang | 1.5 st |
-            | En flaska vin (75 cl) | 6 st |
-            | En flaska sprit (70 cl) | 18 st |
-        </div>
-    </sub-section>
-
+<section title="Dina mål" separate-view>
     <alcohol-configuration>
+        <sub-section title="Vad är ett standardglas?" top-image="icons/standardDrinks.svg" collapsable>
+            <div class="alcohol-standard-drinks">
+                | Enhet | Antal standardglas |
+                | ----- | ------------------ |
+                | En liten starköl (33 cl) | 1 st |
+                | Ett glas vin (10-15 cl) | 1 st |
+                | Drink/shot på 4 cl sprit | 1 st |
+                | Ett litet glas starkvin (8 cl) | 1 st |
+                | En halvliter starköl (50 cl) | 1.5 st |
+                | Ett glas vin på restaurang | 1.5 st |
+                | En flaska vin (75 cl) | 6 st |
+                | En flaska sprit (70 cl) | 18 st |
+            </div>
+        </sub-section>
     </alcohol-configuration>
 
     <button data-action="next,save">Spara</button>
@@ -1277,6 +1274,8 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
 
 ```html
 <alcohol-configuration
+    label-into-no-drinking="Du har valt att inte dricka alls de kommande veckorna"
+    label-intro-managed-drinking="Du ska nu få sätta dina egna gränser för din alkoholkonsumption"
     label-sober-days-per-week-title="Hur många dagar per vecka helt utan alkohol?"
     label-sober-days-per-week-text="Riskabel alkoholkonsumtion är om du dricker 14 eller fler glas per vecka om du är man eller 9 eller fler glas per vecka om du är kvinna. Att dricka sig berusad innebär också alltid en risk."
     label-drinks-per-day-title="Hur många standardglas är max på en dag?"
@@ -1288,6 +1287,10 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-start-date-this-week="Denna vecka ({})"
     label-start-date-next-week="Nästa vecka ({})"
     label-pick="välj"
+    label-limits-title="Mina egna gränser per vecka"
+    label-limits-days-sober="Dagar utan alkohol"
+    label-limits-drinks-per-day="Max glas / dag"
+    label-limits-drinks-per-week="Max glas / vecka"
 >
 </alcohol-configuration>
 
@@ -1313,6 +1316,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
     label-edit-registered-days="Registrerade dagar:"
     label-before-start-title="Bra jobbat!"
     label-before-start-text="Nu har du satt upp dina mål, välkommen tillbaka {} för att registrera din första dag."
+    label-summar-prefix="Hittills"
 >
 </alcohol-list>
 

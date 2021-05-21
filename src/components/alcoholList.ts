@@ -53,16 +53,24 @@ const template = `
                     </div>
 
                     <div class="mt-2">
-                        <table class="alcohol-results">
+                        <table class="alcohol-results light-blue">
                             <tbody>
+                                <!-- Drinks per day -->
                                 <tr class="table-section">
-                                    <td colspan="7">{{ labelDrinksPerDay }}</td>
+                                    <td colspan="4">{{ labelDrinksPerDay }}</td>
+                                    <td colspan="3">
+                                        <div class="d-flex justify-content-end align-items-center">
+                                            <div class="summary-icon" v-html="drinksPerDayresultIconHtml(week.dayResults)"></div>
+                                        </div>
+                                    </td>
                                 </tr>
+
                                 <tr>
                                     <th v-for="(day, index) in week.dayResults" class="text-center" :class="{ registered: isDayRegistered(day) }">
                                         <span>{{ weekDays[index] }}</span>
                                     </th>
                                 </tr>
+
                                 <tr>
                                     <td v-for="day in week.dayResults" class="drinks text-center">
                                         <div class="drinks-container d-flex align-items-center justify-content-center">
@@ -72,7 +80,8 @@ const template = `
                                         </div>
                                     </td>
                                 </tr>
-                                <tr>
+
+                                <tr class="no-bottom-border">
                                     <td v-for="day in week.dayResults">
                                         <div class="drinks-container d-flex align-items-center justify-content-center">
                                             <img v-if="isDayRegistered(day) && isDayGoalMet(day)" class="icon success" src="icons/successBlack.svg" />
@@ -83,24 +92,27 @@ const template = `
                                     </td>
                                 </tr>
 
-                                <tr class="table-section">
-                                    <td colspan="4"><span>{{ labelDaysSober }}</span></td>
-                                    <td colspan="3">
-                                        <div class="d-flex justify-content-end align-items-center">
-                                            <div class="d-flex align-items-center mr-3 mr-sm-5">
-                                                <span class="summary">{{ soberDaysDisplay(week) }}</span>
-                                                <div class="summary-icon ml-5" v-html="resultIconHtml(week.daysSoberResult)"></div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <!-- Drinks / week -->
                                 <tr class="table-section">
                                     <td colspan="4"><span>{{ labelDrinksPerWeek }}</span></td>
                                     <td colspan="3">
                                         <div class="d-flex justify-content-end align-items-center">
-                                            <div class="d-flex align-items-center mr-3 mr-sm-5">
+                                            <div class="d-flex align-items-center">
                                                 <span class="summary">{{ drinksPerWeekDisplay(week) }}</span>
-                                                <div class="summary-icon ml-5" v-html="resultIconHtml(week.drinksPerWeekResult)"></div>
+                                                <div v-if="resultIconHtml(week.drinksPerWeekResult)" class="summary-icon ml-3" v-html="resultIconHtml(week.drinksPerWeekResult)"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Days sober -->
+                                <tr class="table-section">
+                                    <td colspan="4"><span>{{ labelDaysSober }}</span></td>
+                                    <td colspan="3">
+                                        <div class="d-flex justify-content-end align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <span class="summary">{{ soberDaysDisplay(week) }}</span>
+                                                <div v-if="resultIconHtml(week.daysSoberResult)" class="summary-icon ml-3" v-html="resultIconHtml(week.daysSoberResult)"></div>
                                             </div>
                                         </div>
                                     </td>
@@ -215,6 +227,10 @@ export default {
         labelBeforeStartText: {
             type: String,
             default: 'Nu har du satt upp dina mål, välkommen tillbaka {} för att registrera din första dag.'
+        },
+        labelSummarPrefix: {
+            type: String,
+            default: 'Hittills'
         }
     },
     template,
@@ -295,26 +311,46 @@ export default {
             }
         },
         soberDaysDisplay(weekResult: AlcoholWeekResult): string {
+            const thatAny = this as any;
+            const goal = thatAny.limits?.soberDaysPerWeek ?? 0;
+
+            let prefix = '';
             if (weekResult.daysSoberResult !== AlcoholResult.GoalMet && weekResult.daysSoberResult !== AlcoholResult.GoalNotMet) {
-                return '-';
+                prefix = thatAny.labelSummarPrefix;
             }
 
-            return `${weekResult.daysSober} st`;
+            return `${prefix} ${weekResult.daysSober} st (${goal})`;
         },
         drinksPerWeekDisplay(weekResult: AlcoholWeekResult): string {
+            const thatAny = this as any;
+            const goal = thatAny.limits?.drinksPerWeek ?? 0;
+
+            let prefix = '';
             if (weekResult.drinksPerWeekResult !== AlcoholResult.GoalMet && weekResult.drinksPerWeekResult !== AlcoholResult.GoalNotMet) {
-                return '-';
+                prefix = thatAny.labelSummarPrefix;
             }
 
-            return `${weekResult.drinksPerWeek} st`;
+            return `${prefix} ${weekResult.drinksPerWeek} st (${goal})`;
         },
-        resultIconHtml(result: AlcoholResult): string {
-            if (result !== AlcoholResult.GoalMet && result !== AlcoholResult.GoalNotMet) {
-                return '';
+        drinksPerDayresultIconHtml(result: AlcoholDayResult[]) {
+            return this.resultIconHtml(result.map(x => x.result));
+        },
+        resultIconHtml(results: AlcoholResult | AlcoholResult[]): string {
+            results = Array.isArray(results) ? results : [results];
+
+            let accumulatedResult = AlcoholResult.GoalMet;
+            for (const result of results) {
+                if (result !== AlcoholResult.GoalMet && result !== AlcoholResult.GoalNotMet) {
+                    return '';
+                }
+
+                if (result !== AlcoholResult.GoalMet) {
+                    accumulatedResult = AlcoholResult.GoalNotMet;
+                }
             }
 
-            const fileName = result === AlcoholResult.GoalMet ? 'successBlack.svg' : 'failureBlack.svg';
-            const iconClass = result === AlcoholResult.GoalMet ? 'success' : 'failure';
+            const fileName = accumulatedResult === AlcoholResult.GoalMet ? 'successBlack.svg' : 'failureBlack.svg';
+            const iconClass = accumulatedResult === AlcoholResult.GoalMet ? 'success' : 'failure';
             const html = `<div class="d-flex icon-wrapper"><img src="icons/${fileName}" class="icon ${iconClass}" /></div>`
 
             return html;
@@ -347,12 +383,13 @@ export default {
     computed: {
         ...mapFields([
             'fakeNow',
-            'useFakeNow'
+            'useFakeNow',
         ]),
         ...mapFields('alcohol', [
             'weekResults',
             'startDate',
-            'entries'
+            'entries',
+            'limits'
         ]),
         ...mapFields('alcohol', {
             durationWeeksStore: 'durationWeeks',

@@ -8,16 +8,16 @@ const template = `
                 <td class="py-2 px-3" colspan="2">{{ title }}</td>
             </tr>
             <tr>
-                <td class="px-3 pt-3">{{ daysSoberLabel }}</td>
-                <td class="px-3 pt-3">{{ limits.soberDaysPerWeek }}</td>
+                <td class="px-3 pt-3">{{ drinksPerDayLabel }}</td>
+                <td class="px-3 pt-3">{{ limits.drinksPerDay }}</td>
             </tr>
             <tr>
-                <td class="px-3">{{ drinksPerDayLabel }}</td>
-                <td class="px-3">{{ limits.drinksPerDay }}</td>
+                <td class="px-3">{{ drinksPerWeekLabel }}</td>
+                <td class="px-3">{{ limits.drinksPerWeek }}</td>
             </tr>
             <tr>
-                <td class="px-3 pb-3">{{ drinksPerWeekLabel }}</td>
-                <td class="px-3 pb-3">{{ limits.drinksPerWeek }}</td>
+                <td class="px-3 pb-3">{{ daysSoberLabel }}</td>
+                <td class="px-3 pb-3">{{ limits.soberDaysPerWeek }}</td>
             </tr>
         </table>
     </div>

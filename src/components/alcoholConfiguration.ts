@@ -6,6 +6,7 @@ import subSection from './subSection';
 import counter from './counter';
 import datePicker from './datePicker';
 import valueView from './valueView';
+import alcoholLimits from './alcoholLimits';
 import { AlcoholLimits, AlcoholGoal } from '../models/alcoholModels';
 import { areLimitsNoDrinking, AlcoholLimitsValidationResult, validateLimits } from '../other/alcoholHelpers';
 import { DateTime } from 'luxon';
@@ -13,50 +14,66 @@ import { DateDisplay } from '../models';
 
 const template = `
     <div class="alcohol alcohol-configuration">
-        <!-- Sober days per week -->
-        <sub-section style="border-top: 0;" collapsable :class="{ 'invalid-input': !validationResult.soberDaysPerWeek }">
-            <template v-slot:headerSlot>
-                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-                    <div class="pr-3">{{ labelSoberDaysPerWeekTitle }}</div>
-                    <value-view v-model="soberDaysPerWeek" :pick-str="labelPick" />
-                </div>
-            </template>
+        <sub-section style="border-top: 0;">
+            <p>{{ displayIntoText }}</p>
 
-            <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" :default="7" @input="onLimitsChange" class="my-4"/>
-            <div>
-                {{ labelSoberDaysPerWeekText }}
-            </div>
+            <alcohol-limits class="pt-2"
+                v-if="noDrinking"
+                :title="labelLimitsTitle"
+                :days-sober-label="labelLimitsDaysSober"
+                :drinks-per-day-label="labelLimitsDrinksPerDay"
+                :drinks-per-week-label="labelLimitsDrinksPerWeek"
+            />
         </sub-section>
 
-        <!-- Drinks per day -->
-        <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerDay }">
-            <template v-slot:headerSlot>
-                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-                    <div class="pr-3">{{ labelDrinksPerDayTitle }}</div>
-                    <value-view v-model="drinksPerDay" :pick-str="labelPick" />
+        <slot></slot>
+
+        <div v-if="!noDrinking">
+            <!-- Drinks per day -->
+            <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerDay }">
+                <template v-slot:headerSlot>
+                    <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                        <div class="pr-3">{{ labelDrinksPerDayTitle }}</div>
+                        <value-view v-model="drinksPerDay" :pick-str="labelPick" />
+                    </div>
+                </template>
+
+                <counter v-model="drinksPerDay" horizontal :min="0" :default="0" @input="onLimitsChange" class="my-4"/>
+                <div>
+                    {{ labelDrinksPerDayText }}
                 </div>
-            </template>
+            </sub-section>
 
-            <counter v-model="drinksPerDay" horizontal :min="0" :default="0" @input="onLimitsChange" class="my-4"/>
-            <div>
-                {{ labelDrinksPerDayText }}
-            </div>
-        </sub-section>
+            <!-- Drinks per week -->
+            <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerWeek }">
+                <template v-slot:headerSlot>
+                    <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                        <div class="pr-3">{{ labelDrinksPerWeekTitle }}</div>
+                        <value-view v-model="drinksPerWeek" :pick-str="labelPick" />
+                    </div>
+                </template>
 
-        <!-- Drinks per week -->
-        <sub-section collapsable :class="{ 'invalid-input': !validationResult.drinksPerWeek }">
-            <template v-slot:headerSlot>
-                <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
-                    <div class="pr-3">{{ labelDrinksPerWeekTitle }}</div>
-                    <value-view v-model="drinksPerWeek" :pick-str="labelPick" />
+                <counter v-model="drinksPerWeek" horizontal :min="0" :default="0" @input="onLimitsChange" class="my-4"/>
+                <div>
+                    {{ labelDrinksPerWeekText }}
                 </div>
-            </template>
+            </sub-section>
 
-            <counter v-model="drinksPerWeek" horizontal :min="0" :default="0" @input="onLimitsChange" class="my-4"/>
-            <div>
-                {{ labelDrinksPerWeekText }}
-            </div>
-        </sub-section>
+            <!-- Sober days per week -->
+            <sub-section collapsable :class="{ 'invalid-input': !validationResult.soberDaysPerWeek }">
+                <template v-slot:headerSlot>
+                    <div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
+                        <div class="pr-3">{{ labelSoberDaysPerWeekTitle }}</div>
+                        <value-view v-model="soberDaysPerWeek" :pick-str="labelPick" />
+                    </div>
+                </template>
+
+                <counter v-model="soberDaysPerWeek" horizontal :min="0" :max="7" :default="7" @input="onLimitsChange" class="my-4"/>
+                <div>
+                    {{ labelSoberDaysPerWeekText }}
+                </div>
+            </sub-section>
+        </div>
 
         <!-- Start date -->
         <sub-section>
@@ -128,6 +145,30 @@ export default {
         labelPick: {
             type: String,
             default: 'välj'
+        },
+        labelIntoNoDrinking: {
+            type: String,
+            default: 'Du har valt att inte dricka alls de kommande veckorna'
+        },
+        labelIntroManagedDrinking: {
+            type: String,
+            default: 'Du ska nu få sätta dina egna gränser för din alkoholkonsumption'
+        },
+        labelLimitsTitle: {
+            type: String,
+            default: 'Mina egna gränser per vecka'
+        },
+        labelLimitsDaysSober: {
+            type: String,
+            default: 'Dagar utan alkohol'
+        },
+        labelLimitsDrinksPerDay: {
+            type: String,
+            default: 'Max glas / dag'
+        },
+        labelLimitsDrinksPerWeek: {
+            type: String,
+            default: 'Max glas / vecka'
         },
     },
     template,
@@ -234,6 +275,11 @@ export default {
 
             return thatAny.$store.getters['alcohol/goal'];
         },
+        noDrinking(): boolean {
+            const thatAny = this as any;
+
+            return thatAny.goal === AlcoholGoal.NoDrinking;
+        },
         startDates(): DateDisplay[] {
             const thatAny = this as any;
             const now: string = thatAny.now;
@@ -250,9 +296,16 @@ export default {
                     display: thatAny.labelStartDateNextWeek
                 },
             ];
+        },
+        displayIntoText(): string {
+            const thatAny = this as any;
+            const result = thatAny.noDrinking ? thatAny.labelIntoNoDrinking : thatAny.labelIntroManagedDrinking;
+
+            return result;
         }
     },
     components: {
+        alcoholLimits,
         subSection,
         counter,
         datePicker,

@@ -1910,6 +1910,30 @@ div.bubble.collapsable:first-child {
 	border: 1px;
 	white-space: nowrap;
 
+	&.light-blue {
+		thead {
+			color: $black;
+			background-color: $blue-bright;
+		}
+
+		tbody {
+			.table-section {
+				color: $grey-dark;
+				background-color: $blue-bright;
+				border-top: 0.2rem solid $blue-medium;
+				border-bottom: 0.2rem solid $blue-medium;
+
+				td {
+					color: $grey-dark;
+				}
+			}
+
+			tr, th {
+				background-color: $blue-brighter;
+			}
+		}
+	}
+
 	thead {
 		background-color: $blue-dark;
 		color: $white;
@@ -1934,6 +1958,10 @@ div.bubble.collapsable:first-child {
 			border-bottom-style: solid;
 			border-bottom-width: 0.2rem;
 			border-bottom-color: $grey-bright;
+
+			&.no-bottom-border {
+				border-bottom: none;
+			}
 		}
 
 		td {
@@ -2361,6 +2389,10 @@ div.bubble.collapsable:first-child {
 	}
 }
 
+.alcohol-configuration {
+	margin-top: -$card-padding;
+}
+
 .alcohol-standard-drinks {
 	margin-top: 0 !important;
 	margin-bottom: 4rem !important;
@@ -2437,7 +2469,7 @@ div.bubble.collapsable:first-child {
 			}
 
 			.summary {
-				font-weight: bold;
+				font-weight: normal;
 			}
 
 			.summary-icon {
@@ -2445,6 +2477,8 @@ div.bubble.collapsable:first-child {
 				.icon-wrapper {
 					width: 2rem;
 					height: 2rem;
+
+					box-shadow: none;
 				}
 			}
 		}
