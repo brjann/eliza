@@ -5,6 +5,7 @@ import popup from './popup';
 import popupPage from './popupPage';
 import worksheetInstances from './worksheetInstances'
 import { defaultInstanceId } from '../other/utils';
+import uuid from 'uuid'
 
 const template = /*html*/`
 	<div>
@@ -38,7 +39,15 @@ const template = /*html*/`
 					{{ popupText(popupWs) }}
 				</p>
 				<p>
-					<worksheet-instances :worksheet="popupWs" color="white" :no-new="isSingleInstanceAndHasInstance(popupWs)"/>
+					<worksheet-instances :worksheet="popupWs" color="white" :no-new="hasInstance(popupWs)"/>
+				</p>
+				<p v-if="showAdd(popupWs)" class="instances-popup-add-new-section mt-5 py-3">
+					<router-link :to="getNewInstanceRouterLink(popupWs)" class="text-decoration-none">
+						<div class="d-flex justify-content-between align-items-center">
+							<span class="c-white">{{ labelAddNew }}</span>
+							<i alt="Lägg till ny" class="fa fa-plus-circle c-white" aria-hidden="true"></i>
+						</div>
+					</router-link>
 				</p>
 			</popup-page>
 		</popup>
@@ -52,7 +61,14 @@ const instance = {
 		popupPage,
 		worksheetInstances,
 	},
-	props: ['modules', 'progressData'],
+	props: {
+		modules: null as unknown as Module[],
+		progressData: null as unknown as ModulesProgressData,
+		labelAddNew: {
+			type: String,
+			default: 'Lägg till ny',
+		},
+	},
 	data() {
 		return {
 			popupTitle: '',
@@ -85,26 +101,33 @@ const instance = {
 			that.popupWs = ws;
 			eventBus.$emit('showPopup', 'instancesPopup');
 		},
-		isSingleInstanceAndHasInstance(ws: WorksheetOverview): boolean {
+		hasInstance(ws: WorksheetOverview): boolean {
 			if (!ws) return false;
 
-			return ws.tags.includes('single-instance') && ws.instances && !!ws.instances.length;
+			return ws.instances && !!ws.instances.length;
 		},
 		popupText(ws: WorksheetOverview): string {
+			// if (!ws) return '';
+
+			// if (this.isSingleInstanceAndHasInstance(ws)) {
+			// 	return 'Välj en pågående verktyg.';
+			// } else {
+			// 	return 'Välj en pågående verktyg eller påbörja en ny.';
+			// }
+
+			// NOTE: This text was removed, has a feeling that something might be added again though so keep the code commented out
+			return '';
+		},
+		getNewInstanceRouterLink(ws: WorksheetOverview): string {
 			if (!ws) return '';
 
-			if (this.isSingleInstanceAndHasInstance(ws)) {
-				return 'Välj en pågående nyckelövning.';
-			} else {
-				return 'Välj en pågående nyckelövning eller påbörja en ny.';
-			}
+			return `/worksheet/${ws.moduleId}/${ws.id}/${uuid.v4()}`
+		},
+		showAdd(ws: WorksheetOverview): boolean {
+			if (!ws) return false;
+
+			return !ws.tags.includes('single-instance') && !!ws.instances?.length;
 		}
-	},
-	created() {
-	},
-	mounted() {
-	},
-	destroyed() {
 	},
 };
 

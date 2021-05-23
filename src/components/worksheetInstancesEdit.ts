@@ -4,16 +4,17 @@ import popup from './popup';
 import popupPage from './popupPage';
 import eventBus from '../other/eventBus';
 import progressDataService from '../services/progressDataService';
+import uuid from 'uuid'
 
 const template = /*html*/`
 	<div class="d-flex flex-column">
 		<div v-if="instances.length" class="d-flex flex-row justify-content-between align-items-baseline cursor-pointer" @click="expanded = !expanded">
-			<h4>Redigera nyckelövningar</h4>
+			<h4>Redigera verktyg</h4>
 			<img class="collapse-link" :class="{ 'rotate-180': expanded }" src="icons/downArrowDarkBlue.svg"/>
 		</div>
 
 		<div v-if="expanded && instances.length" class="mb-3">
-			<div class="small pr-5">Här kan du radera dina nyckelövningar, tänk på att när du har raderat dem kan du inte få tillbaka dem.</div>
+			<div class="small pr-5">{{ introText }}</div>
 		</div>
 
 		<div v-if="expanded && instances.length" class="ws-instance-edit-row d-flex flex-column" v-for="(instance, index) in instances" :key="index">
@@ -22,10 +23,25 @@ const template = /*html*/`
 					<img :src="getIcon(worksheet)" alt="Icon" class="ws-instance-edit-icon mr-2">
 					<div class="c-blue-dark font-weight-bold small" :class="[colorClass]">{{ instance.instanceName }}</div>
 				</div>
-				<div class="d-flex flex-row align-items-center cursor-pointer" @click="deleteInstance(instance)">
-					<img src="icons/delete.svg" alt="Radera" class="ws-instance-edit-icon mr-2">
+				<div class="action-container d-flex flex-row align-items-center justify-content-between cursor-pointer" @click="deleteInstance(instance)">
+					<img src="icons/delete.svg" alt="Radera" class="ws-instance-edit-icon">
 					<div class="c-orange-dark small font-weight-bold">Radera</div>
 				</div>
+			</div>
+		</div>
+
+		<!-- Add new instance -->
+		<div v-if="expanded && showAdd" class="ws-instance-edit-row d-flex flex-column">
+			<div class="d-flex flex-row p-3 align-items-center justify-content-between">
+				<div class="d-flex flex-row align-items-center">
+					<div class="c-blue-dark font-weight-bold small" :class="[colorClass]">{{ labelAddNew }}</div>
+				</div>
+				<router-link :to="getNewInstanceRouterLink(worksheet)" class="text-decoration-none">
+					<div class="action-container d-flex flex-row align-items-center justify-content-between cursor-pointer">
+						<i alt="Lägg till" class="fa fa-plus-circle c-blue-dark" aria-hidden="true"></i>
+						<div class="c-blue-dark small font-weight-bold">{{ labelAdd }}</div>
+					</div>
+				</router-link>
 			</div>
 		</div>
 
@@ -43,6 +59,14 @@ const template = /*html*/`
 		</popup>
 	</div>`;
 
+type Data = {
+	instances: InstanceProgressData[],
+	colorClass: string,
+	expanded: boolean,
+	instanceToDelete: InstanceProgressData,
+	showPopup: boolean,
+};
+
 export default {
 	props: {
 		id: String,
@@ -50,6 +74,14 @@ export default {
 			type: Object as () => WorksheetOverview,
 		},
 		color: String,
+		labelAddNew: {
+			type: String,
+			default: 'Lägg till ny',
+		},
+		labelAdd: {
+			type: String,
+			default: 'Lägg till',
+		},
 	},
 	template,
 	data: () => {
@@ -59,7 +91,7 @@ export default {
 			expanded: false,
 			instanceToDelete: null as unknown as InstanceProgressData,
 			showPopup: false,
-		}
+		} as Data
 	},
 	components: {
 		popup,
@@ -90,6 +122,12 @@ export default {
 			thatAny.instanceToDelete = instance;
 			thatAny.showPopup = true;
 			eventBus.$emit('showPopup', thatAny.confirmPopupId);
+		},
+		addInstance() {
+
+		},
+		getNewInstanceRouterLink(ws: WorksheetOverview): string {
+			return `/worksheet/${ws.moduleId}/${ws.id}/${uuid.v4()}`
 		},
 		declineDelete() {
 			const thatAny = this as any;
@@ -125,6 +163,20 @@ export default {
 			const thatAny = this as any;
 
 			return `confirmDeletePopup-${thatAny.id}`;
+		},
+		showAdd(): boolean {
+			const thatAny = this as any;
+			const singleInstance = thatAny.worksheet.tags.includes('single-instance');
+
+			return !singleInstance;
+		},
+		introText(): string {
+			const thatAny = this as any;
+			const result = thatAny.showAdd
+				? 'Här kan du ta bort eller lägga till verktyg, tänk på att när du raderat dem kan du inte få tillbaka dem.'
+				: 'Här kan du ta bort verktyg, tänk på att när du raderat dem kan du inte få tillbaka dem.'
+
+			return result;
 		}
 	}
 };

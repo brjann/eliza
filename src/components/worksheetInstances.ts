@@ -11,13 +11,19 @@ const template = /*html*/`
 			</router-link>
 		</div>
 
-		<div v-if="!noNew" class="key-exercises-instance-container">
+		<div v-if="showNew" class="key-exercises-instance-container">
 			<router-link :to="getNewInstanceRouterLink(worksheet)" class="unlocked" :disabled="!worksheet.unlocked">
 				<img :src="newInstanceIcon" alt="Lägg till ny" class="ws-icon">
 				<p :class="['icon-list-text', colorClass]">Lägg till ny</p>
 			</router-link>
 		</div>
 	</div>`;
+
+type Data = {
+	instances: InstanceProgressData[],
+	colorClass: string,
+	newInstanceIcon: string,
+}
 
 export default {
 	props: {
@@ -36,7 +42,7 @@ export default {
 			instances: [] as InstanceProgressData[],
 			colorClass: '',
 			newInstanceIcon: '',
-		}
+		} as Data
 	},
 	components: {
 	},
@@ -76,4 +82,15 @@ export default {
 			return `/worksheet/${ws.moduleId}/${ws.id}/${instance.instanceId}`
 		},
 	},
+	computed: {
+		showNew(): boolean {
+			const that = this as unknown as Data;
+			const thatAny = this as any;
+
+			if (thatAny.noNew) return false;
+			if (that.instances?.length && thatAny.worksheet.tags.includes('no-new-instance-icon')) return false;
+
+			return true;
+		}
+	}
 };

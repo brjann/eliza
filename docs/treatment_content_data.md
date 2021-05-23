@@ -56,6 +56,11 @@ Namnet på instanserna sätts till aktuellt veckonummer. Kan skrivas över genom
 Namnet på instanserna sätts till taggen ```instance-name``` med en siffra efteråt som räknas upp för
 varje instans som skapats. T.ex. "Dagbok", "Dagbok 1", "Dagbok 2" etc.
 
+#### no-new-instance-icon
+
+Gömmer den stora ikonen för att lägga till ny instans av en övning (kan endast lägga till ny instans
+visa "Redigera verktyg" eller i popup).
+
 # Content
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.
