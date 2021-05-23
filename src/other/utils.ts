@@ -189,3 +189,22 @@ export function getName(htmlElement: HTMLElement): string | null {
 
 	return name;
 }
+
+export function getTagValue(tagKey: string, tags: string[]): string | undefined {
+	for (const tag of tags) {
+		if (tag === tagKey) return '';
+
+		const equalSignIndex = tag.indexOf('=');
+
+		if (equalSignIndex === -1) continue;
+
+		const key = tag.substr(0, equalSignIndex);
+		const value = tag.substr(equalSignIndex + 1);
+
+		if (key === tagKey) {
+			return value.replace('-', ' ');
+		}
+	}
+
+	return undefined;
+}

@@ -51,6 +51,11 @@ Kan bara finnas en instans av övningen.
 
 Namnet på instanserna sätts till aktuellt veckonummer. Kan skrivas över genom att ett input-element med ```data-instance-name```-attribut finns i övningen.
 
+#### instance-name-incremental, instance-name
+
+Namnet på instanserna sätts till taggen ```instance-name``` med en siffra efteråt som räknas upp för
+varje instans som skapats. T.ex. "Dagbok", "Dagbok 1", "Dagbok 2" etc.
+
 # Content
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.

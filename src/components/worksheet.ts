@@ -32,7 +32,7 @@ import journal from './journal';
 import instructionsOverlay from './instructionsOverlay';
 import genericComponents from './genericComponents';
 import eventBus from '../other/eventBus';
-import { logout, createWorksheetContentKey } from '../other/utils';
+import { logout, createWorksheetContentKey, getTagValue } from '../other/utils';
 
 
 // @ts-ignore
@@ -629,9 +629,25 @@ const wrapperComponent = {
 		// Create new instance if not specified
 		this.currentInstanceId = instanceId || uuid.v4();
 
-		const progressData = await progressDataService.getInstance(this.worksheet, this.instanceId);
+		const [namespaceProgressData, progressData] = await	Promise.all([
+			progressDataService.getNamespaceProgressData(this.worksheet),
+			progressDataService.getInstance(this.worksheet, this.instanceId)
+		]);
+
 		if (!progressData || !progressData.instanceName) {
-			if (this.worksheet.tags.includes('instance-name-week')) {
+			const instanceNameFromTag = getTagValue('instance-name', this.worksheet.tags);
+
+			if (instanceNameFromTag) {
+				this.instanceName = instanceNameFromTag;
+
+				if (this.worksheet.tags.includes('instance-name-incremental')) {
+					const count = namespaceProgressData.instanceCounter ? namespaceProgressData.instanceCounter + 1 : 1;
+
+					if (count !== 1 || this.worksheet.tags.includes('instance-name-incremental-include-1')) {
+						this.instanceName = `${this.instanceName} ${count}`
+					}
+				}
+			} else if (this.worksheet.tags.includes('instance-name-week')) {
 				this.instanceName = `v.${DateTime.local().weekNumber}`;
 			} else {
 				this.instanceName = DateTime.local().toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short', year: 'numeric'});

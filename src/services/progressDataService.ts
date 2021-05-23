@@ -50,8 +50,11 @@ class ProgressDataService {
 		});
 
 		if (!existingInstanceData) {
+			// New instance, increase instance counter (used for naming postfix)
+			namespaceData.instanceCounter = (namespaceData.instanceCounter || 0) + 1;
 			namespaceData.instances.push(instanceData);
 		} else {
+			// Update existing instance
 			instanceData = existingInstanceData;
 		}
 
@@ -102,6 +105,13 @@ class ProgressDataService {
 
 
 		await contentService.putContent(apiContent);
+	}
+
+	public async getNamespaceProgressData(worksheet: WorksheetDetails) {
+		const moduleData = await this.getModuleData(worksheet);
+		const namespaceData = this.getNamespaceData(moduleData, worksheet);
+
+		return namespaceData;
 	}
 
 	private async getModuleData(worksheet: WorksheetDetails): Promise<ModuleProgressData> {

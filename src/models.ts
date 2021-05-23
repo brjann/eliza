@@ -52,8 +52,9 @@ export interface InstanceProgressData {
 }
 
 export interface NamespaceProgressData {
+	instanceCounter?: number, // Always incremented when new instance is created, not reduced when instance is removed
 	worksheetId: number,
-	instances: InstanceProgressData[]
+	instances: InstanceProgressData[],
 }
 export interface ModuleProgressData {
 	[namespace: string]: NamespaceProgressData[],
