@@ -295,6 +295,11 @@ export class BassApi {
 	}
 
 	async getPrivacyNoticeHtml(): Promise<string> {
+		if (this.reviewInfo) {
+			// This api does not exist in review mode
+			return '';
+		}
+
 		const url = '/api/user/privacy-notice-html';
 		const response = await this.get(url);
 
