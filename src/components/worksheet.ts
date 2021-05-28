@@ -230,7 +230,11 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				if (that.metadata.type === 'progress-key-exercise') {
-					return sectionId <= that.sectionIndex;
+					if (that.worksheet.tags.includes('edit-only-active-section')) {
+						return sectionId === that.sectionIndex;
+					} else {
+						return sectionId <= that.sectionIndex;
+					}
 				} else {
 					return true;
 				}

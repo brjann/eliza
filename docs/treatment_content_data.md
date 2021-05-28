@@ -61,6 +61,10 @@ varje instans som skapats. T.ex. "Dagbok", "Dagbok 1", "Dagbok 2" etc.
 Gömmer den stora ikonen för att lägga till ny instans av en övning (kan endast lägga till ny instans
 visa "Redigera verktyg" eller i popup).
 
+### edit-only-active-section
+
+När denna tag är satt så kan användaren enbart använda den aktuella sektionen i en "progress-key-exercise"-övning. Sektioner före och efter är utgråade.
+
 # Content
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.
