@@ -28,6 +28,7 @@ function getDefaultState(): AppState {
             startDate: '',
             endDate: '',
             lastLoginDate: '',
+            limitedAccess: false,
             messaging: false,
             newMessage: false,
             sendMessages: false,
@@ -96,7 +97,7 @@ const store = new Vuex.Store({
             if (context.state.loaded) return;
 
             const [specialModules, treatmentInfo, privacyNotice] = await Promise.all([
-                modulesService.getAll(['eliza-special-content']),
+                modulesService.getAll({ tags: ['eliza-special-content'] }),
                 bassApi.getTreatmentInfo(),
                 bassApi.getPrivacyNoticeHtml(),
                 context.dispatch('loadNewMessages'),

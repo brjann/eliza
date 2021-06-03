@@ -6,12 +6,18 @@ import bassApi from './bassApi';
 import { Module, WorksheetOverview } from '../models';
 
 class ModulesService {
-	public async getAll(tags: string[] = []): Promise<Module[]> {
+	public async getAll(options?: {
+		tags?: string[],
+		includeInactive?: boolean,
+	}): Promise<Module[]> {
+		const tags = options?.tags ?? [];
+		const includeInactive = options?.includeInactive ?? false;
+
 		const modulesFromAPI = await bassApi.getModules();
 		const returnData = [] as Module[];
 
 		for (const module of modulesFromAPI) {
-			if (module['active?'] === true) {
+			if (includeInactive || module['active?'] === true) {
 				const moduleTags = module.tags || [];
 				let discardModule = false;
 

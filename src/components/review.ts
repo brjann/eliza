@@ -74,11 +74,12 @@ export default {
 		thatAny.mode = AppMode.Review;
 
 		// Find worksheet to review
-		const modules = await modulesService.getAll();
+		const modules = await modulesService.getAll({ includeInactive: true });
 		const progressData = await progressDataService.getAll();
 
 		const formattedModules = getFormattedModules(modules, progressData);
 		const module = formattedModules.find(module => String(module.id) === moduleId);
+
 		if(!module) return;
 
 		that.worksheet = module.worksheets.find(ws => String(ws.id) === contentId);
