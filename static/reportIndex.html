@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<link rel="icon" href="favicon.ico">
+		<link href="css/style.css" rel="stylesheet" type="text/css" media="all">
+		<link href="assets/fontawesome/css/all.min.css" rel="stylesheet" type="text/css" media="all">
+		<title>BASS4 Eliza</title>
+	</head>
+	<body>
+		<noscript><strong>We're sorry but BASS4 Eliza doesn't work properly without JavaScript enabled. Please enable it to continue.</strong></noscript>
+
+		<div id="report_app">
+			<div id="load-overlay" class="position-fixed w-100 h-100 d-flex justify-content-center align-items-center" style="z-index: 50;background-color: white;">
+				<span class="text-center">Laddar...</span>
+				<load-overlay></load-overlay>
+			</div>
+
+			<router-view/>
+		</div>
+
+		<script src="reportIndex.js" type="module" crossorigin="use-credentials"></script>
+	</body>
+</html>

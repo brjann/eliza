@@ -208,3 +208,134 @@ export function getTagValue(tagKey: string, tags: string[]): string | undefined 
 
 	return undefined;
 }
+
+export function readFileAsText(file: Blob): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = e => resolve(e.target?.result as string);
+		reader.onerror = e => reject(e.target?.error);
+		reader.readAsText(file);
+	});
+}
+
+export class FileLineReader {
+	private file: Blob;
+	private fileReader?: ReadableStreamDefaultReader;
+	private buffer: string = '';
+	private linesBuffer: string[] = [];
+	private eof: boolean = false;
+
+	constructor(file: Blob) {
+		this.file = file;
+	}
+
+	async next(): Promise<{ eof: boolean, line?: string }> {
+		if (!this.fileReader) this.fileReader = this.file.stream().getReader();
+
+		if (this.eof) {
+			return { eof: this.eof };
+		}
+
+		if (this.linesBuffer.length) {
+			return { eof: false, line: this.linesBuffer.splice(0, 1)[0] };
+		}
+
+		try {
+			const { done, value } = await this.fileReader?.read();
+
+			if (done) {
+				const line = this.buffer;
+				this.buffer = '';
+				this.eof = true;
+
+				return { eof: false, line };
+			}
+
+			const lines = (new TextDecoder())
+				.decode(value)
+				.replace(/\r\n/g, '\n')
+				.split('\n');
+
+			// console.log(`Read ${lines.length} from file`);
+
+			// Append first line (or part of line) to buffer
+			this.buffer += lines.splice(0, 1)[0];
+
+			// Check if we got a \n, in that case the buffer is a complete line
+			if (lines.length) {
+				const line = this.buffer;
+				this.buffer = '';
+
+				for (let i = 0; i < lines.length; i++) {
+					// Last part is not a complete line, set in buffer
+					if (i === lines.length - 1) {
+						this.buffer = lines[i];
+						break;
+					}
+
+					// Add complete lines to line buffer
+					this.linesBuffer.push(lines[i]);
+
+					// Yeild
+					if (i % 1000 === 0) await new Promise(res => setTimeout(res, 0));
+				}
+
+				return { eof: this.eof, line };
+			}
+
+			// Did not get a \n, we need to read more from stream
+			return await this.next();
+		} catch (_err) {
+			const err = _err as Error;
+			console.log('Got error while reading file stream, err: ' + err.message)
+			this.eof = true;
+			return { eof: this.eof };
+		}
+	}
+}
+
+/**
+ * NOTE: Expects file to be read line by line and have to form.
+ * ndjson would be a better format but not possible to export that from db
+ * [
+ *   {
+ *     "key": "value"
+ *   },
+ *   {
+ *     "key": "value"
+ *   }
+ * ]
+ */
+export class DbJsonReader {
+	private lineReader: FileLineReader;
+
+	constructor(file: Blob) {
+		this.lineReader = new FileLineReader(file);
+	}
+
+	async next(): Promise<{ eof: boolean, jsonObj?: unknown }> {
+		let eof = false;
+		let line: string | undefined;
+		let jsonStr = '';
+
+		({eof, line} = await this.lineReader.next());
+		while (!eof) {
+			const trimmedLine = line?.trim();
+
+			if (trimmedLine === '}' || trimmedLine === '},') {
+				jsonStr += '}';
+
+				const jsonObj = JSON.parse(jsonStr);
+				jsonStr = '';
+
+				return { eof: false, jsonObj };
+			} else if (jsonStr || trimmedLine === '{') {
+				jsonStr += trimmedLine;
+			}
+
+			({eof, line} = await this.lineReader.next());
+		}
+
+		return { eof: true };
+	}
+}

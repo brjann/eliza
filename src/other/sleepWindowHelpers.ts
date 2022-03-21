@@ -58,7 +58,8 @@ export function getDuration(startTimeStr: string, endTimeStr: string, options: {
             month: startDate.month,
             day: startDate.day,
         });
-    } catch (err) {
+    } catch (_err) {
+        const err = _err as Error;
         console.log('Error when getting duration', { err: err.message });
 
         return {};

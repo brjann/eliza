@@ -167,7 +167,8 @@ function getWorksheetComponent() {
 				let instanceData: any = {};
 				try {
 					instanceData = JSON.parse(contentData[contentKey]);
-				} catch (err) {
+				} catch (_err) {
+					const err = _err as Error;
 					console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
 				}
 
