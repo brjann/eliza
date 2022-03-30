@@ -1,23 +1,24 @@
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
 import { AppMode } from '../models';
+import { TranslationKey } from '../models/translation';
 
 const template = `
 	<div id="footer" class="on-top-of-overlay order-3 order-sm-3 order-md-3 order-lg-1 order-xl-1">
 		<div v-if="!isInReviewMode" class="menu-items">
 			<router-link to="/" :class="routerLinkActiveClass('carousel')">
-				<img src="icons/huvudspar.svg" alt="Huvudmeny" class="menu-icon">
-				<span>Huvudmeny</span>
+				<img src="icons/huvudspar.svg" :alt="mainMenuLabel" class="menu-icon">
+				<span>{{mainMenuLabel}}</span>
 			</router-link>
 
 			<router-link to="/key-exercises" :class="routerLinkActiveClass(['key-exercise', 'progress-key-exercise'])">
-				<img src="icons/nyckelovningar.svg" alt="Verktyg" class="menu-icon">
-				<span>Verktyg</span>
+				<img src="icons/nyckelovningar.svg" :alt="toolsLabel" class="menu-icon">
+				<span>{{toolsLabel}}</span>
 			</router-link>
 
 			<router-link to="/profile" :class="{'router-link-exact-active': isProfileMenuActive}">
-				<img src="icons/minprofil.svg" alt="Min sida" class="menu-icon">
-				<span>Min sida</span>
+				<img src="icons/minprofil.svg" :alt="myPageLabel" class="menu-icon">
+				<span>{{myPageLabel}}</span>
 				<div v-if="showNewMessages()" class="position-relative">
 					<div class="new-message-icon" :class="{big: numberOfNewMessages >= 10}">
 						<span class="fa-stack">
@@ -86,6 +87,18 @@ export default {
 		]),
 		isInReviewMode(): boolean {
 			return this.mode === AppMode.Review;
+		},
+		mainMenuLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_mainMenuLabel);
+		},
+		toolsLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_toolsLabel);
+		},
+		myPageLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_myPageLabel);
 		},
 	},
 	components: {

@@ -12,7 +12,11 @@ import problemSolvingStore from './problemSolvingStore';
 import exposureStore from './exposureStore';
 import alcoholStore from './alcoholStore';
 import journalStore from './journalStore';
-import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode } from '../models';
+import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode, Settings } from '../models';
+import { DefaultSettings } from './defaultSettings';
+import worksheetsService from '../services/worksheetsService';
+import { TranslationKey } from '../models/translation';
+import _ from 'lodash';
 
 Vue.use(Vuex);
 
@@ -38,6 +42,7 @@ function getDefaultState(): AppState {
         useFakeNow: false,
         isProfileMenuActive: false,
         numberOfNewMessages: 0,
+        settings: DefaultSettings,
     }
 }
 
@@ -69,6 +74,11 @@ const store = new Vuex.Store({
 
             return false;
         },
+        getTranslation: state => (key: TranslationKey): string => {
+            const { language, translations } = state.settings;
+            const translated = translations[key][language] ?? translations[key]['sv']; // Fallback to sv if translation is not available
+            return translated;
+        },
     },
     mutations: {
         updateField,
@@ -91,6 +101,9 @@ const store = new Vuex.Store({
         updateNumberOfNewMessages(state: AppState, newMessages: number) {
             state.numberOfNewMessages = newMessages;
         },
+        updateSettings(state: AppState, settings: Settings) {
+            state.settings = settings;
+        }
     },
     actions: {
         async load(context: any) {
@@ -110,6 +123,22 @@ const store = new Vuex.Store({
                 // Set My Page content
                 const myPageWs = specialModule.worksheets.find(ws => ws.tags.includes('my-page'));
                 context.commit('updateMyPage', myPageWs || null);
+
+                // Set Eliza settings
+                const settingsWsInfo = specialModule.worksheets.find(ws => ws.tags.includes('eliza-settings'));
+                if (settingsWsInfo) {
+                    try {
+                        const settingsWs = await worksheetsService.getById(settingsWsInfo.moduleId, settingsWsInfo.id);
+                        const settingsFromWs = JSON.parse(settingsWs.text);
+                        const settings = { ... DefaultSettings };
+                        _.merge(settings, settingsFromWs);
+                        context.commit('updateSettings', settings);
+                        console.log(`Updated settings from BASS: ${JSON.stringify(settings, undefined, 2)}`);
+                    } catch (_err) {
+                        const err = _err as Error;
+                        console.error(`Failed get settings from worksheet with tag "eliza-settings", err: ${err.message}`);
+                    }
+                }
             }
 
             // Treatment info

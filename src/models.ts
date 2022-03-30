@@ -1,3 +1,5 @@
+import { TranslationLanguage, Translations } from "./models/translation";
+
 export const FormDataPrefix = 'formData-';
 
 export interface APIContent {
@@ -114,6 +116,11 @@ export enum AppMode {
 	Review,
 };
 
+export type Settings = {
+	language: TranslationLanguage,
+	translations: Translations,
+};
+
 export type AppState = {
 	loaded: boolean,
 	mode: AppMode,
@@ -125,6 +132,7 @@ export type AppState = {
 	useFakeNow: boolean,
 	isProfileMenuActive: boolean,
 	numberOfNewMessages: number,
+	settings: Settings,
 };
 
 export type ActionData = {
