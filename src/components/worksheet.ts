@@ -5,10 +5,10 @@ import Vue from 'vue';
 import VueScrollTo from 'vue-scrollto';
 
 import { DateTime } from 'luxon';
-import uuid from 'uuid'
+import * as uuid from 'uuid'
 
 import bassApi from '../services/bassApi';
-import { WorksheetDetails } from '../models';
+import { FormDataPrefix, WorksheetDetails } from '../models';
 import worksheetsService from '../services/worksheetsService';
 import { formatWorksheetText } from '../other/worksheet';
 import contentService from '../services/contentService';
@@ -173,8 +173,8 @@ function getWorksheetComponent() {
 				}
 
 				Object.keys(instanceData).forEach(formFieldName => {
-					if (that.worksheet === undefined || !formFieldName.includes('formData-')) { return; } // Stoopid TypeScript
-					that.formData[formFieldName.replace('formData-', '')] = instanceData[formFieldName];
+					if (that.worksheet === undefined || !formFieldName.includes(FormDataPrefix)) { return; } // Stoopid TypeScript
+					that.formData[formFieldName.replace(FormDataPrefix, '')] = instanceData[formFieldName];
 				});
 
 				// Scroll to last section index
@@ -344,7 +344,7 @@ function getWorksheetComponent() {
 
 				// Save form data
 				for (const fieldName in that.formData) {
-					instanceData['formData-' + fieldName] = that.formData[fieldName];
+					instanceData[FormDataPrefix + fieldName] = that.formData[fieldName];
 				}
 
 				// Save current section index

@@ -5,7 +5,7 @@ import popup from './popup';
 import popupPage from './popupPage';
 import worksheetInstances from './worksheetInstances'
 import { defaultInstanceId } from '../other/utils';
-import uuid from 'uuid'
+import * as uuid from 'uuid'
 
 const template = /*html*/`
 	<div>

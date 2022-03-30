@@ -1,7 +1,7 @@
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
 import { DateTime } from 'luxon';
-import uuid from 'uuid';
+import * as uuid from 'uuid'
 import _ from 'lodash';
 
 import eventBus from '../other/eventBus';

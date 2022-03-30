@@ -65,6 +65,10 @@ visa "Redigera verktyg" eller i popup).
 
 När denna tag är satt så kan användaren enbart använda den aktuella sektionen i en "progress-key-exercise"-övning. Sektioner före och efter är utgråade.
 
+### unlocked
+
+När denna tag är satt så behöver övningen inte låsas upp genom att genomföra tidigare steg. (Bra när man vill testa något snabbt).
+
 # Content
 
 Content i treatment containers skrivs om till HTML i Eliza och fungerar lite annorlunda beroende på vilken "type" som specificerats ovan.

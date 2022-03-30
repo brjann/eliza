@@ -7,7 +7,7 @@ import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import { ExposureSituation, ExposureState, ExposureContentIdentifiers } from '../models/exposureModels';
 
-const contentKeyPrefix = '__exposure_';
+export const exposureContentKeyPrefix = '__exposure_';
 let loadedInstance = '';
 
 function defaultState(): ExposureState {
@@ -52,7 +52,7 @@ const exposureStore = {
             const instanceData = apiContent[namespace];
 
             // No instance data to load
-            const contentKey = `${contentKeyPrefix}${instanceId}`;
+            const contentKey = `${exposureContentKeyPrefix}${instanceId}`;
             if (!instanceData || !instanceData[contentKey]) {
                 console.log('New Exposure instance');
 
@@ -82,7 +82,7 @@ const exposureStore = {
 
             const stateToStore = JSON.parse(JSON.stringify(context.state)) as ExposureState;
 
-            const contentKey = `${contentKeyPrefix}${instanceId}`;
+            const contentKey = `${exposureContentKeyPrefix}${instanceId}`;
             apiContent[namespace] = {};
             apiContent[namespace][contentKey] = JSON.stringify(stateToStore);
 

@@ -1,7 +1,10 @@
-import marked from 'marked';
 import { DateTime } from "luxon";
+import * as uuidLib from 'uuid';
+import marked from 'marked';
+import { FormDataPrefix, InstanceData } from "../models";
 
 export const defaultInstanceId = '00000000-0000-0000-0000-000000000000';
+export const instanceDataContentKeyPrefix = 'instanceData_';
 
 export function delay(timeoutMs: number) {
 	return new Promise(resolve => setTimeout(resolve, timeoutMs));
@@ -102,7 +105,7 @@ export async function logout() {
 }
 
 export function createWorksheetContentKey(instanceId: string) {
-	return `instanceData_${instanceId}`;
+	return `${instanceDataContentKeyPrefix}${instanceId}`;
 }
 
 export function isoToShortMonth(date: string) {
@@ -322,14 +325,16 @@ export class DbJsonReader {
 		while (!eof) {
 			const trimmedLine = line?.trim();
 
-			if (trimmedLine === '}' || trimmedLine === '},') {
+			if (trimmedLine === '}' || trimmedLine === '},' || trimmedLine === '} ,') {
 				jsonStr += '}';
 
 				const jsonObj = JSON.parse(jsonStr);
 				jsonStr = '';
 
 				return { eof: false, jsonObj };
-			} else if (jsonStr || trimmedLine === '{') {
+			} else if (trimmedLine === '{' || trimmedLine === ', {') {
+				jsonStr += '{';
+			} else if (jsonStr) {
 				jsonStr += trimmedLine;
 			}
 
@@ -338,4 +343,31 @@ export class DbJsonReader {
 
 		return { eof: true };
 	}
+}
+
+export function parseContentKey(key: string): { prefix: string, uuid: string} {
+	const uuidLength = 36; // eg: '4f23e4e8-12da-4899-9b8b-649737c839ea';
+	const uuidIndex = key.length - uuidLength;
+	let uuid: string = key.substring(uuidIndex);
+	let prefix = key.substring(0, uuidIndex);
+
+	if (!uuidLib.validate(uuid)) {
+		prefix = '';
+		uuid = '';
+	}
+
+	return { prefix, uuid };
+}
+
+export function parseFormData(instanceData: InstanceData): Record<string, string> {
+	const result: Record<string, string> = {};
+
+	for (const [key, value] of Object.entries(instanceData)) {
+		if (key.startsWith(FormDataPrefix)) {
+			const newKey = key.replace(FormDataPrefix, '');
+			result[newKey] = value as string;
+		}
+	}
+
+	return result;
 }

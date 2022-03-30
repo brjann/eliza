@@ -1,5 +1,8 @@
+import { exposureContentKeyPrefix } from "../store/exposureStore";
+import { problemSolvingContentKeyPrefix } from "../store/problemSolvingStore";
 import { ExposureReport } from "./exposureReport";
-import { DbJsonReader } from "./utils";
+import { ProblemSolvingReport } from "./problemSolvingReport";
+import { DbJsonReader, instanceDataContentKeyPrefix, parseContentKey } from "./utils";
 
 type Entry = {
 	id: string,
@@ -10,12 +13,15 @@ type Entry = {
 	value: string
 };
 
-const ExposurePrefix = '__exposure_';
+const ExposurePrefix = exposureContentKeyPrefix;
+const ProblemSolvingPrefix = problemSolvingContentKeyPrefix;
+const InstanceDataPrefix = instanceDataContentKeyPrefix;
 
 export class Report {
 	private keys: string[];
 	private tmpEntries: Record<string, Entry> = {};
 	private exposureReport: ExposureReport = new ExposureReport();
+	private problemSolvingReport: ProblemSolvingReport = new ProblemSolvingReport();
 
 	constructor(keys: string[]) {
 		this.keys = keys;
@@ -52,7 +58,7 @@ export class Report {
 		this.checkEntry(entry);
 
 		// Skip data we don't handle
-		if (!entry.key.startsWith(ExposurePrefix)) {
+		if (![ExposurePrefix, ProblemSolvingPrefix, InstanceDataPrefix].some(x => entry.key.startsWith(x))) {
 			// console.log(`Ignoring row with value name: ${entry.key}`);
 			return;
 		}
@@ -61,7 +67,7 @@ export class Report {
 		const existingId = Number.parseInt(this.tmpEntries[entry.key]?.id);
 		const id = Number.parseInt(entry.id);
 
-		if (isNaN(id)) throw new Error(`Time is not a number: ${entry.id}`);
+		if (isNaN(id)) throw new Error(`Id is not a number: ${entry.id}`);
 
 		if (isNaN(existingId) || id > existingId) {
 			this.tmpEntries[entry.key] = entry;
@@ -80,9 +86,29 @@ export class Report {
 
 	processEntries() {
 		for (const entry of Object.values(this.tmpEntries)) {
-			if (entry.key.startsWith(ExposurePrefix)) {
-				const exposureState = JSON.parse(entry.value);
-				this.exposureReport.add(entry.user_id, exposureState);
+			if ([ExposurePrefix, ProblemSolvingPrefix].some(x => entry.key.startsWith(x))) {
+				const { prefix, uuid } = parseContentKey(entry.key);
+
+				if (!prefix || !uuid) {
+					console.log(`Failed to parse content key "${entry.key}", skipping entry with ID: ${entry.id}`);
+					continue;
+				}
+
+				const instanceDataKey = `${InstanceDataPrefix}${uuid}`;
+				const instanceData = this.tmpEntries[instanceDataKey] ? JSON.parse(this.tmpEntries[instanceDataKey].value) : {};
+
+				const parsedContent = JSON.parse(entry.value);
+
+				try {
+					if (prefix === ExposurePrefix) {
+						this.exposureReport.add(entry.user_id, parsedContent);
+					} else if (prefix === ProblemSolvingPrefix) {
+						this.problemSolvingReport.add(entry.user_id, parsedContent, instanceData);
+					}
+				} catch (err_) {
+					const err = err_ as Error;
+					throw new Error(`Failed to add entry with ID: ${entry.id}\n\nError: ${err.message}`);
+				}
 			}
 		}
 	}
@@ -98,5 +124,9 @@ export class Report {
 
 	getExposureReport(): ExposureReport {
 		return this.exposureReport;
+	}
+
+	getProblemSolvingReport(): ProblemSolvingReport {
+		return this.problemSolvingReport;
 	}
 }

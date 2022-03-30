@@ -1,4 +1,4 @@
-import uuid from 'uuid';
+import * as uuid from 'uuid'
 
 import { parseMarkdown, isMobile, isSectionEditable, isSectionEditableNoToggle, isNativeInput, getName } from './utils';
 import { parseSituations } from '../other/exposureHelpers';

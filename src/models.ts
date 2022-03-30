@@ -1,3 +1,5 @@
+export const FormDataPrefix = 'formData-';
+
 export interface APIContent {
 	[key: string]: APIContentValues;
 }
@@ -50,6 +52,12 @@ export interface InstanceProgressData {
 	instanceName: string,
 	complete: boolean,
 }
+
+export type InstanceData = Record<string, string> & {
+	complete?: boolean,
+	currentSectionIndex?: number,
+	instanceName?: string,
+};
 
 export interface NamespaceProgressData {
 	instanceCounter?: number, // Always incremented when new instance is created, not reduced when instance is removed

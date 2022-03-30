@@ -1,5 +1,6 @@
 import { BFormFile, BFormGroup } from 'bootstrap-vue';
-import { ReportResult } from '../other/exposureReport';
+import { ExposureReport, ExposureReportResult } from '../other/exposureReport';
+import { ProblemSolvingReport } from '../other/problemSolvingReport';
 import { Report } from '../other/report';
 
 type Data = {
@@ -37,64 +38,143 @@ const template = /*html*/`
 				</div>
 
 				<!-- Results -->
-				<div class="mt-5" v-if="reportResultTotal || reportResultAvg">
+				<div class="mt-5" v-if="hasResults">
 					<hr />
 
-					<h2 class="mt-5">Exponering</h2>
+					<!-- Exposure results -->
+					<div v-if="exposureReport && exposureUserCount">
+						<h2 class="mt-5">Exponering</h2>
 
-					<div class="mt-4">
-						<button class="btn btn-primary w-100" @click="onDownload"><i class="fa fa-download mr-3" aria-hidden="true"></i>Ladda ner csv</button>
-					</div>
+						<div class="mt-4">
+							<button class="btn btn-primary w-100" @click="onDownloadExposure"><i class="fa fa-download mr-3" aria-hidden="true"></i>Ladda ner csv</button>
+						</div>
 
-					<table class="results-table mt-5">
-						<tr>
-							<td>Antal användare</td>
-							<td>{{userCount}}</td>
-						</tr>
-					</table>
-
-					<div class="mt-4" v-if="reportResultTotal">
-						<h3>Totalt</h3>
-						<table class="results-table">
+						<table class="results-table mt-5">
 							<tr>
-								<td>Valda situationer</td>
-								<td>{{reportResultTotal.pickedSituations}}</td>
-							</tr>
-							<tr>
-								<td>Planerade exponeringar</td>
-								<td>{{reportResultTotal.plannedExposures}}</td>
-							</tr>
-							<tr>
-								<td>Utförda exponeringar</td>
-								<td>{{reportResultTotal.performedExposures}}</td>
-							</tr>
-							<tr>
-								<td>Utvärderade exponeringar</td>
-								<td>{{reportResultTotal.reviewedExposures}}</td>
+								<td>Antal användare</td>
+								<td>{{exposureUserCount}}</td>
 							</tr>
 						</table>
+
+						<div class="mt-4">
+							<h3>Totalt</h3>
+							<table class="results-table">
+								<tr>
+									<td>Valda situationer</td>
+									<td>{{exposureResultTotal.pickedSituations}}</td>
+								</tr>
+								<tr>
+									<td>Planerade exponeringar</td>
+									<td>{{exposureResultTotal.plannedExposures}}</td>
+								</tr>
+								<tr>
+									<td>Utförda exponeringar</td>
+									<td>{{exposureResultTotal.performedExposures}}</td>
+								</tr>
+								<tr>
+									<td>Antal gånger utförda exponeringar</td>
+									<td>{{exposureResultTotal.performedCount}}</td>
+								</tr>
+								<tr>
+									<td>Utvärderade exponeringar</td>
+									<td>{{exposureResultTotal.reviewedExposures}}</td>
+								</tr>
+							</table>
+						</div>
+
+						<div class="mt-4">
+							<h3>Snitt per användare</h3>
+							<table class="results-table">
+								<tr>
+									<td>Valda situationer</td>
+									<td>{{roundAndPad(exposureResultAvg.pickedSituations)}}</td>
+								</tr>
+								<tr>
+									<td>Planerade exponeringar</td>
+									<td>{{roundAndPad(exposureResultAvg.plannedExposures)}}</td>
+								</tr>
+								<tr>
+									<td>Utförda exponeringar</td>
+									<td>{{roundAndPad(exposureResultAvg.performedExposures)}}</td>
+								</tr>
+								<tr>
+								<td>Antal gånger utförda exponeringar</td>
+									<td>{{roundAndPad(exposureResultAvg.performedCount)}}</td>
+								</tr>
+								<tr>
+									<td>Utvärderade exponeringar</td>
+									<td>{{roundAndPad(exposureResultAvg.reviewedExposures)}}</td>
+								</tr>
+							</table>
+						</div>
 					</div>
 
-					<div class="mt-4" v-if="reportResultAvg">
-						<h3>Snitt per användare</h3>
-						<table class="results-table">
+					<!-- ProblemSolving results -->
+					<div v-if="problemSolvingReport && problemSolvingReport.userCount()">
+						<h2 class="mt-5">Problemlösning</h2>
+
+						<div class="mt-4">
+							<button class="btn btn-primary w-100" @click="onDownloadProblemSolving"><i class="fa fa-download mr-3" aria-hidden="true"></i>Ladda ner csv</button>
+						</div>
+
+						<table class="results-table mt-5">
 							<tr>
-								<td>Valda situationer</td>
-								<td>{{roundAndPad(reportResultAvg.pickedSituations)}}</td>
-							</tr>
-							<tr>
-								<td>Planerade exponeringar</td>
-								<td>{{roundAndPad(reportResultAvg.plannedExposures)}}</td>
-							</tr>
-							<tr>
-								<td>Utförda exponeringar</td>
-								<td>{{roundAndPad(reportResultAvg.performedExposures)}}</td>
-							</tr>
-							<tr>
-								<td>Utvärderade exponeringar</td>
-								<td>{{roundAndPad(reportResultAvg.reviewedExposures)}}</td>
+								<td>Antal användare</td>
+								<td>{{problemSolvingReport.userCount()}}</td>
 							</tr>
 						</table>
+
+						<div class="mt-4">
+							<h3>Totalt</h3>
+							<table class="results-table">
+								<tr>
+									<td>Antal problem</td>
+									<td>{{problemSolvingReport.total().problems}}</td>
+								</tr>
+								<tr>
+									<td>Listade lösningar</td>
+									<td>{{problemSolvingReport.total().listedSolutions}}</td>
+								</tr>
+								<tr>
+									<td>Valda lösningar</td>
+									<td>{{problemSolvingReport.total().pickedSolutions}}</td>
+								</tr>
+								<tr>
+									<td>Planerade lösningar</td>
+									<td>{{problemSolvingReport.total().plannedSolutions}}</td>
+								</tr>
+								<tr>
+									<td>Utvärderade lösningar</td>
+									<td>{{problemSolvingReport.total().reviewedSolutions}}</td>
+								</tr>
+							</table>
+						</div>
+
+						<div class="mt-4">
+							<h3>Snitt per användare</h3>
+							<table class="results-table">
+								<tr>
+									<td>Antal problem</td>
+									<td>{{roundAndPad(problemSolvingReport.totalAvgPerUser().problems)}}</td>
+								</tr>
+								<tr>
+									<td>Listade lösningar</td>
+									<td>{{roundAndPad(problemSolvingReport.totalAvgPerUser().listedSolutions)}}</td>
+								</tr>
+								<tr>
+									<td>Valda lösningar</td>
+									<td>{{roundAndPad(problemSolvingReport.totalAvgPerUser().pickedSolutions)}}</td>
+								</tr>
+								<tr>
+									<td>Planerade lösningar</td>
+									<td>{{roundAndPad(problemSolvingReport.totalAvgPerUser().plannedSolutions)}}</td>
+								</tr>
+								<tr>
+									<td>Utvärderade lösningar</td>
+									<td>{{roundAndPad(problemSolvingReport.totalAvgPerUser().reviewedSolutions)}}</td>
+								</tr>
+							</table>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -153,21 +233,33 @@ const instance = {
 
 			return padded;
 		},
-		onDownload() {
+		onDownloadExposure() {
 			const that = this as unknown as Data;
+
+			this.onDownload(that.report?.getExposureReport());
+		},
+		onDownloadProblemSolving() {
+			const that = this as unknown as Data;
+
+			this.onDownload(that.report?.getProblemSolvingReport());
+		},
+		onDownload(specificReport: ExposureReport | ProblemSolvingReport | undefined) {
 			// TODO: Use new standard? Only supported in Chrome and Edge atm.
 			// https://web.dev/browser-fs-access/
 			// In that case, stream to download file when processing input
 
-			const exposureCsv = that.report?.getExposureReport().getUserStatsCsvString();
+			const exposureCsv = specificReport?.getUserStatsCsvString();
 			if (exposureCsv) {
 				const jsonBlob = new Blob([exposureCsv], { type: 'text/csv' });
 				const blobLink = window.URL.createObjectURL(jsonBlob);
+				const fileName = specificReport instanceof ExposureReport
+					? 'eliza_exponering_rapport.csv'
+					: 'eliza_problemlösning_rapport.csv';
 
 				const a = document.createElement('a');
 				a.style.display = 'none';
 				a.href = blobLink;
-				a.download = 'eliza_exponering_rapport.csv';
+				a.download = fileName;
 				document.body.appendChild(a);
 
 				a.click();
@@ -177,20 +269,35 @@ const instance = {
 		}
 	},
 	computed: {
-		reportResultTotal(): ReportResult | undefined {
+		hasResults(): boolean {
+			const that = this as unknown as Data;
+
+			return !!that.report?.getExposureReport() || !!that.report?.getProblemSolvingReport();
+		},
+		exposureResultTotal(): ExposureReportResult | undefined {
 			const that = this as unknown as Data;
 
 			return that.report?.getExposureReport().total()
 		},
-		reportResultAvg(): ReportResult | undefined {
+		exposureResultAvg(): ExposureReportResult | undefined {
 			const that = this as unknown as Data;
 
 			return that.report?.getExposureReport().totalAvgPerUser();
 		},
-		userCount(): number | undefined {
+		exposureUserCount(): number | undefined {
 			const that = this as unknown as Data;
 
 			return that.report?.getExposureReport().userCount();
+		},
+		exposureReport(): ExposureReport | undefined {
+			const that = this as unknown as Data;
+
+			return that.report?.getExposureReport();
+		},
+		problemSolvingReport(): ProblemSolvingReport | undefined {
+			const that = this as unknown as Data;
+
+			return that.report?.getProblemSolvingReport();
 		}
 	}
 };

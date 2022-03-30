@@ -1,96 +1,54 @@
 import { ExposureState } from "../models/exposureModels";
+import { UserStats } from "./reportStats";
 
-export class Histogram {
-	private data: Record<number, number> = {};
-
-	add(value: number) {
-		const currentValue = this.data[value] ?? 0;
-		this.data[value] = currentValue + 1;
-	}
-
-	sum(): number {
-		return Object.entries(this.data)
-			.reduce((sum, [value, count]) => sum + Number(value) * count, 0);
-	}
-}
-
-enum Stat {
+export enum ExposureStat {
 	PickedSituations,
 	PerformedExposures,
+	PerformedCount,
 	PlannedExposures,
 	ReviewedExposures
 };
 
-export type ReportResult = {
+export type ExposureReportResult = {
 	pickedSituations: number,
 	plannedExposures: number,
 	performedExposures: number,
+	performedCount: number,
 	reviewedExposures: number,
 };
 
-class Stats {
-	private histograms: Record<number, Histogram> = {};
-
-	constructor() {
-		for (const stat in Stat) {
-			this.histograms[stat] = new Histogram();
-		}
-	}
-
-	get(stat: Stat): Histogram {
-		return this.histograms[stat];
-	}
-}
-
-class UserStats {
-	private stats: Record<number, number> = {};
-
-	constructor() {
-		for (const stat in Stat) {
-			this.stats[stat] = 0;
-		}
-	}
-
-	get(stat: Stat): Number {
-		return this.stats[stat];
-	}
-
-	inc(stat: Stat, value: number) {
-		this.stats[stat] += value;
-	}
-}
-
 export class ExposureReport {
 	private userStats: Record<string, UserStats> = {};
-	private totalStatsPerUser: Stats = new Stats();
 
 	add(userId: string, state: ExposureState) {
 		let pickedSituations = 0;
 		let plannedExposures = 0;
 		let performedExposures = 0;
+		let performedCount = 0;
 		let reviewedExposures = 0;
+
+		if (!state.situations) return;
 
 		for (const situation of state.situations) {
 			if (situation.isPicked) pickedSituations++;
 
 			for (const exposure of situation.exposures) {
 				if (exposure.isPlanned) plannedExposures++;
-				if (exposure.count) performedExposures++;
-				if (exposure.isReviewed) reviewedExposures++;
+				if (exposure.count) {
+					performedExposures++;
+					performedCount += exposure.count;
+				}
+				if (exposure.isReviewed || exposure.reviewSummary?.trim() || exposure.reviewResistance) reviewedExposures++;
 			}
 		}
 
-		this.totalStatsPerUser.get(Stat.PickedSituations).add(pickedSituations);
-		this.totalStatsPerUser.get(Stat.PlannedExposures).add(plannedExposures);
-		this.totalStatsPerUser.get(Stat.PerformedExposures).add(performedExposures);
-		this.totalStatsPerUser.get(Stat.ReviewedExposures).add(reviewedExposures);
-
 		// Save user aggregated stats
 		const userStats = this.userStats[userId] ?? new UserStats();
-		userStats.inc(Stat.PickedSituations, pickedSituations);
-		userStats.inc(Stat.PlannedExposures, plannedExposures);
-		userStats.inc(Stat.PerformedExposures, performedExposures);
-		userStats.inc(Stat.ReviewedExposures, reviewedExposures);
+		userStats.inc(ExposureStat.PickedSituations, pickedSituations);
+		userStats.inc(ExposureStat.PlannedExposures, plannedExposures);
+		userStats.inc(ExposureStat.PerformedExposures, performedExposures);
+		userStats.inc(ExposureStat.ReviewedExposures, reviewedExposures);
+		userStats.inc(ExposureStat.PerformedCount, performedCount);
 
 		this.userStats[userId] = userStats;
 	}
@@ -101,10 +59,10 @@ export class ExposureReport {
 
 	getUserStatsCsvString(): string {
 		let result = '';
-		result += 'Deltagar-ID,Valda situationer,Planerade exponeringar,Utförda exponeringar,Utvärderade exponeringar\n'
+		result += 'Deltagar-ID,Valda situationer,Planerade exponeringar,Utförda exponeringar,Antal gånger utförda exponeringar,Utvärderade exponeringar\n'
 
 		for (const [userId, stats] of Object.entries(this.userStats)) {
-			result += `${userId},${stats.get(Stat.PickedSituations)},${stats.get(Stat.PlannedExposures)},${stats.get(Stat.PerformedExposures)},${stats.get(Stat.ReviewedExposures)}\n`
+			result += `${userId},${stats.get(ExposureStat.PickedSituations)},${stats.get(ExposureStat.PlannedExposures)},${stats.get(ExposureStat.PerformedExposures)},${stats.get(ExposureStat.PerformedCount)},${stats.get(ExposureStat.ReviewedExposures)}\n`
 		}
 
 		return result;
@@ -114,23 +72,37 @@ export class ExposureReport {
 		return Object.keys(this.userStats).length;
 	}
 
-	total(): ReportResult {
-		return {
-			pickedSituations: this.totalStatsPerUser.get(Stat.PickedSituations).sum(),
-			plannedExposures: this.totalStatsPerUser.get(Stat.PlannedExposures).sum(),
-			performedExposures: this.totalStatsPerUser.get(Stat.PerformedExposures).sum(),
-			reviewedExposures: this.totalStatsPerUser.get(Stat.ReviewedExposures).sum(),
+	total(): ExposureReportResult {
+		const results: ExposureReportResult = {
+			pickedSituations: 0,
+			plannedExposures: 0,
+			performedExposures: 0,
+			performedCount: 0,
+			reviewedExposures: 0,
 		};
+
+		for (const stats of Object.values(this.userStats)) {
+			results.pickedSituations += stats.get(ExposureStat.PickedSituations);
+			results.plannedExposures += stats.get(ExposureStat.PlannedExposures);
+			results.performedExposures += stats.get(ExposureStat.PerformedExposures);
+			results.performedCount += stats.get(ExposureStat.PerformedCount);
+			results.reviewedExposures += stats.get(ExposureStat.ReviewedExposures);
+		}
+
+		return results;
 	}
 
-	totalAvgPerUser(): ReportResult {
+	totalAvgPerUser(): ExposureReportResult {
 		const nofUsers = this.userCount() || 1;
-
-		return {
-			pickedSituations: this.totalStatsPerUser.get(Stat.PickedSituations).sum() / nofUsers,
-			performedExposures: this.totalStatsPerUser.get(Stat.PerformedExposures).sum() / nofUsers,
-			plannedExposures: this.totalStatsPerUser.get(Stat.PlannedExposures).sum() / nofUsers,
-			reviewedExposures: this.totalStatsPerUser.get(Stat.ReviewedExposures).sum() / nofUsers,
+		const totals = this.total();
+		const results: ExposureReportResult = {
+			pickedSituations: totals.pickedSituations / nofUsers,
+			plannedExposures: totals.plannedExposures / nofUsers,
+			performedExposures: totals.performedExposures / nofUsers,
+			performedCount: totals.performedCount / nofUsers,
+			reviewedExposures: totals.reviewedExposures / nofUsers,
 		};
+
+		return results;
 	}
 }

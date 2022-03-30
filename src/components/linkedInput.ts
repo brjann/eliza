@@ -1,5 +1,6 @@
 import contentService from '../services/contentService';
 import { createWorksheetContentKey, defaultInstanceId } from '../other/utils';
+import { FormDataPrefix } from '../models';
 
 const template = /*html*/`
 <div class="linked-input">
@@ -41,7 +42,7 @@ export default {
 		const contentData = content[thatAny.namespace] || {};
 
 		const names: string[] = thatAny.name.split(',').map((n: string) => n.trim());
-		const expectedNames = names.map(name => `formData-${name}`);
+		const expectedNames = names.map(name => `${FormDataPrefix}${name}`);
 
 		const contentKey = createWorksheetContentKey(thatAny.instanceId);
 		if (contentData[contentKey]) {

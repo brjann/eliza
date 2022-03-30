@@ -1,13 +1,13 @@
 // @ts-ignore
 import { getField, updateField } from 'vuex-map-fields';
-import uuid from 'uuid';
+import * as uuid from 'uuid'
 
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
 import { ProblemSolvingState, ProblemSolvingContentIdentifiers, ProblemSolvingSolutionVolatileData, ProblemSolvingSolution } from '../models/problemSolvingModels';
 import { solutionHash, reviewHash } from '../other/problemSolvingHelpers';
 
-const problemSolvingContentKeyPrefix = '__problemsolving_';
+export const problemSolvingContentKeyPrefix = '__problemsolving_';
 let loadedInstance = '';
 
 function defaultState(): ProblemSolvingState {

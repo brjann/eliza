@@ -4,7 +4,7 @@ import popup from './popup';
 import popupPage from './popupPage';
 import eventBus from '../other/eventBus';
 import progressDataService from '../services/progressDataService';
-import uuid from 'uuid'
+import * as uuid from 'uuid'
 
 const template = /*html*/`
 	<div class="d-flex flex-column">

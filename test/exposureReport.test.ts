@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import uuid from 'uuid';
+import * as uuid from 'uuid'
 import { Exposure, ExposureSituation } from '../src/models/exposureModels';
 
 import { ExposureReport } from '../src/other/exposureReport';
@@ -31,8 +31,8 @@ function createExposure(options: Partial<Exposure>): Exposure {
 		isReviewed: options.isReviewed ?? false,
 		plan: options.plan ?? 'a plan',
 		planResistance: options.planResistance ?? 1,
-		reviewResistance: options.reviewResistance ?? '1',
-		reviewSummary: options.reviewSummary ?? 'a summary',
+		reviewResistance: options.reviewResistance ?? undefined,
+		reviewSummary: options.reviewSummary ?? undefined,
 	};
 }
 
@@ -50,10 +50,12 @@ describe('ExposureReport', () => {
 		expect(createReport().total().pickedSituations).to.be.eq(0);
 		expect(createReport().total().plannedExposures).to.be.eq(0);
 		expect(createReport().total().performedExposures).to.be.eq(0);
+		expect(createReport().total().performedCount).to.be.eq(0);
 		expect(createReport().total().reviewedExposures).to.be.eq(0);
 		expect(createReport().totalAvgPerUser().pickedSituations).to.be.eq(0);
 		expect(createReport().totalAvgPerUser().plannedExposures).to.be.eq(0);
 		expect(createReport().totalAvgPerUser().performedExposures).to.be.eq(0);
+		expect(createReport().totalAvgPerUser().performedCount).to.be.eq(0);
 		expect(createReport().totalAvgPerUser().reviewedExposures).to.be.eq(0);
 	});
 
@@ -70,10 +72,12 @@ describe('ExposureReport', () => {
 		expect(report.total().pickedSituations).to.be.eq(3);
 		expect(report.total().plannedExposures).to.be.eq(2);
 		expect(report.total().performedExposures).to.be.eq(0);
+		expect(report.total().performedCount).to.be.eq(0);
 		expect(report.total().reviewedExposures).to.be.eq(0);
 		expect(report.totalAvgPerUser().pickedSituations).to.be.eq(3);
 		expect(report.totalAvgPerUser().plannedExposures).to.be.eq(2);
 		expect(report.totalAvgPerUser().performedExposures).to.be.eq(0);
+		expect(report.totalAvgPerUser().performedCount).to.be.eq(0);
 		expect(report.totalAvgPerUser().reviewedExposures).to.be.eq(0);
 	});
 
@@ -84,7 +88,7 @@ describe('ExposureReport', () => {
 				situations: [
 					createSituationAndExposures([{isPlanned: false}]),
 					createSituationAndExposures([{count: 1, isPlanned: true}]),
-					createSituationAndExposures([{count: 1, isPlanned: true, isReviewed: true}]),
+					createSituationAndExposures([{count: 2, isPlanned: true, isReviewed: true}]),
 					createSituationAndExposures([{isPlanned: false}]),
 					createSituation({isPicked: false}),
 				],
@@ -104,11 +108,13 @@ describe('ExposureReport', () => {
 		expect(report.total().pickedSituations).to.be.eq(4+3);
 		expect(report.total().plannedExposures).to.be.eq(2+1);
 		expect(report.total().performedExposures).to.be.eq(2+1);
+		expect(report.total().performedCount).to.be.eq(3+1);
 		expect(report.total().reviewedExposures).to.be.eq(1+1);
 
 		expect(report.totalAvgPerUser().pickedSituations).to.be.eq(7/2);
 		expect(report.totalAvgPerUser().plannedExposures).to.be.eq(3/2);
 		expect(report.totalAvgPerUser().performedExposures).to.be.eq(3/2);
+		expect(report.totalAvgPerUser().performedCount).to.be.eq(4/2);
 		expect(report.totalAvgPerUser().reviewedExposures).to.be.eq(2/2);
 	});
 
@@ -143,9 +149,9 @@ describe('ExposureReport', () => {
 		const lines = csv.split('\n');
 
 		expect(lines.length).to.be.eq(4);
-		expect(lines[0]).to.be.eq('Deltagar-ID,Valda situationer,Planerade exponeringar,Utförda exponeringar,Utvärderade exponeringar');
-		expect(lines[1]).to.be.eq(`${userId1},4,2,2,1`);
-		expect(lines[2]).to.be.eq(`${userId2},3,1,1,1`);
+		expect(lines[0]).to.be.eq('Deltagar-ID,Valda situationer,Planerade exponeringar,Utförda exponeringar,Antal gånger utförda exponeringar,Utvärderade exponeringar');
+		expect(lines[1]).to.be.eq(`${userId1},4,2,2,2,1`);
+		expect(lines[2]).to.be.eq(`${userId2},3,1,1,1,1`);
 		expect(lines[3]).to.be.eq('');
 	});
 });
