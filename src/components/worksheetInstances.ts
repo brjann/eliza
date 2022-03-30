@@ -1,6 +1,7 @@
 import { WorksheetOverview, InstanceProgressData } from '../models';
 import { getIcon } from '../other/moduleListUtils';
 import * as uuid from 'uuid'
+import { TranslationKey } from '../models/translation';
 
 const template = /*html*/`
 	<div class="key-exercises-instances-container">
@@ -13,8 +14,8 @@ const template = /*html*/`
 
 		<div v-if="showNew" class="key-exercises-instance-container">
 			<router-link :to="getNewInstanceRouterLink(worksheet)" class="unlocked" :disabled="!worksheet.unlocked">
-				<img :src="newInstanceIcon" alt="Lägg till ny" class="ws-icon">
-				<p :class="['icon-list-text', colorClass]">Lägg till ny</p>
+				<img :src="newInstanceIcon" :alt="addInstanceLabel" class="ws-icon">
+				<p :class="['icon-list-text', colorClass]">{{ addInstanceLabel }}</p>
 			</router-link>
 		</div>
 	</div>`;
@@ -91,6 +92,10 @@ export default {
 			if (that.instances?.length && thatAny.worksheet.tags.includes('no-new-instance-icon')) return false;
 
 			return true;
-		}
+		},
+		addInstanceLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_addNewInstance);
+		},
 	}
 };

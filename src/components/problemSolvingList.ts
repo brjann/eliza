@@ -7,6 +7,7 @@ import popupPage from './popupPage';
 import instructionsOverlay from './instructionsOverlay';
 import { ProblemSolvingSolution } from '../models/problemSolvingModels';
 import { SectionFooterMenuItem, SectionFooterMenuItemId } from '../models';
+import { TranslationKey } from '../models/translation';
 
 enum FooterMenuItem {
 	List,
@@ -53,14 +54,14 @@ function createTemplate() : string {
 
 			<instructions-overlay v-if="showInstructions" id="problemSolvingListPickInstructions" once>
 				<div class="font-weight-bold c-white text-center d-flex flex-column justify-content-center flex-grow-1">
-					<span class="mb-5 mt-auto">Nu är det dags att lista och välja lösningar. Du kan med menyn enkelt gå mellan de två!</span>
+					<span class="mb-5 mt-auto">{{ instructionOverlayText }}</span>
 					<div class="d-flex flex-row justify-content-between mt-auto" style="margin-bottom: 15rem;">
 						<div class="d-flex flex-column">
-							<span class="mb-3">Lista lösning</span>
+							<span class="mb-3">{{ instructionOverlayList }}</span>
 							<img src="icons/arrowBlack.svg" class="filter-white" style="width: 9rem; height: 9rem;"/>
 						</div>
 						<div class="d-flex flex-column">
-							<span class="mb-3">Välj lösning</span>
+							<span class="mb-3">{{ instructionOverlayPick }}</span>
 							<img src="icons/arrowBlack.svg" class="filter-white" style="width: 9rem; height: 9rem;"/>
 						</div>
 					</div>
@@ -91,7 +92,7 @@ function createTemplate() : string {
 
 				<div v-else class="pinapple-circle d-flex flex-row justify-content-center align-items-center mx-auto">
 					<img class="float-left filter-grey-bright mr-2" src="icons/pinappleBlack.svg" />
-					<span style="max-width: 9rem;">Du har inte listat några förslag ännu</span>
+					<span style="max-width: 9rem;">{{ noSolutionsListedText }}</span>
 				</div>
 			</div>
 
@@ -136,7 +137,7 @@ function createTemplate() : string {
 						{{ labelPopupEditNoSolutions }}
 					</p>
 					<p>
-						<button class="btn btn-block btn-primary" @click="onHidePopups">Stäng</button>
+						<button class="btn btn-block btn-primary" @click="onHidePopups">{{ closeLabel }}</button>
 					</p>
 				</popup-page>
 			</popup>
@@ -226,6 +227,26 @@ export default {
 		...mapMultiRowFields('problemSolving', [
 			'solutions'
 		]),
+		instructionOverlayText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.problemSolving_instructionsOverlayText);
+		},
+		instructionOverlayList(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.problemSolving_instructionsOverlayListSolutions);
+		},
+		instructionOverlayPick(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.problemSolving_instructionsOverlayPickSolutions);
+		},
+		noSolutionsListedText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.problemSolving_noSolutionsListed);
+		},
+		closeLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_close);
+		},
 	},
 	data: () : Data => {
 		return {
@@ -328,7 +349,7 @@ export default {
 
 			if (!this.visibleSolutions().length) {
 				eventBus.$emit('showPopup', 'editNoSolutions');
-				eventBus.$emit('sectionHeaderEditSetClicked', that.index, false);
+				setTimeout(() => eventBus.$emit('sectionHeaderEditSetClicked', that.index, false), 0);
 			} else {
 				that.isInEditMode = !that.isInEditMode;
 			}

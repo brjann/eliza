@@ -39,16 +39,22 @@ export default {
 			'treatmentInfo',
 		]),
 		startDate(): string {
+			const thatAny = this as any;
+			const locale = thatAny.$store.getters.getLocale();
 			return DateTime.fromISO(this.treatmentInfo.startDate)
-				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long', year: 'numeric'});
+				.toLocaleString({locale, day: 'numeric', month: 'long', year: 'numeric'});
 		},
 		endDate(): string {
+			const thatAny = this as any;
+			const locale = thatAny.$store.getters.getLocale();
 			return DateTime.fromISO(this.treatmentInfo.endDate)
-				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long', year: 'numeric'});
+				.toLocaleString({locale, day: 'numeric', month: 'long', year: 'numeric'});
 		},
 		limitedAccessEndDate(): string {
+			const thatAny = this as any;
+			const locale = thatAny.$store.getters.getLocale();
 			return DateTime.fromISO(this.treatmentInfo.limitedAccessEndDate)
-				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long', year: 'numeric'});
+				.toLocaleString({locale, day: 'numeric', month: 'long', year: 'numeric'});
 		}
 	}
 };

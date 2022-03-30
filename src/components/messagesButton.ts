@@ -1,5 +1,6 @@
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
+import { TranslationKey } from '../models/translation';
 
 const template = /*html*/`
 <div v-if="messaging" class="messages-button">
@@ -37,9 +38,11 @@ export default {
 		displayButtonText(): string {
 			const thatAny = this as any;
 
-			let text = 'meddelanden';
-			if (thatAny.numberOfNewMessages === 1) text = 'nytt meddelande';
-			else if (thatAny.numberOfNewMessages > 1) text = 'nya meddelanden';
+			let text: string = thatAny.$store.getters.getTranslation(TranslationKey.messages_messages);
+			if (thatAny.numberOfNewMessages === 1) text = thatAny.$store.getters.getTranslation(TranslationKey.messages_newMessage);
+			else if (thatAny.numberOfNewMessages > 1) text = thatAny.$store.getters.getTranslation(TranslationKey.messages_newMessages);
+
+			text = text.toLowerCase();
 
 			let result = '';
 			if (thatAny.numberOfNewMessages) {

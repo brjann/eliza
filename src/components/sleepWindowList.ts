@@ -9,6 +9,7 @@ import popupPage from './popupPage';
 import { SleepWindowEntry, SleepWindow, SleepWindowConfig } from '../models/sleepWindowModels';
 import { entriesAverage, isWithinSleepWindow } from '../other/sleepWindowHelpers';
 import { isoToShortWeekdayDateShortMonth } from '../other/utils';
+import { TranslationKey } from '../models/translation';
 
 const template = `
 	<div>
@@ -40,7 +41,7 @@ const template = `
 					<col style="width: 50px;">
 				</colgroup>
 				<thead>
-					<th colspan="4"><strong>Sömnfönster</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
+					<th colspan="4"><strong>{{ sleepWindowText }}</strong> {{ window.inBed }} - {{ window.outOfBed }}</th>
 				</thead>
 				<tbody>
 					<tr>
@@ -455,6 +456,10 @@ export default {
 		isFirstNightRegistered(): boolean {
 			const thatAny = this as any;
 			return thatAny.activeWindow.entries.length === 1 && !thatAny.datesToRegister().length;
+		},
+		sleepWindowText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.sleepWindow_sleepWindow)
 		},
 	},
 	components: {

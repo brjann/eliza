@@ -257,7 +257,7 @@ const sleepWindowStore = {
 
             const apiContent: APIContent = {};
 
-            const stateToStore = JSON.parse(JSON.stringify(context.state)) as SleepWindowState;
+            const stateToStore = JSON.parse(JSON.stringify(context.state)) as Partial<SleepWindowState>;
             delete stateToStore.activeWindow;
             delete stateToStore.config;
 

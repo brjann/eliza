@@ -6,6 +6,8 @@ import { WorksheetDetails } from '../models';
 import { customizeStandardDrinksTable } from './alcoholHelpers';
 import { addLoadedPopup } from '../components/popup';
 import { parseJournalEntryTemplates } from './journalHelpers';
+import store from '../store/store';
+import { TranslationKey } from '../models/translation';
 
 /**
  * Format the main worksheet content text
@@ -115,11 +117,12 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 
 		// Swipe instructions overlay
 		if (isMobile()) {
+			const instructions = store.getters.getTranslation(TranslationKey.exercies_instructionsText);
 			returnStr += `
 				<instructions-overlay id="swipeInstructions" once>
 					<div class="d-flex flex-column w-75">
 						<img src="icons/swipe.svg" />
-						<p class="font-weight-bold c-white mt-3">För att bläddra fram och tillbaka, dra korten till vänster eller höger!</p>
+						<p class="font-weight-bold c-white mt-3">${instructions}</p>
 					</div>
 				</instructions-overlay>
 			`;
@@ -172,14 +175,16 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			// Card navigation
 			const cardNavigationDiv = document.createElement('div');
 			sectionCardDiv.appendChild(cardNavigationDiv);
+			const nextText = store.getters.getTranslation(TranslationKey.exercies_navigateNext);
+			const previousText = store.getters.getTranslation(TranslationKey.exercies_navigatePrevious);
 			cardNavigationDiv.outerHTML = `
 				<div class="carousel-card-navigation">
 					<div v-if="!isAtFirstSection()" class="carousel-card-navigation-link prev" @click="action_previous({})">
 						<img src="icons/arrowRightBlack.svg" class="icon rotate-180 filter-bluegreen-dark mr-2" />
-						<span>Tillbaka</span>
+						<span>${previousText}</span>
 					</div>
 					<div v-if="!isAtLastSection()" class="carousel-card-navigation-link next" @click="action_next({})">
-						<span>Nästa</span>
+						<span>${nextText}</span>
 						<img src="icons/arrowRightBlack.svg" class="icon filter-bluegreen-dark ml-2" />
 					</div>
 				</div>

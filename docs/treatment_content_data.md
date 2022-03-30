@@ -1571,3 +1571,369 @@ Exempel på hur "Min sida" kan se ut med information kring behandlingstid och an
     <button data-action="logout">Logga ut</button>
 </section>
 ```
+
+## Översättningar (och texter i applikationen)
+De texter som inte går att konfigurera genom attribut på element kan justeras genom att
+skapa ett arbetsblad med taggen ```eliza-settings``` och lägga detta i modulen med
+taggen ```eliza-special-content```.
+
+Det finns även möjlighet att lägga in översättningar och välja vilket språk som skall
+användas i applikationen.
+
+Nedan följer exempel på de texter som är konfigurerbara:
+
+```json
+{
+	"language": "sv",
+	"translations": {
+		"general_yes": {
+			"sv": "Ja",
+			"en": "Yes"
+		},
+		"general_no": {
+			"sv": "Nej",
+			"en": "No"
+		},
+		"general_close": {
+			"sv": "Stäng",
+			"en": "Close"
+		},
+		"general_pick": {
+			"sv": "Välj",
+			"en": "Pick"
+		},
+		"general_today": {
+			"sv": "Idag",
+			"en": "Today"
+		},
+		"general_hours": {
+			"sv": "Timmar",
+			"en": "Hours"
+		},
+		"general_minutes": {
+			"sv": "Minuter",
+			"en": "Minutes"
+		},
+		"general_hoursShort": {
+			"sv": "Min",
+			"en": "Min"
+		},
+		"general_minutesShort": {
+			"sv": "Tim",
+			"en": "Hrs"
+		},
+		"general_MondayShort2": {
+			"sv": "Må",
+			"en": "Mo"
+		},
+		"general_TuesdayShort2": {
+			"sv": "Ti",
+			"en": "Tu"
+		},
+		"general_WednesdayShort2": {
+			"sv": "On",
+			"en": "We"
+		},
+		"general_ThursdayShort2": {
+			"sv": "To",
+			"en": "Th"
+		},
+		"general_FridayShort2": {
+			"sv": "Fr",
+			"en": "Fr"
+		},
+		"general_SaturdayShort2": {
+			"sv": "Lö",
+			"en": "Sa"
+		},
+		"general_SundayShort2": {
+			"sv": "Sö",
+			"en": "Su"
+		},
+		"general_monthJan": {
+			"sv": "Jan",
+			"en": "Jan"
+		},
+		"general_monthFeb": {
+			"sv": "Feb",
+			"en": "Feb"
+		},
+		"general_monthMar": {
+			"sv": "Mar",
+			"en": "Mar"
+		},
+		"general_monthApr": {
+			"sv": "Apr",
+			"en": "Apr"
+		},
+		"general_monthMay": {
+			"sv": "Maj",
+			"en": "May"
+		},
+		"general_monthJun": {
+			"sv": "Jun",
+			"en": "Jun"
+		},
+		"general_monthJul": {
+			"sv": "Jul",
+			"en": "Jul"
+		},
+		"general_monthAug": {
+			"sv": "Aug",
+			"en": "Aug"
+		},
+		"general_monthSep": {
+			"sv": "Sep",
+			"en": "Sep"
+		},
+		"general_monthOct": {
+			"sv": "Okt",
+			"en": "Oct"
+		},
+		"general_monthNov": {
+			"sv": "Nov",
+			"en": "Nov"
+		},
+		"general_monthDec": {
+			"sv": "Dec",
+			"en": "Dec"
+		},
+		"general_count_0": {
+			"sv": "Noll",
+			"en": "Zero"
+		},
+		"general_count_1": {
+			"sv": "Ett",
+			"en": "One"
+		},
+		"general_count_1_alt": {
+			"sv": "En",
+			"en": "One"
+		},
+		"general_count_2": {
+			"sv": "Två",
+			"en": "Two"
+		},
+		"general_count_3": {
+			"sv": "Tre",
+			"en": "Three"
+		},
+		"general_count_4": {
+			"sv": "Fyra",
+			"en": "Four"
+		},
+		"general_count_5": {
+			"sv": "Fem",
+			"en": "Five"
+		},
+		"general_count_6": {
+			"sv": "Sex",
+			"en": "Six"
+		},
+		"general_count_7": {
+			"sv": "Sju",
+			"en": "Seven"
+		},
+		"general_count_8": {
+			"sv": "Åtta",
+			"en": "Eight"
+		},
+		"general_count_9": {
+			"sv": "Nio",
+			"en": "Nine"
+		},
+		"general_offlineText": {
+			"sv": "Saknar internetanslutning, dina osparade ändringar kan gå förlorade. Vänta tills du har anslutning igen och spara då dina osparade ändringar.",
+			"en": "Connection lost, unsaved changes may be lost. Wait for connection to be re-established and then save your unsaved changes."
+		},
+		"auth_sessionTimedOutHeader": {
+			"sv": "Ange lösenord igen",
+			"en": "Enter password again"
+		},
+		"auth_sessionTimedOutText": {
+			"sv": "Du har varit inaktiv en lång stund och behöver ange ditt lösenord för att bekräfta att du fortfarande använder systemet. Var vänlig ange ditt lösenord nedan för att inte bli utloggad.",
+			"en": "You have been inactive for a while and need to enter your password to confirm that you are still active. Please enter your password to stay logged in."
+		},
+		"auth_confirmActiveHeader": {
+			"sv": "Bekräfta att du är aktiv",
+			"en": "Confirm that you are active"
+		},
+		"auth_confirmActiveText": {
+			"sv": "Du har varit inaktiv en lång stund och behöver bekräfta att du fortfarande använder systemet. Var vänlig klicka på knappen nedan för att inte bli utloggad.",
+			"en": "You have been inactive for a while and need to confirm that you are still active. Please click the button below to stay logged in."
+		},
+		"auth_confirmActive": {
+			"sv": "Bekräfta",
+			"en": "Confirm"
+		},
+		"auth_logOutCountdown": {
+			"sv": "Tid till utloggning: {} min {} sek",
+			"en": "Logged out in: {} min {} sec"
+		},
+		"auth_enterPassword": {
+			"sv": "Ange lösenord",
+			"en": "Enter password"
+		},
+		"auth_logIn": {
+			"sv": "Logga in",
+			"en": "Log in"
+		},
+		"auth_logOut": {
+			"sv": "Logga ut",
+			"en": "Log out"
+		},
+		"auth_logInFailed": {
+			"sv": "Inloggning misslyckades",
+			"en": "Login failed"
+		},
+		"auth_logInFailedWrongPassword": {
+			"sv": "Fel lösenord",
+			"en": "Wrong password"
+		},
+		"auth_logInFailedTooManyTries": {
+			"sv": "För många inloggningsförsök, vänta {} sekunder",
+			"en": "Too many login attempts, try again in {} seconds"
+		},
+		"auth_confirmActiveFailed": {
+			"sv": "Misslyckades att bekräfta",
+			"en": "Failed to confirm"
+		},
+		"mainMenu_mainMenu": {
+			"sv": "Huvudmeny",
+			"en": "Main"
+		},
+		"mainMenu_tools": {
+			"sv": "Verktyg",
+			"en": "Tools"
+		},
+		"mainMenu_myPage": {
+			"sv": "Min sida",
+			"en": "My page"
+		},
+		"messages_messages": {
+			"sv": "Meddelanden",
+			"en": "Messages"
+		},
+		"messages_newMessage": {
+			"sv": "Nytt meddelande",
+			"en": "New message"
+		},
+		"messages_newMessages": {
+			"sv": "nya meddelanden",
+			"en": "New messages"
+		},
+		"messages_authorMe": {
+			"sv": "Mig",
+			"en": "Me"
+		},
+		"messages_noMessages": {
+			"sv": "Inga meddelanden",
+			"en": "No messages"
+		},
+		"messages_send": {
+			"sv": "Skicka",
+			"en": "Send"
+		},
+		"messages_sent": {
+			"sv": "Skickat",
+			"en": "Sent"
+		},
+		"messages_by": {
+			"sv": "Av",
+			"en": "By"
+		},
+		"exercies_instructionsText": {
+			"sv": "För att bläddra fram och tillbaka, dra korten till vänster eller höger!",
+			"en": "To navigate, swipe the cards left or right!"
+		},
+		"exercies_navigateNext": {
+			"sv": "Nästa",
+			"en": "Next"
+		},
+		"exercies_navigatePrevious": {
+			"sv": "Tillbaka",
+			"en": "Previous"
+		},
+		"keyExercies_addNewInstance": {
+			"sv": "Lägg till ny",
+			"en": "Add new"
+		},
+		"keyExercies_lockedContent": {
+			"sv": "Låst innehåll",
+			"en": "Locked content"
+		},
+		"keyExercies_lockedContentText": {
+			"sv": "När du har arbetat klart med avsnitten i din Huvudmeny kan du arbeta med verktyget här.",
+			"en": "You can work with tools here when you have completed work in the main menu."
+		},
+		"keyExercies_edit": {
+			"sv": "Redigera verktyg",
+			"en": "Edit tool"
+		},
+		"keyExercies_editWithAddText": {
+			"sv": "Här kan du ta bort eller lägga till verktyg, tänk på att när du raderat dem kan du inte få tillbaka dem.",
+			"en": "Remove or add tool instances, remember that a removed instance is lost and cannot be retrived."
+		},
+		"keyExercies_editOnlyRemoveText": {
+			"sv": "Här kan du ta bort verktyg, tänk på att när du raderat dem kan du inte få tillbaka dem.",
+			"en": "Remove tool instances, remember that a removed instance is lost and cannot be retrived."
+		},
+		"keyExercies_removeInstance": {
+			"sv": "Radera",
+			"en": "Remove"
+		},
+		"keyExercies_removeInstanceConfirmationTitle": {
+			"sv": "Radera nyckelövning",
+			"en": "Remove tool instance"
+		},
+		"keyExercies_removeInstanceConfirmationText": {
+			"sv": "Vill du verkligen radera nyckelövningen",
+			"en": "Are you sure you want to delete the tool instance"
+		},
+		"keyExercies_editSection": {
+			"sv": "Ändra",
+			"en": "Edit"
+		},
+		"keyExercies_editSectionAbort": {
+			"sv": "Avbryt",
+			"en": "Abort"
+		},
+		"problemSolving_instructionsOverlayText": {
+			"sv": "Nu är det dags att lista och välja lösningar. Du kan med menyn enkelt gå mellan de två!",
+			"en": "Time to list and pick solutions. You can easily navigate between listing and picking in the menu!"
+		},
+		"problemSolving_instructionsOverlayListSolutions": {
+			"sv": "Lista lösning",
+			"en": "List solution"
+		},
+		"problemSolving_instructionsOverlayPickSolutions": {
+			"sv": "Välj lösning",
+			"en": "Pick solution"
+		},
+		"problemSolving_noSolutionsListed": {
+			"sv": "Du har inte listat några förslag ännu",
+			"en": "You have no listed solutions yet"
+		},
+		"sleepWindow_sleepWindow": {
+			"sv": "Sömnfönster",
+			"en": "Sleep window"
+		},
+		"sleepWindow_timeInBed": {
+			"sv": "Tid i sängen",
+			"en": "Time in bed"
+		},
+		"sleepWindow_timeAsleep": {
+			"sv": "Sömn",
+			"en": "Asleep"
+		},
+		"sleepWindow_sleepEfficiency": {
+			"sv": "Sömneffektivitet",
+			"en": "Sleep efficiency"
+		},
+		"rangeComponent_pickValue": {
+			"sv": "Välj ett värde:",
+			"en": "Pick a value:"
+		}
+	}
+}
+```

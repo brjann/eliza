@@ -1,5 +1,6 @@
 //@ts-ignore
 import Vue from 'vue';
+//@ts-ignore
 import { mapFields } from 'vuex-map-fields';
 import { DateTime } from 'luxon';
 

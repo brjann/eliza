@@ -1,7 +1,15 @@
 import { DateTime } from "luxon";
 import * as uuidLib from 'uuid';
 import marked from 'marked';
-import { FormDataPrefix, InstanceData } from "../models";
+import { AppState, FormDataPrefix, InstanceData } from "../models";
+import { TranslationKey } from "../models/translation";
+import { Store } from "vuex";
+
+let storeRef: Store<AppState>;
+
+export function setStore(store: any) {
+	storeRef = store;
+}
 
 export const defaultInstanceId = '00000000-0000-0000-0000-000000000000';
 export const instanceDataContentKeyPrefix = 'instanceData_';
@@ -108,22 +116,40 @@ export function createWorksheetContentKey(instanceId: string) {
 	return `${instanceDataContentKeyPrefix}${instanceId}`;
 }
 
-export function isoToShortMonth(date: string) {
-	const monthsThreeLetterSe = [ 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec' ];
+export function isoToShortMonth(date: string, options?: { lowerCase: boolean }) {
+	options = options ?? { lowerCase: true };
+
+	const monthsThreeLetterSe = [
+		storeRef.getters.getTranslation(TranslationKey.general_monthJan),
+		storeRef.getters.getTranslation(TranslationKey.general_monthFeb),
+		storeRef.getters.getTranslation(TranslationKey.general_monthMar),
+		storeRef.getters.getTranslation(TranslationKey.general_monthApr),
+		storeRef.getters.getTranslation(TranslationKey.general_monthMay),
+		storeRef.getters.getTranslation(TranslationKey.general_monthJun),
+		storeRef.getters.getTranslation(TranslationKey.general_monthJul),
+		storeRef.getters.getTranslation(TranslationKey.general_monthAug),
+		storeRef.getters.getTranslation(TranslationKey.general_monthSep),
+		storeRef.getters.getTranslation(TranslationKey.general_monthOct),
+		storeRef.getters.getTranslation(TranslationKey.general_monthNov),
+		storeRef.getters.getTranslation(TranslationKey.general_monthDec),
+	];
 	const dateObj = DateTime.fromISO(date);
 
-	return monthsThreeLetterSe[dateObj.month - 1];
+	const monthStr = monthsThreeLetterSe[dateObj.month - 1];
+
+	return options.lowerCase ? monthStr.toLowerCase() : monthStr;
 }
 
 export function isoToShortWeekday(date: string) {
-	const weekdays = [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
-	const dateObj = DateTime.fromISO(date);
-
-	return weekdays[dateObj.weekday - 1];
-}
-
-export function isoToLongWeekday(date: string) {
-	const weekdays = [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
+	const weekdays = [
+		storeRef.getters.getTranslation(TranslationKey.general_MondayShort2),
+		storeRef.getters.getTranslation(TranslationKey.general_TuesdayShort2),
+		storeRef.getters.getTranslation(TranslationKey.general_WednesdayShort2),
+		storeRef.getters.getTranslation(TranslationKey.general_ThursdayShort2),
+		storeRef.getters.getTranslation(TranslationKey.general_FridayShort2),
+		storeRef.getters.getTranslation(TranslationKey.general_SaturdayShort2),
+		storeRef.getters.getTranslation(TranslationKey.general_SundayShort2),
+	];
 	const dateObj = DateTime.fromISO(date);
 
 	return weekdays[dateObj.weekday - 1];
@@ -143,7 +169,8 @@ export function isoToDateShortMonth(date: string) {
 
 export function isoToWeekdayDateMonth(date: string) {
 	const dateObj = DateTime.fromISO(date);
-	const result = dateObj.toLocaleString({ locale: 'sv-SE', weekday: 'long', day: 'numeric', month: 'long'});
+	const locale = storeRef.getters.getLocale();
+	const result = dateObj.toLocaleString({ locale, weekday: 'long', day: 'numeric', month: 'long'});
 	const resultFirstUppercase = result[0].toUpperCase() + result.slice(1);
 
 	return resultFirstUppercase;

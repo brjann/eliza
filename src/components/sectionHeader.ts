@@ -1,3 +1,4 @@
+import { TranslationKey } from '../models/translation';
 import eventBus from '../other/eventBus';
 
 const template = `
@@ -83,7 +84,10 @@ export default {
 		},
 		editLabel(): string {
 			const that = this as unknown as Data;
-			return that.isClicked ? 'Avbryt' : 'Ändra';
+			const thatAny = this as any;
+			return that.isClicked
+				? thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_editSectionAbort)
+				: thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_editSection);
 		},
 		editIconClasses(): string[] {
 			return ['filter-white'];

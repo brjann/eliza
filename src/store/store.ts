@@ -16,6 +16,7 @@ import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode, 
 import { DefaultSettings } from './defaultSettings';
 import worksheetsService from '../services/worksheetsService';
 import { TranslationKey } from '../models/translation';
+import { setStore } from '../other/utils';
 import _ from 'lodash';
 
 Vue.use(Vuex);
@@ -74,10 +75,22 @@ const store = new Vuex.Store({
 
             return false;
         },
+        getLocale: state => (): string => {
+            if (state.settings.language === 'en') {
+                return 'en-US';
+            }
+
+            return 'sv-SE'
+        },
         getTranslation: state => (key: TranslationKey): string => {
-            const { language, translations } = state.settings;
-            const translated = translations[key][language] ?? translations[key]['sv']; // Fallback to sv if translation is not available
-            return translated;
+            try {
+                const { language, translations } = state.settings;
+                const translated = translations[key][language] ?? translations[key]['sv']; // Fallback to sv if translation is not available
+                return translated;
+            } catch (_err) {
+                const err = _err as Error;
+                throw new Error(`Failed to get translation for key: "${key}", err: ${err.message}`);
+            }
         },
     },
     mutations: {
@@ -166,5 +179,7 @@ const store = new Vuex.Store({
         },
     }
 });
+
+setStore(store);
 
 export default store;

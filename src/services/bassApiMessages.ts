@@ -6,6 +6,7 @@ export type StatusResponse = {
 export type ReAuthResponse = {
 	successful: boolean,
 	error?: string,
+	retryCooldownSec?: string,
 }
 
 export type ModulesResponseWorksheet = {

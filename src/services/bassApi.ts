@@ -1,10 +1,9 @@
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { AxiosResponse } from 'axios';
 import Url from 'url-parse';
 
-import { delay } from '../other/utils';
 import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, TreatmentInfoResponse, MessagesResponse } from './bassApiMessages'
 import { APIContent, TreatmentInfo, ReviewInfo, Message } from '../models';
 import eventBus from '../other/eventBus';
@@ -94,7 +93,8 @@ export class BassApi {
 				handleAuth();
 				return undefined;
 			}
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as AxiosError;
 			if (err.response) {
 				// The request was made and the server responded with an invalid status code
 				const response = err.response;
@@ -120,7 +120,7 @@ export class BassApi {
 
 			if (!response) {
 				const resendIntervalMs = 2000;
-				await delay(resendIntervalMs);
+				await new Promise(resolve => setTimeout(resolve, resendIntervalMs));
 			}
 		}
 
@@ -178,7 +178,8 @@ export class BassApi {
 		let status = {} as any;
 		try {
 			status = JSON.parse(body);
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as Error;
 			throw new Error(`Failed to parse JSON response from: ${url}, err: ${err.message}`);
 		}
 
@@ -189,7 +190,7 @@ export class BassApi {
 		if (!password.trim()) {
 			return {
 				successful: false,
-				error: 'Fel lösenord'
+				error: '422'
 			};
 		}
 
@@ -203,12 +204,13 @@ export class BassApi {
 		if (response.status === 422) {
 			return {
 				successful: false,
-				error: 'Fel lösenord'
+				error: '422'
 			};
 		} else if (response.status === 429) {
 			return {
 				successful: false,
-				error: `För många inloggningsförsök, vänta ${response.data} sekunder`
+				error: '429',
+				retryCooldownSec: response.data,
 			};
 		}
 
@@ -233,7 +235,8 @@ export class BassApi {
 
 		try {
 			return JSON.parse(response.data);
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as AxiosError;
 			throw new Error(`Failed to parse content data in response from url: ${url}, err: ${err.message}`);
 		}
 	}
@@ -255,7 +258,8 @@ export class BassApi {
 
 		try {
 			return JSON.parse(response.data);
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as AxiosError;
 			throw new Error(`Failed to parse module data in response from url: ${url}, err: ${err.message}`);
 		}
 	}
@@ -266,7 +270,8 @@ export class BassApi {
 
 		try {
 			return JSON.parse(response.data);
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as AxiosError;
 			throw new Error(`Failed to parse worksheet data in response from url: ${url}, err: ${err.message}`);
 		}
 	}
@@ -289,7 +294,8 @@ export class BassApi {
 			}
 
 			return treatmentInfo;
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as AxiosError;
 			throw new Error(`Failed to parse treatment info data in response from url: ${url}, err: ${err.message}`);
 		}
 	}
@@ -328,7 +334,8 @@ export class BassApi {
 			}));
 
 			return messages;
-		} catch (err) {
+		} catch (_err) {
+			const err = _err as AxiosError;
 			throw new Error(`Failed to parse messages response from url: ${url}, err: ${err.message}`);
 		}
 

@@ -623,6 +623,8 @@ const wrapperComponent = {
 		}
 	},
 	async created() {
+		const thatAny = this as any;
+
 		const moduleId = this.$route.params.moduleId || this.moduleId;
 		const worksheetId = this.$route.params.worksheetId || this.worksheetId;
 		const instanceId = this.$route.params.instanceId || this.instanceId;
@@ -655,7 +657,8 @@ const wrapperComponent = {
 			} else if (this.worksheet.tags.includes('instance-name-week')) {
 				this.instanceName = `v.${DateTime.local().weekNumber}`;
 			} else {
-				this.instanceName = DateTime.local().toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'short', year: 'numeric'});
+				const locale = thatAny.$store.getters.getLocale();
+				this.instanceName = DateTime.local().toLocaleString({locale, day: 'numeric', month: 'short', year: 'numeric'});
 			}
 		}
 

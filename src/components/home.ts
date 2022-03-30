@@ -3,6 +3,7 @@
  */
 
 import { Module, ModulesProgressData } from '../models';
+import { TranslationKey } from '../models/translation';
 import modulesService from '../services/modulesService';
 import progressDataService from '../services/progressDataService';
 import ModulesListView from './modulesListView';
@@ -14,7 +15,7 @@ type DataHome = {
 
 const template = /*html*/`
 	<div class="modules">
-		<div class="header"><h1 class="text-uppercase">Huvudmeny</h1></div>
+		<div class="header"><h1 class="text-uppercase">{{mainMenuLabel}}</h1></div>
 		<div>
 			<modules-list-view :modules="modules" :progressData="progressData"></modules-list-view>
 		</div>
@@ -38,6 +39,12 @@ const instance = {
 	data: () => data,
 	mounted,
 	methods: {
+	},
+	computed: {
+		mainMenuLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_mainMenu);
+		},
 	}
 };
 

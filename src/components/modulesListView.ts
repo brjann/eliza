@@ -6,6 +6,7 @@ import popupPage from './popupPage';
 import worksheetInstances from './worksheetInstances'
 import { defaultInstanceId } from '../other/utils';
 import * as uuid from 'uuid'
+import { TranslationKey } from '../models/translation';
 
 const template = /*html*/`
 	<div>
@@ -44,8 +45,8 @@ const template = /*html*/`
 				<p v-if="showAdd(popupWs)" class="instances-popup-add-new-section mt-5 py-3">
 					<router-link :to="getNewInstanceRouterLink(popupWs)" class="text-decoration-none">
 						<div class="d-flex justify-content-between align-items-center">
-							<span class="c-white">{{ labelAddNew }}</span>
-							<i alt="Lägg till ny" class="fa fa-plus-circle c-white" aria-hidden="true"></i>
+							<span class="c-white">{{ addInstanceLabel }}</span>
+							<i :alt="addInstanceLabel" class="fa fa-plus-circle c-white" aria-hidden="true"></i>
 						</div>
 					</router-link>
 				</p>
@@ -64,10 +65,6 @@ const instance = {
 	props: {
 		modules: null as unknown as Module[],
 		progressData: null as unknown as ModulesProgressData,
-		labelAddNew: {
-			type: String,
-			default: 'Lägg till ny',
-		},
 	},
 	data() {
 		return {
@@ -129,6 +126,12 @@ const instance = {
 			return !ws.tags.includes('single-instance') && !!ws.instances?.length;
 		}
 	},
+	computed: {
+		addInstanceLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_addNewInstance);
+		},
+	}
 };
 
 export default instance;

@@ -6,7 +6,7 @@ import _ from 'lodash';
 import eventBus from '../other/eventBus';
 import contentService from '../services/contentService';
 import { APIContent } from '../models';
-import { JournalContentIdentifiers, JournalState, JournalEntry, JournalDay, JournalEntryTemplate, JournalEntryContent, JournalWeek, JournalWeekReview } from '../models/journalModels';
+import { JournalContentIdentifiers, JournalState, JournalEntry, JournalDay, JournalEntryTemplate, JournalWeek, JournalWeekReview } from '../models/journalModels';
 
 const contentKeyPrefix = '__journal_';
 let loadedInstance = '';
@@ -62,7 +62,7 @@ const journalStore = {
 
             function weekFromDays(days: JournalDay[]): JournalWeek {
                 const weekNumber = DateTime.fromISO(daysInWeek[0].date).weekNumber;
-                const weekReview = state.weekReviews.find(review => review.weekNumber === weekNumber);
+                const weekReview = state.weekReviews?.find(review => review.weekNumber === weekNumber);
                 const review = weekReview && weekReview.review ? weekReview.review : '';
                 const week: JournalWeek = {
                     weekNumber,

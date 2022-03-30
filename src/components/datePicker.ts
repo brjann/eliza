@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { DateDisplay } from '../models';
+import { TranslationKey } from '../models/translation';
 import { isoToWeekdayDateMonth } from '../other/utils';
 
 const template = `
@@ -132,7 +133,8 @@ export default {
 
 				return formattedString;
 			} else if (thatAny.printOutToday && pickedDate === now) {
-				return 'idag';
+				const todayLabel = thatAny.$store.getters.getTranslation(TranslationKey.general_today) as string;
+				return todayLabel.toLowerCase();
 			} else {
 				return isoToWeekdayDateMonth(pickedDate);
 			}
@@ -156,7 +158,7 @@ export default {
 				date: pickedDate,
 				display: pickedDateDisplay
 			};
-		}
+		},
 	},
 	components: {
 	},

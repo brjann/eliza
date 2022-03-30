@@ -1,5 +1,6 @@
 //@ts-ignore
 import offline from 'v-offline';
+import { TranslationKey } from '../models/translation';
 
 import eventBus from '../other/eventBus';
 
@@ -13,10 +14,7 @@ const template = /*html*/`
         </offline>
 
         <div v-if="!isOnline" class="offline-overlay overlay" style="z-index: 25;">
-            <p class="content text-center">
-                Saknar internetanslutning, dina osparade ändringar kan gå förlorade.
-                Vänta tills du har anslutning igen och spara då dina osparade ändringar.
-            </p>
+            <p class="content text-center">{{ offlineText }}</p>
         </div>
     </div>`;
 
@@ -45,6 +43,12 @@ export default {
             const that = this as unknown as Data;
 
             that.isOnline = true;
+        },
+    },
+    computed: {
+        offlineText(): string {
+            const thatAny = this as any;
+            return thatAny.$store.getters.getTranslation(TranslationKey.general_offlineText)
         },
     },
     created() {

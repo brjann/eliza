@@ -7,29 +7,29 @@ import bassApi from '../services/bassApi';
 
 import subSection from './subSection';
 import { DateTime } from 'luxon';
-import { isoToShortWeekdayDateShortMonth } from '../other/utils';
+import { TranslationKey } from '../models/translation';
 
 const template = /*html*/`
 <div>
 	<div class="messages">
-		<div class="header"><h1 class="text-uppercase">Meddelanden</h1></div>
+		<div class="header"><h1 class="text-uppercase">{{ messagesHeader }}</h1></div>
 
 		<div id="messages-card" class="card container">
 			<div v-if="messages.length"class="messages-list">
 				<div class="message" :class="[getMessageClass(message)]" v-for="message in messages">
 					<div class="message-text"><span>{{message.message}}</span></div>
-					<div class="message-info mt-2"><span>Skickat {{displayDateTime(message.sendDateTime)}} av {{displaySenderName(message.senderName)}}</span></div>
+					<div class="message-info mt-2"><span>{{ sentText }} {{displayDateTime(message.sendDateTime)}} {{ sentByText }} {{displaySenderName(message.senderName)}}</span></div>
 				</div>
 			</div>
 			<div v-else>
-				<span>Inga meddelanden</span>
+				<span>{{ noMessagesText }}</span>
 			</div>
 
 			<div id="end">
 				<div v-if="sendMessages" class="card-content mt-5">
-					<label for="message_textarea"><strong>Nytt meddelande</strong></label>
+					<label for="message_textarea"><strong>{{ newMessageText }}</strong></label>
 					<textarea v-model="sendMessageText" id="message_textarea" rows="3" placeholder="Text"></textarea>
-					<button class="btn btn-primary mt-3 mb-3" @click="onSend">Skicka</button>
+					<button class="btn btn-primary mt-3 mb-3" @click="onSend">{{ sendText }}</button>
 				</div>
 			</div>
 		</div>
@@ -148,7 +148,11 @@ export default {
 			thatAny.$store.dispatch('loadTreatmentInfo');
 		},
 		displaySenderName(sender: string) {
-			if (!sender) { return 'mig' }
+			if (!sender) {
+				const thatAny = this as any;
+				const label: string = thatAny.$store.getters.getTranslation(TranslationKey.messages_authorMe)
+				return label.toLowerCase();
+			}
 
 			return sender;
 		},
@@ -158,9 +162,12 @@ export default {
 
 			const today = DateTime.fromISO(thatAny.now).toISODate();
 			const date = dateObj.toISODate();
-			const dateDisplay = (date === today) ? 'idag' : date;
+			const dateDisplay = (date === today)
+				? thatAny.$store.getters.getTranslation(TranslationKey.general_today)
+				: date;
 
-			const time = dateObj.toLocaleString({ locale: 'sv-SE', hour: '2-digit', minute: '2-digit'});
+			const locale = thatAny.$store.getters.getLocale();
+			const time = dateObj.toLocaleString({ locale, hour: '2-digit', minute: '2-digit'});
 
 			const result = `${dateDisplay} ${time}`;
 
@@ -176,7 +183,31 @@ export default {
             const thatAny = this as any;
 
             return thatAny.$store.getters['now'];
-        },
+		},
+		messagesHeader(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.messages_messages);
+		},
+		noMessagesText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.messages_noMessages);
+		},
+		sendText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.messages_send);
+		},
+		sentText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.messages_sent);
+		},
+		sentByText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.messages_by).toLowerCase();
+		},
+		newMessageText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.messages_newMessage);
+		},
 	},
 	components: {
 		subSection,

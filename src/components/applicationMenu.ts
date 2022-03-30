@@ -90,15 +90,15 @@ export default {
 		},
 		mainMenuLabel(): string {
 			const thatAny = this as any;
-			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_mainMenuLabel);
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_mainMenu);
 		},
 		toolsLabel(): string {
 			const thatAny = this as any;
-			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_toolsLabel);
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_tools);
 		},
 		myPageLabel(): string {
 			const thatAny = this as any;
-			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_myPageLabel);
+			return thatAny.$store.getters.getTranslation(TranslationKey.mainMenu_myPage);
 		},
 	},
 	components: {

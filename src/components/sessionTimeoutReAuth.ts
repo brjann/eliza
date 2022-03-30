@@ -3,29 +3,27 @@ import popupPage from './popupPage';
 
 import eventBus from '../other/eventBus';
 import bassApi from '../services/bassApi';
+import { TranslationKey } from '../models/translation';
 
 const template = `
 	<div>
 		<popup id="sessionTimeoutPopup" no-close>
 			<popup-page id="popup-page-0" slot=popupPageSlot>
 				<p>
-					<strong>Ange lösenord igen</strong>
+					<strong>{{ sessionTimedOutHeader }}</strong>
 				</p>
-				<p>
-					Du har varit inaktiv en lång stund och behöver ange ditt lösenord för att bekräfta
-					att du fortfarande använder systemet. Var vänlig ange ditt lösenord nedan för att inte bli utloggad.
-				</p>
+				<p>{{ sessionTimedOutText }}</p>
 
 				<p v-if="showCountdown">
-					Tid till utloggning: {{ countdownDisplay }}
+					{{ countdownDisplay }}
 				</p>
 
 				<p class="mt-4">
 					<input type="hidden" name="username" value="" />
-					<input v-model="password" type="password" placeholder="Ange lösenord" v-on:keypress.enter="logIn" />
+					<input v-model="password" type="password" :placeholder="enterPasswordText" v-on:keypress.enter="logIn" />
 					<span v-if="error" class="c-yellow-medium">{{ error }}</span>
-					<button class="btn btn-block btn-primary" @click="logIn">Logga in</button>
-					<button class="btn btn-block btn-secondary" @click="logOut">Logga ut</button>
+					<button class="btn btn-block btn-primary" @click="logIn">{{ logInText }}</button>
+					<button class="btn btn-block btn-secondary" @click="logOut">{{ logOutText }}</button>
 				</p>
 			</popup-page>
 		</popup>
@@ -33,20 +31,18 @@ const template = `
 		<popup id="sessionTimeoutRenewPopup" no-close>
 			<popup-page id="popup-page-0" slot=popupPageSlot>
 				<p>
-					<strong>Bekräfta att du är aktiv</strong>
+					<strong>{{ confirmActiveHeader }}</strong>
 				</p>
-				<p>
-					Du har varit inaktiv en lång stund och behöver bekräfta att du fortfarande använder systemet. Var vänlig klicka på knappen nedan för att inte bli utloggad.
-				</p>
+				<p>{{ confirmActiveText }}</p>
 
 				<p v-if="showCountdown">
-					Tid till utloggning: {{ countdownDisplay }}
+					{{ countdownDisplay }}
 				</p>
 
 				<p class="mt-4">
 					<span v-if="error" class="c-yellow-medium">{{ error }}</span>
-					<button class="btn btn-block btn-primary" @click="renew">Bekräfta</button>
-					<button class="btn btn-block btn-secondary" @click="logOut">Logga ut</button>
+					<button class="btn btn-block btn-primary" @click="renew">{{ confirmActiveLabel }}</button>
+					<button class="btn btn-block btn-secondary" @click="logOut">{{ logOutText }}</button>
 				</p>
 			</popup-page>
 		</popup>
@@ -124,11 +120,21 @@ export default {
 		},
 		async logIn() {
 			const that = this as unknown as Data;
+			const thatAny = this as any;
 
 			const reAuthResponse = await bassApi.reAuth(that.password);
 
 			if (!reAuthResponse.successful) {
-				that.error = reAuthResponse.error || 'Inloggning misslyckades';
+				if (reAuthResponse.error === '422') {
+					that.error = thatAny.$store.getters.getTranslation(TranslationKey.auth_logInFailedWrongPassword);
+				} else if (reAuthResponse.error === '429') {
+					const template = thatAny.$store.getters.getTranslation(TranslationKey.auth_logInFailedTooManyTries);
+					that.error = template
+						.replace('{}', reAuthResponse.retryCooldownSec ?? '-');
+				} else {
+					that.error = thatAny.$store.getters.getTranslation(TranslationKey.auth_logInFailed);
+				}
+
 			} else {
 				that.password = '';
 				that.error = '';
@@ -138,11 +144,12 @@ export default {
 		},
 		async renew() {
 			const that = this as unknown as Data;
+			const thatAny = this as any;
 
 			const result = await bassApi.renew();
 
 			if (!result) {
-				that.error = 'Misslyckades att bekräfta'
+				that.error = thatAny.$store.getters.getTranslation(TranslationKey.auth_confirmActiveFailed);
 			} else {
 				that.error = '';
 				that.active = false;
@@ -157,11 +164,48 @@ export default {
 	computed: {
 		countdownDisplay(): string {
 			const that = this as unknown as Data;
+			const thatAny = this as any;
 			const minutes = Math.floor(that.hardTimeoutSec / 60);
 			const seconds = that.hardTimeoutSec % 60;
+			const template = thatAny.$store.getters.getTranslation(TranslationKey.auth_logOutCountdown);
+			const result = template
+				.replace('{}', `${minutes}`)
+				.replace('{}', `${seconds}`)
 
-			return `${minutes} min ${seconds} sek`;
-		}
+			return result;
+		},
+		sessionTimedOutHeader(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_sessionTimedOutHeader);
+		},
+		sessionTimedOutText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_sessionTimedOutText);
+		},
+		confirmActiveHeader(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_confirmActiveHeader);
+		},
+		confirmActiveText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_confirmActiveText);
+		},
+		confirmActiveLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_confirmActive);
+		},
+		enterPasswordText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_enterPassword);
+		},
+		logInText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_logIn);
+		},
+		logOutText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.auth_logOut);
+		},
 	},
 	components: {
 		popup,

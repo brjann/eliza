@@ -5,16 +5,17 @@ import popupPage from './popupPage';
 import eventBus from '../other/eventBus';
 import progressDataService from '../services/progressDataService';
 import * as uuid from 'uuid'
+import { TranslationKey } from '../models/translation';
 
 const template = /*html*/`
 	<div class="d-flex flex-column">
 		<div v-if="instances.length" class="d-flex flex-row justify-content-between align-items-baseline cursor-pointer" @click="expanded = !expanded">
-			<h4>Redigera verktyg</h4>
+			<h4>{{ editHeader }}</h4>
 			<img class="collapse-link" :class="{ 'rotate-180': expanded }" src="icons/downArrowDarkBlue.svg"/>
 		</div>
 
 		<div v-if="expanded && instances.length" class="mb-3">
-			<div class="small pr-5">{{ introText }}</div>
+			<div class="small pr-5">{{ editText }}</div>
 		</div>
 
 		<div v-if="expanded && instances.length" class="ws-instance-edit-row d-flex flex-column" v-for="(instance, index) in instances" :key="index">
@@ -24,8 +25,8 @@ const template = /*html*/`
 					<div class="c-blue-dark font-weight-bold small" :class="[colorClass]">{{ instance.instanceName }}</div>
 				</div>
 				<div class="action-container d-flex flex-row align-items-center justify-content-between cursor-pointer" @click="deleteInstance(instance)">
-					<img src="icons/delete.svg" alt="Radera" class="ws-instance-edit-icon">
-					<div class="c-orange-dark small font-weight-bold">Radera</div>
+					<img src="icons/delete.svg" :alt="removeInstanceLabel" class="ws-instance-edit-icon">
+					<div class="c-orange-dark small font-weight-bold">{{ removeInstanceLabel }}</div>
 				</div>
 			</div>
 		</div>
@@ -34,12 +35,12 @@ const template = /*html*/`
 		<div v-if="expanded && showAdd" class="ws-instance-edit-row d-flex flex-column">
 			<div class="d-flex flex-row p-3 align-items-center justify-content-between">
 				<div class="d-flex flex-row align-items-center">
-					<div class="c-blue-dark font-weight-bold small" :class="[colorClass]">{{ labelAddNew }}</div>
+					<div class="c-blue-dark font-weight-bold small" :class="[colorClass]"></div>
 				</div>
 				<router-link :to="getNewInstanceRouterLink(worksheet)" class="text-decoration-none">
 					<div class="action-container d-flex flex-row align-items-center justify-content-between cursor-pointer">
-						<i alt="Lägg till" class="fa fa-plus-circle c-blue-dark" aria-hidden="true"></i>
-						<div class="c-blue-dark small font-weight-bold">{{ labelAdd }}</div>
+						<i :alt="addInstanceLabel" class="fa fa-plus-circle c-blue-dark" aria-hidden="true"></i>
+						<div class="c-blue-dark small font-weight-bold">{{ addInstanceLabel }}</div>
 					</div>
 				</router-link>
 			</div>
@@ -47,13 +48,13 @@ const template = /*html*/`
 
 		<popup :id="confirmPopupId">
 			<popup-page id="popup-page-0" slot=popupPageSlot v-if="instanceToDelete">
-				<p><strong>Radera nyckelövning</strong></p>
+				<p><strong>{{ removeInstanceConfirmationTitle }}</strong></p>
 				<p>
-					Vill du verkligen radera nyckelövningen "{{ instanceToDelete.instanceName }}"?
+					{{ removeInstanceConfirmationText }} "{{ instanceToDelete.instanceName }}"?
 				</p>
 				<p>
-					<button class="btn btn-block btn-primary" @click="confirmDelete">Ja</button>
-					<button class="btn btn-block btn-primary" @click="declineDelete">Nej</button>
+					<button class="btn btn-block btn-primary" @click="confirmDelete">{{ yesLabel }}</button>
+					<button class="btn btn-block btn-primary" @click="declineDelete">{{ noLabel }}</button>
 				</p>
 			</popup-page>
 		</popup>
@@ -74,14 +75,6 @@ export default {
 			type: Object as () => WorksheetOverview,
 		},
 		color: String,
-		labelAddNew: {
-			type: String,
-			default: 'Lägg till ny',
-		},
-		labelAdd: {
-			type: String,
-			default: 'Lägg till',
-		},
 	},
 	template,
 	data: () => {
@@ -170,13 +163,41 @@ export default {
 
 			return !singleInstance;
 		},
-		introText(): string {
+		editHeader(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_edit);
+		},
+		editText(): string {
 			const thatAny = this as any;
 			const result = thatAny.showAdd
-				? 'Här kan du ta bort eller lägga till verktyg, tänk på att när du raderat dem kan du inte få tillbaka dem.'
-				: 'Här kan du ta bort verktyg, tänk på att när du raderat dem kan du inte få tillbaka dem.'
+				? thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_editWithAddText)
+				: thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_editOnlyRemoveText);
 
 			return result;
-		}
+		},
+		removeInstanceLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_removeInstance);
+		},
+		removeInstanceConfirmationText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_removeInstanceConfirmationText);
+		},
+		removeInstanceConfirmationTitle(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_removeInstanceConfirmationTitle);
+		},
+		yesLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_yes);
+		},
+		noLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_no);
+		},
+		addInstanceLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.keyExercies_addNewInstance);
+		},
 	}
 };

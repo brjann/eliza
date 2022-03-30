@@ -101,8 +101,10 @@ export default {
             });
         },
         dateDisplay(isoDate: string): string {
+            const thatAny = this as any;
             const date = DateTime.fromISO(isoDate);
-            const dateStr = date.toLocaleString({ locale: 'sv-SE', weekday: 'short', day: 'numeric', month: 'short' });
+            const locale = thatAny.$store.getters.getLocale();
+            const dateStr = date.toLocaleString({ locale, weekday: 'short', day: 'numeric', month: 'short' });
             const result = dateStr[0].toUpperCase() + dateStr.slice(1);
 
             return result;

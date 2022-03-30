@@ -10,6 +10,7 @@ import { SleepWindowEntry, SleepWindowDuration, SleepWindow } from '../models/sl
 import { validateSleepWindowEntry, getDuration, isSleepWindowEntryValid, SleepWindowEntryValidationResult } from '../other/sleepWindowHelpers';
 import eventBus from '../other/eventBus';
 import { DateTime } from 'luxon';
+import { TranslationKey } from '../models/translation';
 
 function createDefaultEntry(): SleepWindowEntry {
 	return {
@@ -63,21 +64,21 @@ const template = `
 			<table class="results-table">
 				<tbody>
 					<tr>
-						<td>Tid i sängen</td>
+						<td>{{ timeInBedText }}</td>
 						<td>
-							<span v-if="durationInBed">{{ durationInBed.hours }} tim<span v-if="durationInBed.minutes"> {{ durationInBed.minutes }} min</span><span v-if="!hideDaylightSavingNotice && daylightSavingNotice"> *</span></span>
+							<span v-if="durationInBed">{{ durationInBed.hours }} {{ hoursShortText }}<span v-if="durationInBed.minutes"> {{ durationInBed.minutes }} {{ minutesShortText }}</span><span v-if="!hideDaylightSavingNotice && daylightSavingNotice"> *</span></span>
 							<span v-else>-</span>
 						</td>
 					</tr>
 					<tr>
-						<td>Sömn</td>
+						<td>{{ timeAsleepText }}</td>
 						<td>
-							<span v-if="asleep">{{ asleep.hours }} tim<span v-if="asleep.minutes"> {{ asleep.minutes }} min</span><span v-if="!hideDaylightSavingNotice && daylightSavingNotice"> *</span></span>
+							<span v-if="asleep">{{ asleep.hours }} {{ hoursShortText }}<span v-if="asleep.minutes"> {{ asleep.minutes }} {{ minutesShortText }}</span><span v-if="!hideDaylightSavingNotice && daylightSavingNotice"> *</span></span>
 							<span v-else>-</span>
 						</td>
 					</tr>
 					<tr>
-						<td>Sömneffektivitet</td>
+						<td>{{ sleepEfficiencyText }}</td>
 						<td>
 							<span v-if="sleepEffectivity">{{ sleepEffectivity }}%</span>
 							<span v-else>-</span>
@@ -324,11 +325,14 @@ export default {
 			const now = thatAny.$store.getters['now'];
 
 			if (!that.entry.nightBefore) {
-				return 'välj';
+				const label = thatAny.$store.getters.getTranslation(TranslationKey.general_pick) as string;
+				return label.toLowerCase();
 			} else if (that.entry.nightBefore === now) {
-				return 'idag';
+				const label = thatAny.$store.getters.getTranslation(TranslationKey.general_today);
+				return label.toLowerCase();
 			} else {
-				return DateTime.fromISO(that.entry.nightBefore).toLocaleString({ locale: 'sv-SE', day: 'numeric', month: 'short' });
+				const locale = thatAny.$store.getters.getLocale();
+				return DateTime.fromISO(that.entry.nightBefore).toLocaleString({ locale, day: 'numeric', month: 'short' });
 			}
 		},
 		timePickerToBedDefault(): string {
@@ -366,7 +370,27 @@ export default {
 			}
 
 			return '';
-		}
+		},
+		timeInBedText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.sleepWindow_timeInBed);
+		},
+		timeAsleepText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.sleepWindow_timeAsleep);
+		},
+		sleepEfficiencyText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.sleepWindow_sleepEfficiency);
+		},
+		hoursShortText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_hoursShort).toLowerCase();
+		},
+		minutesShortText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_minutesShort).toLowerCase();
+		},
 	},
 	components: {
 		timePickerSection,

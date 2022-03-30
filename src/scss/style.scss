@@ -963,7 +963,9 @@ h1 {
 	}
 
 	.action-container {
-		width: 63px;
+		i, img {
+			margin-right: 0.5rem;
+		}
 	}
 }
 

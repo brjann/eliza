@@ -353,11 +353,15 @@ export default {
 			return solution.reviewOptions.includes(option)
 		},
 		formatWhenDate(date: string) : string {
+			const thatAny = this as any;
+
 			if (!date) return '';
+
+			const locale = thatAny.$store.getters.getLocale();
 
 			return DateTime
 				.fromISO(date)
-				.toLocaleString({locale: 'sv-SE', day: 'numeric', month: 'long'});
+				.toLocaleString({locale, day: 'numeric', month: 'long'});
 		},
 		isReviewed(solution: any): boolean {
 			return (!!solution.reviewText || !!solution.reviewOptions.length);

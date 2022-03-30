@@ -1,5 +1,7 @@
+import { TranslationKey } from "../models/translation";
+
 const template = /*html*/`<div class="range-container">
-	<span class="label">Välj ett värde:</span> <span class="cur-val">{{ curValue }}</span>
+	<span class="label">{{ pickValueLabel }}</span> <span class="cur-val">{{ curValue }}</span>
 	<input type="range" :name="name" :min="min" :max="max" v-model="curValue" @change="pushFormData" v-touch:swipe.stop="" v-touch:moving.stop="" v-touch:start.stop="" v-touch:end.stop="">
 </div>`;
 
@@ -29,4 +31,10 @@ export default {
 			this.curValue = newVal;
 		},
 	},
+	computed: {
+		pickValueLabel(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.rangeComponent_pickValue);
+		}
+	}
 };

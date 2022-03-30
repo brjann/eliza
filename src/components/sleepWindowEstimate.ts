@@ -4,6 +4,7 @@ import { mapFields } from 'vuex-map-fields';
 import timePickerSection from './timePickerSection';
 import { SleepWindowDuration } from '../models/sleepWindowModels';
 import { getDuration } from '../other/sleepWindowHelpers';
+import { TranslationKey } from '../models/translation';
 
 const template = `
     <div class="sleep-window sleep-window-estimate mb-5 mt-5">
@@ -14,7 +15,7 @@ const template = `
 			<table class="results-table">
 				<tr>
 					<td class="p-3">{{ labelTimeInBed }}</td>
-					<td class="p-3"><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} timmar <span v-if="timeInBed.minutes">{{ timeInBed.minutes }} minuter</span></span></td>
+					<td class="p-3"><span v-if="timeInBed.hours !== undefined && timeInBed.minutes !== undefined">&nbsp;{{ timeInBed.hours }} {{ hoursText }} <span v-if="timeInBed.minutes">{{ timeInBed.minutes }} {{ minutesText }}</span></span></td>
 				</tr>
 			</table>
 
@@ -72,7 +73,15 @@ export default {
 			const duration = getDuration(this.goesToBed, this.goesOutOfBed, { ignoreDaylightSaving: true });
 
 			return duration;
-		}
+		},
+		hoursText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_hours).toLowerCase();
+		},
+		minutesText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_minutes).toLowerCase();
+		},
 	},
 	components: {
 		timePickerSection,

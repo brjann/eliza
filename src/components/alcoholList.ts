@@ -7,6 +7,7 @@ import alcoholLimits from './alcoholLimits';
 import alert from './alert';
 import { AlcoholWeekResult, AlcoholDayResult, AlcoholResult, AlcoholEntry } from '../models/alcoholModels';
 import { DateTime } from 'luxon';
+import { TranslationKey } from '../models/translation';
 
 const template = `
     <div class="alcohol alcohol-list">
@@ -135,7 +136,6 @@ const template = `
 `;
 
 type Data = {
-    weekDays: string[],
     isInEditMode: boolean,
 };
 
@@ -236,7 +236,6 @@ export default {
     template,
     data: (): Data => {
         return {
-            weekDays: [ 'Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö' ],
             isInEditMode: false,
         }
     },
@@ -285,11 +284,12 @@ export default {
             const weekStart = DateTime.fromISO(week.weekStart);
             const weekNumber = weekStart.weekNumber;
             const weekEnd = weekStart.plus({ days: 6 });
+            const locale = thatAny.$store.getters.getLocale();
             const weekStartStr = weekStart.toLocaleString({
-                locale: 'sv-SE', day: 'numeric', month: 'short'
+                locale, day: 'numeric', month: 'short'
             });
             const weekEndStr = weekEnd.toLocaleString({
-                locale: 'sv-SE', day: 'numeric', month: 'short'
+                locale, day: 'numeric', month: 'short'
             });
 
             return `<strong>${thatAny.labelWeek} ${weekNumber}.</strong> ${weekStartStr} - ${weekEndStr}`;
@@ -424,7 +424,8 @@ export default {
             const thatAny = this as any;
 
             const startDate: string = thatAny.startDate;
-            const dateStr = DateTime.fromISO(startDate).toLocaleString({ locale: 'sv-SE', weekday: 'short', day: 'numeric', month: 'short' });
+            const locale = thatAny.$store.getters.getLocale();
+            const dateStr = DateTime.fromISO(startDate).toLocaleString({ locale, weekday: 'short', day: 'numeric', month: 'short' });
 
             const template: string = thatAny.labelBeforeStartText;
             const result = template.replace('{}', dateStr);
@@ -435,23 +436,36 @@ export default {
             const thatAny = this as any;
             const numberMapping = [
                 '',
-                'en',
-                'två',
-                'tre',
-                'fyra',
-                'fem',
-                'sex',
-                'sju',
-                'åtta',
-                'nio',
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_1_alt),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_3),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_4),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_5),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_6),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_7),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_8),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_count_9),
             ];
             const durationWeeks: number = Number(thatAny.durationWeeksStore) || 0;
-            const durationStr = `${numberMapping[durationWeeks] || durationWeeks} ${durationWeeks === 1 ? 'vecka' : 'veckor'}`;
+            const durationStr = `${numberMapping[durationWeeks]?.toLowerCase() || durationWeeks} ${durationWeeks === 1 ? 'vecka' : 'veckor'}`;
 
             const template: string = thatAny.labelDurationOverTitle;
             const result = template.replace('{}', durationStr);
 
             return result;
+        },
+        weekDays(): string[] {
+            const thatAny = this as any;
+
+            return [
+                thatAny.$store.getters.getTranslation(TranslationKey.general_MondayShort2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_TuesdayShort2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_WednesdayShort2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_ThursdayShort2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_FridayShort2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_SaturdayShort2),
+                thatAny.$store.getters.getTranslation(TranslationKey.general_SundayShort2),
+            ];
         }
     },
     components: {

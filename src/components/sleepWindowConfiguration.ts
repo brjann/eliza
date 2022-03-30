@@ -11,6 +11,7 @@ import choice from './choice';
 import { SleepWindowDuration, SleepWindowEstimate, SleepWindow, EntriesAverage, SleepWindowConfig } from '../models/sleepWindowModels';
 import { entriesAverage, getDuration, addMinuesToDuration } from '../other/sleepWindowHelpers';
 import { ChoiceOption } from './choice';
+import { TranslationKey } from '../models/translation';
 
 enum NewWindowChoice {
 	SleptBad = 'sleptBad',
@@ -51,7 +52,7 @@ const template = `
 
 			<table class="results-table mt-4">
 				<tr>
-					<td class="p-3 text-center">{{ suggestedWindowDuration.hours }} timmar <span v-if="suggestedWindowDuration.minutes">{{ suggestedWindowDuration.minutes }} minuter</span></td>
+					<td class="p-3 text-center">{{ suggestedWindowDuration.hours }} {{ hoursText }} <span v-if="suggestedWindowDuration.minutes">{{ suggestedWindowDuration.minutes }} {{ minutesText }}</span></td>
 				</tr>
 			</table>
 		</div>
@@ -264,7 +265,7 @@ export default {
 				const outOfBedHour = Number(outOfBed.split(':')[0]);
 				const outOfBedMinutes = Number(outOfBed.split(':')[1]);
 				const dateUnaffectedByDaylightSaving = DateTime.fromISO('2021-01-01');
-
+				const locale = thatAny.$store.getters.getLocale();
 				const inBed = DateTime.fromObject({
 					year: dateUnaffectedByDaylightSaving.year,
 					month: dateUnaffectedByDaylightSaving.month,
@@ -274,7 +275,7 @@ export default {
 				}).minus(Duration.fromObject({
 					hours: suggestedWindow.hours,
 					minutes: suggestedWindow.minutes
-				})).toLocaleString({locale: 'sv-SE', hour: '2-digit', minute: '2-digit'});
+				})).toLocaleString({locale, hour: '2-digit', minute: '2-digit'});
 
 				that.newInBed = inBed;
 			}
@@ -431,6 +432,14 @@ export default {
 			result = result.replace('{}', thatAny.minutesIncrease);
 
 			return result;
+		},
+		hoursText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_hours).toLowerCase();
+		},
+		minutesText(): string {
+			const thatAny = this as any;
+			return thatAny.$store.getters.getTranslation(TranslationKey.general_minutes).toLowerCase();
 		},
 	},
 	components: {
