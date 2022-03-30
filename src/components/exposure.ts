@@ -272,7 +272,12 @@ export default {
             const thatAny = this as any;
 
             const exposure: Exposure = thatAny.exposure;
-            exposure.isReviewed = !!exposure.reviewSummary && !!exposure.reviewSummary.trim() && exposure.reviewResistance !== undefined;
+            exposure.isReviewed =
+                (
+                    !!exposure.reviewSummary
+                    && !!exposure.reviewSummary.trim()
+                )
+                || exposure.reviewResistance !== undefined;
 
             this.updateHashes();
             that.isExpanded = false;
