@@ -1937,3 +1937,54 @@ Nedan följer exempel på de texter som är konfigurerbara:
 	}
 }
 ```
+
+# Rapporeringsverktyg
+Det finns möjlighet att skapa en rapport utifrån en databas-dump-fil (*Brjann vet hur man når verktyget och han ordnar även dump-filen*).
+
+I Eliza-leveransen så finns det en reportIndex.html där rapporteringsverktyget finns tillgängligt.
+
+I dagsläget så finns det endast stöd för att plocka ut data ur nyckelövningarna Exponering och Problemlösning.
+
+Datan som plockas ut kommer att grupperas på varje användare som finns tillgänglig i dump-filen.
+
+När dump-filen är inläst så kommer, för varje övning, en sammanfattning presenteras i UI:t och det kommer gå att ladda ner en .CSV-fil med samtlig data per användare.
+
+Den statistik som kommer finnas tillgänglig i .CSV-filen är följande för respektive övning:
+
+**Exponering**
+
+| Benämning | Beskrivning |
+| --------- | ----------- |
+| Deltagar-ID | Det interna ID ("Internal Id") som används i BASS för att identifiera användaren. |
+| Valda situationer | Total antal valda situationer (kort) som användaren har svarat "Stämmer" på. |
+| Planerade exponeringar | Total antal exponeringar som användaren har planerat (skrivit en plan för). |
+| Utförda exponeringar | Total antal exponeringar som användaren har utfört (exponeringar med antal gånger > 0) |
+| Antal gånger utförda exponeringar | Totalt antal gånger som användaren har utfört exponeringar (summa av antal gånger för samtliga användarens exponeringar) |
+| Utvärderade exponeringar | Total antal exponeringar som användaren har utvärderat (fyllt i text och/eller skattat) |
+
+**Problemlösning**
+
+| Benämning | Beskrivning |
+| --------- | ----------- |
+| Deltagar-ID | Det interna ID ("Internal Id") som används i BASS för att identifiera användaren. |
+| Antal problem | Totalt antal problem som användaren har skapat (antal instanser av verktyget Problemlösning) |
+| Listade lösningar | Totalt antal lösningar som användaren har listat/skapat |
+| Valda lösningar | Totalt antal lösningar som användaren har valt (skrivit för- och nackdelar för och valt att arbeta med) |
+| Planerade lösningar | Totalt antal lösningar som användaren har planerat (skrivit en plan för och satt ett datum) |
+| Utvärderade lösningar | Total antal lösningar som användaren har utvärderat (skrivit en utvärdering för) |
+| Borttagna lösningar | Totalt antal lösningar som användaren har tagit bort |
+| input-[namn] | Totalt antal input-fält med namnet [namn] som användaren har fyllt i |
+
+Om det t.ex. finns en textruta med attributet ```name="problem_beskrivning"``` och användaren har fyllt i rutan så kan datan se ut på följande sätt:
+
+| Deltagar-ID | Antal problem | input-problem_beskrivning |
+| ----------- | ------------- | ------------------------- |
+| xxx         | 1             | 1                         |
+
+Om användaren däremot inte har fyllt i rutan så skulle det se ut på följande sätt:
+
+| Deltagar-ID | Antal problem | input-problem_beskrivning |
+| ----------- | ------------- | ------------------------- |
+| xxx         | 1             | 0                         |
+
+Man kan på så vis använda dessa input-kolumner i datan till att lista ut hur många problem som t.ex. har en beskrivning, ett mål, en utvärdering etc.
