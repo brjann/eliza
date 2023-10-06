@@ -1461,6 +1461,88 @@ Exempel på Orosstund som använder sig utav ```<journal>```:
 </section>
 ```
 
+Exempel på Daglig Aktivering som använder sig av ```<journal>```:
+
+```html
+<section title="Daglig aktivering">
+    Välkommen till Nyckelövning - Daglig aktivering. Här kan du registrera din dagliga aktivering - och sen utvärdera hur veckan har gått!
+
+    <br>
+
+    <sub-section title="Mina produktiva aktiviteter" collapsable>
+        <textarea rows="5" name="produktiva_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
+    </sub-section>
+
+    <sub-section title="Mina behagliga aktiviteter" collapsable>
+        <textarea rows="5" name="behagliga_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
+    </sub-section>
+
+    <sub-section title="Mina fysiska aktiviteter" collapsable>
+        <textarea rows="5" name="fysiska_aktiviteter" data-from-namespace="dagligaktivering_intro"></textarea>
+    </sub-section>
+
+    <button data-action="next,save">Börja nu</button>
+</section>
+
+<section title="Registrera daglig aktivering">
+    <journal
+        auto-expand-current-day
+        show-missing-day-icon
+        show-registered-nothing-icon
+        display-today-label
+        label-save-button="Spara"
+        label-week-header="Vecka {}"
+        label-pick="Välj"
+        label-today="Idag {}"
+    >
+        <journal-entry results-header="Produktivt" has-entry="ja_produktivt">
+            <sub-section>
+                <label>**Har jag gjort något produktivt idag?**</label>
+                <yes-no background name="ja_produktivt"></yes-no>
+                <div data-hide-on-no-entry>
+                    <br>
+                    <label>**Vad?**</label>
+                    <textarea rows="3" name="produktivt" placeholder="Skriv ditt svar här"></textarea>
+                </div>
+            </sub-section>
+        </journal-entry>
+
+        <journal-entry results-header="Behagligt" has-entry="ja_behagligt">
+            <sub-section>
+                <label>**Har jag gjort något behagligt idag?**</label>
+                <yes-no background name="ja_behagligt"></yes-no>
+                <div data-hide-on-no-entry>
+                    <br>
+                    <label>**Vad**</label>
+                    <textarea rows="3" name="behagligt" placeholder="Skriv ditt svar här"></textarea>
+                </div>
+            </sub-section>
+        </journal-entry>
+
+        <journal-entry results-header="Fysiskt" has-entry="ja_fysiskt">
+            <sub-section>
+                <label>**Har jag gjort något idag som är fysiskt?**</label>
+                <yes-no background name="ja_fysiskt"></yes-no>
+                <div data-hide-on-no-entry>
+                    <br>
+                    <label>**Vad**</label>
+                    <textarea rows="3" name="fysiskt" placeholder="Skriv ditt svar här"></textarea>
+                </div>
+            </sub-section>
+        </journal-entry>
+    </journal>
+
+    <button data-action="next">Utvärdera veckan</button>
+</section>
+
+<section title="Utvärdera veckan">
+    **Vad tycker jag om min aktivering veckan som gått?**
+
+    <textarea name="utvardering"></textarea>
+    <button data-action="save,complete">Klar!</button>
+</section>
+```
+
 #### Konfiguration
 
 ##### Inställningar
