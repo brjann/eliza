@@ -21,7 +21,7 @@ import offlineOverlay from './components/offlineOverlay';
 import { monitorSessionTimeout } from './other/handleLoginTimeout';
 
 function isInReviewMode() {
-	return window.location.pathname === '/embedded/pluggable-ui/render';
+	return window.location.pathname === '/api5/admin/interop/pluggable-ui/render';
 }
 
 Vue.use(Vue2TouchEvents, {

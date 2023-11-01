@@ -51,7 +51,7 @@ export class BassApi {
 	}
 
 	modifyUrl(url: string) {
-		let newUrlStr = this.reviewInfo ? `/embedded${url}` : url;
+		let newUrlStr = this.reviewInfo ? `/api5/admin/interop/review-tx${url}` : url;
 		const newUrl = new Url(newUrlStr, '', true);
 
 		if (this.reviewInfo) {
