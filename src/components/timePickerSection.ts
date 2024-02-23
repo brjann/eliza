@@ -1,3 +1,4 @@
+import { TranslationKey } from '../models/translation';
 import subSection from './subSection';
 import timePicker from './timePicker';
 import timePickerView from './timePickerView';
@@ -7,7 +8,7 @@ const template = /*html*/`
 	<template v-slot:headerSlot>
 		<div class="d-flex flex-grow-1 align-items-center justify-content-between mr-2">
 			<div class="title mb-0">{{ label }}</div>
-			<time-picker-view class="flex-shrink-0 ml-5" :value="value" :disabled="readOnly" :prefix="prefix" :is-duration="isDuration" :hours-suffix="hoursSuffix" :minutes-suffix="minutesSuffix"></time-picker-view>
+			<time-picker-view class="flex-shrink-0 ml-5" :value="value" :disabled="readOnly" :prefix="clockPrefixStr" :is-duration="isDuration" :hours-suffix="hoursSuffixStr" :minutes-suffix="minutesSuffixStr" :pick-str="pickStr"></time-picker-view>
 		</div>
 	</template>
 
@@ -17,8 +18,8 @@ const template = /*html*/`
 			:value="value"
 			:default="defaultTime"
 			:minutesStep="minutesStep"
-			:hours-suffix="hoursSuffix"
-			:minutes-suffix="minutesSuffix"
+			:hours-suffix="hoursSuffixStr"
+			:minutes-suffix="minutesSuffixStr"
 			:is-duration="isDuration"
 			hours-connected-to-minutes
 			class="mx-auto my-4">
@@ -54,7 +55,6 @@ export default {
 		},
 		prefix: {
 			type: String,
-			default: 'kl. '
 		},
 		isDuration: {
 			type: Boolean,
@@ -62,12 +62,13 @@ export default {
 		},
 		hoursSuffix: {
 			type: String,
-			default: ' tim'
 		},
 		minutesSuffix: {
 			type: String,
-			default: ' min'
 		},
+		labelPick: {
+			type: String,
+		}
 	},
 	template,
 	data(): Data {
@@ -83,6 +84,31 @@ export default {
 			const thatAny = this as any;
 
 			thatAny.$emit('input', value);
+		}
+	},
+	computed: {
+		pickStr() {
+			const thatAny = this as any;
+			const str = thatAny.labelPick || thatAny.$store.getters.getTranslation(TranslationKey.general_pick) as string;
+			return str;
+		},
+
+		clockPrefixStr() {
+			const thatAny = this as any;
+			const str = thatAny.prefix || thatAny.$store.getters.getTranslation(TranslationKey.general_clockPrefix) as string;
+			return str;
+		},
+
+		hoursSuffixStr() {
+			const thatAny = this as any;
+			const str = thatAny.hoursSuffix || ` ${thatAny.$store.getters.getTranslation(TranslationKey.general_hoursShort) as string} `;
+			return str;
+		},
+
+		minutesSuffixStr() {
+			const thatAny = this as any;
+			const str = thatAny.minutesSuffix || ` ${thatAny.$store.getters.getTranslation(TranslationKey.general_minutesShort) as string} `;
+			return str;
 		}
 	},
 	components: {

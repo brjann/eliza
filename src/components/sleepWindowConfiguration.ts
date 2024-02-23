@@ -81,7 +81,7 @@ type Data = {
 };
 
 export default {
-    props: {
+	props: {
 		namespace: String,
 		instanceId: String,
 		sectionIndex: String,
@@ -265,7 +265,6 @@ export default {
 				const outOfBedHour = Number(outOfBed.split(':')[0]);
 				const outOfBedMinutes = Number(outOfBed.split(':')[1]);
 				const dateUnaffectedByDaylightSaving = DateTime.fromISO('2021-01-01');
-				const locale = thatAny.$store.getters.getLocale();
 				const inBed = DateTime.fromObject({
 					year: dateUnaffectedByDaylightSaving.year,
 					month: dateUnaffectedByDaylightSaving.month,
@@ -275,7 +274,7 @@ export default {
 				}).minus(Duration.fromObject({
 					hours: suggestedWindow.hours,
 					minutes: suggestedWindow.minutes
-				})).toLocaleString({locale, hour: '2-digit', minute: '2-digit'});
+				})).toFormat('HH:mm');
 
 				that.newInBed = inBed;
 			}

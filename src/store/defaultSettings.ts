@@ -32,6 +32,7 @@ export const DefaultSettings: Settings = {
 		general_monthOct: { sv: 'Okt' },
 		general_monthNov: { sv: 'Nov' },
 		general_monthDec: { sv: 'Dec' },
+		general_clockPrefix: { sv: 'kl. ' },
 
 		general_count_0: { sv: 'Noll' },
 		general_count_1: { sv: 'Ett' },

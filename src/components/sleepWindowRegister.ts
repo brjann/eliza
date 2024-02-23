@@ -112,7 +112,7 @@ type Data = {
 };
 
 export default {
-    props: {
+	props: {
 		instanceId: String,
 		namespace: String,
 		sectionIndex: String,
@@ -271,7 +271,7 @@ export default {
 			let result = datesToRegister;
 			// If we are editing an entry from the past (valid entry) just show that date in the picker
 			if (that.mode === RegisterMode.Edit) {
-				result = [that.entry.nightBefore];
+				result = [that.entry.nightBefore];
 			}
 
 			return result;
@@ -326,10 +326,10 @@ export default {
 
 			if (!that.entry.nightBefore) {
 				const label = thatAny.$store.getters.getTranslation(TranslationKey.general_pick) as string;
-				return label.toLowerCase();
+				return label;
 			} else if (that.entry.nightBefore === now) {
 				const label = thatAny.$store.getters.getTranslation(TranslationKey.general_today);
-				return label.toLowerCase();
+				return label;
 			} else {
 				const locale = thatAny.$store.getters.getLocale();
 				return DateTime.fromISO(that.entry.nightBefore).toLocaleString({ locale, day: 'numeric', month: 'short' });

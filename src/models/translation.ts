@@ -31,6 +31,7 @@ export enum TranslationKey {
 	general_monthOct = 'general_monthOct',
 	general_monthNov = 'general_monthNov',
 	general_monthDec = 'general_monthDec',
+	general_clockPrefix = 'general_clockPrefix',
 
 	general_count_0 = 'general_count_0',
 	general_count_1 = 'general_count_1',

@@ -952,6 +952,15 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
 ```
 
 ```html
+<sleep-window-estimate
+    label-goes-to-bed="När brukar du gå och lägga dig?"
+    label-out-of-bed="När brukar du gå upp?"
+    label-time-in-bed="Tid i sängen"
+    label-awake-in-bed="Av den här tiden, hur lång tid var du vaken?"
+></sleep-window-estimate>
+```
+
+```html
 <sleep-window-configuration
     label-first-window-intro="Ditt sömnfönster bestämmer mellan vilka tider du får ligga i sängen. Genom att bara vara i sängen inom ditt sömnfönster kommer du att kunna somna snabbare, sova djupare och stärka associationen mellan säng och sömn."
     label-suggested-window="Du bör börja med ett sömnfönster:"
@@ -1080,6 +1089,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
 
 ```html
 <exposure-list
+    label-add-own-exposure="Skriv en egen exponering"
     label-plan="Välj när och hur du ska göra:"
     label-plan-input="Skriv här"
     label-plan-resistance="Hur mycket motstånd känner du?"
@@ -1697,12 +1707,12 @@ Nedan följer exempel på de texter som är konfigurerbara:
 			"en": "Minutes"
 		},
 		"general_hoursShort": {
-			"sv": "Min",
-			"en": "Min"
+			"sv": "tim",
+			"en": "hrs"
 		},
 		"general_minutesShort": {
-			"sv": "Tim",
-			"en": "Hrs"
+			"sv": "min",
+			"en": "min"
 		},
 		"general_MondayShort2": {
 			"sv": "Må",
