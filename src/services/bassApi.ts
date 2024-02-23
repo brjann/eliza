@@ -8,6 +8,8 @@ import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, Tre
 import { APIContent, TreatmentInfo, ReviewInfo, Message } from '../models';
 import eventBus from '../other/eventBus';
 
+const PollRequestQueryParams = { 'poll-request': true };
+
 // Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
 // re-auth is required (it will be resent without invoking re-auth)
 let lastReAuthTimestampMs: number = 0;
@@ -44,7 +46,7 @@ export class BassApi {
 	};
 	reviewInfo: ReviewInfo | null = null;
 
-	constructor() {}
+	constructor() { }
 
 	enableReviewMode(reviewInfo: ReviewInfo) {
 		this.reviewInfo = reviewInfo;
@@ -115,7 +117,7 @@ export class BassApi {
 
 	async httpRequestResendWrapper(url: string, config: any): Promise<AxiosResponse> {
 		let response = undefined;
-		while(!response) {
+		while (!response) {
 			response = await this.httpRequest(url, config);
 
 			if (!response) {
@@ -164,9 +166,13 @@ export class BassApi {
 		return this.csrfToken;
 	}
 
-	async getSessionStatus(): Promise<StatusResponse>{
+	async getSessionStatus(): Promise<StatusResponse> {
 		const url = '/api/session/status';
-		let response = await this.get(url);
+		let response = await this.get(url, {
+			params: {
+				...PollRequestQueryParams,
+			}
+		});
 
 		const body = response.data;
 
@@ -195,7 +201,7 @@ export class BassApi {
 		}
 
 		const url = '/api/re-auth'
-		const data = { password	};
+		const data = { password };
 
 		const response = await this.post(url, {
 			data,
@@ -276,9 +282,14 @@ export class BassApi {
 		}
 	}
 
-	async getTreatmentInfo(): Promise<TreatmentInfo> {
-		const url = '/api/user/tx/treatment-info';
-		const response = await this.get(url);
+	async getTreatmentInfo(options?: { isPoll: boolean }): Promise<TreatmentInfo> {
+		let url = '/api/user/tx/treatment-info';
+		const isPoll = options?.isPoll ?? false;
+
+		const config = {} as any;
+		if (isPoll) config.params = { ...PollRequestQueryParams };
+
+		const response = await this.get(url, config);
 
 		try {
 			const parsedResponse: TreatmentInfoResponse = JSON.parse(response.data);
@@ -312,9 +323,14 @@ export class BassApi {
 		return response.data;
 	}
 
-	async getMessages(): Promise<Message[]> {
-		const url = '/api/user/tx/messages';
-		const response = await this.get(url);
+	async getMessages(options?: { isPoll: boolean }): Promise<Message[]> {
+		let url = '/api/user/tx/messages';
+		const isPoll = options?.isPoll ?? false;
+
+		const config = {} as any;
+		if (isPoll) config.params = { ...PollRequestQueryParams };
+
+		const response = await this.get(url, config);
 
 		if (response.status !== 200) {
 			console.log(`Got non-200 status from ${url}, status: ${response.status}`);
@@ -338,8 +354,6 @@ export class BassApi {
 			const err = _err as AxiosError;
 			throw new Error(`Failed to parse messages response from url: ${url}, err: ${err.message}`);
 		}
-
-		return response.data;
 	}
 
 	async postMessage(message: string) {

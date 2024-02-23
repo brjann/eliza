@@ -59,6 +59,6 @@ if (!isInReviewMode()) {
 // Refresh treatmentInfo to detect new messages
 store.dispatch('load');
 setInterval(() => {
-	store.dispatch('loadTreatmentInfo');
-	store.dispatch('loadNewMessages');
+	store.dispatch('loadTreatmentInfo', { isPoll: true });
+	store.dispatch('loadNewMessages', { isPoll: true });
 }, 20000);

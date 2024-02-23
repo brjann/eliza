@@ -70,8 +70,8 @@ const store = new Vuex.Store({
             if (state.specialContent.myPage &&
                 state.specialContent.myPage.moduleId === ws.moduleId &&
                 state.specialContent.myPage.id === ws.id) {
-                    return true;
-                }
+                return true;
+            }
 
             return false;
         },
@@ -143,7 +143,7 @@ const store = new Vuex.Store({
                     try {
                         const settingsWs = await worksheetsService.getById(settingsWsInfo.moduleId, settingsWsInfo.id);
                         const settingsFromWs = JSON.parse(settingsWs.text);
-                        const settings = { ... DefaultSettings };
+                        const settings = { ...DefaultSettings };
                         _.merge(settings, settingsFromWs);
                         context.commit('updateSettings', settings);
                         console.log(`Updated settings from BASS: ${JSON.stringify(settings, undefined, 2)}`);
@@ -162,13 +162,13 @@ const store = new Vuex.Store({
 
             context.commit('updateLoaded', true);
         },
-        async loadTreatmentInfo(context: any) {
-            const treatmentInfo = await bassApi.getTreatmentInfo();
+        async loadTreatmentInfo(context: any, payload: { isPoll: boolean }) {
+            const treatmentInfo = await bassApi.getTreatmentInfo(payload);
 
             context.commit('updateTreatmentInfo', treatmentInfo);
         },
-        async loadNewMessages(context: any) {
-            const messages = await bassApi.getMessages();
+        async loadNewMessages(context: any, payload: { isPoll: boolean }) {
+            const messages = await bassApi.getMessages(payload);
             const numberOfNewMessages = messages.reduce((sum, message) => {
                 const newSum = message.unread ? sum + 1 : sum;
 
