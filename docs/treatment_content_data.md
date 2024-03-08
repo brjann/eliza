@@ -927,6 +927,7 @@ Samtliga texter som visas i sömnfönster-elementen kan konfigureras genom att s
 <sleep-window-list
     label-register="Registrera sömn"
     label-night-before="Natten till"
+    label-within-window="Inom sömnfönstret"
     label-quality="Kvalitet"
     label-efficiency="Effektivitet"
     label-average="Genomsnitt:"
