@@ -217,6 +217,28 @@ Man kan visa ett inputfält från en annan övning, för att göra detta så sä
 <textarea rows="5" name="problemlista" data-from-namespace="safungerardet"></textarea>
 ```
 
+### Val av flera alternativ
+
+För att skapa en lista med val där användaren kan välja flera av alternativen så kan ```<multi-select>``` användas.
+```html
+<multi-select name="kanslor" class="">
+    <option>Glad</option>
+    <option>Ledsen</option>
+    <option>Hoppfull</option>
+    <option>Skeptisk</option>
+    <option>Lugn</option>
+    <option>Orolig</option>
+    <option>Fokuserad</option>
+    <option>Splittrad</option>
+</multi-select>
+```
+
+Följande värden finns för attributet ```class```:
+
+| class | Beskrivning |
+| -------- | ----------- |
+| ```single-column``` | Lista alla alternativ i en kolumn med full bredd (standard är två kolumner) |
+
 ## Bilder
 
 ### Bilder med bildtext

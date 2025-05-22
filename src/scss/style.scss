@@ -2389,8 +2389,16 @@ div.bubble.collapsable:first-child {
 		}
 	}
 
-	.option:nth-child(even) {
-		margin-left: 1rem;
+	&:not(.single-column) {
+		.option:nth-child(even) {
+			margin-left: 1rem;
+		}
+	}
+
+	&.single-column {
+		.option {
+			flex: 1 0 100%;
+		}
 	}
 
 	.option.checked {
