@@ -93,7 +93,7 @@ class ProgressDataService {
 		namespaceData.instances.splice(existingInstanceDataIndex, 1);
 
 		// .. and save
-		this.saveModuleData(moduleData, worksheet);
+		await this.saveModuleData(moduleData, worksheet);
 	}
 
 	public async clearAll(): Promise<void> {
