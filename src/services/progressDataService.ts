@@ -64,10 +64,10 @@ class ProgressDataService {
 			instanceData.complete = complete;
 		}
 
-		this.saveModuleData(moduleData, worksheet);
+		await this.saveModuleData(moduleData, worksheet);
 	}
 
-	public async getInstance(worksheet: WorksheetDetails, instanceId: string): Promise<InstanceProgressData | undefined>{
+	public async getInstance(worksheet: WorksheetDetails, instanceId: string): Promise<InstanceProgressData | undefined> {
 		const moduleData = await this.getModuleData(worksheet);
 		const namespaceData = this.getNamespaceData(moduleData, worksheet);
 
@@ -152,7 +152,7 @@ class ProgressDataService {
 		}
 
 		// Find existing namespace progress data or create a new one
-		let namespaceData: NamespaceProgressData = { worksheetId: worksheet.id, instances: []};
+		let namespaceData: NamespaceProgressData = { worksheetId: worksheet.id, instances: [] };
 		const existingNamespaceData = moduleData[worksheet.namespace].find((namespaceData: NamespaceProgressData) => {
 			return namespaceData.worksheetId === worksheet.id;
 		});
