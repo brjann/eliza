@@ -2,40 +2,42 @@ import alert from './alert';
 import bubble from './bubble';
 import bubblePage from './bubblePage';
 import bubblePageLink from './bubblePageLink';
+import checkbox from './checkbox';
+import dataview from './dataview';
+import linkedInput from './linkedInput';
+import messagesButton from './messagesButton';
+import multiSelect from './multiSelect';
 import popup from './popup';
 import popupPage from './popupPage';
+import privacyNotice from './privacyNotice';
 import range from './range';
 import rate from './rate';
-import checkbox from './checkbox';
-import subSection from './subSection';
-import treatmentInfo from './treatmentInfo';
-import privacyNotice from './privacyNotice';
-import linkedInput from './linkedInput';
-import yesNo from './yesNo';
-import multiSelect from './multiSelect';
 import sectionImage from './sectionImage';
-import messagesButton from './messagesButton';
+import subSection from './subSection';
 import support from './support';
+import treatmentInfo from './treatmentInfo';
+import yesNo from './yesNo';
 
 const genericComponents = {
     alert,
     bubble,
     bubblePage,
     bubblePageLink,
+    checkbox,
+    dataview,
+    linkedInput,
+    messagesButton,
+    multiSelect,
     popup,
     popupPage,
+    privacyNotice,
     range,
     rate,
-    checkbox,
-    subSection,
-    treatmentInfo,
-    privacyNotice,
-    linkedInput,
-    yesNo,
-    multiSelect,
     sectionImage,
-    messagesButton,
+    subSection,
     support,
+    treatmentInfo,
+    yesNo,
 }
 
 export default genericComponents;

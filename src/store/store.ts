@@ -8,16 +8,18 @@ import { getField, updateField } from 'vuex-map-fields';
 import modulesService from '../services/modulesService';
 import bassApi from '../services/bassApi';
 import sleepWindowStore from './sleepWindowStore';
+import eventBus from '../other/eventBus';
 import problemSolvingStore from './problemSolvingStore';
 import exposureStore from './exposureStore';
 import alcoholStore from './alcoholStore';
 import journalStore from './journalStore';
-import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode, Settings } from '../models';
+import { AppState, WorksheetOverview, WorksheetDetails, TreatmentInfo, AppMode, Settings, AssessmentFeedbackQuestion, AssessmentFeedbackMapping, AssessmentFeedback } from '../models';
 import { DefaultSettings } from './defaultSettings';
 import worksheetsService from '../services/worksheetsService';
 import { TranslationKey } from '../models/translation';
 import { setStore } from '../other/utils';
 import _ from 'lodash';
+import { assembleAssessmentFeedback, getRankedValueByKey } from '../other/assessmentFeedback';
 
 Vue.use(Vuex);
 
@@ -44,6 +46,8 @@ function getDefaultState(): AppState {
         isProfileMenuActive: false,
         numberOfNewMessages: 0,
         settings: DefaultSettings,
+        assessmentFeedbacks: [],
+        assessmentFeedbackMappings: [],
     }
 }
 
@@ -92,6 +96,42 @@ const store = new Vuex.Store({
                 throw new Error(`Failed to get translation for key: "${key}", err: ${err.message}`);
             }
         },
+        getAssessmentValue: state => (assessmentId: string, dataKey: string, dataIndex: string): string => {
+            const assessment = state.assessmentFeedbacks.find(a => a.name === assessmentId);
+            const indexAsRank = parseInt(dataIndex, 10) + 1;
+
+            if (!assessment) {
+                console.warn(`No assessment found with id: ${assessmentId}`);
+                return '';
+            }
+
+            if (!dataKey) {
+                console.warn(`No data key provided for assessment: ${assessmentId}`);
+                return '';
+            }
+
+            if (!dataIndex) {
+                console.warn(`No data index provided for assessment: ${assessmentId}`);
+                return '';
+            }
+
+            if (indexAsRank < 1) {
+                console.warn(`Invalid data index: ${dataIndex} for assessment: ${assessmentId}`);
+                return '';
+            }
+
+            if (indexAsRank > assessment.questions.length) {
+                console.warn(`Data index: ${dataIndex} exceeds number of questions in assessment: ${assessmentId}`);
+                return '';
+            }
+
+            if (!assessment.questions?.[0].hasOwnProperty(dataKey)) {
+                console.warn(`Data key: ${dataKey} does not exist in assessment: ${assessmentId}`);
+                return '';
+            }
+
+            return getRankedValueByKey(assessment, indexAsRank, dataKey as keyof typeof assessment.questions[0]);
+        },
     },
     mutations: {
         updateField,
@@ -116,7 +156,11 @@ const store = new Vuex.Store({
         },
         updateSettings(state: AppState, settings: Settings) {
             state.settings = settings;
-        }
+        },
+        updateAssessmentFeedback(state: AppState, feedback: AssessmentFeedback) {
+            state.assessmentFeedbacks.push(feedback);
+            eventBus.$emit('assessmentFeedbackUpdated', feedback);
+        },
     },
     actions: {
         async load(context: any) {
@@ -146,10 +190,26 @@ const store = new Vuex.Store({
                         const settings = { ...DefaultSettings };
                         _.merge(settings, settingsFromWs);
                         context.commit('updateSettings', settings);
-                        console.log(`Updated settings from BASS: ${JSON.stringify(settings, undefined, 2)}`);
+                        // console.log(`Updated settings from BASS: ${JSON.stringify(settings, undefined, 2)}`);
                     } catch (_err) {
                         const err = _err as Error;
                         console.error(`Failed get settings from worksheet with tag "eliza-settings", err: ${err.message}`);
+                    }
+                }
+
+                // Load assessment feedback maps
+                const assessmentFeedbackWsInfo = specialModule.worksheets.find(ws => ws.tags.includes('eliza-assessment-feedback'));
+                if (assessmentFeedbackWsInfo) {
+                    try {
+                        const assessmentFeedbackWs = await worksheetsService.getById(assessmentFeedbackWsInfo.moduleId, assessmentFeedbackWsInfo.id);
+                        const mappings: AssessmentFeedbackMapping[] = JSON.parse(assessmentFeedbackWs.text);
+
+                        for (const mapping of mappings) {
+                            context.dispatch('loadAssessmentFeedback', { mapping });
+                        }
+                    } catch (_err) {
+                        const err = _err as Error;
+                        console.error(`Failed get assessment feedback mappings from worksheet with tag "eliza-assessment-feedback", err: ${err.message}`);
                     }
                 }
             }
@@ -177,6 +237,18 @@ const store = new Vuex.Store({
 
             context.commit('updateNumberOfNewMessages', numberOfNewMessages);
         },
+        async loadAssessmentFeedback(context: any, payload: { mapping: AssessmentFeedbackMapping }) {
+            const { mapping } = payload;
+            const { assessmentLabel, instrumentId } = mapping;
+            const feedbackResponse = await bassApi.getAssessmentFeedback(assessmentLabel, instrumentId);
+            if (!feedbackResponse) {
+                console.log(`No feedback response found for assessment: ${assessmentLabel}, instrument: ${instrumentId}`);
+                return;
+            }
+            const feedback = assembleAssessmentFeedback(mapping, feedbackResponse);
+            console.log(`Loaded assessment feedback for assessment: ${assessmentLabel}, instrument: ${instrumentId}`, feedback);
+            context.commit('updateAssessmentFeedback', feedback);
+        }
     }
 });
 

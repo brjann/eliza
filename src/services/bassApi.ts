@@ -5,7 +5,7 @@ import { AxiosResponse } from 'axios';
 import Url from 'url-parse';
 
 import { StatusResponse, ReAuthResponse, ModulesResponse, WorksheetResponse, TreatmentInfoResponse, MessagesResponse } from './bassApiMessages'
-import { APIContent, TreatmentInfo, ReviewInfo, Message } from '../models';
+import { APIContent, TreatmentInfo, ReviewInfo, Message, AssessmentFeedbackResponse } from '../models';
 import eventBus from '../other/eventBus';
 
 const PollRequestQueryParams = { 'poll-request': true };
@@ -353,6 +353,24 @@ export class BassApi {
 		} catch (_err) {
 			const err = _err as AxiosError;
 			throw new Error(`Failed to parse messages response from url: ${url}, err: ${err.message}`);
+		}
+	}
+
+	async getAssessmentFeedback(assesmentLabel: string, instrumentId: string): Promise<AssessmentFeedbackResponse | null> {
+		const url = `/api5/participant/tx/assessment-feedback?assessment%2Flabel=${assesmentLabel}&instrument%2Fid=${instrumentId}`;
+		const response = await this.get(url);
+		if (response.status !== 200) {
+			console.log(`Got non-200 status from ${url}, status: ${response.status}`);
+			return null;
+		}
+
+		try {
+			const parsed: AssessmentFeedbackResponse = JSON.parse(response.data);
+
+			return parsed;
+		} catch (_err) {
+			const err = _err as AxiosError;
+			throw new Error(`Failed to parse assessment feedback response from url: ${url}, err: ${err.message}`);
 		}
 	}
 

@@ -133,13 +133,56 @@ export type AppState = {
 	isProfileMenuActive: boolean,
 	numberOfNewMessages: number,
 	settings: Settings,
+	assessmentFeedbacks: AssessmentFeedback[],
 };
 
 export type ActionData = {
 	popupid?: string,
-}
+};
 
 export type DateDisplay = {
 	date: string,
 	display: string
 };
+
+export type AssessmentFeedbackResponse = {
+	[assessmentLabel: string]: {
+		[index: string]: {
+			[instrumentId: string]: {
+				'answers/sums': {
+					sum: number,
+				} & { [key: string]: number },
+				'answers/items-by-name': {
+					[question: string]: string,
+				},
+			},
+		}
+	}
+};
+
+
+export type AssessmentFeedbackMapping = {
+	name: string,
+	assessmentLabel: string,
+	assessmentIndex?: string,
+	instrumentId: string,
+	questions: ({
+		id: string,
+		text: string,
+	} & { [key: string]: string | number })[],
+};
+
+export type AssessmentFeedbackQuestion = {
+	id: string,
+	text: string,
+	answer: number,
+} & { [key: string]: string | number };
+
+export type AssessmentFeedback = {
+	name: string,
+	assessmentLabel: string,
+	assessmentIndex: string,
+	instrumentId: string,
+	questions: AssessmentFeedbackQuestion[],
+}
+

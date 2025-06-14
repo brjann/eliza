@@ -4,6 +4,7 @@
 
 import bassApi from './bassApi';
 import { APIContent } from '../models';
+import eventBus from '../other/eventBus';
 
 class ContentService {
 	public async getContent(namespaces: string[]): Promise<APIContent> {
@@ -12,6 +13,7 @@ class ContentService {
 
 	public async putContent(data: APIContent) {
 		await bassApi.putContent(data);
+		eventBus.$emit('contentUpdated');
 	}
 }
 

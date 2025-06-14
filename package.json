@@ -9,7 +9,8 @@
     "build:static": "cp -r static/* dist/",
     "build": "npm run build:clean && npm run build:static && npm run build:css && rollup -c --environment BUILD:production",
     "dev:css": "sass src/scss:dist/css --watch",
-    "dev:source": "npm run build:clean && npm run build:static && npm run build:css && rollup -c -w --environment BUILD:development",
+    "dev:source": "npm run build:clean && npm run build:static && npm run build:css && npm run dev:rollup",
+    "dev:rollup": "nodemon -w ./src --ext ts,js --exec \"rollup -c -w --environment BUILD:development\"",
     "dev": "npm run dev:source & npm run dev:css",
     "test": "mocha -r ts-node/register test/**/*.test.ts",
     "test:watch": "nodemon -w ./src -w ./test -e \"ts js\" --exec \"mocha -r ts-node/register test/**/*.test.ts\""
