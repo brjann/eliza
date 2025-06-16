@@ -60,6 +60,10 @@ function questionIdToNumber(id: string): number {
 }
 
 export function getRanked(feedback: AssessmentFeedback, rank: number): AssessmentFeedbackQuestion | null {
+    return getRankedRange(feedback, rank, rank)?.[0] ?? null;
+}
+
+export function getRankedRange(feedback: AssessmentFeedback, rankLow: number, rankHigh: number): AssessmentFeedbackQuestion[] | null {
     const ranked = [...feedback.questions]
         .sort((a, b) => {
             // first sort by answer
@@ -74,11 +78,19 @@ export function getRanked(feedback: AssessmentFeedback, rank: number): Assessmen
             return aIdNum - bIdNum;
         });
 
-    if (rank < 1 || rank > ranked.length) {
+    if (rankLow < 1 || rankLow > ranked.length) {
         return null;
     }
 
-    return ranked[rank - 1];
+    if (rankHigh < 1 || rankHigh > ranked.length) {
+        return null;
+    }
+
+    if (rankLow > rankHigh) {
+        return null;
+    }
+
+    return ranked.slice(rankLow - 1, rankHigh);
 }
 
 export function getRankedValueByKey(feedback: AssessmentFeedback, rank: number, key: keyof AssessmentFeedbackQuestion): string {
@@ -94,5 +106,15 @@ export function getRankedValueByKey(feedback: AssessmentFeedback, rank: number, 
     }
 
     return String(rankedQuestion[key] ?? '');
+}
+
+export function getRankedValuesByKey(feedback: AssessmentFeedback, rankLow: number, rankHigh: number, key: keyof AssessmentFeedbackQuestion): string[] {
+    const rankedQuestions = getRankedRange(feedback, rankLow, rankHigh);
+    if (!rankedQuestions) {
+        console.warn(`No ranked questions found for range: ${rankLow}-${rankHigh}`);
+        return [];
+    }
+
+    return rankedQuestions.map(question => String(question[key] ?? ''));
 }
 

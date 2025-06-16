@@ -1,7 +1,9 @@
+import eventBus from '../other/eventBus';
+
 const template = `
     <div class="multi-select">
         <div
-            v-for="option in parsedOptions"
+            v-for="option in allOptions"
             class="option"
             :class="{ checked: isOptionSelected(option) }"
             @click="toggleOption(option)"
@@ -15,6 +17,7 @@ const template = `
 
 type Data = {
     parsedOptions: string[],
+    refreshKey: number,
 };
 
 export default {
@@ -26,12 +29,25 @@ export default {
         options: {
             type: [String, Array],
             default: ''
-        }
+        },
+        optionsFromAssessment: {
+            type: String,
+            default: '',
+        },
+        assessmentDataKey: {
+            type: String,
+            default: 'text',
+        },
+        assessmentDataIndexRange: {
+            type: String,
+            default: '',
+        },
     },
     template,
     data: (): Data => {
         return {
             parsedOptions: [],
+            refreshKey: 0,
         }
     },
     created() {
@@ -89,9 +105,37 @@ export default {
             // Convert to string if needed
             const typedValue = Array.isArray(thatAny.value) ? asArray : JSON.stringify(asArray);
             thatAny.$emit('input', typedValue);
+        },
+        onAssessmentFeedbackUpdated(): void {
+            const that = this as unknown as Data;
+            that.refreshKey += 1; // Trigger re-render
+        },
+        getOptionsFromAssessment(): string[] {
+            const thatAny = this as any;
+
+            if (!thatAny.optionsFromAssessment) return [];
+
+            const [indexLow, indexHigh] = thatAny.assessmentDataIndexRange.split(',');
+
+            return thatAny.$store.getters.getAssessmentValues(thatAny.optionsFromAssessment, thatAny.assessmentDataKey, indexLow, indexHigh);
         }
     },
     computed: {
+        allOptions(): string[] {
+            const that = this as unknown as Data;
+            const thatAny = this as any;
+
+            that.refreshKey; // Access to trigger re-render
+
+            const optionsFromAssessment = thatAny.getOptionsFromAssessment();
+
+            const allOptions = [
+                ...that.parsedOptions,
+                ...optionsFromAssessment,
+            ];
+
+            return allOptions;
+        },
     },
     components: {
     },

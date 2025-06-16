@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
 import { AssessmentFeedback, AssessmentFeedbackMapping, AssessmentFeedbackResponse } from '../src/models';
-import { assembleAssessmentFeedback, getRanked, getRankedValueByKey } from '../src/other/assessmentFeedback';
+import { assembleAssessmentFeedback, getRanked, getRankedRange, getRankedValueByKey, getRankedValuesByKey } from '../src/other/assessmentFeedback';
 
 describe('AssessmentFeedback - assembleAssessmentFeedback', () => {
 	it('combines mapping and response from API', () => {
@@ -114,6 +114,48 @@ describe('AssessmentFeedback - getRanked', () => {
 	});
 });
 
+describe('AssessmentFeedback - getRankedRange', () => {
+	const feedbackResult: AssessmentFeedback = {
+		name: 'test',
+		assessmentLabel: 'test-assessment',
+		assessmentIndex: '1',
+		instrumentId: 'test-instrument',
+		questions: [
+			{ id: '3a', text: 'Question 3', answer: 5 },
+			{ id: '1b', text: 'Question 1', answer: 2 },
+			{ id: '2b', text: 'Question 2', answer: 4 },
+		],
+	};
+
+	it('returns range within ranks', () => {
+		expect(getRankedRange(feedbackResult, 1, 2)).to.deep.equal([
+			{ id: '3a', text: 'Question 3', answer: 5 },
+			{ id: '2b', text: 'Question 2', answer: 4 },
+		]);
+	});
+
+	it('returns the whole range of ranks', () => {
+		expect(getRankedRange(feedbackResult, 1, 3)).to.deep.equal([
+			{ id: '3a', text: 'Question 3', answer: 5 },
+			{ id: '2b', text: 'Question 2', answer: 4 },
+			{ id: '1b', text: 'Question 1', answer: 2 },
+		]);
+	});
+
+	it('returns single item', () => {
+		expect(getRankedRange(feedbackResult, 2, 2)).to.deep.equal([
+			{ id: '2b', text: 'Question 2', answer: 4 },
+		]);
+	});
+
+	it('returns null on bad ranges', () => {
+		expect(getRankedRange(feedbackResult, 3, 2)).to.equal(null);
+		expect(getRankedRange(feedbackResult, -1, 2)).to.equal(null);
+		expect(getRankedRange(feedbackResult, 1, -1)).to.equal(null);
+		expect(getRankedRange(feedbackResult, 1, 4)).to.equal(null);
+	});
+});
+
 describe('AssessmentFeedback - getRankedValueByKey', () => {
 	const feedbackResult: AssessmentFeedback = {
 		name: 'test',
@@ -140,3 +182,28 @@ describe('AssessmentFeedback - getRankedValueByKey', () => {
 	});
 });
 
+describe('AssessmentFeedback - getRankedValuesByKey', () => {
+	const feedbackResult: AssessmentFeedback = {
+		name: 'test',
+		assessmentLabel: 'test-assessment',
+		assessmentIndex: '1',
+		instrumentId: 'test-instrument',
+		questions: [
+			{ id: '3a', text: 'Question 3', answer: 5 },
+			{ id: '1b', text: 'Question 1', answer: 2 },
+			{ id: '2b', text: 'Question 2', answer: 4 },
+		],
+	};
+
+	it('returns text ranked range', () => {
+		expect(getRankedValuesByKey(feedbackResult, 1, 2, 'text')).to.deep.equal(['Question 3', 'Question 2']);
+	});
+
+	it('returns answer ranked range', () => {
+		expect(getRankedValuesByKey(feedbackResult, 1, 2, 'answer')).to.deep.equal(['5', '4']);
+	});
+
+	it('returns empty string for unkown kew', () => {
+		expect(getRankedValuesByKey(feedbackResult, 1, 2, 'asdfa')).to.deep.equal(['', '']);
+	});
+});

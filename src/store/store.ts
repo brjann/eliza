@@ -19,7 +19,7 @@ import worksheetsService from '../services/worksheetsService';
 import { TranslationKey } from '../models/translation';
 import { setStore } from '../other/utils';
 import _ from 'lodash';
-import { assembleAssessmentFeedback, getRankedValueByKey } from '../other/assessmentFeedback';
+import { assembleAssessmentFeedback, getRankedValueByKey, getRankedValuesByKey } from '../other/assessmentFeedback';
 
 Vue.use(Vuex);
 
@@ -105,32 +105,54 @@ const store = new Vuex.Store({
                 return '';
             }
 
+            return getRankedValueByKey(assessment, indexAsRank, dataKey as keyof AssessmentFeedbackQuestion);
+        },
+        getAssessmentValues: state => (assessmentId: string, dataKey: string, dataIndexLow: string, dataIndexHigh: string): string[] => {
+            const assessment = state.assessmentFeedbacks.find(a => a.name === assessmentId);
+            const indexLowAsRank = parseInt(dataIndexLow, 10) + 1;
+            const indexHighAsRank = parseInt(dataIndexHigh, 10) + 1;
+
+            if (!assessment) {
+                console.warn(`No assessment found with id: ${assessmentId}`);
+                return [];
+            }
+
             if (!dataKey) {
                 console.warn(`No data key provided for assessment: ${assessmentId}`);
-                return '';
+                return [];
             }
 
-            if (!dataIndex) {
-                console.warn(`No data index provided for assessment: ${assessmentId}`);
-                return '';
+            if (indexLowAsRank < 1) {
+                console.warn(`Invalid data index low: ${dataIndexLow} for assessment: ${assessmentId}`);
+                return [];
             }
 
-            if (indexAsRank < 1) {
-                console.warn(`Invalid data index: ${dataIndex} for assessment: ${assessmentId}`);
-                return '';
+            if (indexHighAsRank < 1) {
+                console.warn(`Invalid data index high: ${dataIndexHigh} for assessment: ${assessmentId}`);
+                return [];
             }
 
-            if (indexAsRank > assessment.questions.length) {
-                console.warn(`Data index: ${dataIndex} exceeds number of questions in assessment: ${assessmentId}`);
-                return '';
+            if (indexLowAsRank > assessment.questions.length) {
+                console.warn(`Data index low: ${dataIndexLow} exceeds number of questions in assessment: ${assessmentId}`);
+                return [];
+            }
+
+            if (indexHighAsRank > assessment.questions.length) {
+                console.warn(`Data index high: ${dataIndexHigh} exceeds number of questions in assessment: ${assessmentId}`);
+                return [];
+            }
+
+            if (indexLowAsRank > indexHighAsRank) {
+                console.warn(`Data index low: ${dataIndexLow} is greater than data index high: ${dataIndexHigh} for assessment: ${assessmentId}`);
+                return [];
             }
 
             if (!assessment.questions?.[0].hasOwnProperty(dataKey)) {
                 console.warn(`Data key: ${dataKey} does not exist in assessment: ${assessmentId}`);
-                return '';
+                return [];
             }
 
-            return getRankedValueByKey(assessment, indexAsRank, dataKey as keyof typeof assessment.questions[0]);
+            return getRankedValuesByKey(assessment, indexLowAsRank, indexHighAsRank, dataKey as keyof typeof assessment.questions[0]);
         },
     },
     mutations: {
