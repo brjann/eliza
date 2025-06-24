@@ -25,7 +25,7 @@ export default {
 		},
 		textareaRows: {
 			type: String,
-			default: 3,
+			default: "3",
 		},
 	},
 	template,
