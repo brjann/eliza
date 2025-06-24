@@ -10,10 +10,6 @@ type Data = {
 
 export default {
     props: {
-        value: {
-            type: [String, Array],
-            default: '',
-        },
         dataFromAssessment: String,
         dataKey: String,
         dataIndex: String,

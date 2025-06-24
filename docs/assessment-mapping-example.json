@@ -1,0 +1,339 @@
+{
+  "name": "my-assessment",
+  "assessmentLabel": "ST",
+  "instrumentId": "586623",
+  "questions": [
+    {
+      "id": "1a",
+      "text": "Folk kommer att tvivla på min förmåga eftersom jag stammar.",
+      "example1": "Exempel hämtat från mappningen för 1a om att folk kommer att tvivla på min förmåga eftersom jag stammar.",
+      "example2": "Exempel 2 hämtat från mappningen för 1a om att folk kommer att tvivla på min förmåga eftersom jag stammar."
+    },
+    {
+      "id": "2a",
+      "text": "Det är omöjligt att verkligen lyckas i livet om man stammar.",
+      "example1": ""
+    },
+    {
+      "id": "3a",
+      "text": "Jag kommer inte att kunna behålla ett jobb om jag stammar.",
+      "example1": "Exempel hämtat från mappningen för 3a om att inte kunna behålla ett job",
+      "example2": "Exempel 2 hämtat från mappningen för 3a om att inte kunna behålla ett job"
+    },
+    {
+      "id": "4a",
+      "text": "Det är mitt eget fel — jag borde kunna kontrollera min stamning.",
+      "example1": ""
+    },
+    {
+      "id": "5a",
+      "text": "Jag är en svag person eftersom jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "6a",
+      "text": "Ingen kommer att tycka om mig om jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "7a",
+      "text": "Jag kanske kommer att stamma.",
+      "example1": ""
+    },
+    {
+      "id": "8a",
+      "text": "Folk fokuserar på varje ord jag säger.",
+      "example1": ""
+    },
+    {
+      "id": "9a",
+      "text": "Jag är inkompetent.",
+      "example1": ""
+    },
+    {
+      "id": "10a",
+      "text": "Ingen kan älska en som stammar.",
+      "example1": ""
+    },
+    {
+      "id": "11a",
+      "text": "Jag kommer att stamma.",
+      "example1": ""
+    },
+    {
+      "id": "12a",
+      "text": "Alla i rummet kommer att höra mig stamma.",
+      "example1": ""
+    },
+    {
+      "id": "13a",
+      "text": "Jag är dum.",
+      "example1": ""
+    },
+    {
+      "id": "14a",
+      "text": "Andra kommer att tycka att jag är dum om jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "15a",
+      "text": "Jag kommer aldrig att bli framgångsrik på grund av min stamning",
+      "example1": ""
+    },
+    {
+      "id": "16a",
+      "text": "Jag kommer inte att kunna svara på deras frågor.",
+      "example1": ""
+    },
+    {
+      "id": "17a",
+      "text": "Jag är hopplös.",
+      "example1": ""
+    },
+    {
+      "id": "18a",
+      "text": "Jag är inte till någon nytta på arbetsplatsen.",
+      "example1": ""
+    },
+    {
+      "id": "19a",
+      "text": "Folk kommer att tro att jag är inkompetent eftersom jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "20a",
+      "text": "Jag kommer att bli helt blockerad och inte kunna prata.",
+      "example1": ""
+    },
+    {
+      "id": "21a",
+      "text": "Alla kommer att tycka att jag är en idiot.",
+      "example1": ""
+    },
+    {
+      "id": "22a",
+      "text": "Jag kan inte prata med personer som är i auktoritetsställning.",
+      "example1": ""
+    },
+    {
+      "id": "23a",
+      "text": "Folk kommer att tycka att jag är konstig.",
+      "example1": ""
+    },
+    {
+      "id": "24a",
+      "text": "Folk kommer att tro att jag inte kan prata svenska.",
+      "example1": ""
+    },
+    {
+      "id": "25a",
+      "text": "Ingen skulle vilja ha ett förhållande med en som stammar.",
+      "example1": ""
+    },
+    {
+      "id": "26a",
+      "text": "Jag kan inte tänka klara tankar eftersom jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "27a",
+      "text": "Jag kan inte prata med personer som är aggressiva.",
+      "example1": ""
+    },
+    {
+      "id": "28a",
+      "text": "Folk kommer att tro att jag inte har några åsikter.",
+      "example1": ""
+    },
+    {
+      "id": "29a",
+      "text": "Folk kommer att tro att jag är tråkig eftersom jag inte har något att säga.",
+      "example1": ""
+    },
+    {
+      "id": "30a",
+      "text": "Om jag får en blockering kommer folk att tro att jag har en utvecklingsstörning.",
+      "example1": ""
+    },
+    {
+      "id": "31a",
+      "text": "Jag kan inte träffa dessa personer.",
+      "example1": ""
+    },
+    {
+      "id": "32a",
+      "text": "Folk kommer att undra vad det är för fel på mig om jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "33a",
+      "text": "Vad kommer folk att tro om mig om de inte håller med om vad jag säger?",
+      "example1": ""
+    },
+    {
+      "id": "34a",
+      "text": "De flesta ser personer som stammar som mindre kompetenta.",
+      "example1": ""
+    },
+    {
+      "id": "35a",
+      "text": "Jag vill inte gå - folk kommer inte att tycka om mig.",
+      "example1": ""
+    },
+    {
+      "id": "36a",
+      "text": "Mina pauser är för långa - folk kommer att tycka att jag är konstig.",
+      "example1": ""
+    },
+    {
+      "id": "37a",
+      "text": "Folk kommer inte att tycka om mig eftersom jag inte kommer att kunna prata.",
+      "example1": ""
+    },
+    {
+      "id": "38a",
+      "text": "Jag kan inte övertyga människor om någonting som jag säger eftersom jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "39a",
+      "text": "Folk kommer att tänka att jag har en utvecklingsstörning om jag stammar.",
+      "example1": ""
+    },
+    {
+      "id": "40a",
+      "text": "Jag kommer att få en blockering, jag vet att jag kommer få det.",
+      "example1": ""
+    },
+    {
+      "id": "41a",
+      "text": "Jag kommer att göra bort mig.",
+      "example1": ""
+    },
+    {
+      "id": "42a",
+      "text": "Folk blir trötta på att vänta på att jag ska få fram orden.",
+      "example1": ""
+    },
+    {
+      "id": "43a",
+      "text": "Folk borde inte behöva vänta så länge på att jag ska prata.",
+      "example1": ""
+    },
+    {
+      "id": "44a",
+      "text": "Jag får alltid de personer jag pratar med att känna sig obekväma.",
+      "example1": ""
+    },
+    {
+      "id": "45a",
+      "text": "Folk tror att jag döljer något eftersom min stamning låter misstänkt.",
+      "example1": ""
+    },
+    {
+      "id": "46a",
+      "text": "Folk kommer att tycka att jag är värdelös.",
+      "example1": ""
+    },
+    {
+      "id": "47a",
+      "text": "Jag kommer att skämma ut mig.",
+      "example1": ""
+    },
+    {
+      "id": "48a",
+      "text": "Jag kan inte prata med personer som jag tycker är sexuellt attraktiva.",
+      "example1": ""
+    },
+    {
+      "id": "49a",
+      "text": "Ingen kommer att förstå vad jag försöker säga.",
+      "example1": ""
+    },
+    {
+      "id": "50a",
+      "text": "Vad är det för meningen med att ens försöka prata - det blir ändå aldrig rätt.",
+      "example1": ""
+    },
+    {
+      "id": "51a",
+      "text": "Jag kommer inte att kunna säga exakt vad jag vill säga.",
+      "example1": ""
+    },
+    {
+      "id": "52a",
+      "text": "Alla kommer att tro att jag är enfaldig eller dum eftersom jag undviker att använda svåra ord.",
+      "example1": ""
+    },
+    {
+      "id": "53a",
+      "text": "Jag bromsar alla andras konversation.",
+      "example1": ""
+    },
+    {
+      "id": "54a",
+      "text": "Alla hatar när jag börjar prata.",
+      "example1": ""
+    },
+    {
+      "id": "55a",
+      "text": "Jag kan aldrig prata i telefon.",
+      "example1": ""
+    },
+    {
+      "id": "56a",
+      "text": "Jag kommer inte att kunna be om vad jag vill ha.",
+      "example1": ""
+    },
+    {
+      "id": "57a",
+      "text": "Personen i den andra änden av telefonen kommer att lägga på.",
+      "example1": ""
+    },
+    {
+      "id": "58a",
+      "text": "Folk kommer att skratta åt mig.",
+      "example1": ""
+    },
+    {
+      "id": "59a",
+      "text": "Folk kommer att tro att jag är stum.",
+      "example1": ""
+    },
+    {
+      "id": "60a",
+      "text": "Jag kommer aldrig att lyckas få fram poängen – de kommer att missförstå mig.",
+      "example1": ""
+    },
+    {
+      "id": "61a",
+      "text": "Jag kommer inte att kunna lämna något röstmeddelande - det kommer att bli tyst om jag får en blockering.",
+      "example1": ""
+    },
+    {
+      "id": "62a",
+      "text": "De kommer att tro att jag busringer om jag får en blockering.",
+      "example1": ""
+    },
+    {
+      "id": "63a",
+      "text": "Jag kommer inte att kunna säga \"hej\" när jag svarar i telefonen.",
+      "example1": ""
+    },
+    {
+      "id": "64a",
+      "text": "Personer som stammar är dumma.",
+      "example1": ""
+    },
+    {
+      "id": "65a",
+      "text": "Personer som stammar är inkompetenta.",
+      "example1": ""
+    },
+    {
+      "id": "66a",
+      "text": "Personer som stammar är tråkiga.",
+      "example1": ""
+    }
+  ]
+}

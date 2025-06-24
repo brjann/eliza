@@ -1620,7 +1620,7 @@ Samtliga texter som visas i övningen kan konfigureras genom att sätta attribut
 </journal>
 ```
 
-# Dynamiskt applikationsinnehåll
+# Speciellt applikationsinnehåll
 Visst innehåll som t.ex. "Min sida" går att styra genom att i BASS skapa en modul med taggen "eliza-special-content" och sedan arbetsblad i den modulen med specifika taggar.
 
 Innehållet i arbetsbladen specifieras precis på samma sätt som för vanliga övningar.
@@ -2053,6 +2053,51 @@ Nedan följer exempel på de texter som är konfigurerbara:
 }
 ```
 
+## Mappning mot Instrument i BASS
+Resultat från "assessments" och "instruments" kan hämtas från BASS. För att peka ut en assessment och dess innehåll så
+behöver en mappning göras i ett arbetsblad med taggen ```eliza-assessment-mapping``` och läggas till i modulen med taggen ```eliza-special-content```.
+Flera arbetsblad med taggen kan läggas till för att skapa mappningar mot flera olika assessments och instrument.
+
+Exempel på modulen `eliza-special-content` när ett arbetsblad med mappning har lagts till:
+![Eliza Special Content](/docs/img/eliza-special-content.png)
+
+Exempel på arbetsblad med mappning:
+![Instrument mapping](/docs/img/assessment-mapping.png)
+
+Innehållet i arbetsbladet är en JSON-struktur som innehåller information som pekar ut en viss assessment och instrument i BASS,
+samt dymamisk information om varje fråga i instrumentet. Den dynamiska informationen är typisk texten för själva frågan då den
+informationen inte går att hämta från BASS. Man ger också mappningen ett namn som kommer användas i arbetsbladen för att hämta
+rangordnade resultat från instrumenten.
+
+Det är inte helt enkelt att jobba med en stor JSON-struktur direkt i BASS så det rekommenderas att använda lämpligt verktyg som
+t.ex. VS Code eller liknande editor (det finns också ett par online-verktyg, t.ex: https://jsoneditoronline.org/)
+
+`assessmentLabel` och `instrumentId` är de två fält som knyter mot BASS och används för att hämta rätt assessment och instrument.
+Värdena för dessa fält kan hittas i BASS:
+- `instrumentId` hittas under "Instruments", `Id`-kolumnen i tabellen.
+- `assessmentLabel` hittas under "Assessments" (efter att projekt är valt), editera en assessment och titta på fältet `Custom label` i formuläret.
+
+Kolla med Brjann om du behöver hjälp med att hitta rätt värden.
+
+Exempel på mappning:
+```json
+{
+    "name": "my-assessment",
+    "assessmentLabel": "ST",
+    "instrumentId": "586623",
+    "questions": [
+	{
+	    "id": "1a",
+	    "text": "Folk kommer att tvivla på min förmåga eftersom jag stammar.",
+	    "example1": "Vaje nyckel i objektet här är dynamiskt och kommer att kunna hämtas från arbetsbladen",
+	    "example2": "Exempel 2 hämtat från mappningen för 1a om att folk kommer att tvivla på min förmåga eftersom jag stammar."
+	}
+    ]
+}
+```
+
+En större .json-fil med exempel på mappning från ett riktigt instrument kan hittas [här](/docs/assessment-mapping-example.json).
+
 # Rapporeringsverktyg
 Det finns möjlighet att skapa en rapport utifrån en databas-dump-fil (*Brjann vet hur man når verktyget och han ordnar även dump-filen*).
 
@@ -2103,3 +2148,64 @@ Om användaren däremot inte har fyllt i rutan så skulle det se ut på följand
 | xxx         | 1             | 0                         |
 
 Man kan på så vis använda dessa input-kolumner i datan till att lista ut hur många problem som t.ex. har en beskrivning, ett mål, en utvärdering etc.
+
+# Jobba med resultat från Instrument från BASS
+Det finns möjlighet att hämta resultat från "instrument" och "assessments" ifrån BASS och presentera dessa i Eliza.
+För att mappa mot ett visst instrument/assessment och skapa information knutet till varje fråga så måste en mappning
+skapas, se avsnittet [Mappning mot Instrument i BASS](#mappning-mot-instrument-i-bass) ovan.
+
+Efter att en mappning har skapas så kan rangordnade resultat från instrumenten hämnas i ett arbetsblad genom att använda elementet `<dataview>`.
+Följande attribut kan sättas på `<dataview>`:
+
+| Attribut | Beskrivning |
+| -------- | ----------- |
+| data-from-assessment | Namnet på den instrument/assessment-mappning som skapats i arbetsblad med taggen `eliza-assessment-mapping`. |
+| data-key | Namnet på det dynamiska fält i mappningen som skall visas. T.ex. `text` eller `example1` från mappningen ovan. |
+| data-index | Indexet för det rangordnade resultatet från instrumentet som skall visas. Indexet börjar på 0 och räknas upp för varje rangordnat resultat. T.ex. den fråga med högst poäng från instrumentet har index 0, den med näst högst poäng har index 1 etc. Svar med samma poäng sorteras i andra hand på den ordning i instrumentet som dom kommer där en tidigare fråga rankas högre. |
+
+Exempel:
+
+```html
+**Den fråga du gav högst poäng i undersökningen:**
+<dataview 
+	data-from-assessment="my-assessment"
+	data-key="text"
+	data-index="0"
+></dataview>
+
+**Ett exempel från den fråga du gav högst poäng i undersökningen:**
+<dataview 
+	data-from-assessment="my-assessment"
+	data-key="example1"
+	data-index="0"
+></dataview>
+
+**Den fråga du gav näst högst poäng i undersökningen:**
+<dataview 
+	data-from-assessment="my-assessment"
+	data-key="text"
+	data-index="1"
+></dataview>
+```
+
+För att välja en eller flera alternativ från ett rangordnat resultat så kan `<multi-select>` användas.
+
+Exempel:
+```html
+<multi-select
+    class="single-column"
+    name="tanke1"
+    options-from-assessment="my-assessment"
+    assessment-data-key="text"
+    assessment-data-index-range="0,4"
+></multi-select>
+```
+
+Det valda alternativet kan sedan visas som tidigare med `data-from-namespace` i `<input>`:
+
+TODO: Det kommer även gå att visa resultatet som ren text, utan `<input>` .
+
+```html
+<input data-from-namespace="valavtankar22" name="tanke1"></input>
+```
+

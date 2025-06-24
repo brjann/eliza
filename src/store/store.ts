@@ -220,18 +220,18 @@ const store = new Vuex.Store({
                 }
 
                 // Load assessment feedback maps
-                const assessmentFeedbackWsInfo = specialModule.worksheets.find(ws => ws.tags.includes('eliza-assessment-feedback'));
-                if (assessmentFeedbackWsInfo) {
-                    try {
-                        const assessmentFeedbackWs = await worksheetsService.getById(assessmentFeedbackWsInfo.moduleId, assessmentFeedbackWsInfo.id);
-                        const mappings: AssessmentFeedbackMapping[] = JSON.parse(assessmentFeedbackWs.text);
+                const assessmentWsMappings = specialModule.worksheets.filter(ws => ws.tags.includes('eliza-assessment-mapping'));
+                if (assessmentWsMappings && assessmentWsMappings.length) {
+                    for (const assessmentFeedbackWsInfo of assessmentWsMappings) {
+                        try {
+                            const assessmentFeedbackWs = await worksheetsService.getById(assessmentFeedbackWsInfo.moduleId, assessmentFeedbackWsInfo.id);
+                            const mapping: AssessmentFeedbackMapping = JSON.parse(assessmentFeedbackWs.text);
 
-                        for (const mapping of mappings) {
                             context.dispatch('loadAssessmentFeedback', { mapping });
+                        } catch (_err) {
+                            const err = _err as Error;
+                            console.error(`Failed get assessment feedback mapping from worksheet with tag "eliza-assessment-mapping", err: ${err.message}`);
                         }
-                    } catch (_err) {
-                        const err = _err as Error;
-                        console.error(`Failed get assessment feedback mappings from worksheet with tag "eliza-assessment-feedback", err: ${err.message}`);
                     }
                 }
             }
