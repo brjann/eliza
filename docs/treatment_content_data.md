@@ -217,6 +217,13 @@ Man kan visa ett inputfält från en annan övning, för att göra detta så sä
 <textarea rows="5" name="problemlista" data-from-namespace="safungerardet"></textarea>
 ```
 
+Man kan också använda det den mer generella komponenten ```<dataview>``` vilket dyker upp som vanlig
+löpande text och inte som ett input-fält. Denna text kan också formatteras med class-attributet för
+att få olika utseenden. Exempel:
+
+```html
+<dataview data-from-namespace="safungerardet" data-key="problemlista" class="text-success"></dataview>
+
 ### Val av flera alternativ
 
 För att skapa en lista med val där användaren kan välja flera av alternativen så kan ```<multi-select>``` användas.

@@ -1,7 +1,6 @@
 import contentService from '../services/contentService';
 import eventBus from '../other/eventBus';
-import { createWorksheetContentKey, defaultInstanceId } from '../other/utils';
-import { FormDataPrefix } from '../models';
+import { defaultInstanceId } from '../other/utils';
 
 const template = /*html*/`
 <div class="linked-input">
@@ -36,33 +35,23 @@ export default {
 	},
 	methods: {
 		async loadValue() {
-			const that = this as unknown as Data;
 			const thatAny = this as any;
-			const content = await contentService.getContent([thatAny.namespace]) || {};
-			const contentData = content[thatAny.namespace] || {};
+			const values = (await contentService.getFormFields(thatAny.namespace, thatAny.name, thatAny.instanceId))
+				.map(val => {
+					try {
+						const parsed = JSON.parse(val);
+						if (Array.isArray(parsed)) {
+							return parsed.join('\n');
+						}
 
-			const names: string[] = thatAny.name.split(',').map((n: string) => n.trim());
-			const expectedNames = names.map(name => `${FormDataPrefix}${name}`);
-
-			const contentKey = createWorksheetContentKey(thatAny.instanceId);
-			if (contentData[contentKey]) {
-				let instanceData: any = {};
-				try {
-					instanceData = JSON.parse(contentData[contentKey]);
-				} catch (err) {
-					console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
-				}
-
-				const values = [];
-				const instanceDataKeys = Object.keys(instanceData);
-				for (const expectedName of expectedNames) {
-					if (instanceDataKeys.includes(expectedName)) {
-						values.push(instanceData[expectedName]);
+						return parsed;
 					}
-				}
+					catch (err) {
+						return val;
+					}
+				});
 
-				that.value = values.join('\n');
-			}
+			thatAny.value = values.join('\n');
 		}
 	},
 	async created() {
