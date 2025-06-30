@@ -2406,6 +2406,11 @@ div.bubble.collapsable:first-child {
 		color: $white;
 	}
 
+	.option.non-selectable {
+		color: $grey-medium-bright;
+		cursor: not-allowed;
+	}
+
 	.icon {
 		margin-right: 0.5rem;
 		width: 1.8rem;

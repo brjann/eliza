@@ -1,11 +1,9 @@
-import eventBus from '../other/eventBus';
-
 const template = `
     <div class="multi-select">
         <div
             v-for="option in allOptions"
             class="option"
-            :class="{ checked: isOptionSelected(option) }"
+            :class="{ checked: isOptionSelected(option), 'non-selectable': !isOptionSelected(option) && !canSelectMore }"
             @click="toggleOption(option)"
         >
             <img v-if="isOptionSelected(option)" class="icon" src="icons/checkWhite.svg"/>
@@ -41,6 +39,10 @@ export default {
         assessmentDataIndexRange: {
             type: String,
             default: '',
+        },
+        max: {
+            type: String,
+            default: 0,
         },
     },
     template,
@@ -99,6 +101,10 @@ export default {
             if (existingIndex !== -1) {
                 asArray.splice(existingIndex, 1);
             } else {
+                if (!thatAny.canSelectMore) {
+                    return;
+                }
+
                 asArray.push(option);
             }
 
@@ -136,6 +142,12 @@ export default {
 
             return allOptions;
         },
+        canSelectMore(): boolean {
+            const thatAny = this as any;
+            const asArray = thatAny.valueAsArray();
+
+            return (Number(thatAny.max) === 0 || asArray.length < Number(thatAny.max));
+        }
     },
     components: {
     },
