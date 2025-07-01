@@ -37,6 +37,7 @@ import { logout, createWorksheetContentKey, getTagValue } from '../other/utils';
 
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
+import inputValidator from '../other/inputValidator';
 
 Vue.use(VueScrollTo);
 
@@ -48,7 +49,7 @@ type Metadata = {
 
 type WorksheetData = {
 	formData: any;
-	formDataInvalid: any;
+	formDataInvalid: Map<string, 'NoValue' | 'Invalid' | 'Valid'>;
 	sectionCount: number;
 	sectionIndex: number;
 	sectionViewIndex: number;
@@ -314,9 +315,7 @@ function getWorksheetComponent() {
 				that.formDataInvalid = {};
 				if (actionData.validate) {
 					actionData.validate.split(',').forEach((inputName: string) => {
-						if (!that.validateInput(inputName)) {
-							that.formDataInvalid[inputName] = true;
-						}
+						that.validateInput(inputName);
 					});
 				}
 
@@ -333,10 +332,21 @@ function getWorksheetComponent() {
 					// VueScrollTo.scrollTo(`#${Object.keys(that.formDataInvalid)[0]}`, 500, { container: '#content', force: true });
 				}
 			},
-			validateInput(inputName: string): boolean {
+			validateInput(inputName: string): void {
 				const that = this as any;
 
-				return that.formData[inputName] && that.formData[inputName].trim().length;
+				const customIsValid = inputValidator.validate(that.worksheet.namespace, inputName, that.formData[inputName]);
+
+				// invalid input handled by each component, don't do anything more here
+				if (!customIsValid) {
+					that.formDataInvalid[inputName] = 'Invalid';
+					return;
+				}
+
+				const hasValue = that.formData[inputName] && that.formData[inputName].trim().length;
+				if (!hasValue) {
+					that.formDataInvalid[inputName] = 'NoValue';
+				}
 			},
 			async action_save() {
 				const that = this as unknown as WorksheetData;
@@ -636,7 +646,7 @@ const wrapperComponent = {
 		// Create new instance if not specified
 		this.currentInstanceId = instanceId || uuid.v4();
 
-		const [namespaceProgressData, progressData] = await	Promise.all([
+		const [namespaceProgressData, progressData] = await Promise.all([
 			progressDataService.getNamespaceProgressData(this.worksheet),
 			progressDataService.getInstance(this.worksheet, this.instanceId)
 		]);
@@ -658,7 +668,7 @@ const wrapperComponent = {
 				this.instanceName = `v.${DateTime.local().weekNumber}`;
 			} else {
 				const locale = thatAny.$store.getters.getLocale();
-				this.instanceName = DateTime.local().toLocaleString({locale, day: 'numeric', month: 'short', year: 'numeric'});
+				this.instanceName = DateTime.local().toLocaleString({ locale, day: 'numeric', month: 'short', year: 'numeric' });
 			}
 		}
 
@@ -691,7 +701,7 @@ const wrapperComponent = {
 
 			if (elName) {
 				this.emptyFormData[elName] = '';
-				this.emptyFormDataInvalid[elName] = false;
+				this.emptyFormDataInvalid[elName] = 'Valid';
 			}
 		}
 

@@ -1,3 +1,5 @@
+import inputValidator from "../other/inputValidator";
+
 const template = `
     <div class="multi-select">
         <div
@@ -10,16 +12,25 @@ const template = `
             <img v-else class="icon" src="icons/problemsolving/checkInactive.svg"/>
             <span class="align-middle">{{ option }}</span>
         </div>
+        <div class="validation-error text-danger small" v-if="isInvalid">
+            {{ displayLabelLessThanMin }}
+        </div>
     </div>
 `;
 
 type Data = {
     parsedOptions: string[],
     refreshKey: number,
+    isInvalid: boolean,
 };
 
 export default {
     props: {
+        name: {
+            type: String,
+            default: '',
+        },
+        namespace: String,
         value: {
             type: [String, Array],
             default: '',
@@ -44,12 +55,21 @@ export default {
             type: String,
             default: '0',
         },
+        min: {
+            type: String,
+            default: '0',
+        },
+        labelLessThanMin: {
+            type: String,
+            default: 'Välj åtminstone {} alternativ',
+        },
     },
     template,
     data: (): Data => {
         return {
             parsedOptions: [],
             refreshKey: 0,
+            isInvalid: false,
         }
     },
     created() {
@@ -65,10 +85,47 @@ export default {
                 console.log(`Failed to parse multi-select options: ${thatAny.options}`);
             }
         }
+
+        if (thatAny.min != '0' || thatAny.max != '0') {
+            inputValidator.register(thatAny.namespace, thatAny.name, (formDataValue: string) => {
+                try {
+                    const parsed = JSON.parse(formDataValue);
+                    if (!Array.isArray(parsed)) {
+                        console.log(`Multi-select value is not an array: ${formDataValue}`);
+                        that.isInvalid = true;
+                        return false;
+                    }
+
+                    if (thatAny.max !== '0' && parsed.length > Number(thatAny.max)) {
+                        console.log(`Multi-select value exceeds max length: ${formDataValue}`);
+                        that.isInvalid = true;
+                        return false;
+                    }
+
+                    if (thatAny.min !== '0' && parsed.length < Number(thatAny.min)) {
+                        console.log(`Multi-select value is below min length: ${formDataValue}`);
+                        that.isInvalid = true;
+                        return false;
+                    }
+                } catch (err) {
+                    console.log(`Failed to parse multi-select value: ${formDataValue}, error: ${err}`);
+                    that.isInvalid = true;
+                    return false;
+                }
+
+                that.isInvalid = false;
+                return true;
+            });
+        }
     },
     mounted() {
     },
     destroyed() {
+        const thatAny = this as any;
+
+        if (thatAny.min != '0' || thatAny.max != '0') {
+            inputValidator.deregister(thatAny.namespace, thatAny.name);
+        }
     },
     methods: {
         valueAsArray(): string[] {
@@ -147,7 +204,13 @@ export default {
             const asArray = thatAny.valueAsArray();
 
             return (Number(thatAny.max) === 0 || asArray.length < Number(thatAny.max));
-        }
+        },
+        displayLabelLessThanMin(): string {
+            const thatAny = this as any;
+
+            const label = thatAny.labelLessThanMin.replace('{}', thatAny.min);
+            return label;
+        },
     },
     components: {
     },

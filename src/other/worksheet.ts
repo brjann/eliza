@@ -105,7 +105,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 		container.childNodes.forEach((carouselTitleElement, sectionIndex) => {
 			if (carouselTitle) return;
 
-			if(carouselTitleElement.nodeName === 'H1') {
+			if (carouselTitleElement.nodeName === 'H1') {
 				carouselTitle = carouselTitleElement.textContent || '';
 			} else if (carouselTitleElement.nodeName === 'SECTION') {
 				const sectionElement = carouselTitleElement as HTMLDivElement;
@@ -195,7 +195,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 			transition.appendChild(sectionDiv);
 
 			sectionsContainer.appendChild(transition);
-			 ++sectionIndex;
+			++sectionIndex;
 		});
 
 		// Desktop navigation (next)
@@ -231,7 +231,7 @@ function formatWorksheetText(worksheet: WorksheetDetails, flavour: string, insta
 				// Section view index
 				const sectionViewIndex = sectionEl.hasAttribute('separate-view') ? currentSectionViewIndex++ : defaultSectionViewIndex;
 
-				const cardClassList = [ 'card', 'container', 'position-relative' ];
+				const cardClassList = ['card', 'container', 'position-relative'];
 				if (sectionEl.hasAttribute('grey')) {
 					cardClassList.push('bg-c-grey-bright');
 				}
@@ -354,7 +354,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		// Bind forms to formdata
 		if (name) {
 			inputElement.id = name;
-			inputElement.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${name}'] }`);
+			inputElement.setAttribute('v-bind:class', `{ 'invalid-input': formDataInvalid['${name}'] === 'NoValue' }`);
 			inputElement.setAttribute('v-bind:value', 'formData[\'' + name + '\']');
 
 			if (isNativeInput(inputElement)) {
@@ -494,6 +494,9 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 
 		const node = childNode as HTMLElement;
 
+		// Always set namespace
+		node.setAttribute('namespace', worksheet.namespace);
+
 		if (node.nodeName === 'INPUT') {
 			const typeAttr = node.attributes.getNamedItem('type');
 
@@ -544,7 +547,6 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'ALCOHOL-REGISTER',
 			'JOURNAL'
 		].includes(node.nodeName)) {
-			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);
 			node.setAttribute('section-index', String(sectionIndex));
 

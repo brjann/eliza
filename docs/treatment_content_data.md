@@ -223,12 +223,13 @@ att få olika utseenden. Exempel:
 
 ```html
 <dataview data-from-namespace="safungerardet" data-key="problemlista" class="text-success"></dataview>
+```
 
 ### Val av flera alternativ
 
 För att skapa en lista med val där användaren kan välja flera av alternativen så kan ```<multi-select>``` användas.
 ```html
-<multi-select name="kanslor" class="" max="4">
+<multi-select name="kanslor" class="" min="2" max="4" label-less-than-min="Välj åtminstone {} alternativ">
     <option>Glad</option>
     <option>Ledsen</option>
     <option>Hoppfull</option>
@@ -245,7 +246,9 @@ Följande värden finns för attributet ```class```:
 | class | Beskrivning |
 | -------- | ----------- |
 | ```single-column``` | Lista alla alternativ i en kolumn med full bredd (standard är två kolumner) |
+| ```min``` | Min antal alternativ som kan väljas (standard är 0) |
 | ```max``` | Max antal alternativ som kan väljas (standard är obegränsat) |
+| ```label-less-than-min``` | Text som visas när man inte valt tillräckligt med alternativ. Standard är "Välj åtminstone {} alternativ" |
 
 ## Bilder
 
@@ -2209,11 +2212,10 @@ Exempel:
 ></multi-select>
 ```
 
-Det valda alternativet kan sedan visas som tidigare med `data-from-namespace` i `<input>`:
-
-TODO: Det kommer även gå att visa resultatet som ren text, utan `<input>` .
+Det valda alternativet/alternativen kan sedan visas som tidigare med `data-from-namespace` i `<input>` eller `<dataview>`:
 
 ```html
 <input data-from-namespace="valavtankar22" name="tanke1"></input>
+<dataview data-from-namespace="valavtankar22" data-key="tanke1"></dataview>
 ```
 

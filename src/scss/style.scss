@@ -116,7 +116,7 @@ label {
 
 .invalid-input {
 	border: 1px solid #9b101c !important;
-    background-color: #ffe2e2 !important;
+	background-color: #ffe2e2 !important;
 }
 
 .hidden {
@@ -2414,6 +2414,11 @@ div.bubble.collapsable:first-child {
 	.icon {
 		margin-right: 0.5rem;
 		width: 1.8rem;
+	}
+
+	&.invalid {
+		padding-left: 5px;
+		border-left: 2px solid var(--danger);
 	}
 }
 
