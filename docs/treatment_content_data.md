@@ -217,6 +217,8 @@ Man kan visa ett inputfält från en annan övning, för att göra detta så sä
 <textarea rows="5" name="problemlista" data-from-namespace="safungerardet"></textarea>
 ```
 
+#### Dataview
+
 Man kan också använda det den mer generella komponenten ```<dataview>``` vilket dyker upp som vanlig
 löpande text och inte som ett input-fält. Denna text kan också formatteras med class-attributet för
 att få olika utseenden. Exempel:
@@ -225,8 +227,51 @@ att få olika utseenden. Exempel:
 <dataview data-from-namespace="safungerardet" name="problemlista" class="text-success"></dataview>
 ```
 
-#### Dynamiskt innehåll beroende på input
-Större exempel med `<multi-select>` `<dataview>` och `<case>`:
+Följande attribut kan sättas på `<dataview>`:
+
+| Attribut | Beskrivning |
+| -------- | ----------- |
+| data-from-namespace | Sätts för att hämta input-värde från annat namespace |
+| name | Sätts för att hämta data från input-element (input, textarea, range, multi-select osv) |
+| data-from-assessment | Namnet på den instrument/assessment-mappning som skapats i arbetsblad med taggen `eliza-assessment-mapping`. |
+| data-key | Namnet på det dynamiska fält i mappningen som skall visas. T.ex. `text` eller `example1` från mappningen ovan. |
+| data-index | Indexet för det rangordnade resultatet från instrumentet som skall visas. Indexet börjar på 0 och räknas upp för varje rangordnat resultat. T.ex. den fråga med högst poäng från instrumentet har index 0, den med näst högst poäng har index 1 etc. Svar med samma poäng sorteras i andra hand på den ordning i instrumentet som dom kommer där en tidigare fråga rankas högre. |
+
+##### Vilkorsstyrt innehåll
+`<dataview>` kan kombineras med `<case>` för att visa olika innehåll beroende på värde från input-fält.
+
+Exempel:
+
+```html
+<section>
+    **Välj en av tre**
+
+    <multi-select name="valet" min="1" max="1" class="single-column">
+        <option>Ett</option>
+        <option>Två</option>
+        <option>Tre</option>
+    </multi-select>
+
+    <button data-action="save,next" data-validate="valet">Spara och gå vidare</button>
+</section>
+
+<section>    
+    <dataview name="valet">
+        <case value="Ett">
+            Du valde ett.
+        </case>
+        <case value="Två">
+            Du valde två.
+        </case>
+        <case value="Tre">
+            Du valde tre.
+        </case>
+    </dataview>
+</section>
+
+```
+
+Större exempel av dynamiskt innehåll beroende på input med `<multi-select>` `<dataview>` och `<case>`:
 ```html
 <section>
     <label>**Välj mellan tankar att fokuera extra på**</label>
@@ -2245,15 +2290,6 @@ För att mappa mot ett visst instrument/assessment och skapa information knutet 
 skapas, se avsnittet [Mappning mot Instrument i BASS](#mappning-mot-instrument-i-bass) ovan.
 
 Efter att en mappning har skapas så kan rangordnade resultat från instrumenten hämnas i ett arbetsblad genom att använda elementet `<dataview>`.
-Följande attribut kan sättas på `<dataview>`:
-
-| Attribut | Beskrivning |
-| -------- | ----------- |
-| data-from-namespace | Sätts för att hämta input-värde från annat namespace |
-| name | Sätts för att hämta data från input-element (input, textarea, range, multi-select osv) |
-| data-from-assessment | Namnet på den instrument/assessment-mappning som skapats i arbetsblad med taggen `eliza-assessment-mapping`. |
-| data-key | Namnet på det dynamiska fält i mappningen som skall visas. T.ex. `text` eller `example1` från mappningen ovan. |
-| data-index | Indexet för det rangordnade resultatet från instrumentet som skall visas. Indexet börjar på 0 och räknas upp för varje rangordnat resultat. T.ex. den fråga med högst poäng från instrumentet har index 0, den med näst högst poäng har index 1 etc. Svar med samma poäng sorteras i andra hand på den ordning i instrumentet som dom kommer där en tidigare fråga rankas högre. |
 
 Exempel:
 
