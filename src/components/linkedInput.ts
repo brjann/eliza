@@ -58,10 +58,10 @@ export default {
 		const thatAny = this as any;
 		await thatAny.loadValue();
 
-		eventBus.$on('contentUpdated', thatAny.loadValue);
+		eventBus.$on('formDataUpdated', thatAny.loadValue);
 	},
 	async destroyed() {
 		const thatAny = this as any;
-		eventBus.$off('contentUpdated', thatAny.loadValue);
+		eventBus.$off('formDataUpdated', thatAny.loadValue);
 	},
 };

@@ -222,7 +222,7 @@ löpande text och inte som ett input-fält. Denna text kan också formatteras me
 att få olika utseenden. Exempel:
 
 ```html
-<dataview data-from-namespace="safungerardet" data-key="problemlista" class="text-success"></dataview>
+<dataview data-from-namespace="safungerardet" name="problemlista" class="text-success"></dataview>
 ```
 
 ### Val av flera alternativ

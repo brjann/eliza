@@ -47,7 +47,7 @@ function getDefaultState(): AppState {
         numberOfNewMessages: 0,
         settings: DefaultSettings,
         assessmentFeedbacks: [],
-        assessmentFeedbackMappings: [],
+        currentNamespace: '',
     }
 }
 
@@ -182,6 +182,9 @@ const store = new Vuex.Store({
         updateAssessmentFeedback(state: AppState, feedback: AssessmentFeedback) {
             state.assessmentFeedbacks.push(feedback);
             eventBus.$emit('assessmentFeedbackUpdated', feedback);
+        },
+        updateCurrentNamespace(state: AppState, namespace: string) {
+            state.currentNamespace = namespace;
         },
     },
     actions: {

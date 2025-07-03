@@ -38,6 +38,7 @@ import { logout, createWorksheetContentKey, getTagValue } from '../other/utils';
 // @ts-ignore
 import { mapFields } from 'vuex-map-fields';
 import inputValidator from '../other/inputValidator';
+import formDataStore from '../store/formDataStore';
 
 Vue.use(VueScrollTo);
 
@@ -173,10 +174,14 @@ function getWorksheetComponent() {
 					console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
 				}
 
-				Object.keys(instanceData).forEach(formFieldName => {
-					if (that.worksheet === undefined || !formFieldName.includes(FormDataPrefix)) { return; } // Stoopid TypeScript
-					that.formData[formFieldName.replace(FormDataPrefix, '')] = instanceData[formFieldName];
+				Object.keys(instanceData).forEach(formFieldKey => {
+					if (that.worksheet === undefined || !formFieldKey.includes(FormDataPrefix)) { return; } // Stoopid TypeScript
+					const formFieldName = formFieldKey.replace(FormDataPrefix, '');
+					that.formData[formFieldName] = instanceData[formFieldKey];
+					formDataStore.setValue(formFieldName, instanceData[formFieldKey]);
 				});
+
+				eventBus.$emit('formDataUpdated');
 
 				// Scroll to last section index
 				if (instanceData.currentSectionIndex) {
@@ -353,7 +358,9 @@ function getWorksheetComponent() {
 				const instanceData: any = {};
 
 				// Save form data
+				// TODO: Actually use the store for formData instead of this.formData.. requires some more work though, keep store in sync for now
 				for (const fieldName in that.formData) {
+					formDataStore.setValue(fieldName, that.formData[fieldName]);
 					instanceData[FormDataPrefix + fieldName] = that.formData[fieldName];
 				}
 
@@ -479,6 +486,7 @@ function getWorksheetComponent() {
 				const that = this as unknown as WorksheetData;
 
 				that.formData[inputName] = value;
+				formDataStore.setValue(inputName, value);
 			},
 			onInstanceNameInput(instanceName: string) {
 				const that = this as unknown as WorksheetData;
@@ -640,6 +648,11 @@ const wrapperComponent = {
 		const instanceId = this.$route.params.instanceId || this.instanceId;
 
 		this.worksheet = await worksheetsService.getById(Number(moduleId), Number(worksheetId));
+
+		this.$store.commit('updateCurrentNamespace', this.worksheet.namespace);
+
+		formDataStore.clear();
+		formDataStore.setCurrentNamespace(this.worksheet.namespace);
 
 		this.isSpecialContent = this.$store.getters.isSpecialContent(this.worksheet);
 

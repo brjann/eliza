@@ -17,6 +17,7 @@ import subSection from './subSection';
 import support from './support';
 import treatmentInfo from './treatmentInfo';
 import yesNo from './yesNo';
+import caseEl from './case';
 
 const genericComponents = {
     alert,
@@ -38,6 +39,7 @@ const genericComponents = {
     support,
     treatmentInfo,
     yesNo,
+    case: caseEl,
 }
 
 export default genericComponents;

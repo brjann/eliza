@@ -100,7 +100,7 @@ export function removeIndentation(content: string): string {
 }
 
 export function isMobile(): boolean {
-	if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+	if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
 		return true
 	} else {
 		return false
@@ -170,7 +170,7 @@ export function isoToDateShortMonth(date: string) {
 export function isoToWeekdayDateMonth(date: string) {
 	const dateObj = DateTime.fromISO(date);
 	const locale = storeRef.getters.getLocale();
-	const result = dateObj.toLocaleString({ locale, weekday: 'long', day: 'numeric', month: 'long'});
+	const result = dateObj.toLocaleString({ locale, weekday: 'long', day: 'numeric', month: 'long' });
 	const resultFirstUppercase = result[0].toUpperCase() + result.slice(1);
 
 	return resultFirstUppercase;
@@ -348,7 +348,7 @@ export class DbJsonReader {
 		let line: string | undefined;
 		let jsonStr = '';
 
-		({eof, line} = await this.lineReader.next());
+		({ eof, line } = await this.lineReader.next());
 		while (!eof) {
 			const trimmedLine = line?.trim();
 
@@ -365,14 +365,14 @@ export class DbJsonReader {
 				jsonStr += trimmedLine;
 			}
 
-			({eof, line} = await this.lineReader.next());
+			({ eof, line } = await this.lineReader.next());
 		}
 
 		return { eof: true };
 	}
 }
 
-export function parseContentKey(key: string): { prefix: string, uuid: string} {
+export function parseContentKey(key: string): { prefix: string, uuid: string } {
 	const uuidLength = 36; // eg: '4f23e4e8-12da-4899-9b8b-649737c839ea';
 	const uuidIndex = key.length - uuidLength;
 	let uuid: string = key.substring(uuidIndex);

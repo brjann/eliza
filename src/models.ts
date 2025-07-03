@@ -134,6 +134,7 @@ export type AppState = {
 	numberOfNewMessages: number,
 	settings: Settings,
 	assessmentFeedbacks: AssessmentFeedback[],
+	currentNamespace: string,
 };
 
 export type ActionData = {

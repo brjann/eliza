@@ -54,8 +54,6 @@ const exposureStore = {
             // No instance data to load
             const contentKey = `${exposureContentKeyPrefix}${instanceId}`;
             if (!instanceData || !instanceData[contentKey]) {
-                console.log('New Exposure instance');
-
                 context.commit('setSituations', []);
 
                 eventBus.$emit('exposureStoreLoaded');

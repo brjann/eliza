@@ -485,6 +485,62 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 		msEl.setAttribute('options', `[${options.join(',')}]`);
 	}
 
+	// Link dataview and cases
+	for (const dataviewEl of container.querySelectorAll('dataview')) {
+		const dataview = dataviewEl as HTMLElement;
+
+		// Generate id
+		dataview.id = dataview.id || `id_${uuid.v4()}`;
+
+		// set dataview-id for each case element
+		const cases = dataview.querySelectorAll('case');
+		for (const caseEl of cases) {
+			const caseElement = caseEl as HTMLElement;
+			caseElement.setAttribute('dataview-id', dataview.id);
+		}
+	}
+
+	// Handle inputs
+	for (const inputEl of container.querySelectorAll('input')) {
+		const node = inputEl as HTMLElement;
+		const typeAttr = node.attributes.getNamedItem('type');
+
+		if (typeAttr && typeAttr.nodeValue === 'range') {
+			const rangeNameAttr = node.attributes.getNamedItem('name');
+			const rangeMinAttr = node.attributes.getNamedItem('min');
+			const rangeMaxAttr = node.attributes.getNamedItem('max');
+
+			let rangeName;
+			let rangeMin = '0';
+			let rangeMax = '10';
+
+			let rangeElStr = '';
+
+			if (rangeNameAttr === null) {
+				rangeElStr += 'alert(\'Missing name on an input range\')';
+				continue;
+			} else {
+				rangeName = rangeNameAttr.nodeValue;
+			}
+
+			if (rangeMinAttr !== null) {
+				rangeMin = rangeMinAttr.nodeValue || '0';
+			}
+			if (rangeMaxAttr !== null) {
+				rangeMax = rangeMaxAttr.nodeValue || '10';
+			}
+
+			rangeElStr += /*html*/`<range
+					name="${rangeName}"
+					min="${rangeMin}"
+					max="${rangeMax}"
+					:init-value="formData['${rangeName}']"
+					:form-data="formData"></range>`;
+
+			node.outerHTML = rangeElStr;
+		}
+	}
+
 	// Get all elements and set them to the return string
 	container.childNodes.forEach(childNode => {
 		// Only care about HTML nodes, text nodes here will only be newlines and other whitespaces
@@ -494,45 +550,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 
 		const node = childNode as HTMLElement;
 
-		// Always set namespace
-		node.setAttribute('namespace', worksheet.namespace);
-
-		if (node.nodeName === 'INPUT') {
-			const typeAttr = node.attributes.getNamedItem('type');
-
-			if (typeAttr && typeAttr.nodeValue === 'range') {
-				const rangeNameAttr = node.attributes.getNamedItem('name');
-				const rangeMinAttr = node.attributes.getNamedItem('min');
-				const rangeMaxAttr = node.attributes.getNamedItem('max');
-
-				let rangeName;
-				let rangeMin = '0';
-				let rangeMax = '10';
-
-				if (rangeNameAttr === null) {
-					returnStr += 'alert(\'Missing name on an input range\')';
-					return;
-				} else {
-					rangeName = rangeNameAttr.nodeValue;
-				}
-
-				if (rangeMinAttr !== null) {
-					rangeMin = rangeMinAttr.nodeValue || '0';
-				}
-				if (rangeMaxAttr !== null) {
-					rangeMax = rangeMaxAttr.nodeValue || '10';
-				}
-
-				returnStr += /*html*/`<range
-					name="${rangeName}"
-					min="${rangeMin}"
-					max="${rangeMax}"
-					:init-value="formData['${rangeName}']"
-					:form-data="formData"></range>`;
-			} else {
-				returnStr += node.outerHTML;
-			}
-		} else if ([
+		if ([
 			'PROBLEM-SOLVING',
 			'PROBLEM-SOLVING-LIST',
 			'SLEEP-WINDOW-ESTIMATE',

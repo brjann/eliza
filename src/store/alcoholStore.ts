@@ -63,7 +63,7 @@ const alcoholStore = {
             const end = DateTime.fromISO(getters.endDate);
             const firstOfNowOrEnd = now < end ? now : end;
 
-            let date =  DateTime.fromISO(state.startDate);
+            let date = DateTime.fromISO(state.startDate);
             while (date <= firstOfNowOrEnd) {
                 const isoDate = date.toISODate();
                 if (!state.entries.find(d => d.date === isoDate)) {
@@ -220,7 +220,7 @@ const alcoholStore = {
                 }
 
                 result.push(weekResult);
-                weekStart = weekStart.plus({weeks: 1});
+                weekStart = weekStart.plus({ weeks: 1 });
             }
 
             context.state.weekResults = result.reverse();
@@ -256,7 +256,7 @@ const alcoholStore = {
             // No instance data to load
             const contentKey = `${contentKeyPrefix}${instanceId}`;
             if (!instanceData || !instanceData[contentKey]) {
-                console.log('New Alcohol instance');
+                // console.log('New Alcohol instance');
             } else {
                 try {
                     const state = JSON.parse(instanceData[contentKey]) as unknown as AlcoholState;

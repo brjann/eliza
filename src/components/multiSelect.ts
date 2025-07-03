@@ -1,4 +1,5 @@
 import inputValidator from "../other/inputValidator";
+import { mapFields } from 'vuex-map-fields';
 
 const template = `
     <div class="multi-select">
@@ -30,7 +31,6 @@ export default {
             type: String,
             default: '',
         },
-        namespace: String,
         value: {
             type: [String, Array],
             default: '',
@@ -87,7 +87,7 @@ export default {
         }
 
         if (thatAny.min != '0' || thatAny.max != '0') {
-            inputValidator.register(thatAny.namespace, thatAny.name, (formDataValue: string) => {
+            inputValidator.register(thatAny.currentNamespace, thatAny.name, (formDataValue: string) => {
                 try {
                     const parsed = JSON.parse(formDataValue);
                     if (!Array.isArray(parsed)) {
@@ -124,7 +124,7 @@ export default {
         const thatAny = this as any;
 
         if (thatAny.min != '0' || thatAny.max != '0') {
-            inputValidator.deregister(thatAny.namespace, thatAny.name);
+            inputValidator.deregister(thatAny.currentNamespace, thatAny.name);
         }
     },
     methods: {
@@ -184,6 +184,9 @@ export default {
         }
     },
     computed: {
+        ...mapFields([
+            'currentNamespace',
+        ]),
         allOptions(): string[] {
             const that = this as unknown as Data;
             const thatAny = this as any;

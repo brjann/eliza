@@ -4,7 +4,6 @@
 
 import bassApi from './bassApi';
 import { APIContent, FormDataPrefix } from '../models';
-import eventBus from '../other/eventBus';
 import { createWorksheetContentKey } from '../other/utils';
 
 class ContentService {
@@ -14,7 +13,6 @@ class ContentService {
 
 	public async putContent(data: APIContent) {
 		await bassApi.putContent(data);
-		eventBus.$emit('contentUpdated');
 	}
 
 	public async getFormFields(namespace: string, names: string, instanceId: string): Promise<string[]> {
@@ -45,6 +43,30 @@ class ContentService {
 		}
 
 		return values;
+	}
+
+	public async getNamespaceFormFields(namespace: string, instanceId: string): Promise<Record<string, string>> {
+		const content = await this.getContent([namespace]) || {};
+		const contentData = content[namespace] || {};
+		const contentKey = createWorksheetContentKey(instanceId);
+		const result: Record<string, string> = {};
+
+		if (contentData[contentKey]) {
+			let instanceData: any = {};
+			try {
+				instanceData = JSON.parse(contentData[contentKey]);
+			} catch (err) {
+				console.log('Badly formated instance content data: ' + contentData[contentKey] + ', err: ' + err.message);
+			}
+
+			const instanceDataKeys = Object.keys(instanceData);
+			const formDataKeys = instanceDataKeys.filter(key => key.startsWith(FormDataPrefix));
+			for (const key of formDataKeys) {
+				result[key] = instanceData[key];
+			}
+		}
+
+		return result;
 	}
 }
 
