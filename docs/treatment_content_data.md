@@ -225,6 +225,85 @@ att få olika utseenden. Exempel:
 <dataview data-from-namespace="safungerardet" name="problemlista" class="text-success"></dataview>
 ```
 
+#### Dynamiskt innehåll beroende på input
+Större exempel med `<multi-select>` `<dataview>` och `<case>`:
+```html
+<section>
+    <label>**Välj mellan tankar att fokuera extra på**</label>
+    <multi-select class="single-column" name="tankar" min="1" max="3">
+          <option>Ono</option>
+          <option>Dos</option>
+          <option>Tres</option>
+          <option>En fjärde</option>
+          <option>En femte</option>
+          <option>En sjätte</option>
+    </multi-select>
+    <br>
+    <button data-action="save,next" data-validate="tankar">Spara</button>
+</section>
+
+<section>
+    <label>**Dina tankar**</label>
+    Tankar med index:
+    <dataview name="tankar" data-index="0" label="Val 1: "></dataview>
+    <dataview name="tankar" data-index="1" label="Val 2: "></dataview>
+    <dataview name="tankar" data-index="2" label="Val 3: "></dataview>
+    <p></p>
+    <dataview name="tankar">
+        <case value="Ono">
+            Input knutet till tanke 1: <input type="range" name="tanke1_input"></input>
+        </case>
+        <case value="Dos">
+            Input knutet till tanke 2: <input type="range" name="tanke2_input"></input>
+        </case>
+        <case value="Tres">
+            Input knutet till tanke 3: <input type="range" name="tanke3_input"></input>
+        </case>
+        <case value="En fjärde">
+            Input knutet till tanke 4: <input type="range" name="tanke4_input"></input>
+        </case>
+        <case value="En femte">
+            Input knutet till tanke 5: <input type="range" name="tanke5_input"></input>
+        </case>
+        <case value="En sjätte">
+            Input knutet till tanke 6: <input name="tanke6_input"></input>
+        </case>
+    </dataview>
+
+    <button data-action="save,next">Spara</button>
+</section>
+
+<section>
+    <label>**Dina tankar och dess input**</label>
+    <dataview name="tankar">
+      <case value="Ono">
+        Tanke: 1
+        <dataview name="tanke1_input" label="Input: "></dataview>
+      </case>
+      <case value="Dos">
+        Tanke: 2
+        <dataview name="tanke2_input" label="Input: "></dataview>
+      </case>
+      <case value="Tres">
+        Tanke: 3
+        <dataview name="tanke3_input" label="Input: "></dataview>
+      </case>
+      <case value="En fjärde">
+        Tanke: 4
+        <dataview name="tanke4_input" label="Input: "></dataview>
+      </case>
+      <case value="En femte">
+        Tanke: 5
+        <dataview name="tanke5_input" label="Input: "></dataview>
+      </case>
+      <case value="En sjätte">
+        Tanke: 6
+        <dataview name="tanke6_input" label="Input: "></dataview>
+      </case>
+    </dataview>
+</section>
+```
+
 ### Val av flera alternativ
 
 För att skapa en lista med val där användaren kan välja flera av alternativen så kan ```<multi-select>``` användas.
