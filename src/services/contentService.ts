@@ -62,7 +62,8 @@ class ContentService {
 			const instanceDataKeys = Object.keys(instanceData);
 			const formDataKeys = instanceDataKeys.filter(key => key.startsWith(FormDataPrefix));
 			for (const key of formDataKeys) {
-				result[key] = instanceData[key];
+				const keyWithoutPrefix = key.replace(FormDataPrefix, '');
+				result[keyWithoutPrefix] = instanceData[key];
 			}
 		}
 
