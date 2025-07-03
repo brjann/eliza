@@ -2170,6 +2170,8 @@ Följande attribut kan sättas på `<dataview>`:
 
 | Attribut | Beskrivning |
 | -------- | ----------- |
+| data-from-namespace | Sätts för att hämta input-värde från annat namespace |
+| name | Sätts för att hämta data från input-element (input, textarea, range, multi-select osv) |
 | data-from-assessment | Namnet på den instrument/assessment-mappning som skapats i arbetsblad med taggen `eliza-assessment-mapping`. |
 | data-key | Namnet på det dynamiska fält i mappningen som skall visas. T.ex. `text` eller `example1` från mappningen ovan. |
 | data-index | Indexet för det rangordnade resultatet från instrumentet som skall visas. Indexet börjar på 0 och räknas upp för varje rangordnat resultat. T.ex. den fråga med högst poäng från instrumentet har index 0, den med näst högst poäng har index 1 etc. Svar med samma poäng sorteras i andra hand på den ordning i instrumentet som dom kommer där en tidigare fråga rankas högre. |
