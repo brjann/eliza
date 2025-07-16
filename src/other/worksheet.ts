@@ -565,6 +565,7 @@ function formatSectionContent(content: string, sectionIndex: number, worksheet: 
 			'ALCOHOL-REGISTER',
 			'JOURNAL'
 		].includes(node.nodeName)) {
+			node.setAttribute('namespace', worksheet.namespace);
 			node.setAttribute('instance-id', instanceId);
 			node.setAttribute('section-index', String(sectionIndex));
 
