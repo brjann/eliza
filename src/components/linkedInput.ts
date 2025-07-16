@@ -1,6 +1,7 @@
 import contentService from '../services/contentService';
 import eventBus from '../other/eventBus';
 import { defaultInstanceId } from '../other/utils';
+import formDataStore from '../store/formDataStore';
 
 const template = /*html*/`
 <div class="linked-input">
@@ -34,34 +35,49 @@ export default {
 		};
 	},
 	methods: {
-		async loadValue() {
+		async loadValues(event: { namespace: string, name: string }) {
 			const thatAny = this as any;
-			const values = (await contentService.getFormFields(thatAny.namespace, thatAny.name, thatAny.instanceId))
-				.map(val => {
-					try {
-						const parsed = JSON.parse(val);
-						if (Array.isArray(parsed)) {
-							return parsed.join('\n');
-						}
+			const { name } = event ?? {};
 
-						return parsed;
-					}
-					catch (err) {
-						return val;
-					}
-				});
+			if (!thatAny.namespace || !thatAny.name || (!!name && name !== thatAny.name)) {
+				console.log(`LinkedInput: Skipping loadValues for namespace "${thatAny.namespace}" and name "${thatAny.name}"`);
+				return;
+			}
 
-			thatAny.value = values.join('\n');
-		}
+			thatAny.value = thatAny.formDataValues().join('\n');
+		},
+		formDataValues(): string[] {
+			const thatAny = this as any;
+			const formValue = formDataStore.getValueFromNamespace(thatAny.namespace, thatAny.name);
+
+			const values: string[] = [];
+
+			try {
+				const parsed = JSON.parse(formValue);
+				if (Array.isArray(parsed)) {
+					values.push(...parsed);
+				} else {
+					values.push(parsed ?? formValue);
+				}
+			}
+			catch (err) {
+				values.push(formValue);
+			}
+
+
+			return values;
+		},
 	},
 	async created() {
 		const thatAny = this as any;
-		await thatAny.loadValue();
-
-		eventBus.$on('formDataUpdated', thatAny.loadValue);
+		eventBus.$on('formDataUpdated', thatAny.loadValues);
+	},
+	mounted() {
+		const thatAny = this as any;
+		thatAny.loadValues();
 	},
 	async destroyed() {
 		const thatAny = this as any;
-		eventBus.$off('formDataUpdated', thatAny.loadValue);
+		eventBus.$off('formDataUpdated', thatAny.loadValues);
 	},
 };
