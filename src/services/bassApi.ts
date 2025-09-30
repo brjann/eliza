@@ -10,12 +10,17 @@ import eventBus from '../other/eventBus';
 
 const PollRequestQueryParams = { 'poll-request': true };
 
+let reAuthNeeded = false;
+
 // Handle re-auth, throttle it so that there is no race between re-auth:ing and getting an old response indicating that
 // re-auth is required (it will be resent without invoking re-auth)
 let lastReAuthTimestampMs: number = 0;
 export function handleReAuth(hardTimeoutSec: number) {
 	const nowTimestampMs = Date.now();
 	const limitMs = 10 * 1000;
+
+	reAuthNeeded = true;
+
 	if (!lastReAuthTimestampMs || (nowTimestampMs - lastReAuthTimestampMs) > limitMs) {
 		lastReAuthTimestampMs = nowTimestampMs;
 		eventBus.$emit('sessionTimeoutReAuth', hardTimeoutSec);
@@ -117,13 +122,24 @@ export class BassApi {
 
 	async httpRequestResendWrapper(url: string, config: any): Promise<AxiosResponse> {
 		let response = undefined;
-		while (!response) {
-			response = await this.httpRequest(url, config);
+		let attempt = 0;
+		const maxResends = 3;
+		const resendIntervalMs = 1000;
+
+		while (!response && attempt < maxResends) {
+			// Don't send any requests if re-auth is needed, except for the re-auth request itself
+			if (!reAuthNeeded || url.includes('/api/re-auth')) {
+				response = await this.httpRequest(url, config);
+			}
 
 			if (!response) {
-				const resendIntervalMs = 2000;
-				await new Promise(resolve => setTimeout(resolve, resendIntervalMs));
+				await new Promise(resolve => setTimeout(resolve, resendIntervalMs * (attempt + 1)));
+				attempt++;
 			}
+		}
+
+		if (!response) {
+			throw new Error(`Failed to get response from: ${url} after ${maxResends} attempts`);
 		}
 
 		if (hasNetworkConnectivityIssues) {
@@ -177,7 +193,7 @@ export class BassApi {
 		const body = response.data;
 
 		// Empty body is sent in case new login is needed (bug in BASS?)
-		if (body === '') {
+		if (!body) {
 			return { hard: 0, 're-auth': 0 };
 		}
 
@@ -219,6 +235,8 @@ export class BassApi {
 				retryCooldownSec: response.data,
 			};
 		}
+
+		reAuthNeeded = false;
 
 		return { successful: true };
 	}

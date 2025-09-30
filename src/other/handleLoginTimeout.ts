@@ -9,7 +9,7 @@ export async function monitorSessionTimeout() {
 
 	if (status.hard === 0) {
 		handleAuth();
-	} else if (status['re-auth'] === 0){
+	} else if (status['re-auth'] === 0) {
 		handleReAuth(status['hard']);
 	} else if (status['re-auth'] === null && status['hard'] < confirmActivityLimitSec) {
 		handleRenew(status['hard']);

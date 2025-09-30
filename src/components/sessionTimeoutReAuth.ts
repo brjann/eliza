@@ -60,7 +60,7 @@ type Data = {
 let countdownInterval: NodeJS.Timeout;
 
 export default {
-    props: {
+	props: {
 	},
 	template,
 	data: (): Data => {
@@ -69,7 +69,7 @@ export default {
 			password: '',
 			error: '',
 			hardTimeoutSec: 0,
-			showCountdown: true,
+			showCountdown: false,
 		}
 	},
 	created() {
@@ -123,6 +123,8 @@ export default {
 			const thatAny = this as any;
 
 			const reAuthResponse = await bassApi.reAuth(that.password);
+
+			location.reload();
 
 			if (!reAuthResponse.successful) {
 				if (reAuthResponse.error === '422') {
